@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="reader.css">
 <link rel="stylesheet" href="danmaku.css?v=reading2">
 <link rel="stylesheet" href="roadmap.css?v=book-notes">
-<script type="module" src="roadmap.js?v=reading2"></script>
+<script type="module" src="roadmap.js?v=rsl-guide1"></script>
 <script type="module" src="catalog-ui.js?v=reading2"></script>
 <script type="module" src="danmaku.js?v=reading2"></script>
 </head>
@@ -52,6 +52,7 @@
 <article class="route-card"><h4><a href="read.html?course=isaac-lab">Isaac Lab：从 USD 到训练任务</a></h4><p>任务至少定义机器人、命令、观测、动作、奖励、终止和重置。先验证每个组件，再增加环境数量。</p></article>
 </div></section>
 <section class="route-phase"><h3>训练和验证</h3><div class="route-stages">
+<article class="route-card"><h4><a href="read.html?course=rsl-rl">常用训练库 · RSL-RL</a></h4><p>从 Isaac Lab 的 G1 任务读到 PPO 源码，动手训练一个关节，保存检查点并回放。可按项目选择库版本。</p></article>
 <article class="route-card"><h4><a href="read.html?course=train-gait">训练站立与全向步态</a></h4><p>用 PPO 先建立速度控制基线，再加入 AMP 和动作数据。每轮只改一类变量，按命令分别评估。</p></article>
 <article class="route-card"><h4><a href="read.html?course=export-policy">策略导出：PyTorch 与 ONNX 对齐</a></h4><p>导出 ONNX 时一并保存观测顺序、归一化参数和动作缩放。用同一帧观测比较 PyTorch 与 ONNX 的输出。</p></article>
 <article class="route-card"><h4><a href="read.html?course=mujoco">MuJoCo：分层做 Sim2Sim</a></h4><p>在 MuJoCo 依次回放动作、检查单关节响应，再让策略闭环行走。记录误差最先出现在哪一步。</p></article>

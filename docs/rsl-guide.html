@@ -1,0 +1,92 @@
+<section id="isaac-entry">
+  <h2>从 Isaac Lab 的 G1 任务进入</h2>
+  <p>Isaac Sim 计算接触和关节运动，Isaac Lab 定义 G1 的观测、奖励、重置和控制步长，RSL-RL 读取这些数据来更新策略。想改“怎样才算走得好”，去任务的奖励配置；想改“同一批数据学几遍”，去 PPO 的 agent 配置。</p>
+  <p data-fill="match" class="callout"></p>
+  <div class="rsl-lab-entry"><p>以下命令对应 <strong class="rsl-combination"></strong>。先按这版 Isaac Lab 的安装文档准备好兼容的 Isaac Sim、显卡驱动和 Python 环境，在 IsaacLab 仓库根目录运行。若目前只有 CPU，直接做下一节的单关节练习即可。</p>
+  <pre data-code="isaac" aria-label="使用配套的 Isaac Lab 版本训练和回放 G1"></pre>
+  <p>两次更新足够检查任务能否启动、日志能否写入、模型能否重新载入。此时 G1 可能还站不稳。确认回放加载的是这次运行后，再去掉 <code>--max_iterations 2</code>，按任务配置训练。<code>--num_envs</code> 可以随显存调整。</p>
+  </div><p><a data-ref="labInstall">Isaac Lab 安装</a> · <a data-ref="labG1">G1 任务注册</a> · <a data-ref="labPPO">G1 的 PPO 参数</a> · <a href="read.html?course=isaac-lab">Isaac Lab 任务拆解</a></p>
+</section>
+<section id="first-run">
+  <h2>第一次训练一个关节</h2>
+  <p>目标角是 0.8 rad，当前角是 0。策略第一次看到的误差是 +0.8，它应当让关节往正方向动。换成 −0.8 rad，动作也应换方向。这个练习只用 CPU，无需安装 Isaac Sim 或加载机器人模型。</p>
+  <p>下面是 Linux 下的独立 CPU 环境，练习使用 Python 3.12 验证。复现已有机器人项目时，先核对项目声明的依赖和 Python 版本，再进入它自己的环境安装。</p>
+  <pre data-code="install" aria-label="安装所选版本"></pre>
+  <p><a href="examples/rsl_joint.py" download>下载单关节练习 rsl_joint.py</a>，在脚本所在目录运行：</p>
+  <pre data-code="run" aria-label="运行和查看训练曲线"></pre>
+  <p>脚本先让未训练的策略控制 16 个固定目标，再训练 40 轮，用同一组目标回放。终端的 tracking MAE 是前 16 个控制步的平均绝对角度误差，单位是弧度。<span data-fill="result"></span>打开 TensorBoard 给出的本地地址，看每回合累计奖励怎样变化。</p>
+  <details><summary>为什么要把安装包名和导入名分开核对？</summary><p>Python 在当前解释器的搜索路径里找模块。激活错误环境，或从另一个版本的源码目录启动，都会让训练脚本读到意外的实现。安装命令的最后一行同时打印分发包版本和实际导入路径，这两项都应和当前讲义对应。</p></details>
+</section>
+<section id="environment">
+  <h2>给策略什么，接回什么</h2>
+  <p>练习中有 64 个彼此独立的关节。每个关节提供两项观测：目标角减当前角，以及本回合剩余时间的比例。把每台机器人的一行数据叠起来，观测是 [64, 2]，动作是 [64, 1]。行号始终指向同一台机器人。</p>
+  <div class="math-display" data-tex="u_t=\mathrm{clip}(a_t,-1,1),\quad q_{t+1}=q_t+0.2u_t"></div>
+  <p>这里的 a 是网络采样出的动作，u 是环境实际执行的归一化动作。0.2 的单位是 rad，每步最多转 0.2 rad。例如 q = 0、a = 0.5，下一步 q = 0.1 rad。这个积分模型没有惯量。换到步态任务时，要在环境动作配置里查明同一个输出被解释为目标角偏移、速度还是力矩。</p>
+  <div class="math-display" data-tex="r_t=-(q^*-q_{t+1})^2-0.01u_t^2"></div>
+  <p>第一项惩罚跟踪误差，第二项惩罚动作幅度。上例的目标若是 0.8 rad，本步奖励就是 −0.7² − 0.01 × 0.5² = −0.4925。比较两版策略时，固定目标和初始角度，单独记录角度误差；只看累计奖励会把这两项的变化混在一起。</p>
+  <h3 data-fill="envTitle"></h3>
+  <p data-fill="envNote"></p>
+  <pre data-code="probe" aria-label="检查当前版本的环境接口"></pre>
+  <p>这段可放在练习脚本创建 runner 之后，用 <code>env = runner.env</code> 取得环境。先用全零动作走一步，核对观测、奖励和结束标志的形状。关节到了第 32 步就单独重置，奖励仍属于重置前的最后一个动作。</p>
+  <p><a data-src="env">本版 VecEnv 接口</a> · <a data-ref="labWrapper">Isaac Lab 如何合并 terminated 和 truncated</a></p>
+</section>
+<section id="configuration">
+  <h2>把观测接到 Actor 和 Critic</h2>
+  <p>Actor 读观测，为每个关节给出动作分布；训练时从中采样，回放时用确定性输出。Critic 估计从当前状态继续走能获得多少折扣回报，每个环境只需一个标量。本练习给两者相同的观测，可以先排除观测不匹配造成的误差。</p>
+  <h3 data-fill="cfgTitle"></h3>
+  <pre data-code="config" aria-label="当前版本的配置字段"></pre>
+  <p data-fill="cfgNote"></p>
+  <p>上面摘出的是传给 runner 的部分字段，完整字典在练习脚本的 <code>training_config()</code>。两个隐藏层各有 32 个单元。若改为 [64, 32]，请用新目录从头训练；第一层矩阵的形状随之改变，旧权重无法原样载入。</p>
+  <h3>把环境交给训练器</h3>
+  <p>将下面几行保存到练习脚本同一目录下的新 Python 文件。环境负责推进关节，配置决定网络和优化器，runner 把二者接起来。跑完一次更新会写出一个可加载的检查点。</p>
+  <pre data-code="runner" aria-label="构建并运行一个训练器"></pre>
+  <p><a data-src="model">本版网络实现</a> · <a data-src="example">本版配置示例</a></p>
+</section>
+<section id="rollout">
+  <h2>沿源码走完一次 PPO 更新</h2>
+  <p><a data-src="runner">OnPolicyRunner.learn()</a> 负责外层循环。训练阶段调用 <code>act()</code> 保存当前观测、采样动作、旧对数概率和值估计。环境执行动作，<code>process_env_step()</code> 补上奖励和结束标志。一次迭代先连续采样 T 步，然后调用 <code>compute_returns()</code>，最后由 <a data-src="ppo">PPO.update()</a> 取小批次更新网络。</p>
+  <div class="math-display" data-tex="\delta_t=r_t+\gamma(1-d_t)V_{t+1}-V_t,\qquad A_t=\delta_t+\gamma\lambda(1-d_t)A_{t+1}"></div>
+  <p>δ 是实际一步收益相对 Critic 预测的偏差。V 是 Critic 的值估计，γ 折扣未来收益，λ 决定偏差往前传播多远。若 r = 1、Vₜ = 0.4、Vₜ₊₁ = 0.5、γ = 0.99，普通转移的 δ 为 1.095；真正终止时 d = 1，δ 为 0.6。采样窗走满 T 步时，仍在运行的环境用最后一个观测估值。无限时域任务被外部时间上限截断时，要保留截断标记，由适配器和算法共同处理 bootstrap。</p>
+  <div class="math-display" data-tex="\rho_t=\exp(\log\pi_{\rm new}-\log\pi_{\rm old}),\qquad L_t=\min(\rho_t A_t,\mathrm{clip}(\rho_t,1-\epsilon,1+\epsilon)A_t)"></div>
+  <p>两个 log π 都是在同一观测下给<strong>同一个已采样动作</strong>打分。若 A = 2、ρ = 1.4、ε = 0.2，两个候选值是 2.8 和 2.4，策略目标取 2.4。回到 <code>update()</code> 看优化器最小化的损失时，留意策略目标前的负号。<a href="read.html?paper=1707.06347">PPO 推导与裁剪实验</a></p>
+  <h3>改一改采样量</h3>
+  <div class="rsl-batch">
+    <div class="rsl-controls">
+      <label>并行环境 N<select name="envs"><option>16</option><option selected>64</option><option>256</option><option>4096</option></select></label>
+      <label>每环境步数 T<select name="steps"><option>8</option><option selected>16</option><option>24</option><option>32</option></select></label>
+      <label>小批次数 M<select name="batches"><option>2</option><option selected>4</option><option>8</option></select></label>
+      <label>重复轮数 E<select name="epochs"><option>1</option><option selected>3</option><option>5</option></select></label>
+    </div>
+    <div class="rsl-samples" aria-hidden="true"></div>
+    <output class="rsl-calculation" aria-live="polite"></output>
+  </div>
+  <p>色条的每一段代表一个等大的小批次。只把 E 从 3 改到 5：仿真采样量保持原值，同一批经验被多用两遍。若把 T 增大，一台机器人在更新前走过的连续轨迹也变长。<a data-src="storage">查看 RolloutStorage 如何切出小批次</a></p>
+  <p data-fill="updateNote"></p>
+</section>
+<section id="checkpoint">
+  <h2>保存、恢复、回放</h2>
+  <p>练习把权重保存在带版本号的目录。先加载检查点只做回放，确认结果能复现。再从同一份权重多训练 10 轮，输出放进另一个目录，便于比较。</p>
+  <pre data-code="restore" aria-label="加载检查点与继续训练"></pre>
+  <p><code>runner.load(path)</code> 从本版本的检查点恢复训练状态。<code>get_inference_policy(device="cpu")</code> 取得回放策略；把当前观测送进去，返回能交给环境的动作。回放不更新梯度，也要沿用训练时的关节顺序、单位和观测归一化。</p>
+  <pre data-code="inference" aria-label="确定性回放一个控制步"></pre>
+  <p data-fill="exportNote"></p>
+  <p><a data-src="runner">查看本版保存和加载函数</a> · <a href="read.html?course=export-policy">用同一帧对照 PyTorch 和 ONNX 输出</a></p>
+</section>
+<section id="projects">
+  <h2>在机器人项目里找到同一条调用链</h2>
+  <p data-fill="projectNote"></p>
+  <div class="rsl-projects"></div>
+</section>
+<section id="transfer">
+  <h2>换成自己的步态任务</h2>
+  <ol>
+    <li><strong>先记录一帧。</strong>固定零速度指令，打印一台机器人的角速度、投影重力、关节相对默认角的偏差、关节速度、上一步动作和速度指令。把每一段的起止下标、单位和坐标系写下来。给一个关节加 0.1 rad，核对只有预期项变化。</li>
+    <li><strong>再检查动作落在哪个关节。</strong>在仿真中给一个动作通道 +1，其余置零。若任务用位置偏移，核对目标角是否为 q_default + action_scale × a。物理步长 0.005 s、每 4 步推理一次时，策略周期是 0.02 s；动作需在这四个物理步内保持。</li>
+    <li><strong>先用小批量跑通。</strong>给 16 个环境分别做一次重置，验证只清空对应环境的历史帧。再跑一次 PPO 更新，检查观测和损失是否有限。扩大并行数之前，先保存检查点并成功回放。</li>
+    <li><strong>拆开评价指标。</strong>同一组随机种子分别跑静止、前进和纯转向。按指令记录速度跟踪误差、摔倒率和足端滑移。增加动作惩罚时如出现“站着得分更高”，先核对奖励各分项，再考虑调 PPO 学习率。</li>
+  </ol>
+  <details><summary>报错说返回值太多，或找不到 policy、actor</summary><p>先运行安装小节的版本检查，再对照本页的零动作探针。检查传入 runner 的对象是不是训练项目的向量环境适配器，尤其留意 2.x 的二元组和 3.x 的 TensorDict。接着打印训练字典的顶层键。环境接口和配置结构是两处独立的迁移点。</p></details>
+  <details><summary>回报在涨，回放却不跟指令</summary><p>在完全相同的目标和初态下记录前 16 步，把确定性策略的输出、实际执行动作和关节角放在一起。网络输出有变化而关节纹丝不动，优先查动作映射；输出恒定，先检查速度指令是否进入 Actor 的观测，以及回放是否恢复了归一化统计。</p></details>
+  <details><summary>准备把 PPO 换成 PPO＋AMP</summary><p>先保留一份能稳定跟踪速度的 PPO 检查点。AMP 还需专家轨迹、判别器和风格奖励。去具体项目核对这三处实现及仓库的分支或 fork；只看到它导入 RSL-RL，不能据此判断它实现了 AMP。</p><a href="read.html?course=ppo-amp">PPO＋AMP 训练实战</a></details>
+  <p><a href="read.html?course=train-gait">继续读：人形站立与全向步态</a> · <a href="read.html?repo=leggedrobotics%2Frsl_rl">RSL-RL 仓库导读</a></p>
+</section>

@@ -19,7 +19,13 @@ if(d.files?.length){const map=el('div',undefined,'code-map');for(const f of d.fi
 }
 function mathRender(){if(!window.katex)return;for(const e of document.querySelectorAll('[data-tex]'))try{katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:false,strict:'ignore',trust:false});}catch{}for(const e of document.querySelectorAll('[data-inline-math]')){const t=e.dataset.inlineMath;if(/\\|_|\^|\{|=/.test(t))try{katex.render(t,e,{throwOnError:false,strict:'ignore',trust:false});}catch{}}}
 function readProgress(){const total=document.documentElement.scrollHeight-innerHeight;const pct=total>0?Math.max(0,Math.min(100,scrollY/total*100)):100;$('progress').style.width=pct+'%';$('readingPosition').textContent='阅读进度 '+Math.round(pct)+'%';let active;for(const s of $('article').children)if(s.getBoundingClientRect().top<190)active=s.id;for(const a of $('toc').children)a.setAttribute('aria-current',String(a.hash==='#'+active));}
-async function main(){if(!key)throw Error('没有指定论文或仓库，请从研究目录打开中文解读。');const index=await json('lessons/index.json');let lesson,row;
+async function main(){if(!key)throw Error('没有指定论文或仓库，请从研究目录打开中文解读。');if(type==='course'&&key==='rsl-rl'){
+  const {renderRslGuide}=await import('./rsl-guide.js');
+  await renderRslGuide({section, link});
+  showReader();
+  return;
+}
+const index=await json('lessons/index.json');let lesson,row;
 if(type==='course'&&key==='ppo-amp'){
   lesson=await json('amp-course.json');
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
@@ -40,6 +46,9 @@ if(type==='course'&&key==='ppo-amp'){
 if(!lesson||!row)throw Error('解读内容未找到，请返回目录重试。');document.title=lesson.titleZh+' · 具身智能笔记';$('back').href='./#'+(type==='course'?(key.startsWith('book-')?'book-shelf':key==='ppo-amp'?'roadmap':'training-chain'):type==='paper'?'papers':'repos');$('readerTitle').textContent=lesson.titleZh;$('originalTitle').textContent=row.title||row.repo||'';$('eyebrow').textContent=row.category;$('lead').textContent=lesson.intro;$('readingMeta').append(...(row.date?[el('span',row.date)]:[]));
 if(lesson.bookUrl)$('readingMeta').append(link('在线原书',lesson.bookUrl));
 if(type==='paper')$('readingMeta').append(link('论文原文',row.url));else if(type==='repo') $('readingMeta').append(link('GitHub 仓库','https://github.com/'+key));
+if((type==='repo'&&key==='leggedrobotics/rsl_rl')||(type==='course'&&['isaac-lab','train-gait'].includes(key))){
+  $('readingMeta').append(link('RSL-RL 分版本训练教程','read.html?course=rsl-rl'));
+}
 const overview=lesson.problem?section('problem','研究问题'):null;if(overview)paragraph(overview,lesson.problem);if(overview&&lesson.readingLevel==='abstract')paragraph(overview,'方法概述据论文摘要整理。公式和实验为配套示例。','callout source-note');if(overview&&lesson.readingLevel==='unavailable')paragraph(overview,'原文待核对，此处列出背景资料。','callout source-note');
 const method=section('method','方法');for(const item of lesson.method||[]){if(item.title)method.append(el('h3',item.title));paragraph(method,item.text);}renderEquations(lesson);
 if(lesson.equations?.length){const simulation=section('simulation','交互实验');if(lesson.demoNote)paragraph(simulation,lesson.demoNote,'callout source-note');for(const demo of lesson.demos||[lesson.demo])simulation.append(createLab(demo));}
@@ -53,5 +62,6 @@ const sources=section('sources','来源'),ul=el('ul',undefined,'source-list');fo
  const links=el('div',undefined,'related-cards');
  for(const [label,course] of [['上一章',row.previous],['下一章',row.next]])if(course)links.append(link(label+' · '+course.titleZh,'read.html?course='+course.id));
  navigation.append(links);
-}$('loading').hidden=true;$('reader').hidden=false;markState();mathRender();if(!window.katex)window.addEventListener('load',mathRender,{once:true});readProgress();window.addEventListener('scroll',readProgress,{passive:true});window.addEventListener('resize',readProgress);if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());}
+}showReader();}
+function showReader(){$('loading').hidden=true;$('reader').hidden=false;markState();mathRender();if(!window.katex)window.addEventListener('load',mathRender,{once:true});readProgress();window.addEventListener('scroll',readProgress,{passive:true});window.addEventListener('resize',readProgress);if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());}
 main().catch(error=>{const p=el('p',error.message),a=link('返回研究目录','./');$('loading').replaceChildren(el('h2','暂时无法打开解读'),p,a);});
