@@ -1,0 +1,30 @@
+.route { border-radius: 26px; padding: clamp(16px, 3vw, 32px); margin-bottom: 22px; }
+.route-head, .route-card > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.route-head h2, .route-card h3 { margin: 0; }
+.route-head p { margin: 8px 0 20px; color: var(--muted); }
+.route-head output { color: var(--blue); font-weight: 650; }
+.route-stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.route-card { border: 1px solid #dbe5f7; border-radius: 18px; padding: 18px; background: #ffffffaf; }
+.route-card p { margin: 10px 0; line-height: 1.65; }
+.route-card label { font-size: .88rem; color: var(--muted); }
+.route-card input { accent-color: var(--blue); }
+.route-card ul { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 0; margin: 13px 0 0; list-style: none; }
+.route-card a { font-size: .88rem; text-underline-offset: 3px; }
+@media(max-width:740px) { .route-stages { grid-template-columns: 1fr; } }
+
+.sim-guide .route-head p { max-width: 66ch; }
+.sim-guide .route-card h3 { font-size: 1.02rem; }
+.route-head { margin-bottom: 14px; }
+
+.route-phase + .route-phase { margin-top: 22px; }
+.route-phase > h3 { margin: 0 0 9px; font-size: .95rem; color: var(--muted); }
+.route-card h4 { margin: 0; font-size: 1.1rem; }
+
+#training-chain .route-card h4 a { font-size: inherit; }
+.deployment-table { overflow-x: auto; border-radius: 14px; border: 1px solid #cfdbf2; background: #ffffffaf; }
+.deployment-table table { width: 100%; min-width: 560px; border-collapse: collapse; text-align: left; }
+.deployment-table th, .deployment-table td { padding: 11px 14px; vertical-align: top; }
+.deployment-table thead { background: #e9effc; }
+.deployment-table tbody tr + tr { border-top: 1px solid #dbe5f7; }
+
+#book-shelf .book-author { color: var(--muted); font-size: .88rem; }
