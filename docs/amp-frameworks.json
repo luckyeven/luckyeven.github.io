@@ -1,0 +1,362 @@
+{
+  "tienkung": {
+    "label": "天工 · TienKung-Lab",
+    "title": "天工步行：用连续两帧判断摆臂与迈步",
+    "meta": "walk · Isaac Sim 4.5 / Isaac Lab 2.1 · 仓库内的 RSL-RL",
+    "windows": 2,
+    "hz": 50,
+    "fps": 30,
+    "style": "least",
+    "styleScale": 0.3,
+    "taskWeight": 0.7,
+    "styleWeight": 0.3,
+    "dtScale": false,
+    "intro": "先追一条右肘数据。它从仿真器读出，和另外 19 个关节的位置、速度及四个末端的位置拼成一帧；判别器读相邻两帧，Actor 另有自己的观测。走路的速度命令、周期奖励还由环境提供。",
+    "entry": "在 TienKung-Lab 根目录，按 README 安装项目自带的 rsl_rl。先播放 walk 的专家动作并核对手脚，再用同一任务名训练。",
+    "command": "python legged_lab/scripts/play_amp_animation.py --task=walk --num_envs=1\npython legged_lab/scripts/train.py --task=walk --logger=tensorboard --headless --num_envs=64",
+    "entryLink": [
+      "安装、训练与专家动作的生成",
+      "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/README.md#L51-L116"
+    ],
+    "steps": [
+      {
+        "title": "从控制周期构造专家转移",
+        "body": [
+          "walk.txt 含逐帧数据和 FrameDuration。加载器按片段取时间 t，同时在 t + env.step_dt 取下一帧。walk 的物理步长 0.005 秒、每 4 步出一个动作，因此该间隔是 20 毫秒。30 Hz 动作文件里相邻行间隔约 33.3 毫秒，直接取第 i、i+1 行会改变动作速度。",
+          "每帧是 20 个角度、20 个角速度、双手双脚的 12 个位置分量，共 52 维。仿真侧先减去根位置，再把末端向量转到根坐标系。将两帧连起来，判别器每个样本收到 104 个数。"
+        ],
+        "code": "expert = concat(frame_at(t), frame_at(t + control_dt))\npolicy = concat(features_before_step, features_after_step)",
+        "links": [
+          [
+            "专家文件、采样时间与预加载",
+            "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/rsl_rl/rsl_rl/utils/motion_loader.py#L71-L108"
+          ],
+          [
+            "关节和末端的实际排列",
+            "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/legged_lab/envs/tienkung/tienkung_env.py#L572-L619"
+          ],
+          [
+            "控制周期与判别器输入维数",
+            "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/rsl_rl/rsl_rl/runners/amp_on_policy_runner.py#L108-L124"
+          ]
+        ]
+      },
+      {
+        "title": "先打分，再把奖励交给 PPO",
+        "body": [
+          "判别器输出一个无界分数 d。最小二乘目标把专家推向 +1、策略推向 −1。风格曲线在 d=1 处最高，继续增大分数反而会降低奖励。walk 配置先把曲线乘 0.3，再用 0.7 作为任务奖励权重。这里的两个 0.3 来源不同，分别是风格缩放和混合后风格所占的比例。",
+          "采样阶段调用 predict_amp_reward() 并关闭自动微分，混合奖励随 done 写入 rollout。注意回合边界：这个提交的环境 step() 内会 reset，runner 又调用当前状态读取函数作为 terminal_amp_states。移植时应缓存重置前特征，用一次人为终止核对，不能仅凭这个变量名判断拿到了末帧。"
+        ],
+        "code": "shape = max(0, 1 - (d - 1)**2 / 4)\nr = 0.7 * task + 0.3 * (0.3 * shape)",
+        "links": [
+          [
+            "walk 的 AMP 超参数",
+            "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/legged_lab/envs/tienkung/walk_cfg.py#L330-L338"
+          ],
+          [
+            "分数如何变成奖励",
+            "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/rsl_rl/rsl_rl/modules/discriminator.py#L117-L141"
+          ],
+          [
+            "环境重置的时机",
+            "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/legged_lab/envs/tienkung/tienkung_env.py#L491-L502"
+          ],
+          [
+            "采样与写入奖励",
+            "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/rsl_rl/rsl_rl/runners/amp_on_policy_runner.py#L245-L275"
+          ]
+        ]
+      },
+      {
+        "title": "读一次 AMPPPO.update()",
+        "body": [
+          "策略样本取自 AMP 回放缓冲，专家对由动作加载器采样。两边经过同一套特征归一化后送入 D。损失先算专家到 +1、策略到 −1 的均方误差，再在专家输入上惩罚判别器梯度的平方范数。梯度惩罚约束 D 对动作特征的敏感度。",
+          "这个实现把策略、判别器主干和判别器输出层放进一个 Adam 的不同参数组；PPO 损失和判别器损失共同反向传播。策略仍通过 PPO 的概率比学习，采样时算出的奖励没有连回 D 的计算图。"
+        ],
+        "code": "loss_d = (mean((d_exp - 1)**2) + mean((d_pol + 1)**2)) / 2\nloss = loss_ppo + coef * (loss_d + penalty_on_expert)",
+        "links": [
+          [
+            "Adam 参数组",
+            "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/rsl_rl/rsl_rl/algorithms/amp_ppo.py#L117-L131"
+          ],
+          [
+            "两类样本的标签与优化步骤",
+            "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/rsl_rl/rsl_rl/algorithms/amp_ppo.py#L421-L454"
+          ],
+          [
+            "专家输入的梯度惩罚",
+            "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/rsl_rl/rsl_rl/modules/discriminator.py#L89-L100"
+          ]
+        ]
+      }
+    ],
+    "check": "把同一个仿真姿态导出再读回，逐项比较 52 维。若双脚对得上而双手不对，先查左右臂顺序、肘到手的局部偏移和根姿态的逆旋转。"
+  },
+  "roboparty": {
+    "label": "RoboParty · RPO",
+    "title": "RoboParty RPO：把 AMP 接入已有的 PPO 更新",
+    "meta": "RPO-AMP · roboparty_train / robolab / rsl_rl · Isaac Lab 3.0",
+    "windows": 3,
+    "hz": 50,
+    "fps": 120,
+    "style": "least",
+    "styleScale": 1.5,
+    "taskWeight": 0.6,
+    "styleWeight": 0.4,
+    "dtScale": true,
+    "intro": "从 roboparty_train 打开两个子模块。robolab 决定机器人观察哪三帧；rsl_rl 的 PPOAMP 决定怎么打分和优化。链接使用主仓库实际固定的两个提交。",
+    "entry": "递归获取子模块，按主仓库说明安装并激活 .venv-physx，准备 data/motions/rpo_amp 下的动作。以下选择 Isaac Sim 的 PhysX 后端；训练和回放使用分别注册的任务名。",
+    "command": "python robolab/scripts/rsl_rl/train.py --task=RPO-AMP --num_envs=64 --viz=none physics=isaacsim_physx\npython robolab/scripts/rsl_rl/play.py --task=RPO-AMP-Play --num_envs=1 --checkpoint=latest --viz=kit physics=isaacsim_physx",
+    "entryLink": [
+      "子模块、PhysX 环境与回放入口",
+      "https://github.com/Roboparty/roboparty_train/blob/c18e152b72a7e52f36522b24c49ff13fd9c76429/README.md#L40-L112"
+    ],
+    "steps": [
+      {
+        "title": "任务配置同时指定两边的窗口",
+        "body": [
+          "父配置中能看到 10 帧；RPOAmpEnvCfg 实际把策略侧 disc.history_length 与专家侧 animation.num_steps_to_use 都改成 3。每帧拼入基座角速度、关节位置、关节速度和选定刚体相对基座的位置。两边的刚体名字和顺序要逐项对应。",
+          "动作库设置 target_fps=120，动画管理器按环境的 step_dt 排列历史采样时刻。3 帧、50 Hz 控制对应首尾 40 毫秒。采样权重还能改变转身、起步、停步片段出现的比例。"
+        ],
+        "code": "H = 3\npolicy_window = disc_history[:, -H:, :]\nexpert_window = sample_motion(times_spaced_by=control_dt, count=H)",
+        "links": [
+          [
+            "RPO 动作库、采样权重和三帧覆盖",
+            "https://github.com/Roboparty/robolab/blob/3b16576801d0aa0529e79a29cf2c9a72b3e03c76/robolab/tasks/manager_based/amp/rpo_amp_env_cfg.py#L177-L220"
+          ],
+          [
+            "策略与专家的字段",
+            "https://github.com/Roboparty/robolab/blob/3b16576801d0aa0529e79a29cf2c9a72b3e03c76/robolab/tasks/manager_based/amp/amp_env_cfg.py#L187-L245"
+          ],
+          [
+            "按控制周期采历史帧",
+            "https://github.com/Roboparty/robolab/blob/3b16576801d0aa0529e79a29cf2c9a72b3e03c76/robolab/tasks/manager_based/amp/managers/animation_manager.py#L113-L140"
+          ]
+        ]
+      },
+      {
+        "title": "为结束的环境换回最后一个窗口",
+        "body": [
+          "process_env_step() 同时读取 disc 和 disc_demo。如果 extras 含 final_obs，只在 done 为真的环境行选择终止前窗口。其余行仍使用当前窗口。这样一台机器人摔倒时，不会改动其他并行机器人的数据。",
+          "输出分数同样使用最小二乘奖励曲线。RPO 先乘 1.5 和控制周期，再混入 60% 的任务奖励。若 d=1、控制周期 0.02 秒，单步风格奖励是 0.03，传到混合奖励里的风格贡献是 0.012。"
+        ],
+        "code": "if final_obs_available:\n    z = where(done[:, None, None], final_window, current_window)\nstyle = 1.5 * dt * max(0, 1 - (d - 1)**2 / 4)\nmixed = 0.6 * task + 0.4 * style",
+        "links": [
+          [
+            "final_obs、两个缓冲区和混合奖励",
+            "https://github.com/Roboparty/rsl_rl/blob/9fb0cc653bc306c5c19288d0f72a8bfbfe459a74/rsl_rl/algorithms/ppo_amp.py#L75-L105"
+          ],
+          [
+            "分数、控制周期与混合",
+            "https://github.com/Roboparty/rsl_rl/blob/9fb0cc653bc306c5c19288d0f72a8bfbfe459a74/rsl_rl/modules/amp.py#L182-L217"
+          ],
+          [
+            "RPO 的配置值",
+            "https://github.com/Roboparty/robolab/blob/3b16576801d0aa0529e79a29cf2c9a72b3e03c76/robolab/tasks/manager_based/amp/agents/rpo_amp_agent_cfg.py#L117-L133"
+          ]
+        ]
+      },
+      {
+        "title": "PPO 更新与判别器更新分开",
+        "body": [
+          "PPOAMP.update() 首先调用父类更新 Actor 和 Critic，再从两个风格窗口缓冲区取小批次更新 D。RPO 任务显式选择 LSGAN，梯度惩罚作用于归一化的专家窗口，判别器有独立的 Adam 和梯度裁剪。",
+          "日志里同时记录 task_reward、style_reward 和 mixed_reward。看速度跟踪越来越差时，先确认 PPO 实际收到的 mixed_reward，再检查采样片段分布与指令分布是否相符。"
+        ],
+        "code": "ppo_metrics = update_actor_critic(saved_rollout)\ndisc_metrics = update_discriminator(policy_windows, expert_windows)",
+        "links": [
+          [
+            "更新顺序、损失与梯度裁剪",
+            "https://github.com/Roboparty/rsl_rl/blob/9fb0cc653bc306c5c19288d0f72a8bfbfe459a74/rsl_rl/algorithms/ppo_amp.py#L107-L162"
+          ],
+          [
+            "观测映射与 PPO 配置",
+            "https://github.com/Roboparty/robolab/blob/3b16576801d0aa0529e79a29cf2c9a72b3e03c76/robolab/tasks/manager_based/amp/agents/rpo_amp_agent_cfg.py#L79-L112"
+          ]
+        ]
+      }
+    ],
+    "check": "让一个并行环境提前结束，打印该行与一个未结束行的三帧窗口。两行都整体跳回初始姿态，通常说明 done 掩码或广播维度写错。"
+  },
+  "agibot-x2": {
+    "label": "智元 X2 · Play It By Eye（社区）",
+    "title": "智元 X2 社区实现：让判别器学会比较两段步态",
+    "meta": "Play It By Eye · X2 粗糙地形任务 · Isaac Lab 3.0 / RSL-RL",
+    "windows": 4,
+    "hz": 50,
+    "fps": 30,
+    "style": "wasserstein",
+    "styleScale": 2,
+    "taskWeight": 0.6,
+    "styleWeight": 0.4,
+    "dtScale": true,
+    "intro": "这里读 YiGongLily 为智元 X2 开源的训练实现。项目也有带深度相机的策略；本例选择 Rough AMP 任务，用本体观测追踪一次 PPOAMP 更新。这里的配置与实验归属社区项目。",
+    "entry": "在项目根目录按 README 安装 Isaac Lab 和扩展，准备 x2_31dof/amp/walk_and_run 动作集。任务注册表把下列 ID 绑定到粗糙地形配置和对应的 PPO Runner。",
+    "command": "python scripts/rsl_rl/train.py --task LeggedLab-Isaac-AMP-Rough-X2-v0 --num_envs 64",
+    "entryLink": [
+      "X2 粗糙地形的环境与训练配置",
+      "https://github.com/YiGongLily/play-it-by-eye/blob/89ed4e84a1890b9fa9c7a17ae3207ceff52c650b/source/legged_lab/legged_lab/tasks/locomotion/amp/config/x2/__init__.py#L8-L18"
+    ],
+    "steps": [
+      {
+        "title": "给判别器单独做一套观测",
+        "body": [
+          "Actor 读 policy，Critic 读 critic。D 读 disc 和 disc_demo，它们分别装策略窗口与专家窗口。此版本为判别器选择基座角速度、关节角和关节角速度。按 31 个关节计算，每帧 3+31+31=65 维；四帧共 260 维。四帧首尾相距三个控制周期，即 60 毫秒。",
+          "粗糙地形会迫使上身倾斜，而参考动作来自平地。若把基座完整朝向喂给 D，它可能仅凭倾斜就分出样本来源。作者保留角速度并去掉绝对朝向；训练仍可以用包含其他信息的 Critic。"
+        ],
+        "code": "policy_window = obs[\"disc\"]           # [环境数, 4, 65]\nexpert_window = obs[\"disc_demo\"]\nfeatures = normalize(policy_window).flatten(start_dim=1)",
+        "links": [
+          [
+            "判别器逐项选择观测的原因",
+            "https://github.com/YiGongLily/play-it-by-eye/blob/89ed4e84a1890b9fa9c7a17ae3207ceff52c650b/source/legged_lab/legged_lab/tasks/locomotion/amp/amp_env_cfg.py#L249-L269"
+          ],
+          [
+            "动作采样权重与两边的窗口",
+            "https://github.com/YiGongLily/play-it-by-eye/blob/89ed4e84a1890b9fa9c7a17ae3207ceff52c650b/source/legged_lab/legged_lab/tasks/locomotion/amp/config/x2/x2_amp_rough_env_cfg.py#L184-L220"
+          ],
+          [
+            "Actor、Critic 与 D 的观测分组",
+            "https://github.com/YiGongLily/play-it-by-eye/blob/89ed4e84a1890b9fa9c7a17ae3207ceff52c650b/source/legged_lab/legged_lab/tasks/locomotion/amp/config/x2/agents/rsl_rl_ppo_cfg.py#L15-L36"
+          ]
+        ]
+      },
+      {
+        "title": "用 WGAN 的均值差训练 D",
+        "body": [
+          "最小化 mean(D_policy) − mean(D_expert) 会抬高专家的平均分、压低策略的平均分。右脚落地时，两种来源的分数相差多少比某一个分数是否等于 1 更有意义。优化目标还加上专家输入梯度的平方范数，权重为 40。",
+          "这里先调用父类的 PPO 更新，再更新独立的判别器。粗糙地形任务设 5 轮、每轮 4 个小批次，遍历的 20 个小批次中，编号 0 和 10 执行 D 的 Adam 步。切到 Flat 配置，间隔才变为 5。"
+        ],
+        "code": "loss_d = policy_scores.mean() - expert_scores.mean() + 40 * expert_grad_norm_sq\nif mini_batch_idx % 10 == 0:\n    step_discriminator(loss_d)",
+        "links": [
+          [
+            "先更新 PPO，再训练 D",
+            "https://github.com/YiGongLily/play-it-by-eye/blob/89ed4e84a1890b9fa9c7a17ae3207ceff52c650b/source/legged_lab/legged_lab/rsl_rl/amp/ppo_amp.py#L254-L270"
+          ],
+          [
+            "均值差、梯度惩罚与更新间隔",
+            "https://github.com/YiGongLily/play-it-by-eye/blob/89ed4e84a1890b9fa9c7a17ae3207ceff52c650b/source/legged_lab/legged_lab/rsl_rl/amp/ppo_amp.py#L292-L345"
+          ],
+          [
+            "粗糙地形和地面任务的参数",
+            "https://github.com/YiGongLily/play-it-by-eye/blob/89ed4e84a1890b9fa9c7a17ae3207ceff52c650b/source/legged_lab/legged_lab/tasks/locomotion/amp/config/x2/agents/rsl_rl_ppo_cfg.py#L39-L87"
+          ]
+        ]
+      },
+      {
+        "title": "先标准化分数，再乘步长",
+        "body": [
+          "D 输出原始分数，代码用累计的均值和方差把它换算到标准化尺度，再乘风格系数 2 和控制周期 0.02 秒。假设标准化后的分数是 −1，单步风格奖励是 −0.04；任务奖励为 0.6 时，混合后是 0.344。",
+          "对提前结束的环境，process_env_step() 用 extras 中的 terminal_obs 替换当前窗口，再算奖励并写入 PPO。看日志时，把原始分数和缩放后的风格奖励分列记录，否则难以判断变化发生在哪一步。"
+        ],
+        "code": "u = running_output_normalizer(D(z))\nstyle = 2 * control_dt * u\nreward = 0.6 * task + 0.4 * style",
+        "links": [
+          [
+            "标准化、按时间缩放与奖励混合",
+            "https://github.com/YiGongLily/play-it-by-eye/blob/89ed4e84a1890b9fa9c7a17ae3207ceff52c650b/source/legged_lab/legged_lab/rsl_rl/amp/discriminator.py#L141-L173"
+          ],
+          [
+            "终止帧替换与混合奖励入库",
+            "https://github.com/YiGongLily/play-it-by-eye/blob/89ed4e84a1890b9fa9c7a17ae3207ceff52c650b/source/legged_lab/legged_lab/rsl_rl/amp/ppo_amp.py#L213-L248"
+          ],
+          [
+            "零中心的专家梯度惩罚",
+            "https://github.com/YiGongLily/play-it-by-eye/blob/89ed4e84a1890b9fa9c7a17ae3207ceff52c650b/source/legged_lab/legged_lab/rsl_rl/amp/discriminator.py#L179-L192"
+          ]
+        ]
+      }
+    ],
+    "check": "从同一时间段各取一批专家和策略窗口，分别画原始分数的直方图，再看标准化后的均值与标准差。若风格奖励下降，先区分是两组分布分开了，还是归一化统计量变了。"
+  },
+  "fan-ziqi": {
+    "label": "Fan Ziqi · robot_lab / skrl",
+    "title": "Fan Ziqi 的 G1 舞蹈：沿着 amp_obs 读进 skrl",
+    "meta": "G1 AMP Dance · Isaac Lab Direct 环境 / skrl 2.1.0",
+    "windows": 3,
+    "hz": 60,
+    "fps": 30,
+    "style": "logistic",
+    "styleScale": 1,
+    "taskWeight": 1,
+    "styleWeight": 2,
+    "dtScale": false,
+    "intro": "robot_lab 管理仿真与舞蹈动作，skrl 负责训练。沿着 env.extras[\"amp_obs\"] 找下去，可以看到每一帧如何组成判别器样本，以及舞蹈跟踪奖励如何与风格奖励相加。",
+    "entry": "在 robot_lab 根目录准备 Isaac Sim 环境和包含关节名、刚体名、姿态、速度及 fps 的动作 NPZ。下例使用 README 中的 skrl AMP 任务；训练结束后用同一任务和算法加载检查点。",
+    "command": "UV_PROJECT_ENVIRONMENT=.venv-isaacsim uv run --extra isaacsim --extra skrl isaaclab train --rl_library skrl --task RobotLab-Isaac-G1-AMP-Dance-Direct-v0 --algorithm AMP --viz none\nUV_PROJECT_ENVIRONMENT=.venv-isaacsim uv run --extra isaacsim --extra skrl isaaclab play --rl_library skrl --task RobotLab-Isaac-G1-AMP-Dance-Direct-v0 --algorithm AMP --checkpoint latest --num_envs 4 --viz kit",
+    "entryLink": [
+      "动作准备与训练、回放命令",
+      "https://github.com/fan-ziqi/robot_lab/blob/26acb225aad129e222da7a34ba11f39e29b73e39/README.md#L165-L178"
+    ],
+    "steps": [
+      {
+        "title": "把仿真帧与舞蹈帧变成同一向量",
+        "body": [
+          "compute_obs() 接收 29 个关节角、29 个角速度、根高度、6 维根朝向、13 个关键点相对根的 39 个位置分量，以及 1 个进度标量，总计 105 维。关键点做世界系位置相减，坐标轴仍是世界轴；另一个使用根坐标轴的项目需要多做一次逆旋转。",
+          "策略侧把最新一帧存入第 0 个位置，三帧展平得到 315 维。专家侧也从当前时刻向过去取样，但步长读自 NPZ 的 fps。若文件是 30 Hz、策略是 60 Hz，三帧分别跨 66.7 和 33.3 毫秒。换动作时先读文件元数据，必要时对参考时间轴重采样。"
+        ],
+        "code": "policy_times = [t, t - env_dt, t - 2 * env_dt]\nexpert_times = [t, t - file_dt, t - 2 * file_dt]\namp_obs = history.reshape(num_envs, 315)",
+        "links": [
+          [
+            "策略窗口的帧顺序与 amp_obs",
+            "https://github.com/fan-ziqi/robot_lab/blob/26acb225aad129e222da7a34ba11f39e29b73e39/source/robot_lab/robot_lab/tasks/direct/g1_amp/g1_amp_env.py#L79-L107"
+          ],
+          [
+            "专家采样的时间轴",
+            "https://github.com/fan-ziqi/robot_lab/blob/26acb225aad129e222da7a34ba11f39e29b73e39/source/robot_lab/robot_lab/tasks/direct/g1_amp/g1_amp_env.py#L288-L320"
+          ],
+          [
+            "两边共用的 compute_obs",
+            "https://github.com/fan-ziqi/robot_lab/blob/26acb225aad129e222da7a34ba11f39e29b73e39/source/robot_lab/robot_lab/tasks/direct/g1_amp/g1_amp_env.py#L335-L358"
+          ],
+          [
+            "从文件读取帧率",
+            "https://github.com/fan-ziqi/robot_lab/blob/26acb225aad129e222da7a34ba11f39e29b73e39/source/robot_lab/robot_lab/tasks/direct/g1_amp/motions/motion_loader.py#L49-L60"
+          ]
+        ]
+      },
+      {
+        "title": "区分跟舞的任务奖励和像人的风格奖励",
+        "body": [
+          "环境按当前时间找舞蹈的参考姿态，计算关节、根和关键点等跟踪项。另一条路径由 D 给窗口打一个 logit ℓ，sigmoid(ℓ) 给出分类器的专家侧输出。skrl 用 −log(max(1−sigmoid(ℓ), 0.0001)) 算风格项，再用 task + 2×style 算 GAE。这里任务和风格系数直接相加。",
+          "当 ℓ=0 时，sigmoid 为 0.5，风格项约为 0.693；若任务奖励为 0.6，总奖励约为 1.986。这个算例也解释了为什么两边日志都叫 style_reward 时，数值可能差几十倍。"
+        ],
+        "code": "style = -log(max(1 - sigmoid(logit), 1e-4))\ncombined = task + 2 * style\nreturns, advantages = gae(rollout, combined)",
+        "links": [
+          [
+            "舞蹈跟踪等环境奖励",
+            "https://github.com/fan-ziqi/robot_lab/blob/26acb225aad129e222da7a34ba11f39e29b73e39/source/robot_lab/robot_lab/tasks/direct/g1_amp/g1_amp_env.py#L109-L203"
+          ],
+          [
+            "任务、风格与 D 的权重",
+            "https://github.com/fan-ziqi/robot_lab/blob/26acb225aad129e222da7a34ba11f39e29b73e39/source/robot_lab/robot_lab/tasks/direct/g1_amp/agents/skrl_dance_amp_cfg.yaml#L88-L101"
+          ],
+          [
+            "skrl 将 logit 换成奖励并计算 GAE",
+            "https://github.com/Toni-SM/skrl/blob/3cdc7f3bacc1fd487249a296d6107da64a990c48/skrl/agents/torch/amp/amp.py#L387-L417"
+          ]
+        ]
+      },
+      {
+        "title": "用当前策略、旧策略和专家训练分类器",
+        "body": [
+          "skrl 把当前 rollout 与历史回放都标作策略样本，专家片段标作正样本，计算 BCEWithLogits 损失。保留旧窗口能让 D 在策略刚改变之后仍见到先前的步态。专家输入的梯度惩罚、输出层正则和权重衰减都写在库内。",
+          "这份 YAML 设置每 16 步采样后进入更新，每批数据复用 6 轮，每轮分 2 个小批次。discriminator_loss_scale=5 调整 D 的训练梯度，style_reward_scale=2 调整传给 PPO 的奖励；两者改的是不同的计算。"
+        ],
+        "code": "policy_logits = concat(D(current_windows), D(replayed_windows))\nloss_d = (BCE_logits(policy_logits, 0) + BCE_logits(D(expert_windows), 1)) / 2\nbackward(policy_loss + entropy_loss + value_loss + 5 * (loss_d + regularizers))",
+        "links": [
+          [
+            "回放容量、训练轮数与缩放",
+            "https://github.com/fan-ziqi/robot_lab/blob/26acb225aad129e222da7a34ba11f39e29b73e39/source/robot_lab/robot_lab/tasks/direct/g1_amp/agents/skrl_dance_amp_cfg.yaml#L51-L95"
+          ],
+          [
+            "三类样本与二元交叉熵",
+            "https://github.com/Toni-SM/skrl/blob/3cdc7f3bacc1fd487249a296d6107da64a990c48/skrl/agents/torch/amp/amp.py#L529-L551"
+          ],
+          [
+            "正则项与联合反向传播",
+            "https://github.com/Toni-SM/skrl/blob/3cdc7f3bacc1fd487249a296d6107da64a990c48/skrl/agents/torch/amp/amp.py#L554-L588"
+          ]
+        ]
+      }
+    ],
+    "check": "用文件中的同一帧初始化仿真，逐段比较 105 个数，尤其检查进度、四元数排列和关键点顺序。转动机器人朝向后再比较一次，能发现只在面朝正前方时才会抵消的坐标系错误。"
+  }
+}

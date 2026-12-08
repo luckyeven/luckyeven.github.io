@@ -87,6 +87,6 @@
   </ol>
   <details><summary>报错说返回值太多，或找不到 policy、actor</summary><p>先运行安装小节的版本检查，再对照本页的零动作探针。检查传入 runner 的对象是不是训练项目的向量环境适配器，尤其留意 2.x 的二元组和 3.x 的 TensorDict。接着打印训练字典的顶层键。环境接口和配置结构是两处独立的迁移点。</p></details>
   <details><summary>回报在涨，回放却不跟指令</summary><p>在完全相同的目标和初态下记录前 16 步，把确定性策略的输出、实际执行动作和关节角放在一起。网络输出有变化而关节纹丝不动，优先查动作映射；输出恒定，先检查速度指令是否进入 Actor 的观测，以及回放是否恢复了归一化统计。</p></details>
-  <details><summary>准备把 PPO 换成 PPO＋AMP</summary><p>先保留一份能稳定跟踪速度的 PPO 检查点。AMP 还需专家轨迹、判别器和风格奖励。去具体项目核对这三处实现及仓库的分支或 fork；只看到它导入 RSL-RL，不能据此判断它实现了 AMP。</p><a href="read.html?course=ppo-amp">PPO＋AMP 训练实战</a></details>
+  <details><summary>准备把 PPO 换成 PPO＋AMP</summary><p>先保留一份能稳定跟踪速度的 PPO 检查点。AMP 还需专家轨迹、判别器和风格奖励。去具体项目核对这三处实现及仓库的分支或 fork；只看到它导入 RSL-RL，不能据此判断它实现了 AMP。</p><a href="read.html?course=ppo-amp#frameworks">天工、RoboParty、智元 X2 与 robot_lab 的 AMP 源码</a></details>
   <p><a href="read.html?course=train-gait">继续读：人形站立与全向步态</a> · <a href="read.html?repo=leggedrobotics%2Frsl_rl">RSL-RL 仓库导读</a></p>
 </section>

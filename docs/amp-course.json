@@ -1,24 +1,24 @@
 {
   "id": "ppo-amp",
   "titleZh": "PPO + AMP：从专家动作到自然步态",
-  "intro": "速度指令决定往哪走，参考动作提供摆臂、屈膝和落脚的样本。AMP 判别器给动作打分，PPO 用任务奖励和这项风格奖励更新策略。",
+  "intro": "以机器人抬腿为例。Actor 根据当前观测选动作，Critic 估计接下来的总回报。AMP 判别器 D 另看一小段动作，比较机器人和专家的步态。D 给出的风格奖励与速度跟踪等奖励一起进入 PPO。",
   "problem": "只靠速度奖励，策略有可能学会拖脚、僵硬摆臂或站立时原地抖动。AMP 用专家数据定义希望看到的动作统计特征。命令和步态数据分布要覆盖站立、前后左右与原地转向，否则任务奖励和风格奖励可能互相拉扯。",
   "method": [
     {
-      "title": "准备专家数据并做逐项对齐",
-      "text": "把人体动作重定向到目标机器人。专家与策略样本使用同一关节/刚体顺序、同一坐标系、四元数约定和时间间隔。原论文判别器比较相邻状态对。工程实现可扩展为历史窗口，例如把每帧 82 维堆成 10 帧，但专家与策略窗口的构造要一致。"
+      "title": "先为判别器准备两路数据",
+      "text": "从动作库抽一段专家轨迹，同时让当前策略在仿真里走几步。把两路轨迹编码成同样长的窗口 z，批量形状可记为 [B, H, F]。B 是并行样本数，H 是帧数，F 是每帧的特征数。把动作库里的同一姿态写进仿真，从两路各取一个窗口逐项相减。这一步能直接查出左右腿交换、四元数顺序错误、时间间隔不一致。"
     },
     {
-      "title": "交替更新判别器与策略",
-      "text": "用专家和策略状态转移训练判别器 D，专家标签为 +1，策略标签为 −1。随后用固定的 D 计算本批风格奖励，和任务奖励混合后再计算 GAE。PPO 更新 Actor/Critic，判别器用自己的损失与优化器更新。"
+      "title": "用混合奖励给一次动作分配功劳",
+      "text": "假设速度跟踪很好，但抬脚后总拖着脚尖。任务奖励可能仍然很高，判别器却可能因脚部运动与专家差异较大而给出低分。把分数按框架的公式转成风格项，与任务项混合。整批回报和 GAE 优势都从这个混合奖励计算。若某个动作得到正优势，PPO 会在裁剪允许的范围内提高它在相似观测下被选中的概率。"
     },
     {
-      "title": "验证任务与风格的折中",
-      "text": "先训无 AMP 的速度基线，再保持环境与评估指令一致做 AMP 对照。用状态序列检查脚接触、滑移、膝部形态和肩肘摆幅，同时统计 vx、vy、yaw 的跟踪误差。"
+      "title": "分别看三个网络在学什么",
+      "text": "Actor 学动作分布，Critic 拟合混合回报，D 学专家和策略窗口的差别。D 更新时会看到两类样本，Actor 更新时使用采样动作的旧、新对数概率。代码有时把几项损失放进同一次 backward，有时给 D 单独建 Adam；打分得到的奖励均与 D 的梯度图断开。四个下拉选项分别追踪这一条链路。"
     }
   ],
   "evidence": "AMP 论文在物理仿真的角色控制中验证了动作先验。这里的站立、全向行走和摆臂练习是面向人形机器人研发的课程设计。",
-  "limitations": "如果只打印判别器准确率，无法确认奖励是否健康。策略样本 D 接近 −1 会使原式风格奖励接近 0，D 接近 +1 会使其接近 1。应分开看专家/策略分数分布、特征统计与奖励贡献。部署仍需核对下层观测和执行器接口。",
+  "limitations": "把“判别器接近 1”记进实验记录时，要附上它表示的是原始分数、分类输出，还是归一化后的分数。同一数字在三种损失下各有含义。参考动作若只覆盖前进，侧移或站立时也可能一直得到较低的风格分。",
   "practical": [
     "抽同一姿态分别走专家数据和仿真特征管线。确认根坐标、body 顺序与旋转表示逐项对应。",
     "评估静止时头肩姿态与脚接触，低速时手臂接近腿侧的自然摆动，同时监控自碰和穿模。",
@@ -26,7 +26,32 @@
   ],
   "equations": [
     {
-      "label": "从判别器分数得到风格奖励",
+      "label": "最小二乘判别器学什么",
+      "tex": "L_D=\\tfrac12\\mathbb E_{z_E}[(D(z_E)-1)^2]+\\tfrac12\\mathbb E_{z_\\pi}[(D(z_\\pi)+1)^2]",
+      "symbols": [
+        [
+          "z_E",
+          "从专家动作文件采样的窗口"
+        ],
+        [
+          "z_\\pi",
+          "策略实际走出的窗口"
+        ],
+        [
+          "D(z)",
+          "判别器输出的标量分数"
+        ]
+      ],
+      "steps": [
+        "先对每个专家窗口算 (分数 − 1) 的平方，再取批次均值。策略侧目标是 −1，所以平方的是 (分数 + 1)。",
+        "两类各占一半。训练 D 时只调整 D 的参数，策略负样本来自已经采集的轨迹。",
+        "天工和 RoboParty 还在专家输入处对 D 的梯度平方范数加罚，使它对附近的小扰动更平滑。"
+      ],
+      "example": "只取一对样本。若 D 给专家 0.5，给策略 −0.5，两项平方误差都是 0.25，基础损失也是 0.25。",
+      "origin": "天工与 RoboParty 的 LSGAN 路径"
+    },
+    {
+      "label": "最小二乘版本：分数怎样换成风格奖励",
       "tex": "r_s=\\max\\left(0,1-\\tfrac14(D(z)-1)^2\\right),\\qquad r=w_t r_t+w_s r_s",
       "symbols": [
         [
@@ -56,12 +81,36 @@
         "按任务与风格权重混合，再用总奖励算价值目标与优势。"
       ],
       "example": "D=0 时，风格奖励为 0.75。若任务奖励为 0.6，两项权重均为 0.5，总奖励为 0.675。D=−1 时风格奖励为 0。",
-      "caution": "教材代码省略判别器梯度惩罚、奖励归一化与具体采样策略。",
+      "caution": "这里演算的是未额外缩放的曲线。具体任务可能再乘步长或风格系数；WGAN 和 skrl 的分类器使用各自的分数变换。",
       "origin": "原文关系式（符号整理）"
+    },
+    {
+      "label": "从风格奖励到 PPO 的优势",
+      "tex": "\\delta_t=r_t+\\gamma V(s_{t+1})-V(s_t),\\qquad \\hat A_t=\\delta_t+\\gamma\\lambda\\hat A_{t+1}",
+      "symbols": [
+        [
+          "r_t",
+          "这里指时间步 t 的混合奖励"
+        ],
+        [
+          "V(s_t)",
+          "Critic 对当前状态未来混合回报的估计"
+        ],
+        [
+          "\\gamma,\\lambda",
+          "折扣因子与 GAE 的衰减系数"
+        ]
+      ],
+      "steps": [
+        "先看非终止的一步。把实际收到的奖励加上下一步折扣估值，再减去原先估值，就得到这一步有多出乎预期。",
+        "GAE 从后往前累积这些差值。一段真实终止的轨迹末端令下一状态价值为零；时间上限截断需按框架约定从截断前的末状态引导估值，递推止于该回合。",
+        "Actor 用新旧策略对已采样动作的概率比和优势形成 PPO 裁剪目标。风格改变的是优势，因此无需把梯度穿过仿真器或判别器。"
+      ],
+      "example": "若本步混合奖励为 0.4、当前估值 2、下一步估值 1.8、折扣 0.99，本步差值为 0.182。后续步的差值会进一步改变最终优势。",
+      "origin": "GAE 递推，展示未终止的一步"
     }
   ],
   "readingLevel": "course",
-  "demo": "amp",
   "sources": [
     {
       "label": "AMP 原论文",
@@ -72,41 +121,23 @@
       "url": "https://arxiv.org/abs/1707.06347"
     },
     {
-      "label": "PHC 的 AMP 特征与动作缓冲实现",
-      "url": "https://github.com/ZhengyiLuo/PHC/blob/846988d433ce1f341e85ac6fbd2cd51911bb3341/phc/env/tasks/humanoid_amp.py"
+      "label": "AMP 作者项目页与动作对照视频",
+      "url": "https://xbpeng.github.io/projects/AMP/"
     }
   ],
   "code": {
-    "language": "Python / 伪代码",
-    "context": "两套优化器分别更新判别器和 PPO。以下代码省略梯度惩罚、完整 rollout 与优化器实现。",
-    "sample": "expert_score = discriminator(expert_features)\npolicy_score = discriminator(policy_features.detach())\ndisc_loss = 0.5 * ((expert_score - 1).square().mean()\n                   + (policy_score + 1).square().mean())\nupdate_discriminator(disc_loss)\n\nwith torch.no_grad():\n    score = discriminator(rollout.style_features)\n    style = (1 - 0.25 * (score - 1).square()).clamp_min(0)\n    total_reward = task_weight * rollout.task_reward + style_weight * style\nadvantages, returns = compute_gae(rollout, total_reward)\nupdate_ppo(rollout, advantages, returns)",
+    "language": "Python / 数据流伪代码",
+    "context": "这段伪代码标出数据依赖。天工与 RoboParty 逐步打分，skrl 可以在 rollout 结束后给整批窗口打分。两种路径都会在算 GAE 前确定混合奖励。",
+    "sample": "rollout = collect_with_old_policy(env)     # 保存动作、旧 log_prob、价值和结束标志\nwindows = build_policy_windows(rollout)   # 在 reset 边界使用终止前的帧\nwith no_grad():\n    score = D(normalize_features(windows))\n    reward = mix(rollout.task_reward, score_to_style(score))\n    advantages, targets = gae(reward, rollout.values, rollout.boundaries)\n\n# 在更新阶段，各框架按自己的批次计划优化以下目标\nactor_loss = clipped_ppo(rollout.actions, rollout.old_log_prob, advantages)\nvalue_loss = value_error(critic(rollout.critic_obs), targets)\ndisc_loss = classify_or_rank(D, expert_windows(), policy_windows()) + regularization(D)",
     "explanation": [
       {
-        "line": "判别器更新",
-        "text": "对专家和策略分别取均值，再组合两个分类回归项。策略特征来自已采样数据。"
+        "line": "先核对一次 rollout",
+        "text": "同一并行环境的动作、旧 log_prob 和该步混合奖励必须对应同一个时间索引。把均值相同但发生在不同时刻的奖励对调，PPO 会给错误的动作分配功劳。"
       },
       {
-        "line": "风格奖励与 PPO",
-        "text": "在这一步固定判别器。奖励进入 GAE，策略梯度通过 PPO 的 log-prob 计算。"
+        "line": "再核对一次更新",
+        "text": "单独画任务奖励、风格贡献、专家与策略分数分布。若要比较有无 AMP，固定速度指令、地形、评估种子和动作缩放，分别统计跟踪误差、支撑期脚底滑移与摆臂幅度。"
       }
     ]
-  },
-  "demoNote": "这个实验固定任务奖励，方便观察判别器分数和混合权重的影响。PPO 裁剪的交互实验见 PPO 中文精读。",
-  "files": [
-    {
-      "path": "phc/env/tasks/humanoid_amp.py",
-      "url": "https://github.com/ZhengyiLuo/PHC/blob/846988d433ce1f341e85ac6fbd2cd51911bb3341/phc/env/tasks/humanoid_amp.py",
-      "description": "读取专家动作、构造 AMP 观测和维护历史特征的参考实现。策略和判别器的完整更新路径需要结合具体训练任务。",
-      "functions": [
-        "_compute_observations",
-        "resample_motions",
-        "pre_physics_step",
-        "get_task_obs_size_detail",
-        "post_physics_step",
-        "get_num_amp_obs",
-        "fetch_amp_obs_demo"
-      ],
-      "sha": "846988d433ce1f341e85ac6fbd2cd51911bb3341"
-    }
-  ]
+  }
 }

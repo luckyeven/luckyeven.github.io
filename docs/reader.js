@@ -27,7 +27,7 @@ async function main(){if(!key)throw Error('没有指定论文或仓库，请从�
 }
 const index=await json('lessons/index.json');let lesson,row;
 if(type==='course'&&key==='ppo-amp'){
-  lesson=await json('amp-course.json');
+  lesson=await json('amp-course.json?v=frameworks1');
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
@@ -49,12 +49,32 @@ if(type==='paper')$('readingMeta').append(link('论文原文',row.url));else if(
 if((type==='repo'&&key==='leggedrobotics/rsl_rl')||(type==='course'&&['isaac-lab','train-gait'].includes(key))){
   $('readingMeta').append(link('RSL-RL 分版本训练教程','read.html?course=rsl-rl'));
 }
+const isAmpCourse=type==='course'&&key==='ppo-amp';
+if(isAmpCourse){
+  const jump=el('a','按框架读源码');
+  jump.href='#frameworks';
+  $('readingMeta').append(jump,link('先读 PPO','read.html?paper=1707.06347'));
+}
 const overview=lesson.problem?section('problem','研究问题'):null;if(overview)paragraph(overview,lesson.problem);if(overview&&lesson.readingLevel==='abstract')paragraph(overview,'方法概述据论文摘要整理。公式和实验为配套示例。','callout source-note');if(overview&&lesson.readingLevel==='unavailable')paragraph(overview,'原文待核对，此处列出背景资料。','callout source-note');
-const method=section('method','方法');for(const item of lesson.method||[]){if(item.title)method.append(el('h3',item.title));paragraph(method,item.text);}renderEquations(lesson);
-if(lesson.equations?.length){const simulation=section('simulation','交互实验');if(lesson.demoNote)paragraph(simulation,lesson.demoNote,'callout source-note');for(const demo of lesson.demos||[lesson.demo])simulation.append(createLab(demo));}
+const method=section('method','方法');for(const item of lesson.method||[]){if(item.title)method.append(el('h3',item.title));paragraph(method,item.text);}
+if(isAmpCourse){
+  const [module,cases]=await Promise.all([import('./amp-frameworks.js'),json('amp-frameworks.json')]);
+  module.renderAmpFrameworks({section,link},cases);
+}
+renderEquations(lesson);
+if(!isAmpCourse&&lesson.equations?.length){const simulation=section('simulation','交互实验');if(lesson.demoNote)paragraph(simulation,lesson.demoNote,'callout source-note');for(const demo of lesson.demos||[lesson.demo])simulation.append(createLab(demo));}
 let repo=type==='repo'?key:row.repo,repoLesson;
 if(type==='paper'&&repo&&index.repos[repo]){try{const rs=await json('lessons/'+index.repos[repo].file);repoLesson=rs.find(x=>x.repo===repo);}catch{}}
 renderCode(lesson,repoLesson,repo);
+if(isAmpCourse){
+  const practice=$('code');
+  practice.append(el('h3','在 CPU 上跑一个单关节 PPO＋AMP'));
+  paragraph(practice,'专家是一段正弦摆动，两帧的角度和角速度组成一个四维判别器输入。策略输出力矩，任务奖励衡量角度跟踪。练习采用独立优化器和最小二乘风格奖励，方便逐步加断点。');
+  const download=link('下载单关节练习 ppo_amp_joint.py','examples/ppo_amp_joint.py');
+  download.download='ppo_amp_joint.py';
+  practice.append(download,el('pre','python -m pip install torch\npython ppo_amp_joint.py --iterations 160 --seed 7\npython ppo_amp_joint.py --iterations 160 --seed 7 --style-weight 0','rsl-code'));
+  paragraph(practice,'两个命令使用同一随机种子。第二次运行把风格权重置零，仍然更新并记录判别器，便于比较。比较每次打印的 task、style 和两个 D 分数；原配置的 mixed 应等于 0.7 × task + 0.3 × style（显示值有四舍五入）。本例的一次 CPU 运行在第 160 轮得到 task=0.8589、style=0.7511、mixed=0.8266。');
+}
 if(lesson.evidence||lesson.limitations){const evidence=section('evidence',lesson.evidence?'实验与局限':'局限');paragraph(evidence,lesson.evidence);if(lesson.evidence&&lesson.limitations)evidence.append(el('h3','局限'));paragraph(evidence,lesson.limitations,'callout source-note');}const practical=section('practical','工程实践');list(practical,lesson.practical,true);
 if(type==='repo'){const papers=await json('papers.json');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
 const sources=section('sources','来源'),ul=el('ul',undefined,'source-list');for(const source of lesson.sources||[]){const li=el('li'),a=link(source.label,source.url);try{a.append(el('small',new URL(source.url).hostname));}catch{}li.append(a);ul.append(li);}sources.append(ul);if(row.previous||row.next){

@@ -19,3 +19,21 @@
 .rsl-samples i:nth-child(even){background:#8daedf}
 .rsl-calculation{display:block;color:#243e62;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.rsl-code{font-size:.8rem;padding:.8rem}.reading-article:has(.rsl-batch) .math-display{font-size:.9em}}
+
+.amp-picker{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;margin:1rem 0}
+.amp-picker label,.amp-lab label{font-weight:600;color:#274367}
+.amp-picker select,.amp-lab select{font:inherit;max-width:100%;color:#173c72;background:#f4f8ff;border:1px solid #bdd0eb;border-radius:10px;padding:.55rem .7rem}
+.amp-picker a,.amp-meta{font-size:.9em}.reading-article .amp-meta{margin-bottom:.35rem;color:#546985}
+.reading-article .amp-case-title{font-size:1.34em;margin-top:.3rem}
+.amp-content h4{font-size:1.06em;margin:1.35rem 0 .35rem;color:#233e64}
+.amp-step{border-top:1px solid #dbe4ef;margin-top:1.3rem}
+.amp-lab{margin:1rem 0;padding:1.1rem 1.25rem;background:#f1f6ff;border:1px solid #d7e3f4;border-radius:18px}
+.amp-lab h3{margin-top:0}.amp-formula,.amp-number{color:#244a81;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.amp-chart{display:block;width:100%;height:auto;max-height:225px;background:#fcfdff;border-radius:10px}
+.amp-chart text{fill:#526981;font:12px system-ui,sans-serif}.amp-grid{stroke:#d4dfef}.amp-curve{fill:none;stroke:#376aae;stroke-width:3}.amp-dot{fill:#b65328;stroke:white;stroke-width:2}
+.amp-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1.5rem;margin:1rem 0}
+.amp-slider{display:grid;gap:.4rem}.amp-slider span{display:flex;justify-content:space-between;gap:.4rem}.amp-slider input{width:100%;min-height:28px;margin:0;accent-color:#386ab1}
+.amp-number{display:block;margin-top:.7rem;font-weight:600}.amp-timelines{display:grid;gap:1rem;margin:1.25rem .3rem}
+.amp-timeline{display:grid;grid-template-columns:6.5em minmax(1.7em,1fr) 5em;align-items:center;gap:.75rem;font-size:.9em;color:#475d77;font-variant-numeric:tabular-nums}
+.amp-timeline span:last-child{text-align:right}.amp-track{position:relative;height:3px;background:#c3d3e7}.amp-track i{background:#366aa6;height:10px;width:10px;border-radius:50%;position:absolute;top:50%;transform:translate(-50%,-50%)}.amp-timeline:nth-child(2) i{background:#b65328}
+@media(max-width:620px){.amp-controls{grid-template-columns:minmax(0,1fr)}.amp-lab{padding:.9rem}.amp-picker{align-items:flex-start}.amp-timeline{gap:.5rem;grid-template-columns:5.6em minmax(1.5em,1fr) 4.6em}.amp-chart text{font-size:14px}}
