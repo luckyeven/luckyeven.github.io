@@ -31,7 +31,7 @@ if(type==='course'&&key==='ppo-amp'){
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json':'deployment-course.json?v=imu-review');
+  const courses=await json(isBook?'book-notes.json':'deployment-course.json?v=sim-workshop1');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -54,6 +54,13 @@ if(isAmpCourse){
   const jump=el('a','按框架读源码');
   jump.href='#frameworks';
   $('readingMeta').append(jump,link('先读 PPO','read.html?paper=1707.06347'));
+}
+if(type==='course'&&['isaac-sim','isaac-lab','mujoco'].includes(key)){
+  const {renderSimWorkshop}=await import('./sim-workshop.js');
+  await renderSimWorkshop(key,{section,link});
+}
+if(isAmpCourse){
+  $('readingMeta').append(link('从 URDF 动手写训练环境','read.html?course=isaac-lab#environment'));
 }
 const overview=lesson.problem?section('problem','研究问题'):null;if(overview)paragraph(overview,lesson.problem);if(overview&&lesson.readingLevel==='abstract')paragraph(overview,'方法概述据论文摘要整理。公式和实验为配套示例。','callout source-note');if(overview&&lesson.readingLevel==='unavailable')paragraph(overview,'原文待核对，此处列出背景资料。','callout source-note');
 const method=section('method','方法');for(const item of lesson.method||[]){if(item.title)method.append(el('h3',item.title));paragraph(method,item.text);}

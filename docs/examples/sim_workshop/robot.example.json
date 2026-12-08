@@ -1,0 +1,13 @@
+{
+  "urdf": "my_robot.urdf",
+  "usd": "build/my_robot.usd",
+  "motion": "walk_retargeted.npz",
+  "root": "pelvis",
+  "key_bodies": ["right_hand", "left_hand", "right_foot", "left_foot"],
+  "quaternion_order": "wxyz",
+  "kp": 35.0,
+  "kd": 1.5,
+  "speed_m_s": 0.45,
+  "reset_lift_m": 0.02,
+  "fall_height_m": 0.42
+}

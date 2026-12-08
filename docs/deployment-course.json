@@ -71,8 +71,8 @@
   },
   {
     "id": "isaac-sim",
-    "titleZh": "Isaac Sim：导入 USD 与验证物理",
-    "intro": "在空场景中加载一台机器人，检查静置时的接触，再给单个关节施加阶跃目标。",
+    "titleZh": "Isaac Sim：从 URDF 到第一条关节曲线",
+    "intro": "用同一份髋膝 URDF 练习导入、关节映射和 PD 阶跃，记录第一条可与 MuJoCo 对照的曲线。",
     "method": [
       {
         "title": "导入并保存资产",
@@ -140,8 +140,8 @@
   },
   {
     "id": "isaac-lab",
-    "titleZh": "Isaac Lab：从 USD 到训练任务",
-    "intro": "任务至少定义机器人、命令、观测、动作、奖励、终止和重置。先验证每个组件，再增加环境数量。",
+    "titleZh": "Isaac Lab：动手写 PPO 与 AMP",
+    "intro": "从两关节台架写环境和训练循环，再用 NVIDIA 人形 Walk 的源码接入自己的浮动基座、动作文件和速度奖励。",
     "method": [
       {
         "title": "搭建最小任务",
@@ -348,8 +348,8 @@
   },
   {
     "id": "mujoco",
-    "titleZh": "MuJoCo：分层做 Sim2Sim",
-    "intro": "在 MuJoCo 依次回放动作、检查单关节响应，再让策略闭环行走。记录误差最先出现在哪一步。",
+    "titleZh": "MuJoCo：从 MJCF 到策略闭环",
+    "intro": "从 URDF 编译 MJCF，用三个版本的实测阶跃检查关节和控制时钟，再加载同一 Actor 做闭环对照。",
     "method": [
       {
         "title": "读懂 MJCF",
