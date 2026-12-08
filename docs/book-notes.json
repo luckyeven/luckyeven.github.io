@@ -5,7 +5,7 @@
     "book": "Mathematics for Machine Learning",
     "author": "Deisenroth、Faisal、Ong",
     "bookUrl": "https://mml-book.com",
-    "intro": "先读线性代数、向量微积分、概率分布和连续优化，再用线性回归练手。阅读顺序可用第 2 章 → 第 5–7 章 → 第 9 章。",
+    "intro": "第 2 章讲线性代数，第 5–7 章讲向量微积分、概率和优化。读完用第 9 章的线性回归算一次梯度。",
     "method": [
       {
         "title": "矩阵乘法先写清每个轴",
@@ -289,7 +289,7 @@
     "book": "Underactuated Robotics",
     "author": "Russ Tedrake",
     "bookUrl": "https://underactuated.mit.edu/underactuated.html?chapter=pend",
-    "intro": "先读欠驱动系统和单摆，再读线性化、LQR、步行模型与接触。用倒立摆理解有脚支撑的人形如何恢复平衡。",
+    "intro": "从单摆的能量和线性化入手，再读 LQR、步行模型与接触。比较两种恢复平衡的方式：脚不动时调整力矩，迈步时改变支撑位置。",
     "method": [
       {
         "title": "从自由度和外力看控制能力",
@@ -362,7 +362,7 @@
     "book": "State Estimation for Robotics",
     "author": "Timothy D. Barfoot",
     "bookUrl": "https://asrl.utias.utoronto.ca/~tdb/bib/barfoot_ser24.pdf",
-    "intro": "作者提供第二版在线稿。先看概率与高斯估计，再读非线性估计与三维旋转，结合 IMU 章节理解接触更新。",
+    "intro": "第二版在线稿从高斯估计讲到三维旋转与非线性滤波。配合步行日志读：IMU 负责传播状态，支撑脚的接触约束提供校正。",
     "method": [
       {
         "title": "预测和更新各自做什么",

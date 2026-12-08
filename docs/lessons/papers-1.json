@@ -28,7 +28,7 @@
       {
         "tex": "\\hat s_{t+1}=f_\\omega(s_t,\\pi_\\theta(o_t)),\\quad \\frac{d r}{d\\theta}=\\frac{\\partial r}{\\partial \\hat s}\\frac{\\partial f_\\omega}{\\partial a}\\frac{\\partial\\pi_\\theta}{\\partial\\theta}",
         "label": "通过世界模型传递梯度",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "s",
@@ -106,7 +106,7 @@
       {
         "tex": "\\hat p=\\frac{k}{n},\\quad SE(\\hat p)\\approx\\sqrt{\\frac{\\hat p(1-\\hat p)}{n}}",
         "label": "成功率与实验数量一起读",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "n",
@@ -176,7 +176,7 @@
       {
         "tex": "z_r\\approx\\frac1N\\sum_{i=1}^{N}B(s_i)\\,r(s_i)",
         "label": "奖励如何转换成行为提示",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "s_i",
@@ -250,7 +250,7 @@
       {
         "tex": "\\hat s_{t+1}=f_\\omega(s_t,\\pi_\\theta(o_t)),\\quad \\frac{d r}{d\\theta}=\\frac{\\partial r}{\\partial \\hat s}\\frac{\\partial f_\\omega}{\\partial a}\\frac{\\partial\\pi_\\theta}{\\partial\\theta}",
         "label": "通过世界模型传递梯度",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "s",
@@ -328,7 +328,7 @@
       {
         "tex": "Y=\\operatorname{softmax}(QK^{\\top}/\\sqrt d)V",
         "label": "跨模态注意力如何选取信息",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "Q",
@@ -476,7 +476,7 @@
       {
         "tex": "a_t=a_t^{base}+\\beta\\,\\Delta a_\\theta(o_t)",
         "label": "基础动作与残差如何相加",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a_base",
@@ -546,7 +546,7 @@
       {
         "tex": "\\Delta q=(J^\\top WJ+\\lambda I)^{-1}J^\\top We",
         "label": "把任务空间误差分配给关节",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -620,7 +620,7 @@
       {
         "tex": "L_{BC}=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^{expert}\\|^2",
         "label": "监督模仿怎样更新动作网络",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -694,7 +694,7 @@
       {
         "tex": "L_{BC}=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^{expert}\\|^2",
         "label": "监督模仿怎样更新动作网络",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -768,7 +768,7 @@
       {
         "tex": "s^{(\\ell)}_{new}=F_\\ell(s^{(\\ell)},e_\\ell),\\quad \\ell\\in\\{task,turn,speech\\}",
         "label": "不同层级为何不必同时等待",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "s^(ℓ)",
@@ -838,7 +838,7 @@
       {
         "tex": "\\xi=c+\\frac{\\dot c}{\\omega},\\quad \\dot\\xi=\\omega(\\xi-p),\\quad\\omega=\\sqrt{g/h}",
         "label": "发散分量为何指示落脚需求",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "c",
@@ -916,7 +916,7 @@
       {
         "tex": "u^*_{0:H-1}=\\arg\\min\\sum_{k=0}^{H-1}(\\|x_k-x_k^*\\|_Q^2+\\|u_k\\|_R^2)",
         "label": "有限预测窗口内选择动作",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_k",
@@ -990,7 +990,7 @@
       {
         "tex": "\\tau=K_p(q_d-q)+K_d(\\dot q_d-\\dot q)",
         "label": "柔顺控制中刚度与阻尼的作用",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "τ",
@@ -1064,7 +1064,7 @@
       {
         "tex": "\\Delta q=(J^\\top WJ+\\lambda I)^{-1}J^\\top We",
         "label": "把任务空间误差分配给关节",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -1138,7 +1138,7 @@
       {
         "tex": "\\hat s_{t+1}=f_\\omega(s_t,\\pi_\\theta(o_t)),\\quad \\frac{d r}{d\\theta}=\\frac{\\partial r}{\\partial \\hat s}\\frac{\\partial f_\\omega}{\\partial a}\\frac{\\partial\\pi_\\theta}{\\partial\\theta}",
         "label": "通过世界模型传递梯度",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "s",
@@ -1216,7 +1216,7 @@
       {
         "tex": "h(x)=d(x)-d_{min},\\quad \\nabla h(x)^\\top f(x,u)+\\alpha h(x)\\ge0",
         "label": "用屏障条件约束接近速度",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "d",
@@ -1290,7 +1290,7 @@
       {
         "tex": "\\tau=R(q)^{\\top}f,\\quad f\\ge0",
         "label": "肌腱张力如何形成关节力矩",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "f",
@@ -1360,7 +1360,7 @@
       {
         "tex": "L_{BC}=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^{expert}\\|^2",
         "label": "监督模仿怎样更新动作网络",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -1434,7 +1434,7 @@
       {
         "tex": "u^*_{0:H-1}=\\arg\\min\\sum_{k=0}^{H-1}(\\|x_k-x_k^*\\|_Q^2+\\|u_k\\|_R^2)",
         "label": "有限预测窗口内选择动作",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_k",
@@ -1508,7 +1508,7 @@
       {
         "tex": "r_q=\\exp\\!\\left(-\\frac{\\|q-q^*\\|^2}{\\sigma^2}\\right)",
         "label": "从跟踪误差到奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q",
@@ -1533,7 +1533,7 @@
           "取负指数后，完全重合时奖励为 1，误差增大时接近 0。"
         ],
         "example": "一维角误差为 0.1 rad，σ=0.2 rad，则奖励 exp(−0.25)≈0.779。",
-        "caution": "这是解释跟踪目标的教学式；论文可能使用刚体位置、旋转或速度误差，不能直接照搬权重。"
+        "caution": "刚体位置、旋转和速度误差的量纲不同，权重需随误差定义调整。"
       }
     ],
     "sources": [
@@ -1568,7 +1568,7 @@
         "text": "由精确的全身动作模仿控制策略落实运动，将高层意图与底层动力学分开处理。"
       }
     ],
-    "evidence": "原文报告脑电解码的准确率有限：24 类 top-1 约为 28.25%，六类动作子集约为 41.05%。这说明应把接口视作有误识别的语义选择系统，不能仅凭成功动作演示认为已实现可靠的连续脑控。",
+    "evidence": "作者报告脑电解码的准确率有限：24 类 top-1 约为 28.25%，六类动作子集约为 41.05%。这说明应把接口视作有误识别的语义选择系统，不能仅凭成功动作演示认为已实现可靠的连续脑控。",
     "limitations": "这种语义接口仍受个体校准、噪声和误触发影响，也不能据此认定能够读取任意思想或连续动作意图。",
     "practical": [
       "为每个意图保留识别置信度与时间戳。",
@@ -1578,7 +1578,7 @@
       {
         "tex": "L_{BC}=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^{expert}\\|^2",
         "label": "监督模仿怎样更新动作网络",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -1652,7 +1652,7 @@
       {
         "tex": "h(x)=d(x)-d_{min},\\quad \\nabla h(x)^\\top f(x,u)+\\alpha h(x)\\ge0",
         "label": "用屏障条件约束接近速度",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "d",
@@ -1726,7 +1726,7 @@
       {
         "tex": "\\xi=c+\\frac{\\dot c}{\\omega},\\quad \\dot\\xi=\\omega(\\xi-p),\\quad\\omega=\\sqrt{g/h}",
         "label": "发散分量为何指示落脚需求",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "c",
@@ -1804,7 +1804,7 @@
       {
         "tex": "\\tau=R(q)^{\\top}f,\\quad f\\ge0",
         "label": "肌腱张力如何形成关节力矩",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "f",
@@ -1874,7 +1874,7 @@
       {
         "tex": "\\tau=K_p(q_d-q)+K_d(\\dot q_d-\\dot q)",
         "label": "柔顺控制中刚度与阻尼的作用",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "τ",
@@ -1948,7 +1948,7 @@
       {
         "tex": "L_{VAE}=\\mathbb E_{z\\sim q_\\phi(z|x,c)}[-\\log p_\\theta(x|z,c)]+\\beta D_{KL}(q_\\phi(z|x,c)\\|p(z|c))",
         "label": "重构与潜变量约束怎样平衡",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x",
@@ -2026,7 +2026,7 @@
       {
         "tex": "L_{BC}=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^{expert}\\|^2",
         "label": "监督模仿怎样更新动作网络",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -2100,7 +2100,7 @@
       {
         "tex": "r_q=\\exp\\!\\left(-\\frac{\\|q-q^*\\|^2}{\\sigma^2}\\right)",
         "label": "从跟踪误差到奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q",
@@ -2125,7 +2125,7 @@
           "取负指数后，完全重合时奖励为 1，误差增大时接近 0。"
         ],
         "example": "一维角误差为 0.1 rad，σ=0.2 rad，则奖励 exp(−0.25)≈0.779。",
-        "caution": "这是解释跟踪目标的教学式；论文可能使用刚体位置、旋转或速度误差，不能直接照搬权重。"
+        "caution": "刚体位置、旋转和速度误差的量纲不同，权重需随误差定义调整。"
       }
     ],
     "sources": [
@@ -2170,7 +2170,7 @@
       {
         "tex": "\\hat s_{t+1}=f_\\omega(s_t,\\pi_\\theta(o_t)),\\quad \\frac{d r}{d\\theta}=\\frac{\\partial r}{\\partial \\hat s}\\frac{\\partial f_\\omega}{\\partial a}\\frac{\\partial\\pi_\\theta}{\\partial\\theta}",
         "label": "通过世界模型传递梯度",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "s",
@@ -2248,7 +2248,7 @@
       {
         "tex": "\\hat p=\\frac{k}{n},\\quad SE(\\hat p)\\approx\\sqrt{\\frac{\\hat p(1-\\hat p)}{n}}",
         "label": "成功率与实验数量一起读",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "n",
@@ -2318,7 +2318,7 @@
       {
         "tex": "\\hat p=\\frac{k}{n},\\quad SE(\\hat p)\\approx\\sqrt{\\frac{\\hat p(1-\\hat p)}{n}}",
         "label": "成功率与实验数量一起读",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "n",
@@ -2388,7 +2388,7 @@
       {
         "tex": "L_{BC}=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^{expert}\\|^2",
         "label": "监督模仿怎样更新动作网络",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -2462,7 +2462,7 @@
       {
         "tex": "a_t=a_t^{base}+\\beta\\,\\Delta a_\\theta(o_t)",
         "label": "基础动作与残差如何相加",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a_base",
@@ -2532,7 +2532,7 @@
       {
         "tex": "x_{CoP}=\\frac{\\sum_i F_i x_i}{\\sum_i F_i},\\quad y_{CoP}=\\frac{\\sum_i F_i y_i}{\\sum_i F_i}",
         "label": "四个载荷读数如何得到压力中心",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "F_i",
@@ -2598,7 +2598,7 @@
       {
         "tex": "L_i=-\\log\\frac{\\exp(\\operatorname{sim}(z_i^p,z_i^v)/T)}{\\sum_j\\exp(\\operatorname{sim}(z_i^p,z_j^v)/T)}",
         "label": "对比学习怎样对齐两种状态视图",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "z_i^p",
@@ -2672,7 +2672,7 @@
       {
         "tex": "r_q=\\exp\\!\\left(-\\frac{\\|q-q^*\\|^2}{\\sigma^2}\\right)",
         "label": "从跟踪误差到奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q",
@@ -2697,7 +2697,7 @@
           "取负指数后，完全重合时奖励为 1，误差增大时接近 0。"
         ],
         "example": "一维角误差为 0.1 rad，σ=0.2 rad，则奖励 exp(−0.25)≈0.779。",
-        "caution": "这是解释跟踪目标的教学式；论文可能使用刚体位置、旋转或速度误差，不能直接照搬权重。"
+        "caution": "刚体位置、旋转和速度误差的量纲不同，权重需随误差定义调整。"
       }
     ],
     "sources": [
@@ -2742,7 +2742,7 @@
       {
         "tex": "\\tau=K_p(q_d-q)+K_d(\\dot q_d-\\dot q)",
         "label": "柔顺控制中刚度与阻尼的作用",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "τ",
@@ -2816,7 +2816,7 @@
       {
         "tex": "x_\\tau=(1-\\tau)x_0+\\tau\\epsilon,\\quad L=\\mathbb E\\|v_\\theta(x_\\tau,\\tau,c)-(\\epsilon-x_0)\\|^2",
         "label": "Flow matching 学的是流动方向",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_0",
@@ -2890,7 +2890,7 @@
       {
         "tex": "\\Delta q=(J^\\top WJ+\\lambda I)^{-1}J^\\top We",
         "label": "把任务空间误差分配给关节",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -2964,7 +2964,7 @@
       {
         "tex": "r_q=\\exp\\!\\left(-\\frac{\\|q-q^*\\|^2}{\\sigma^2}\\right)",
         "label": "从跟踪误差到奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q",
@@ -2989,7 +2989,7 @@
           "取负指数后，完全重合时奖励为 1，误差增大时接近 0。"
         ],
         "example": "一维角误差为 0.1 rad，σ=0.2 rad，则奖励 exp(−0.25)≈0.779。",
-        "caution": "这是解释跟踪目标的教学式；论文可能使用刚体位置、旋转或速度误差，不能直接照搬权重。"
+        "caution": "刚体位置、旋转和速度误差的量纲不同，权重需随误差定义调整。"
       }
     ],
     "sources": [
@@ -3034,7 +3034,7 @@
       {
         "tex": "r_q=\\exp\\!\\left(-\\frac{\\|q-q^*\\|^2}{\\sigma^2}\\right)",
         "label": "从跟踪误差到奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q",
@@ -3059,7 +3059,7 @@
           "取负指数后，完全重合时奖励为 1，误差增大时接近 0。"
         ],
         "example": "一维角误差为 0.1 rad，σ=0.2 rad，则奖励 exp(−0.25)≈0.779。",
-        "caution": "这是解释跟踪目标的教学式；论文可能使用刚体位置、旋转或速度误差，不能直接照搬权重。"
+        "caution": "刚体位置、旋转和速度误差的量纲不同，权重需随误差定义调整。"
       }
     ],
     "sources": [
@@ -3104,7 +3104,7 @@
       {
         "tex": "L_\\epsilon=\\mathbb E\\|\\epsilon-\\epsilon_\\theta(\\sqrt{\\bar\\alpha_t}x_0+\\sqrt{1-\\bar\\alpha_t}\\epsilon,t,c)\\|^2",
         "label": "有条件去噪为什么能生成动作",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_0",
@@ -3178,7 +3178,7 @@
       {
         "tex": "u^*_{0:H-1}=\\arg\\min\\sum_{k=0}^{H-1}(\\|x_k-x_k^*\\|_Q^2+\\|u_k\\|_R^2)",
         "label": "有限预测窗口内选择动作",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_k",
@@ -3252,7 +3252,7 @@
       {
         "tex": "\\Delta q=(J^\\top WJ+\\lambda I)^{-1}J^\\top We",
         "label": "把任务空间误差分配给关节",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -3326,7 +3326,7 @@
       {
         "tex": "\\Delta q=(J^\\top WJ+\\lambda I)^{-1}J^\\top We",
         "label": "把任务空间误差分配给关节",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -3400,7 +3400,7 @@
       {
         "tex": "\\Delta q=(J^\\top WJ+\\lambda I)^{-1}J^\\top We",
         "label": "把任务空间误差分配给关节",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -3474,7 +3474,7 @@
       {
         "tex": "a_t=a_t^{base}+\\beta\\,\\Delta a_\\theta(o_t)",
         "label": "基础动作与残差如何相加",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a_base",
@@ -3544,7 +3544,7 @@
       {
         "tex": "r_q=\\exp\\!\\left(-\\frac{\\|q-q^*\\|^2}{\\sigma^2}\\right)",
         "label": "从跟踪误差到奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q",
@@ -3569,7 +3569,7 @@
           "取负指数后，完全重合时奖励为 1，误差增大时接近 0。"
         ],
         "example": "一维角误差为 0.1 rad，σ=0.2 rad，则奖励 exp(−0.25)≈0.779。",
-        "caution": "这是解释跟踪目标的教学式；论文可能使用刚体位置、旋转或速度误差，不能直接照搬权重。"
+        "caution": "刚体位置、旋转和速度误差的量纲不同，权重需随误差定义调整。"
       }
     ],
     "sources": [
@@ -3614,7 +3614,7 @@
       {
         "tex": "L_{VAE}=\\mathbb E_{z\\sim q_\\phi(z|x,c)}[-\\log p_\\theta(x|z,c)]+\\beta D_{KL}(q_\\phi(z|x,c)\\|p(z|c))",
         "label": "重构与潜变量约束怎样平衡",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x",
@@ -3692,7 +3692,7 @@
       {
         "tex": "u^*_{0:H-1}=\\arg\\min\\sum_{k=0}^{H-1}(\\|x_k-x_k^*\\|_Q^2+\\|u_k\\|_R^2)",
         "label": "有限预测窗口内选择动作",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_k",
@@ -3766,7 +3766,7 @@
       {
         "tex": "a_t=a_t^{base}+\\beta\\,\\Delta a_\\theta(o_t)",
         "label": "基础动作与残差如何相加",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a_base",
@@ -3836,7 +3836,7 @@
       {
         "tex": "a_t=a_t^{base}+\\beta\\,\\Delta a_\\theta(o_t)",
         "label": "基础动作与残差如何相加",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a_base",
@@ -3906,7 +3906,7 @@
       {
         "tex": "a_t=a_t^{base}+\\beta\\,\\Delta a_\\theta(o_t)",
         "label": "基础动作与残差如何相加",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a_base",
@@ -3976,7 +3976,7 @@
       {
         "tex": "Y=\\operatorname{softmax}(QK^{\\top}/\\sqrt d)V",
         "label": "跨模态注意力如何选取信息",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "Q",
@@ -4050,7 +4050,7 @@
       {
         "tex": "\\Delta q=(J^\\top WJ+\\lambda I)^{-1}J^\\top We",
         "label": "把任务空间误差分配给关节",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -4124,7 +4124,7 @@
       {
         "tex": "a_t=a_t^{base}+\\beta\\,\\Delta a_\\theta(o_t)",
         "label": "基础动作与残差如何相加",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a_base",
@@ -4194,7 +4194,7 @@
       {
         "tex": "L_{BC}=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^{expert}\\|^2",
         "label": "监督模仿怎样更新动作网络",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -4268,7 +4268,7 @@
       {
         "tex": "\\Delta q=(J^\\top WJ+\\lambda I)^{-1}J^\\top We",
         "label": "把任务空间误差分配给关节",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -4342,7 +4342,7 @@
       {
         "tex": "h(x)=d(x)-d_{min},\\quad \\nabla h(x)^\\top f(x,u)+\\alpha h(x)\\ge0",
         "label": "用屏障条件约束接近速度",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "d",
@@ -4416,7 +4416,7 @@
       {
         "tex": "u^*_{0:H-1}=\\arg\\min\\sum_{k=0}^{H-1}(\\|x_k-x_k^*\\|_Q^2+\\|u_k\\|_R^2)",
         "label": "有限预测窗口内选择动作",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_k",
@@ -4490,7 +4490,7 @@
       {
         "tex": "L_{BC}=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^{expert}\\|^2",
         "label": "监督模仿怎样更新动作网络",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -4564,7 +4564,7 @@
       {
         "tex": "L_{BC}=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^{expert}\\|^2",
         "label": "监督模仿怎样更新动作网络",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",

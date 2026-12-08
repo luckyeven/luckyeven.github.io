@@ -47,7 +47,7 @@ function metricsHeader() {
   $('activeCount').textContent = values.length ? values.filter(record=>!record.data.archived && Date.parse(record.data.pushed_at) >= threshold).length + ' / ' + values.length : '—';
   $('metricState').textContent = state.status;
   const latest = latestMetric();
-  $('metricTime').textContent = latest ? '最近成功 · ' + stamp.format(latest) : '';
+  $('metricTime').textContent = latest ? '最近更新 ' + stamp.format(latest) : '';
   $('refresh').disabled = state.refreshing;
 }
 function lessonAction(row, type) {
@@ -55,7 +55,7 @@ function lessonAction(row, type) {
   const entry = lessonIndex[type==='paper' ? 'papers' : 'repos'][key];
   if (!entry) return node('div');
   const box = node('div',undefined,'lesson-action');
-  const a = node('a',type==='paper' ? '中文精读' : '算法与代码详解','lesson-link');
+  const a = node('a',type==='paper' ? '中文笔记' : '源码笔记','lesson-link');
   a.href='read.html?'+type+'='+encodeURIComponent(key);
   let read=false;try{read=Boolean(JSON.parse(localStorage.getItem('humanoid-radar-read-v1') || '{}')[type+':'+key]);}catch{}
   box.append(a);
@@ -331,7 +331,7 @@ async function loadCatalog(name) {
 }
 const catalogs = await Promise.allSettled(['repos','papers','communities','lessons/index'].map(loadCatalog));
 if(catalogs[3].status==='fulfilled') lessonIndex=catalogs[3].value;
-$('lessonCount').textContent=Object.keys(lessonIndex.papers).length+' 篇中文解读 · '+Object.keys(lessonIndex.repos).length+' 份代码导读';
+
 const [repos,papers,communities] = catalogs;
 if (communities.status==='fulfilled') state.communities=communities.value;
 if (repos.status==='fulfilled') state.repos=repos.value;

@@ -28,7 +28,7 @@
       {
         "tex": "\\mathcal L(\\theta)=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^*\\|_2^2",
         "label": "从示范到策略：行为克隆",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -98,7 +98,7 @@
       {
         "tex": "\\tau=K_p(q_d-q)+K_d(\\dot q_d-\\dot q)",
         "label": "位置目标怎样变成关节力矩",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "τ",
@@ -202,7 +202,7 @@
       {
         "tex": "\\hat x_{t+1}=f_\\phi(x_t,a_t),\\quad\\mathcal L=\\|\\hat x_{t+1}-x_{t+1}\\|^2",
         "label": "世界模型学习的是状态转移",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_t,a_t",
@@ -304,13 +304,13 @@
           "前缀 P 表示执行管线已承诺的动作，生成器必须延续它，而不能让新指令覆盖已提交帧。",
           "生成完成时还要按实际执行时间对齐，从未执行区域开始接入，避免计算延迟造成错位。"
         ],
-        "example": "教学例：输出块有 50 帧，前 10 帧已经提交，生成只可为后 40 帧安排新内容；若计算期间又执行 5 帧，接入点还需再随时间线前进。",
+        "example": "输出块有 50 帧，前 10 帧已经提交，生成只可为后 40 帧安排新内容；若计算期间又执行 5 帧，接入点还需再随时间线前进。",
         "caution": "帧数是教学例。此生成式说明输入输出关系，边界速度连续和低延迟还依赖训练与接力机制。"
       },
       {
         "tex": "r_t=\\exp(-\\|q_t-q_t^{\\rm ref}\\|^2/\\sigma^2)",
         "label": "把参考动作误差变成奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q_t",
@@ -380,7 +380,7 @@
       {
         "tex": "a_t=a_t^{\\rm base}+\\alpha\\,\\Delta a_\\theta(h_t)",
         "label": "保留基础控制器，再学习修正",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a_t^base",
@@ -450,7 +450,7 @@
       {
         "tex": "\\min_{u_{0:H-1}}\\sum_{k=0}^{H-1}(\\|x_k-x_k^*\\|_Q^2+\\|u_k\\|_R^2),\\quad x_{k+1}=Ax_k+Bu_k",
         "label": "MPC 为何只执行第一步",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_k,x_k^*",
@@ -524,7 +524,7 @@
       {
         "tex": "\\hat p(c=1\\mid z)=\\sigma(f_\\theta(z))",
         "label": "可踩性不是单纯的高度",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "c",
@@ -594,7 +594,7 @@
       {
         "tex": "a_t=a_t^{\\rm base}+\\alpha\\,\\Delta a_\\theta(h_t)",
         "label": "保留基础控制器，再学习修正",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a_t^base",
@@ -664,7 +664,7 @@
       {
         "tex": "\\bar s=\\frac1K\\sum_{j=1}^{K}\\frac{n_j^{\\rm succ}}{n_j}",
         "label": "基准平均分如何算才公平",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "K",
@@ -734,7 +734,7 @@
       {
         "tex": "a=a_0+\\sum_{k\\in\\mathcal K}w_k\\Delta a_k,\\quad\\sum_{k\\in\\mathcal K}w_k=1",
         "label": "稀疏专家只激活少数修正器",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a₀",
@@ -804,7 +804,7 @@
       {
         "tex": "r_t=\\exp(-\\|q_t-q_t^{\\rm ref}\\|^2/\\sigma^2)",
         "label": "把参考动作误差变成奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q_t",
@@ -874,7 +874,7 @@
       {
         "tex": "\\min_{u_{0:H-1}}\\sum_{k=0}^{H-1}(\\|x_k-x_k^*\\|_Q^2+\\|u_k\\|_R^2),\\quad x_{k+1}=Ax_k+Bu_k",
         "label": "MPC 为何只执行第一步",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_k,x_k^*",
@@ -948,7 +948,7 @@
       {
         "tex": "\\mathcal L(\\theta)=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^*\\|_2^2",
         "label": "从示范到策略：行为克隆",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -1018,7 +1018,7 @@
       {
         "tex": "\\hat x_{t+1}=f_\\phi(x_t,a_t),\\quad\\mathcal L=\\|\\hat x_{t+1}-x_{t+1}\\|^2",
         "label": "世界模型学习的是状态转移",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_t,a_t",
@@ -1088,7 +1088,7 @@
       {
         "tex": "r_t=\\exp(-\\|q_t-q_t^{\\rm ref}\\|^2/\\sigma^2)",
         "label": "把参考动作误差变成奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q_t",
@@ -1158,7 +1158,7 @@
       {
         "tex": "J=\\int_{t_0}^{t_1}F(t)\\,dt=m(v^+-v^-)",
         "label": "踢球效果取决于冲量",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "J",
@@ -1228,7 +1228,7 @@
       {
         "tex": "\\Delta q=(J^T W J+\\lambda I)^{-1}J^T W e",
         "label": "末端目标如何转换成关节修正",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -1302,7 +1302,7 @@
       {
         "tex": "\\hat p(c=1\\mid z)=\\sigma(f_\\theta(z))",
         "label": "可踩性不是单纯的高度",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "c",
@@ -1372,7 +1372,7 @@
       {
         "tex": "r_t=\\exp(-\\|q_t-q_t^{\\rm ref}\\|^2/\\sigma^2)",
         "label": "把参考动作误差变成奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q_t",
@@ -1442,7 +1442,7 @@
       {
         "tex": "\\Delta q=(J^T W J+\\lambda I)^{-1}J^T W e",
         "label": "末端目标如何转换成关节修正",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -1516,7 +1516,7 @@
       {
         "tex": "\\ddot x=\\omega^2(x-p),\\quad\\omega=\\sqrt{g/z_c}",
         "label": "倒立摆把质心运动与支撑点联系起来",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x",
@@ -1590,7 +1590,7 @@
       {
         "tex": "\\tau=K_p(q_d-q)+K_d(\\dot q_d-\\dot q)",
         "label": "位置目标怎样变成关节力矩",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "τ",
@@ -1660,7 +1660,7 @@
       {
         "tex": "\\min_{u_{0:H-1}}\\sum_{k=0}^{H-1}(\\|x_k-x_k^*\\|_Q^2+\\|u_k\\|_R^2),\\quad x_{k+1}=Ax_k+Bu_k",
         "label": "MPC 为何只执行第一步",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_k,x_k^*",
@@ -1734,7 +1734,7 @@
       {
         "tex": "\\tau=K_p(q_d-q)+K_d(\\dot q_d-\\dot q)",
         "label": "位置目标怎样变成关节力矩",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "τ",
@@ -1804,7 +1804,7 @@
       {
         "tex": "\\bar s=\\frac1K\\sum_{j=1}^{K}\\frac{n_j^{\\rm succ}}{n_j}",
         "label": "基准平均分如何算才公平",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "K",
@@ -1874,7 +1874,7 @@
       {
         "tex": "J=\\int_{t_0}^{t_1}F(t)\\,dt=m(v^+-v^-)",
         "label": "踢球效果取决于冲量",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "J",
@@ -1944,7 +1944,7 @@
       {
         "tex": "r_t=\\exp(-\\|q_t-q_t^{\\rm ref}\\|^2/\\sigma^2)",
         "label": "把参考动作误差变成奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q_t",
@@ -2014,7 +2014,7 @@
       {
         "tex": "r_t=\\exp(-\\|q_t-q_t^{\\rm ref}\\|^2/\\sigma^2)",
         "label": "把参考动作误差变成奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q_t",
@@ -2084,7 +2084,7 @@
       {
         "tex": "\\bar s=\\frac1K\\sum_{j=1}^{K}\\frac{n_j^{\\rm succ}}{n_j}",
         "label": "基准平均分如何算才公平",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "K",
@@ -2224,7 +2224,7 @@
       {
         "tex": "\\Delta q=(J^T W J+\\lambda I)^{-1}J^T W e",
         "label": "末端目标如何转换成关节修正",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -2277,7 +2277,7 @@
     "method": [
       {
         "title": "整理平台与术语",
-        "text": "综述约三十种公开人形，建立从外形到能力的术语与分类视角，帮助读者区分本体形式和智能主张。"
+        "text": "作者对约三十种公开的人形机器人分别记录外形和能力，区分身体结构与已经展示的行为。"
       },
       {
         "title": "讨论功能与非功能需求",
@@ -2298,7 +2298,7 @@
       {
         "tex": "\\bar s=\\frac1K\\sum_{j=1}^{K}\\frac{n_j^{\\rm succ}}{n_j}",
         "label": "基准平均分如何算才公平",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "K",
@@ -2368,7 +2368,7 @@
       {
         "tex": "\\mathcal L_D=-\\mathbb E_{z\\sim\\mathcal D}\\log D(z)-\\mathbb E_{z\\sim\\pi}\\log(1-D(z))",
         "label": "动作先验如何从专家数据学出来",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "z",
@@ -2438,7 +2438,7 @@
       {
         "tex": "a=a_0+\\sum_{k\\in\\mathcal K}w_k\\Delta a_k,\\quad\\sum_{k\\in\\mathcal K}w_k=1",
         "label": "稀疏专家只激活少数修正器",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a₀",
@@ -2508,7 +2508,7 @@
       {
         "tex": "M_d\\ddot e+D_d\\dot e+K_d e=F_{\\rm ext}",
         "label": "柔顺为什么能让接触扰动变成运动",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -2574,7 +2574,7 @@
       {
         "tex": "M_d\\ddot e+D_d\\dot e+K_d e=F_{\\rm ext}",
         "label": "柔顺为什么能让接触扰动变成运动",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -2640,7 +2640,7 @@
       {
         "tex": "\\mathcal L(\\theta)=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^*\\|_2^2",
         "label": "从示范到策略：行为克隆",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -2710,7 +2710,7 @@
       {
         "tex": "a_t=a_t^{\\rm base}+\\alpha\\,\\Delta a_\\theta(h_t)",
         "label": "保留基础控制器，再学习修正",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a_t^base",
@@ -2780,7 +2780,7 @@
       {
         "tex": "\\mathcal L(\\theta)=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^*\\|_2^2",
         "label": "从示范到策略：行为克隆",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -2850,7 +2850,7 @@
       {
         "tex": "r_t=\\exp(-\\|q_t-q_t^{\\rm ref}\\|^2/\\sigma^2)",
         "label": "把参考动作误差变成奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q_t",
@@ -2920,7 +2920,7 @@
       {
         "tex": "\\mathcal L_D=-\\mathbb E_{z\\sim\\mathcal D}\\log D(z)-\\mathbb E_{z\\sim\\pi}\\log(1-D(z))",
         "label": "动作先验如何从专家数据学出来",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "z",
@@ -2990,7 +2990,7 @@
       {
         "tex": "(m^*,\\theta^*)=\\arg\\max_{m,\\theta}\\;\\mathbb E[R(\\tau;m,\\theta)]",
         "label": "本体与控制器共同优化",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "m",
@@ -3060,7 +3060,7 @@
       {
         "tex": "\\operatorname{IoU}(B_p,B_g)=\\frac{|B_p\\cap B_g|}{|B_p\\cup B_g|}",
         "label": "检测框重叠怎样变成评测依据",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "B_p",
@@ -3130,7 +3130,7 @@
       {
         "tex": "\\mathcal L_D=-\\mathbb E_{z\\sim\\mathcal D}\\log D(z)-\\mathbb E_{z\\sim\\pi}\\log(1-D(z))",
         "label": "动作先验如何从专家数据学出来",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "z",
@@ -3200,7 +3200,7 @@
       {
         "tex": "\\hat x_{t+1}=f_\\phi(x_t,a_t),\\quad\\mathcal L=\\|\\hat x_{t+1}-x_{t+1}\\|^2",
         "label": "世界模型学习的是状态转移",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_t,a_t",
@@ -3270,7 +3270,7 @@
       {
         "tex": "\\Delta q=(J^T W J+\\lambda I)^{-1}J^T W e",
         "label": "末端目标如何转换成关节修正",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -3344,7 +3344,7 @@
       {
         "tex": "a_t=a_t^{\\rm base}+\\alpha\\,\\Delta a_\\theta(h_t)",
         "label": "保留基础控制器，再学习修正",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "a_t^base",
@@ -3414,7 +3414,7 @@
       {
         "tex": "\\ddot x=\\omega^2(x-p),\\quad\\omega=\\sqrt{g/z_c}",
         "label": "倒立摆把质心运动与支撑点联系起来",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x",
@@ -3488,7 +3488,7 @@
       {
         "tex": "(m^*,\\theta^*)=\\arg\\max_{m,\\theta}\\;\\mathbb E[R(\\tau;m,\\theta)]",
         "label": "本体与控制器共同优化",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "m",
@@ -3558,7 +3558,7 @@
       {
         "tex": "\\Delta q=(J^T W J+\\lambda I)^{-1}J^T W e",
         "label": "末端目标如何转换成关节修正",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "e",
@@ -3632,7 +3632,7 @@
       {
         "tex": "\\min_{u_{0:H-1}}\\sum_{k=0}^{H-1}(\\|x_k-x_k^*\\|_Q^2+\\|u_k\\|_R^2),\\quad x_{k+1}=Ax_k+Bu_k",
         "label": "MPC 为何只执行第一步",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_k,x_k^*",
@@ -3706,7 +3706,7 @@
       {
         "tex": "\\mathcal L_D=-\\mathbb E_{z\\sim\\mathcal D}\\log D(z)-\\mathbb E_{z\\sim\\pi}\\log(1-D(z))",
         "label": "动作先验如何从专家数据学出来",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "z",
@@ -3776,7 +3776,7 @@
       {
         "tex": "\\tau=K_p(q_d-q)+K_d(\\dot q_d-\\dot q)",
         "label": "位置目标怎样变成关节力矩",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "τ",
@@ -3846,7 +3846,7 @@
       {
         "tex": "(m^*,\\theta^*)=\\arg\\max_{m,\\theta}\\;\\mathbb E[R(\\tau;m,\\theta)]",
         "label": "本体与控制器共同优化",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "m",
@@ -3916,7 +3916,7 @@
       {
         "tex": "z=E_A(p_A),\\quad\\hat p_B=D_B(z),\\quad\\mathcal L=\\|F_B(\\hat p_B)-X^*\\|^2",
         "label": "共享表示连接不同人体参数格式",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "p_A",
@@ -3994,7 +3994,7 @@
       {
         "tex": "\\mathcal L(\\theta)=\\frac1N\\sum_{i=1}^{N}\\|\\pi_\\theta(o_i)-a_i^*\\|_2^2",
         "label": "从示范到策略：行为克隆",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "N",
@@ -4064,7 +4064,7 @@
       {
         "tex": "r_t=\\exp(-\\|q_t-q_t^{\\rm ref}\\|^2/\\sigma^2)",
         "label": "把参考动作误差变成奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q_t",
@@ -4134,7 +4134,7 @@
       {
         "tex": "P\\{h(x_t)\\ge0\\;\\forall t\\le T\\}\\ge1-\\delta",
         "label": "安全概率必须说明时域",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "h(x)",
@@ -4204,7 +4204,7 @@
       {
         "tex": "E_p=mgh",
         "label": "失去平衡后的跌落能量",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "m",
@@ -4274,7 +4274,7 @@
       {
         "tex": "r_t=\\exp(-\\|q_t-q_t^{\\rm ref}\\|^2/\\sigma^2)",
         "label": "把参考动作误差变成奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q_t",
@@ -4344,7 +4344,7 @@
       {
         "tex": "z=E_A(p_A),\\quad\\hat p_B=D_B(z),\\quad\\mathcal L=\\|F_B(\\hat p_B)-X^*\\|^2",
         "label": "共享表示连接不同人体参数格式",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "p_A",
@@ -4422,7 +4422,7 @@
       {
         "tex": "\\hat x_{t+1}=f_\\phi(x_t,a_t),\\quad\\mathcal L=\\|\\hat x_{t+1}-x_{t+1}\\|^2",
         "label": "世界模型学习的是状态转移",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "x_t,a_t",
@@ -4492,7 +4492,7 @@
       {
         "tex": "r_t=\\exp(-\\|q_t-q_t^{\\rm ref}\\|^2/\\sigma^2)",
         "label": "把参考动作误差变成奖励",
-        "origin": "教学简化式",
+        "origin": "简化模型",
         "symbols": [
           [
             "q_t",

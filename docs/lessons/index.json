@@ -22,7 +22,7 @@
     },
     "2612.05026": {
       "file": "papers-0.json",
-      "titleZh": "HuGEM：任务做成了，是否也遵守了你的具体要求",
+      "titleZh": "HuGEM：分别评估任务完成度和指令遵循程度",
       "level": "fulltext"
     },
     "2612.03166": {
@@ -317,7 +317,7 @@
     },
     "2607.12114": {
       "file": "papers-0.json",
-      "titleZh": "GaitSpan：从已有走路策略长出慢跑和奔跑",
+      "titleZh": "GaitSpan：用已有行走策略训练慢跑和奔跑",
       "level": "fulltext"
     },
     "2610.28480": {

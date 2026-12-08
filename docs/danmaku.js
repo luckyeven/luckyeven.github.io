@@ -5,33 +5,45 @@ const pageKey = entry ? `${entry}:${params.get(entry)}` : "home";
 const storageKey = "embodied-notes-danmaku-v1";
 const apiBase = document.documentElement.dataset.danmakuApi || location.origin;
 const apiEndpoint = new URL("/api/danmaku", apiBase).href;
-const quotes = [
-  { id: "quote:analects-wei-ling", text: "工欲善其事，必先利其器。", source: "孔子《论语·卫灵公》", ratio: 0.36, page: "home" },
-  { id: "quote:analects-wei-zheng", text: "学而不思则罔，思而不学则殆。", source: "孔子《论语·为政》", ratio: 0.24, page: "paper" },
-  { id: "quote:analects-yongye", text: "知之者不如好之者，好之者不如乐之者。", source: "孔子《论语·雍也》", ratio: 0.2, page: "course" },
-  { id: "quote:dao-de-jing", text: "千里之行，始于足下。", source: "老子《道德经·第六十四章》", ratio: 0.78, page: "home" },
-  { id: "quote:analects-yongye-2", text: "己欲立而立人，己欲达而达人。", source: "孔子《论语·雍也》", ratio: 0.67, page: "home" },
-  { id: "quote:analects-gongye", text: "知之为知之，不知为不知，是知也。", source: "孔子《论语·为政》", ratio: 0.78, page: "repo" },
-];
+const excerpts = {
+  home: {
+    id: "thoreau-walking",
+    anchor: "#gait-stage",
+    body: "若只在花园或林荫道里散步，我们会变成什么样？",
+    nickname: "梭罗",
+    source: "《散步》节译",
+    url: "https://www.gutenberg.org/files/1022/1022-h/1022-h.htm",
+  },
+  "course:ppo-amp": {
+    id: "aristotle-practice",
+    anchor: "#method",
+    body: "凡是须先学会才能做的事，我们都是在做的过程中学会的。",
+    nickname: "亚里士多德",
+    source: "《尼各马可伦理学》卷二，第 1 节，节译",
+    url: "https://classics.mit.edu/Aristotle/nicomachaen.2.ii.html",
+  },
+};
+const excerpt = excerpts[pageKey];
 
 const root = document.createElement("div");
 root.className = "danmaku-root";
 root.innerHTML = `
   <div class="danmaku-stage" aria-live="off" aria-label="阅读位置弹幕"></div>
   <button class="danmaku-launch" type="button" aria-expanded="false" aria-controls="danmaku-panel">
-    <span aria-hidden="true">✦</span><span>共创弹幕</span><b class="danmaku-count">0</b>
+    <span>弹幕</span><b class="danmaku-count" hidden>0</b>
   </button>
-  <section class="danmaku-panel glass" id="danmaku-panel" aria-label="共创留言" hidden>
-    <header><div><strong>共创留言</strong><p>留言会固定在当前阅读进度，其他读者读到这里时也会看到。</p></div><button class="danmaku-close" type="button" aria-label="关闭共创面板">×</button></header>
-    <label class="danmaku-switch"><input type="checkbox" checked><span>播放当前位置的留言</span></label>
-    <div class="danmaku-status" role="status" aria-live="polite">正在连接共创区…</div>
+  <section class="danmaku-panel glass" id="danmaku-panel" aria-label="本页留言" hidden>
+    <header><div><strong>本页留言</strong><p>留言位置随阅读进度保存。</p></div><button class="danmaku-close" type="button" aria-label="关闭共创面板">×</button></header>
+    <label class="danmaku-switch"><input type="checkbox" checked><span>阅读时显示弹幕</span></label>
+    <div class="danmaku-status" role="status" aria-live="polite"></div>
     <form class="danmaku-form">
       <label class="danmaku-nickname-label">昵称（选填）<input class="danmaku-nickname" maxlength="16" autocomplete="nickname" placeholder="访客"></label>
-      <label class="danmaku-message-label" for="danmaku-message">在当前进度留一句话</label>
-      <textarea id="danmaku-message" maxlength="100" rows="3" required placeholder="分享一个问题、想法或实践经验"></textarea>
+      <label class="danmaku-message-label" for="danmaku-message">留言</label>
+      <textarea id="danmaku-message" maxlength="100" rows="3" required></textarea>
       <div class="danmaku-form-footer"><small class="danmaku-char-count">0 / 100</small><button class="danmaku-submit" type="submit">发送留言</button></div>
     </form>
-    <details class="danmaku-easter-eggs"><summary>预置名言彩蛋</summary><ul></ul></details>
+    <details class="danmaku-history" hidden><summary>查看留言</summary><ul></ul></details>
+    <details class="danmaku-easter-eggs" hidden><summary>本页摘录</summary><ul></ul></details>
   </section>`;
 document.body.append(root);
 
@@ -45,9 +57,14 @@ const count = $(".danmaku-count", root);
 const switcher = $(".danmaku-switch input", root);
 const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let comments = [];
-let activeBubbles = 0;
-let lastPlayback = 0;
-const playedAt = new Map();
+const playbackKey = "embodied-notes:playback-v2";
+const minGapMs = 60000;
+function loadPlayback() {
+  try {
+    return JSON.parse(sessionStorage.getItem(playbackKey));
+  } catch { return null; }
+}
+let playback = loadPlayback() || { last: 0, seen: [] };
 let clientId;
 try {
   clientId = localStorage.getItem(storageKey);
@@ -60,9 +77,15 @@ try {
   clientId = crypto.randomUUID();
 }
 
-function pageQuotes() {
-  const type = entry || "home";
-  return quotes.filter(quote => quote.page === type).map(quote => ({ ...quote, page_key: pageKey, anchor_ratio: quote.ratio, body: quote.text, nickname: quote.source, seeded: true }));
+if (excerpt) {
+  const details = $(".danmaku-easter-eggs", root);
+  const row = document.createElement("li");
+  const source = document.createElement("a");
+  source.href = excerpt.url;
+  source.textContent = excerpt.nickname + excerpt.source;
+  row.append(excerpt.body + " ", source);
+  $("ul", details).append(row);
+  details.hidden = false;
 }
 
 function progress() {
@@ -72,60 +95,68 @@ function progress() {
 
 function showBubble(item) {
   const bubble = document.createElement("div");
-  bubble.className = `danmaku-bubble${item.seeded ? " is-quote" : ""}`;
-  bubble.style.setProperty("--danmaku-lane", String((activeBubbles * 2 + Math.abs(Number(item.id) || item.id.length)) % 6));
+  bubble.className = "danmaku-bubble" + (item === excerpt ? " is-quote" : "");
+  bubble.style.setProperty("--danmaku-lane", "1");
   const text = document.createElement("span");
   text.textContent = item.body;
   const author = document.createElement("small");
-  author.textContent = item.seeded ? item.nickname : item.nickname || "访客";
+  author.textContent = item.nickname || "访客";
   bubble.append(text, author);
   stage.append(bubble);
-  activeBubbles += 1;
-  bubble.addEventListener("animationend", () => {
-    bubble.remove();
-    activeBubbles = Math.max(0, activeBubbles - 1);
-  }, { once: true });
-  if (prefersReducedMotion.matches) setTimeout(() => bubble.remove(), 6500);
+  bubble.addEventListener("animationend", () => bubble.remove(), { once: true });
+  setTimeout(() => bubble.remove(), prefersReducedMotion.matches ? 6500 : 10000);
 }
 
 function playAtCurrentPosition() {
-  const now = performance.now();
-  if (!switcher.checked || now - lastPlayback < 450) return;
+  if (!switcher.checked || document.hidden || !panel.hidden || stage.childElementCount) return;
+  playback = loadPlayback() || playback;
+  const now = Date.now();
+  if (now - playback.last < minGapMs) return;
   const at = progress();
-  const threshold = Math.max(0.006, Math.min(0.026, innerHeight / Math.max(document.documentElement.scrollHeight, 1) * 0.5));
-  const ready = comments.filter(item => Math.abs(Number(item.anchor_ratio) - at) <= threshold && now - (playedAt.get(String(item.id)) || 0) > 7000);
-  if (!ready.length) return;
-  lastPlayback = now;
-  for (const item of ready.slice(0, 2)) {
-    playedAt.set(String(item.id), now);
-    showBubble(item);
+  const range = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  const tolerance = Math.min(0.025, innerHeight * 0.35 / range);
+  const unread = item => !playback.seen.includes(pageKey + "/" + item.id);
+  let item = comments.filter(unread)
+    .filter(comment => Math.abs(comment.anchor_ratio - at) <= tolerance)
+    .sort((a, b) => Math.abs(a.anchor_ratio - at) - Math.abs(b.anchor_ratio - at))[0];
+  if (!item && excerpt && unread(excerpt)) {
+    const rect = document.querySelector(excerpt.anchor)?.getBoundingClientRect();
+    if (rect && rect.height > 0 && rect.top < innerHeight * 0.75 && rect.bottom > innerHeight * 0.25) item = excerpt;
   }
-  if (ready.length > 2) setTimeout(playAtCurrentPosition, 500);
+  if (!item) return;
+  playback.seen.push(pageKey + "/" + item.id);
+  playback.last = now;
+  try { sessionStorage.setItem(playbackKey, JSON.stringify(playback)); } catch {}
+  showBubble(item);
 }
 
-function mergeComments(serverItems) {
-  const byId = new Map([...pageQuotes(), ...serverItems].map(item => [String(item.id), item]));
-  comments = [...byId.values()].sort((a, b) => Number(a.anchor_ratio) - Number(b.anchor_ratio));
-  count.textContent = String(serverItems.length + pageQuotes().length);
-  const eggList = $(".danmaku-easter-eggs ul", root);
-  eggList.replaceChildren();
-  for (const quote of pageQuotes()) {
-    const item = document.createElement("li");
-    item.textContent = `${quote.body} ${quote.source}`;
-    eggList.append(item);
-  }
-  playAtCurrentPosition();
+function mergeComments(items) {
+  comments = items;
+  count.textContent = String(items.length);
+  count.hidden = items.length === 0;
+  const history = $(".danmaku-history", root);
+  history.hidden = !items.length;
+  const rows = [...items].sort((a,b) => a.anchor_ratio - b.anchor_ratio).map(item => {
+    const row = document.createElement("li");
+    row.textContent = Math.round(item.anchor_ratio * 100) + "% · " + (item.nickname || "访客") + "：" + item.body;
+    return row;
+  });
+  $("ul", history).replaceChildren(...rows);
 }
 
+let requestNumber = 0;
 async function refresh() {
+  const revision = ++requestNumber;
   try {
     const response = await fetch(`${apiEndpoint}?page=${encodeURIComponent(pageKey)}`, { cache: "no-store" });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "连接失败");
+    if (revision !== requestNumber) return;
     mergeComments(result.items || []);
-    status.textContent = `本页 ${result.items.length} 条共创留言 · 约每 30 秒更新`;
+    status.textContent = "";
   } catch (error) {
-    status.textContent = error.message === "Failed to fetch" ? "共创留言暂时离线，稍后会自动重连" : error.message;
+    if (revision !== requestNumber) return;
+    status.textContent = error.message === "Failed to fetch" ? "本页留言暂时离线，稍后会自动重连" : error.message;
   }
 }
 
@@ -133,7 +164,10 @@ launch.addEventListener("click", () => {
   const open = panel.hidden;
   panel.hidden = !open;
   launch.setAttribute("aria-expanded", String(open));
-  if (open) message.focus();
+  if (open) {
+    stage.replaceChildren();
+    message.focus();
+  }
 });
 $(".danmaku-close", root).addEventListener("click", () => {
   panel.hidden = true;
@@ -164,8 +198,9 @@ form.addEventListener("submit", async event => {
     if (!response.ok) throw new Error(result.error || "留言没有发送成功");
     message.value = "";
     $(".danmaku-char-count", root).textContent = "0 / 100";
-    status.textContent = "留言已加入共创区，其他读者读到这里时会看到。";
-    await refresh();
+    ++requestNumber;
+    if (result.item) mergeComments([...comments.filter(item => item.id !== result.item.id), result.item]);
+    status.textContent = "已发送";
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -174,14 +209,17 @@ form.addEventListener("submit", async event => {
 });
 
 let scrollFrame = 0;
+let lastScrollY = scrollY;
 addEventListener("scroll", () => {
   if (scrollFrame) return;
   scrollFrame = requestAnimationFrame(() => {
     scrollFrame = 0;
+    if (Math.abs(scrollY - lastScrollY) < 12) return;
+    lastScrollY = scrollY;
     playAtCurrentPosition();
   });
 }, { passive: true });
-addEventListener("resize", playAtCurrentPosition, { passive: true });
+addEventListener("pageshow", () => { lastScrollY = scrollY; });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 refresh();
-setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+setInterval(() => { if (!document.hidden) refresh(); }, 60000);

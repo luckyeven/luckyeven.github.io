@@ -193,7 +193,7 @@
         ],
         "example": "2048 个环境、每个采样 24 步，得到 49152 条 transition。",
         "caution": "固定 batch 并不能保证不同 rollout 长度得到同样的优势估计。",
-        "origin": "教学简化式"
+        "origin": "简化模型"
       }
     ],
     "demo": "ppo",
