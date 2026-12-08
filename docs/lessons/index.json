@@ -1,0 +1,2176 @@
+{
+  "papers": {
+    "2611.37799": {
+      "file": "papers-0.json",
+      "titleZh": "HumiAct：把导航、行走和交互放进同一套全身系统",
+      "level": "fulltext"
+    },
+    "2407.01512": {
+      "file": "papers-0.json",
+      "titleZh": "Open-TeleVision：让操作者通过机器人主动观看并操控双臂",
+      "level": "fulltext"
+    },
+    "2612.07450": {
+      "file": "papers-0.json",
+      "titleZh": "AM-TEC：让专家选择值得额外计算的视觉与触觉 token",
+      "level": "fulltext"
+    },
+    "2612.06297": {
+      "file": "papers-0.json",
+      "titleZh": "RoboLINE：一边走向目标，一边及时看向说话的人",
+      "level": "fulltext"
+    },
+    "2612.05026": {
+      "file": "papers-0.json",
+      "titleZh": "HuGEM：任务做成了，是否也遵守了你的具体要求",
+      "level": "fulltext"
+    },
+    "2612.03166": {
+      "file": "papers-0.json",
+      "titleZh": "腿部连杆传动：为什么同一个关节的等效惯量会随姿态变化",
+      "level": "fulltext"
+    },
+    "2612.01743": {
+      "file": "papers-0.json",
+      "titleZh": "Behaviora：用情境中介变量把人格风格转成可观察行为",
+      "level": "fulltext"
+    },
+    "2612.01123": {
+      "file": "papers-0.json",
+      "titleZh": "DexIC：让全身、灵巧手和物体一起进入世界模型",
+      "level": "fulltext"
+    },
+    "2611.41697": {
+      "file": "papers-0.json",
+      "titleZh": "WB-RSI：通过验证过的经验与技能改进部署表现",
+      "level": "fulltext"
+    },
+    "2611.40646": {
+      "file": "papers-0.json",
+      "titleZh": "鲁棒、接触感知与自主全身操作：一篇博士论文的三条主线",
+      "level": "fulltext"
+    },
+    "2611.39480": {
+      "file": "papers-0.json",
+      "titleZh": "STRIDE：换一种说法不应改变动作，改变含义则应改变动作",
+      "level": "fulltext"
+    },
+    "2611.38538": {
+      "file": "papers-0.json",
+      "titleZh": "先稳住再迈步：无足底力传感器时，抗推需要多快的外力估计",
+      "level": "fulltext"
+    },
+    "2611.36684": {
+      "file": "papers-0.json",
+      "titleZh": "潜在空间安全过滤：在速度策略之前增加避障修正",
+      "level": "fulltext"
+    },
+    "2611.34884": {
+      "file": "papers-0.json",
+      "titleZh": "FineDex：把“用哪根手指怎样接触”变成可执行指令",
+      "level": "fulltext"
+    },
+    "2611.32642": {
+      "file": "papers-0.json",
+      "titleZh": "BARE：让人形用局部身体动作快速躲避来袭物体",
+      "level": "fulltext"
+    },
+    "2412.13196": {
+      "file": "papers-0.json",
+      "titleZh": "ExBody2：先让教师把人体动作变成机器人能跟的动作",
+      "level": "fulltext"
+    },
+    "2412.00737": {
+      "file": "papers-0.json",
+      "titleZh": "肌骨人形动态动作：先修正肌肉拮抗，再修正手的轨迹",
+      "level": "fulltext"
+    },
+    "2411.06323": {
+      "file": "papers-0.json",
+      "titleZh": "Musashi 的手把手教导：记录柔性身体真正发生的修正",
+      "level": "fulltext"
+    },
+    "2411.01349": {
+      "file": "papers-0.json",
+      "titleZh": "扩散策略学习全身控制时，为什么示范多样性很重要",
+      "level": "fulltext"
+    },
+    "2410.17450": {
+      "file": "papers-0.json",
+      "titleZh": "NAO 与 Pepper：教育场景中的机器人间通信与协作",
+      "level": "fulltext"
+    },
+    "2410.10803": {
+      "file": "papers-0.json",
+      "titleZh": "改进 3D Diffusion Policy：从一个场景学到跨场景人形操作",
+      "level": "fulltext"
+    },
+    "2410.03654": {
+      "file": "papers-0.json",
+      "titleZh": "挑战地形行走：用本体历史推断地面发生了什么",
+      "level": "fulltext"
+    },
+    "2409.18361": {
+      "file": "papers-0.json",
+      "titleZh": "iWalker：把视觉、落脚规划与全身平衡连接起来",
+      "level": "fulltext"
+    },
+    "2409.08488": {
+      "file": "papers-0.json",
+      "titleZh": "层次学习辅助全身 MPC：用低频预测与高频补偿共同控制",
+      "level": "fulltext"
+    },
+    "2409.01559": {
+      "file": "papers-0.json",
+      "titleZh": "PR2 测试平台：把逼真图像和人形动力学放到同一环境",
+      "level": "fulltext"
+    },
+    "2408.05308": {
+      "file": "papers-0.json",
+      "titleZh": "有限尺寸脚的 ALIP：让全身控制器符合简化规划模型",
+      "level": "fulltext"
+    },
+    "2407.12189": {
+      "file": "papers-0.json",
+      "titleZh": "轮式人形双向遥操作：位置模式与力模式为什么都需要",
+      "level": "fulltext"
+    },
+    "2407.00187": {
+      "file": "papers-0.json",
+      "titleZh": "SMPLOlympics：用多种体育任务检验物理人形控制",
+      "level": "fulltext"
+    },
+    "2406.08858": {
+      "file": "papers-0.json",
+      "titleZh": "OmniH2O：用统一人体姿态接口连接遥操作与自主技能",
+      "level": "fulltext"
+    },
+    "2405.18695": {
+      "file": "papers-0.json",
+      "titleZh": "预训练 GPT 控制物理人形：先学状态序列，再用少量动作微调",
+      "level": "fulltext"
+    },
+    "2405.04826": {
+      "file": "papers-0.json",
+      "titleZh": "低刚度塑料人形用工具：让视觉和足底触觉共同描述变形",
+      "level": "fulltext"
+    },
+    "2404.05286": {
+      "file": "papers-0.json",
+      "titleZh": "肌腱路径会变化：在线学习肌骨机器人的自身体模型",
+      "level": "fulltext"
+    },
+    "2403.10948": {
+      "file": "papers-0.json",
+      "titleZh": "未知负载的轮式人形：先估计新的平衡点",
+      "level": "fulltext"
+    },
+    "2402.16796": {
+      "file": "papers-0.json",
+      "titleZh": "ExBody：上半身学表达，双腿优先可靠移动",
+      "level": "fulltext"
+    },
+    "2512.23649": {
+      "file": "papers-0.json",
+      "titleZh": "RoboMirror：先从视频理解运动意图，再生成机器人行走",
+      "level": "fulltext"
+    },
+    "2512.13304": {
+      "file": "papers-0.json",
+      "titleZh": "弹簧质量轨迹库：在跳石与障碍间快速调整跑步",
+      "level": "fulltext"
+    },
+    "2512.07765": {
+      "file": "papers-0.json",
+      "titleZh": "物理人—人形交互综述：控制、意图和人体模型要一起考虑",
+      "level": "fulltext"
+    },
+    "2512.00971": {
+      "file": "papers-0.json",
+      "titleZh": "H-Zero：跨多个人形预训练，降低新本体的训练成本",
+      "level": "fulltext"
+    },
+    "2512.00077": {
+      "file": "papers-0.json",
+      "titleZh": "额外机械肢体的人形行走：把附加负载变成主动平衡资源",
+      "level": "fulltext"
+    },
+    "2511.14625": {
+      "file": "papers-0.json",
+      "titleZh": "Gallant：用三维体素看见低矮顶棚、窄门和脚下台阶",
+      "level": "fulltext"
+    },
+    "2511.09141": {
+      "file": "papers-0.json",
+      "titleZh": "RGMP：把几何关系带入技能选择与少样本操作",
+      "level": "fulltext"
+    },
+    "2511.02832": {
+      "file": "papers-0.json",
+      "titleZh": "TWIST2：用便携 VR 采集完整人形遥操作示范",
+      "level": "fulltext"
+    },
+    "2510.18002": {
+      "file": "papers-0.json",
+      "titleZh": "人形守门员：让来球位置条件化动作先验",
+      "level": "fulltext"
+    },
+    "2510.13594": {
+      "file": "papers-0.json",
+      "titleZh": "面向非专家的人形遥操作 GUI：先让状态与动作容易理解",
+      "level": "fulltext"
+    },
+    "2510.10851": {
+      "file": "papers-0.json",
+      "titleZh": "偏好条件多目标行走：在精确听指令与顺从推力间调节",
+      "level": "fulltext"
+    },
+    "2510.05070": {
+      "file": "papers-0.json",
+      "titleZh": "ResMimic：在通用运动跟踪之上学习物体交互残差",
+      "level": "fulltext"
+    },
+    "2510.01708": {
+      "file": "papers-0.json",
+      "titleZh": "PolySim：同时在多个模拟器训练，减少单引擎偏差",
+      "level": "fulltext"
+    },
+    "2509.20717": {
+      "file": "papers-0.json",
+      "titleZh": "RobotDancing：动作等于参考角度加上学到的动态修正",
+      "level": "fulltext"
+    },
+    "2509.19023": {
+      "file": "papers-0.json",
+      "titleZh": "ROM-GRL：用低阶模型自己产生步态先验",
+      "level": "fulltext"
+    },
+    "2509.14353": {
+      "file": "papers-0.json",
+      "titleZh": "DreamControl：让人体扩散先验引导强化学习完成场景交互",
+      "level": "fulltext"
+    },
+    "2509.11388": {
+      "file": "papers-0.json",
+      "titleZh": "量子 SAC 与人形仿真：理解小规模混合量子经典实验",
+      "level": "fulltext"
+    },
+    "2508.21043": {
+      "file": "papers-0.json",
+      "titleZh": "HITTER：球轨迹规划与学习型全身击球如何分工",
+      "level": "fulltext"
+    },
+    "2508.14120": {
+      "file": "papers-0.json",
+      "titleZh": "SimGenHOI：生成器与接触控制器互相改进交互动作",
+      "level": "fulltext"
+    },
+    "2611.32260": {
+      "file": "papers-0.json",
+      "titleZh": "EgoLoAF：不用穿戴动捕，把第一视角人类示范转成人形数据",
+      "level": "fulltext"
+    },
+    "2611.29749": {
+      "file": "papers-0.json",
+      "titleZh": "CarlHOI：用反事实世界模型指导多人形协作绕障",
+      "level": "fulltext"
+    },
+    "2611.27338": {
+      "file": "papers-0.json",
+      "titleZh": "Latent Jacobian Steer：用动作扰动找到预训练控制器的潜在命令",
+      "level": "fulltext"
+    },
+    "2611.26054": {
+      "file": "papers-0.json",
+      "titleZh": "无参考滑板学习：用终止条件防止策略钻任务空子",
+      "level": "fulltext"
+    },
+    "2611.22258": {
+      "file": "papers-0.json",
+      "titleZh": "ALERT：在已有动作跟踪器上增加人的局部避让",
+      "level": "fulltext"
+    },
+    "2611.18976": {
+      "file": "papers-0.json",
+      "titleZh": "TMA：用触觉历史调整多指用力，打开真实圆门把手",
+      "level": "fulltext"
+    },
+    "2611.14985": {
+      "file": "papers-0.json",
+      "titleZh": "ILA：修改参考接口，让冻结跟踪器顺从人的引导",
+      "level": "fulltext"
+    },
+    "2611.11854": {
+      "file": "papers-0.json",
+      "titleZh": "DASH：慢语义模型与快动作头并行，减少旧图像带来的迟钝",
+      "level": "fulltext"
+    },
+    "2611.09605": {
+      "file": "papers-0.json",
+      "titleZh": "DKWBC：模型负责运动力矩，学习残差负责平衡",
+      "level": "fulltext"
+    },
+    "2611.08056": {
+      "file": "papers-0.json",
+      "titleZh": "地形索引动作先验：先学会穿越，再放松模仿来调整支撑",
+      "level": "fulltext"
+    },
+    "2607.12114": {
+      "file": "papers-0.json",
+      "titleZh": "GaitSpan：从已有走路策略长出慢跑和奔跑",
+      "level": "fulltext"
+    },
+    "2610.28480": {
+      "file": "papers-1.json",
+      "titleZh": "SuperMimic：用一个可微世界模型扩展全身动作跟踪",
+      "level": "fulltext"
+    },
+    "2403.10506": {
+      "file": "papers-1.json",
+      "titleZh": "HumanoidBench：怎样公平测试全身行走与操作",
+      "level": "fulltext"
+    },
+    "2612.07435": {
+      "file": "papers-1.json",
+      "titleZh": "AgentHOI：冻结控制器也能发现并复用交互技能",
+      "level": "fulltext"
+    },
+    "2612.06159": {
+      "file": "papers-1.json",
+      "titleZh": "RoboMo：让语言与音乐生成的动作更容易被机器人执行",
+      "level": "fulltext"
+    },
+    "2612.04358": {
+      "file": "papers-1.json",
+      "titleZh": "SomaWAM：把身体动力与环境关系显式加入世界动作模型",
+      "level": "fulltext"
+    },
+    "2612.03153": {
+      "file": "papers-1.json",
+      "titleZh": "BOLT：保持底层不变，通过行为模式学习适应复杂地形",
+      "level": "fulltext"
+    },
+    "2612.01696": {
+      "file": "papers-1.json",
+      "titleZh": "PoolBot：将击球规划、走位和精细挥杆组成完整任务",
+      "level": "fulltext"
+    },
+    "2612.00607": {
+      "file": "papers-1.json",
+      "titleZh": "感知型全身移动操作：把粗糙地形与末端精度一起处理",
+      "level": "fulltext"
+    },
+    "2611.41658": {
+      "file": "papers-1.json",
+      "titleZh": "RAPID：从黑盒教师到可在实机上改进的紧凑学生",
+      "level": "fulltext"
+    },
+    "2611.40488": {
+      "file": "papers-1.json",
+      "titleZh": "X-Box：跨人形本体的动作跟踪与对抗策略分层学习",
+      "level": "fulltext"
+    },
+    "2611.39407": {
+      "file": "papers-1.json",
+      "titleZh": "多层多模态对话：让任务、轮次与说话动作按不同时间尺度运行",
+      "level": "fulltext"
+    },
+    "2611.38331": {
+      "file": "papers-1.json",
+      "titleZh": "AnSER：先利用踝部恢复，再在必要时改变落脚",
+      "level": "fulltext"
+    },
+    "2611.36413": {
+      "file": "papers-1.json",
+      "titleZh": "POINT：只用单视角激光雷达支撑户外网球感知与拦截",
+      "level": "fulltext"
+    },
+    "2611.34569": {
+      "file": "papers-1.json",
+      "titleZh": "RIPPLE：在会下陷和回弹的弹性地面上学习平衡与跳跃",
+      "level": "fulltext"
+    },
+    "2412.20770": {
+      "file": "papers-1.json",
+      "titleZh": "RHP Friends：把自主与遥操作无缝组合用于护理场景",
+      "level": "fulltext"
+    },
+    "2412.08270": {
+      "file": "papers-1.json",
+      "titleZh": "面向任务学习肌骨机器人的自身控制器：以踏板控制为例",
+      "level": "fulltext"
+    },
+    "2412.00396": {
+      "file": "papers-1.json",
+      "titleZh": "ARMOR：通过分布式贴身深度感知减少手臂盲区",
+      "level": "fulltext"
+    },
+    "2411.06322": {
+      "file": "papers-1.json",
+      "titleZh": "新增肌肉后自适应学习身体图式",
+      "level": "fulltext"
+    },
+    "2411.01014": {
+      "file": "papers-1.json",
+      "titleZh": "混合现实遥操作辅助：操作者给方向，系统补足精细动作",
+      "level": "fulltext"
+    },
+    "2410.13612": {
+      "file": "papers-1.json",
+      "titleZh": "Cruzr 服务机器人：自主导航与语音克隆系统部署",
+      "level": "fulltext"
+    },
+    "2410.08655": {
+      "file": "papers-1.json",
+      "titleZh": "FRASA：把跌倒恢复和起身作为一个连续控制问题",
+      "level": "fulltext"
+    },
+    "2410.02141": {
+      "file": "papers-1.json",
+      "titleZh": "E2H：先从脑电识别意图，再交给动作生成与全身控制",
+      "level": "fulltext"
+    },
+    "2410.08212": {
+      "file": "papers-1.json",
+      "titleZh": "在含障碍环境中学习双足行走：距离奖励能带来什么",
+      "level": "fulltext"
+    },
+    "2409.08371": {
+      "file": "papers-1.json",
+      "titleZh": "摇摆地面行走：将时变支撑运动纳入落脚稳定控制",
+      "level": "fulltext"
+    },
+    "2409.00705": {
+      "file": "papers-1.json",
+      "titleZh": "拮抗抑制：减少冗余肌腱机构中的无效内力与松弛",
+      "level": "fulltext"
+    },
+    "2408.01056": {
+      "file": "papers-1.json",
+      "titleZh": "NING：以硬件和控制协同设计支撑动态运动",
+      "level": "fulltext"
+    },
+    "2407.11915": {
+      "file": "papers-1.json",
+      "titleZh": "模仿人类头部运动：让机器人自然地转向当前说话者",
+      "level": "fulltext"
+    },
+    "2406.19972": {
+      "file": "papers-1.json",
+      "titleZh": "HumanVLA：先教会状态控制，再蒸馏到视觉与语言",
+      "level": "fulltext"
+    },
+    "2406.06005": {
+      "file": "papers-1.json",
+      "titleZh": "WoCoCo：按接触阶段组织全身强化学习",
+      "level": "fulltext"
+    },
+    "2405.18418": {
+      "file": "papers-1.json",
+      "titleZh": "Puppeteer：用分层世界模型从视觉学习全身控制",
+      "level": "fulltext"
+    },
+    "2404.19173": {
+      "file": "papers-1.json",
+      "titleZh": "重新审视站立与行走奖励：用可重复测试解释取舍",
+      "level": "fulltext"
+    },
+    "2404.04249": {
+      "file": "papers-1.json",
+      "titleZh": "人形机器人距离真实工作还有多远：从演示转向运营问题",
+      "level": "fulltext"
+    },
+    "2403.05868": {
+      "file": "papers-1.json",
+      "titleZh": "状态估计如何影响人形行走策略：识别真正有用的估计量",
+      "level": "fulltext"
+    },
+    "2402.11221": {
+      "file": "papers-1.json",
+      "titleZh": "MOB-Net：用学习补偿模型不确定性，改善无力传感器外力估计",
+      "level": "fulltext"
+    },
+    "2512.21219": {
+      "file": "papers-1.json",
+      "titleZh": "无线压力中心反馈：四个称重传感器怎样帮助单脚平衡",
+      "level": "fulltext"
+    },
+    "2512.13093": {
+      "file": "papers-1.json",
+      "titleZh": "PvP：用本体与特权状态的对比学习提高训练效率",
+      "level": "fulltext"
+    },
+    "2512.07464": {
+      "file": "papers-1.json",
+      "titleZh": "脚下实时地形重建与步相联合调节",
+      "level": "fulltext"
+    },
+    "2511.23300": {
+      "file": "papers-1.json",
+      "titleZh": "SafeHumanoid：让视觉语义与检索结果调节上身阻抗",
+      "level": "fulltext"
+    },
+    "2511.19236": {
+      "file": "papers-1.json",
+      "titleZh": "SENTINEL：从语言与本体状态直接生成全身动作分块",
+      "level": "fulltext"
+    },
+    "2511.17603": {
+      "file": "papers-1.json",
+      "titleZh": "ROPERA：把文化舞姿的符号语义迁移到机械臂",
+      "level": "fulltext"
+    },
+    "2511.07407": {
+      "file": "papers-1.json",
+      "titleZh": "统一跌倒安全策略：从预防失衡到缓冲冲击再到起身",
+      "level": "fulltext"
+    },
+    "2510.26236": {
+      "file": "papers-1.json",
+      "titleZh": "PHUMA：先清理物理伪影，再扩大人形动作数据",
+      "level": "fulltext"
+    },
+    "2510.14952": {
+      "file": "papers-1.json",
+      "titleZh": "RoboGhost：通过运动潜变量直接引导语言到机器人控制",
+      "level": "fulltext"
+    },
+    "2510.12346": {
+      "file": "papers-1.json",
+      "titleZh": "PolyMap：将楼梯表示成可落脚的多边形平面",
+      "level": "fulltext"
+    },
+    "2510.10206": {
+      "file": "papers-1.json",
+      "titleZh": "Harmanoid：让两个机器人保留真实的互动接触关系",
+      "level": "fulltext"
+    },
+    "2510.04353": {
+      "file": "papers-1.json",
+      "titleZh": "稳定性感知重定向：遥操作目标也应让步于支撑能力",
+      "level": "fulltext"
+    },
+    "2509.26633": {
+      "file": "papers-1.json",
+      "titleZh": "OmniRetarget：重定向时保留身体、物体与地形之间的互动",
+      "level": "fulltext"
+    },
+    "2509.20696": {
+      "file": "papers-1.json",
+      "titleZh": "RuN：用自然运动生成器提供底稿，让残差负责动力学",
+      "level": "fulltext"
+    },
+    "2509.18046": {
+      "file": "papers-1.json",
+      "titleZh": "HuMam：用 Mamba 融合身体状态、落脚目标和连续步相",
+      "level": "fulltext"
+    },
+    "2509.13780": {
+      "file": "papers-1.json",
+      "titleZh": "行为基础模型 BFM：预训练可复用的全身行为分布",
+      "level": "fulltext"
+    },
+    "2509.10353": {
+      "file": "papers-1.json",
+      "titleZh": "数据融合 MPC：用物理模型与数据共同控制飞行人形",
+      "level": "fulltext"
+    },
+    "2508.20661": {
+      "file": "papers-1.json",
+      "titleZh": "物理引导残差学习：在窄梁上精确修改落脚",
+      "level": "fulltext"
+    },
+    "2508.12252": {
+      "file": "papers-1.json",
+      "titleZh": "Robot Trains Robot：让机械臂承担人形实机训练的保护与复位",
+      "level": "fulltext"
+    },
+    "2611.31863": {
+      "file": "papers-1.json",
+      "titleZh": "Ada-BFM：以轻量适配器把已有行为扩展到场景交互",
+      "level": "fulltext"
+    },
+    "2611.29277": {
+      "file": "papers-1.json",
+      "titleZh": "ζ₀：同时预测未来场景与身体响应的世界动作模型",
+      "level": "fulltext"
+    },
+    "2611.27181": {
+      "file": "papers-1.json",
+      "titleZh": "HumanoidPose：从单张图像恢复机器人原生三维姿态",
+      "level": "fulltext"
+    },
+    "2611.25778": {
+      "file": "papers-1.json",
+      "titleZh": "ECHO：从交互历史推断动力学，再修正冻结行为先验",
+      "level": "fulltext"
+    },
+    "2611.20950": {
+      "file": "papers-1.json",
+      "titleZh": "ROSE：共享面部运动潜空间连接人、数字人与实体表情头",
+      "level": "fulltext"
+    },
+    "2611.18003": {
+      "file": "papers-1.json",
+      "titleZh": "身体对齐虚拟关节：让不同人形复用同一套步态训练配方",
+      "level": "fulltext"
+    },
+    "2611.14853": {
+      "file": "papers-1.json",
+      "titleZh": "社交群体重定位：社会力、预测控制与屏障约束协作",
+      "level": "fulltext"
+    },
+    "2611.11665": {
+      "file": "papers-1.json",
+      "titleZh": "HINT-VLM：用真实交互修正“物体能不能搬动”的语义判断",
+      "level": "fulltext"
+    },
+    "2611.09266": {
+      "file": "papers-1.json",
+      "titleZh": "SUGARv2：合成互动参考，统一训练视觉移动操作技能",
+      "level": "fulltext"
+    },
+    "2611.08039": {
+      "file": "papers-1.json",
+      "titleZh": "HITCH：用可靠的全身接口教视觉语言模型使用人形身体",
+      "level": "fulltext"
+    },
+    "2609.19340": {
+      "file": "papers-2.json",
+      "titleZh": "ViLoMan：从机载深度视觉到全身关门控制",
+      "level": "fulltext"
+    },
+    "2404.05695": {
+      "file": "papers-2.json",
+      "titleZh": "Humanoid-Gym：把步态训练、Sim2Sim 与实机串起来",
+      "level": "fulltext"
+    },
+    "2612.07133": {
+      "file": "papers-2.json",
+      "titleZh": "AFP：让跑酷策略同时学习动作风格与受力方式",
+      "level": "fulltext"
+    },
+    "2612.05833": {
+      "file": "papers-2.json",
+      "titleZh": "ADLIB：只有动作修补失效时才调用慢速推理",
+      "level": "fulltext"
+    },
+    "2612.03948": {
+      "file": "papers-2.json",
+      "titleZh": "EMR：用轻量几何约束做高速高质量重定向",
+      "level": "fulltext"
+    },
+    "2612.03087": {
+      "file": "papers-2.json",
+      "titleZh": "安全条件动作跟踪：在障碍附近主动让步",
+      "level": "fulltext"
+    },
+    "2612.01678": {
+      "file": "papers-2.json",
+      "titleZh": "LocoMan：用全身任务评估人形操作能力",
+      "level": "fulltext"
+    },
+    "2612.00551": {
+      "file": "papers-2.json",
+      "titleZh": "看起来合理不等于能执行：重新检查动作生成指标",
+      "level": "fulltext"
+    },
+    "2611.41600": {
+      "file": "papers-2.json",
+      "titleZh": "FlowStride：用少步流匹配蒸馏多种步态",
+      "level": "fulltext"
+    },
+    "2611.40448": {
+      "file": "papers-2.json",
+      "titleZh": "Myodyssey：把已知肌肉力学嵌入可微世界模型",
+      "level": "fulltext"
+    },
+    "2611.39356": {
+      "file": "papers-2.json",
+      "titleZh": "感知人的意图：人形与人协作搬运",
+      "level": "fulltext"
+    },
+    "2611.37099": {
+      "file": "papers-2.json",
+      "titleZh": "拮抗 TCP 人工肌肉：控制仿生手指",
+      "level": "fulltext"
+    },
+    "2611.36260": {
+      "file": "papers-2.json",
+      "titleZh": "HuScale 与 KeypointVLA：批量生成全身任务示范",
+      "level": "fulltext"
+    },
+    "2611.34519": {
+      "file": "papers-2.json",
+      "titleZh": "AGLR：保留原动作细节的局部几何编辑",
+      "level": "fulltext"
+    },
+    "2412.20429": {
+      "file": "papers-2.json",
+      "titleZh": "多场景推理：人形多模态认知架构的仿真研究",
+      "level": "fulltext"
+    },
+    "2412.07773": {
+      "file": "papers-2.json",
+      "titleZh": "Mobile-TeleVision：用预测运动先验协调上肢与行走",
+      "level": "fulltext"
+    },
+    "2411.14386": {
+      "file": "papers-2.json",
+      "titleZh": "PIM：用持续更新的高度图支持人形复杂地形行走",
+      "level": "fulltext"
+    },
+    "2411.06320": {
+      "file": "papers-2.json",
+      "titleZh": "肌骨肩部的身体图像学习与冗余姿态生成",
+      "level": "fulltext"
+    },
+    "2410.23682": {
+      "file": "papers-2.json",
+      "titleZh": "CubiXMusashi：通过环境绳索扩展肌骨人形能力",
+      "level": "fulltext"
+    },
+    "2410.12773": {
+      "file": "papers-2.json",
+      "titleZh": "Harmon：从语言描述生成全身动作并迭代编辑",
+      "level": "fulltext"
+    },
+    "2410.08335": {
+      "file": "papers-2.json",
+      "titleZh": "凸松弛引导的无碰撞多接触运动规划",
+      "level": "fulltext"
+    },
+    "2410.01968": {
+      "file": "papers-2.json",
+      "titleZh": "双层动作模仿：同时改策略与参考动作",
+      "level": "fulltext"
+    },
+    "2409.16611": {
+      "file": "papers-2.json",
+      "titleZh": "KSLC：利用运动学与动力学先验提升高速行走",
+      "level": "fulltext"
+    },
+    "2409.07846": {
+      "file": "papers-2.json",
+      "titleZh": "并行强化学习滑板：从周期步态奖励扩展技能",
+      "level": "fulltext"
+    },
+    "2409.00678": {
+      "file": "papers-2.json",
+      "titleZh": "自动肌肉分组：用功能与空间关系组织冗余控制",
+      "level": "fulltext"
+    },
+    "2408.00342": {
+      "file": "papers-2.json",
+      "titleZh": "MuJoCo MPC 评测：奖励好看不代表动作合理",
+      "level": "fulltext"
+    },
+    "2407.11658": {
+      "file": "papers-2.json",
+      "titleZh": "Exciting Action：肌骨行走中的探索与对抗模仿",
+      "level": "fulltext"
+    },
+    "2406.17134": {
+      "file": "papers-2.json",
+      "titleZh": "肌骨自编码器：统一状态估计、控制与仿真",
+      "level": "fulltext"
+    },
+    "2406.05573": {
+      "file": "papers-2.json",
+      "titleZh": "肌骨人形驾驶汽车：硬件与学习控制的系统验证",
+      "level": "fulltext"
+    },
+    "2405.17227": {
+      "file": "papers-2.json",
+      "titleZh": "离散地形行走：高层强化学习加 MPC 与全身控制",
+      "level": "fulltext"
+    },
+    "2404.14100": {
+      "file": "papers-2.json",
+      "titleZh": "只用肌肉长度变化估计复杂关节角",
+      "level": "fulltext"
+    },
+    "2404.01081": {
+      "file": "papers-2.json",
+      "titleZh": "PhysReaction：用动力学指导实时交互反应",
+      "level": "fulltext"
+    },
+    "2403.04436": {
+      "file": "papers-2.json",
+      "titleZh": "H2O：只用 RGB 相机实时遥操作全身",
+      "level": "fulltext"
+    },
+    "2512.25072": {
+      "file": "papers-2.json",
+      "titleZh": "Choice Policy：一次生成多个候选，再选择动作",
+      "level": "fulltext"
+    },
+    "2512.19043": {
+      "file": "papers-2.json",
+      "titleZh": "EGM：用课程采样与专家结构提高通用动作跟踪效率",
+      "level": "fulltext"
+    },
+    "2512.12230": {
+      "file": "papers-2.json",
+      "titleZh": "跨形态起身：一个策略适应多种小型人形",
+      "level": "fulltext"
+    },
+    "2512.06571": {
+      "file": "papers-2.json",
+      "titleZh": "带噪声感知的足球前锋：分阶段学追球与连续踢球",
+      "level": "fulltext"
+    },
+    "2511.22963": {
+      "file": "papers-2.json",
+      "titleZh": "Humanoid-LLA：用统一动作词汇连接自由语言与全身控制",
+      "level": "fulltext"
+    },
+    "2511.18509": {
+      "file": "papers-2.json",
+      "titleZh": "SafeFall：识别不可挽回跌倒并主动减损",
+      "level": "fulltext"
+    },
+    "2511.12390": {
+      "file": "papers-2.json",
+      "titleZh": "神经遥操作：从 IK 示范学习抗扰动闭环",
+      "level": "fulltext"
+    },
+    "2511.06796": {
+      "file": "papers-2.json",
+      "titleZh": "人类水平驱动：把扭矩、速度、带宽与持续性一起测",
+      "level": "fulltext"
+    },
+    "2510.25241": {
+      "file": "papers-2.json",
+      "titleZh": "一次示范适应新动作：借用已有行走先验",
+      "level": "fulltext"
+    },
+    "2510.14947": {
+      "file": "papers-2.json",
+      "titleZh": "分层控制架构：快稳定器与慢感知策略",
+      "level": "fulltext"
+    },
+    "2510.11682": {
+      "file": "papers-2.json",
+      "titleZh": "自视角世界模型：规划该接触什么，而不只避碰",
+      "level": "fulltext"
+    },
+    "2510.08807": {
+      "file": "papers-2.json",
+      "titleZh": "Humanoid Everyday：覆盖日常全身操作的数据与评测",
+      "level": "fulltext"
+    },
+    "2510.03529": {
+      "file": "papers-2.json",
+      "titleZh": "LapSurgie：用人形与手持腹腔镜器械做遥操作研究",
+      "level": "fulltext"
+    },
+    "2509.26082": {
+      "file": "papers-2.json",
+      "titleZh": "EA-CoRL：边演化减速比，边适应控制策略",
+      "level": "fulltext"
+    },
+    "2509.20322": {
+      "file": "papers-2.json",
+      "titleZh": "VisualMimic：视觉高层生成关键点，低层负责全身跟踪",
+      "level": "fulltext"
+    },
+    "2509.16757": {
+      "file": "papers-2.json",
+      "titleZh": "HDMI：从单目人类视频学习机器人–物体共同跟踪",
+      "level": "fulltext"
+    },
+    "2509.13534": {
+      "file": "papers-2.json",
+      "titleZh": "环抱大物体：运动先验与神经距离场结合",
+      "level": "fulltext"
+    },
+    "2509.09769": {
+      "file": "papers-2.json",
+      "titleZh": "MimicDroid：从人类自由玩耍视频学会少样本适应",
+      "level": "fulltext"
+    },
+    "2508.19926": {
+      "file": "papers-2.json",
+      "titleZh": "FARM：时间加速增强与残差专家处理高动态动作",
+      "level": "fulltext"
+    },
+    "2508.12184": {
+      "file": "papers-2.json",
+      "titleZh": "SynSculptor：从姿态协同中组合与编辑动作",
+      "level": "fulltext"
+    },
+    "2611.30449": {
+      "file": "papers-2.json",
+      "titleZh": "CHAMP：预训练身体与手运动，再学习协调动作专家",
+      "level": "fulltext"
+    },
+    "2611.27845": {
+      "file": "papers-2.json",
+      "titleZh": "电气开关遥操作：感知建模后的运行时约束过滤",
+      "level": "fulltext"
+    },
+    "2611.27047": {
+      "file": "papers-2.json",
+      "titleZh": "BeyondEgo：加入外部视角与未来特征监督",
+      "level": "fulltext"
+    },
+    "2611.24074": {
+      "file": "papers-2.json",
+      "titleZh": "SemPhys：按机器人实际执行的语义训练动作生成器",
+      "level": "fulltext"
+    },
+    "2611.20791": {
+      "file": "papers-2.json",
+      "titleZh": "QTOP：用回报分布中的相对位置改善动作跟踪学习",
+      "level": "fulltext"
+    },
+    "2611.17598": {
+      "file": "papers-2.json",
+      "titleZh": "X-Nav：从室内走到室外的长时导航系统",
+      "level": "fulltext"
+    },
+    "2611.14049": {
+      "file": "papers-2.json",
+      "titleZh": "RedirectMimic：策略看原动作，奖励要求局部替换",
+      "level": "fulltext"
+    },
+    "2611.11554": {
+      "file": "papers-2.json",
+      "titleZh": "Kimodo-Policy：把预训练运动生成器作为动作主干",
+      "level": "fulltext"
+    },
+    "2611.08857": {
+      "file": "papers-2.json",
+      "titleZh": "STRIDE：用 IMU 加速度奖励降低行走学习样本需求",
+      "level": "fulltext"
+    },
+    "2611.07712": {
+      "file": "papers-2.json",
+      "titleZh": "AffectiveVLA：意图门控、接触顺应与锁存停止",
+      "level": "fulltext"
+    },
+    "2602.05791": {
+      "file": "papers-3.json",
+      "titleZh": "跨人形机器人的可扩展通用全身控制",
+      "level": "fulltext"
+    },
+    "2104.02180": {
+      "file": "papers-3.json",
+      "titleZh": "AMP：用对抗动作先验学习自然动作风格",
+      "level": "fulltext"
+    },
+    "2612.06981": {
+      "file": "papers-3.json",
+      "titleZh": "面向机器人安全的视角感知伤害预判与疼痛记忆",
+      "level": "fulltext"
+    },
+    "2612.05666": {
+      "file": "papers-3.json",
+      "titleZh": "Thor2：从同步动作与力先验学习有负载全身控制",
+      "level": "fulltext"
+    },
+    "2612.03794": {
+      "file": "papers-3.json",
+      "titleZh": "从击中到控落点：多技能人形羽毛球控制",
+      "level": "fulltext"
+    },
+    "2612.03074": {
+      "file": "papers-3.json",
+      "titleZh": "SplatSlopes：真实场景重建驱动的人形测试时适应",
+      "level": "fulltext"
+    },
+    "2612.01632": {
+      "file": "papers-3.json",
+      "titleZh": "ReEnact：把人类视频编译为物理可行的机器人示范",
+      "level": "fulltext"
+    },
+    "2612.00389": {
+      "file": "papers-3.json",
+      "titleZh": "iCub-LeRobot：VR遥操作与多模态数据采集桥接",
+      "level": "fulltext"
+    },
+    "2611.41517": {
+      "file": "papers-3.json",
+      "titleZh": "Terrain-as-Mimic：共同优化地形和多接触模仿策略",
+      "level": "fulltext"
+    },
+    "2611.40277": {
+      "file": "papers-3.json",
+      "titleZh": "TRAIL：先对齐专家再训练地形鲁棒模仿",
+      "level": "fulltext"
+    },
+    "2611.38651": {
+      "file": "papers-3.json",
+      "titleZh": "ExecHMR：把人体恢复与机器人可执行性一起学习",
+      "level": "fulltext"
+    },
+    "2611.37025": {
+      "file": "papers-3.json",
+      "titleZh": "IMPEL：先预测身体各部位何时参与任务",
+      "level": "fulltext"
+    },
+    "2611.35954": {
+      "file": "papers-3.json",
+      "titleZh": "DexHLM：有触觉监督的第一视角全身灵巧交互数据",
+      "level": "fulltext"
+    },
+    "2611.33828": {
+      "file": "papers-3.json",
+      "titleZh": "重箱枢轴步行：把迈步、平衡和物体旋转联合学习",
+      "level": "fulltext"
+    },
+    "2412.17730": {
+      "file": "papers-3.json",
+      "titleZh": "Mimicking-Bench：用人体模仿评估人形场景交互泛化",
+      "level": "fulltext"
+    },
+    "2412.05024": {
+      "file": "papers-3.json",
+      "titleZh": "机器人说方言会更亲切吗：Pepper语言变体研究",
+      "level": "fulltext"
+    },
+    "2411.11734": {
+      "file": "papers-3.json",
+      "titleZh": "结构弹性人形机器人的关节空间鲁棒控制",
+      "level": "fulltext"
+    },
+    "2411.06039": {
+      "file": "papers-3.json",
+      "titleZh": "机器人外观体型与人们对其信任的关系",
+      "level": "fulltext"
+    },
+    "2410.23234": {
+      "file": "papers-3.json",
+      "titleZh": "EMOTION：用上下文学习生成人形表达动作序列",
+      "level": "fulltext"
+    },
+    "2410.11825": {
+      "file": "papers-3.json",
+      "titleZh": "LCP：用Lipschitz约束学习平滑人形步态",
+      "level": "fulltext"
+    },
+    "2410.07963": {
+      "file": "papers-3.json",
+      "titleZh": "从CAD到URDF：兼顾结构强度的喷气人形协同设计",
+      "level": "fulltext"
+    },
+    "2409.20514": {
+      "file": "papers-3.json",
+      "titleZh": "Opt2Skill：把动力学可行轨迹变成鲁棒全身技能",
+      "level": "fulltext"
+    },
+    "2409.15589": {
+      "file": "papers-3.json",
+      "titleZh": "超越仿人假肢手：按任务设计模块化末端",
+      "level": "fulltext"
+    },
+    "2409.06429": {
+      "file": "papers-3.json",
+      "titleZh": "仿人双耳：利用听觉寻找视野之外的事件",
+      "level": "fulltext"
+    },
+    "2409.00303": {
+      "file": "papers-3.json",
+      "titleZh": "RAPTOR：快速且鲁棒的人形轨迹优化",
+      "level": "fulltext"
+    },
+    "2408.07295": {
+      "file": "papers-3.json",
+      "titleZh": "MHC：用带掩码的目标轨迹统一全身控制接口",
+      "level": "fulltext"
+    },
+    "2407.11385": {
+      "file": "papers-3.json",
+      "titleZh": "Omnigrasp：仿真人形抓取并搬运多样物体",
+      "level": "fulltext"
+    },
+    "2406.13115": {
+      "file": "papers-3.json",
+      "titleZh": "点足人形动态行走：闭环结合HZD与HLIP",
+      "level": "fulltext"
+    },
+    "2406.00727": {
+      "file": "papers-3.json",
+      "titleZh": "无需成对数据的神经动作重定向与遥操作",
+      "level": "fulltext"
+    },
+    "2405.11803": {
+      "file": "papers-3.json",
+      "titleZh": "适应身体状态变化的肌骨人形平衡学习",
+      "level": "fulltext"
+    },
+    "2404.09822": {
+      "file": "papers-3.json",
+      "titleZh": "GuLu·XuanYuan：人形、地面与飞行的多形态机器人概念",
+      "level": "fulltext"
+    },
+    "2404.00892": {
+      "file": "papers-3.json",
+      "titleZh": "带臀部接触传感的肌骨人形坐姿行走",
+      "level": "fulltext"
+    },
+    "2402.19469": {
+      "file": "papers-3.json",
+      "titleZh": "把人形行走视为下一个传感运动token预测",
+      "level": "fulltext"
+    },
+    "2512.24657": {
+      "file": "papers-3.json",
+      "titleZh": "轻量灵巧手：把执行器移到躯干的拮抗Bowden缆绳驱动",
+      "level": "fulltext"
+    },
+    "2512.17183": {
+      "file": "papers-3.json",
+      "titleZh": "语义伴语手势：从语音到G1实时全身表达",
+      "level": "fulltext"
+    },
+    "2512.10477": {
+      "file": "papers-3.json",
+      "titleZh": "Symphony：关注动作强度与回放分布的演员—评论家方法",
+      "level": "fulltext"
+    },
+    "2512.01996": {
+      "file": "papers-3.json",
+      "titleZh": "15分钟人形Sim2Real：大规模离策略训练配方",
+      "level": "fulltext"
+    },
+    "2512.08952": {
+      "file": "papers-3.json",
+      "titleZh": "何时提问：面向心理筛查对话的人形仿真学习",
+      "level": "fulltext"
+    },
+    "2511.17373": {
+      "file": "papers-3.json",
+      "titleZh": "AMS：让敏捷动作与极限平衡共享一个策略",
+      "level": "fulltext"
+    },
+    "2511.11218": {
+      "file": "papers-3.json",
+      "titleZh": "退火强化学习课程实现全身羽毛球",
+      "level": "fulltext"
+    },
+    "2511.06371": {
+      "file": "papers-3.json",
+      "titleZh": "AHC：多行为蒸馏后再用强化学习适应地形",
+      "level": "fulltext"
+    },
+    "2510.25725": {
+      "file": "papers-3.json",
+      "titleZh": "面向柔性物体接触操作的视觉—触觉—动作数据",
+      "level": "fulltext"
+    },
+    "2510.14454": {
+      "file": "papers-3.json",
+      "titleZh": "AdaMimic：从单条参考动作学习可调节跟踪",
+      "level": "fulltext"
+    },
+    "2510.11401": {
+      "file": "papers-3.json",
+      "titleZh": "高效多点巡检：联合站位、路径与末端精度规划",
+      "level": "fulltext"
+    },
+    "2510.07882": {
+      "file": "papers-3.json",
+      "titleZh": "Proprio-MLLM：让双臂规划理解自己的身体状态",
+      "level": "fulltext"
+    },
+    "2510.03081": {
+      "file": "papers-3.json",
+      "titleZh": "身体—控制协同设计与物理递归自改进的研究倡议",
+      "level": "fulltext"
+    },
+    "2509.24697": {
+      "file": "papers-3.json",
+      "titleZh": "用物理先验与控制反馈稳定生成式人形轨迹",
+      "level": "fulltext"
+    },
+    "2509.20263": {
+      "file": "papers-3.json",
+      "titleZh": "HL-IK：用肘部先验让冗余机械臂更像人",
+      "level": "fulltext"
+    },
+    "2509.16638": {
+      "file": "papers-3.json",
+      "titleZh": "KungfuBot2：局部精度与全局一致的多技能跟踪",
+      "level": "fulltext"
+    },
+    "2509.13200": {
+      "file": "papers-3.json",
+      "titleZh": "StageACT：给动作模仿加入任务阶段以稳健开门",
+      "level": "fulltext"
+    },
+    "2509.09364": {
+      "file": "papers-3.json",
+      "titleZh": "AGILOped：兼顾动态性能和研究可用性的开源人形",
+      "level": "fulltext"
+    },
+    "2508.19002": {
+      "file": "papers-3.json",
+      "titleZh": "HuBE：跨本体且符合情境的人类行为执行",
+      "level": "fulltext"
+    },
+    "2508.14099": {
+      "file": "papers-3.json",
+      "titleZh": "统一接触模式的人形任务与运动规划",
+      "level": "fulltext"
+    },
+    "2611.30077": {
+      "file": "papers-3.json",
+      "titleZh": "PushMimic：从一条参考学会不同重量和坡度推箱",
+      "level": "fulltext"
+    },
+    "2611.27648": {
+      "file": "papers-3.json",
+      "titleZh": "TrustMimic：限制不可信的大世界模型策略梯度",
+      "level": "fulltext"
+    },
+    "2611.26596": {
+      "file": "papers-3.json",
+      "titleZh": "PGX：用物理谓词与坐标锁定组织长时VLA执行",
+      "level": "fulltext"
+    },
+    "2611.23916": {
+      "file": "papers-3.json",
+      "titleZh": "ReLoco：在一个本体策略中统一行走与跌倒起身",
+      "level": "fulltext"
+    },
+    "2611.20452": {
+      "file": "papers-3.json",
+      "titleZh": "XMimic与XSoma：通过完整编译与多GPU并行加速训练",
+      "level": "fulltext"
+    },
+    "2611.17142": {
+      "file": "papers-3.json",
+      "titleZh": "FORGE：从粗导航到精细腕部与力条件的统一控制",
+      "level": "fulltext"
+    },
+    "2611.13929": {
+      "file": "papers-3.json",
+      "titleZh": "ReACT：单侧负载下保持速度跟踪的一致性",
+      "level": "fulltext"
+    },
+    "2611.11127": {
+      "file": "papers-3.json",
+      "titleZh": "从节庆视频到舞台：长时舞蹈Sim2Real的逐版本验证",
+      "level": "fulltext"
+    },
+    "2611.08664": {
+      "file": "papers-3.json",
+      "titleZh": "ForPC：用力感知残差控制精确推动带载手推车",
+      "level": "fulltext"
+    },
+    "2505.20619": {
+      "file": "papers-3.json",
+      "titleZh": "步态条件强化学习：一个循环策略完成站立、行走与奔跑",
+      "level": "fulltext"
+    },
+    "2511.07820": {
+      "file": "papers-4.json",
+      "titleZh": "SONIC：通过规模化动作跟踪获得自然的全身控制",
+      "level": "fulltext"
+    },
+    "1804.02717": {
+      "file": "papers-4.json",
+      "titleZh": "DeepMimic：用参考动作和强化学习共同训练物理技能",
+      "level": "fulltext"
+    },
+    "2612.06923": {
+      "file": "papers-4.json",
+      "titleZh": "CURRY：让视觉残差修正稳定的全身基础策略",
+      "level": "fulltext"
+    },
+    "2612.05318": {
+      "file": "papers-4.json",
+      "titleZh": "可微世界模型中的一阶梯度：怎样提升人形敏捷控制",
+      "level": "fulltext"
+    },
+    "2612.03747": {
+      "file": "papers-4.json",
+      "titleZh": "自研人形 Sim2Real：哪些接口细节必须明确建模",
+      "level": "fulltext"
+    },
+    "2612.02168": {
+      "file": "papers-4.json",
+      "titleZh": "PBF：用持续地形记忆帮助无视觉人形行走",
+      "level": "fulltext"
+    },
+    "2612.01427": {
+      "file": "papers-4.json",
+      "titleZh": "DQ-Flow：用训练期深度监督改善全身视觉动作生成",
+      "level": "fulltext"
+    },
+    "2612.00188": {
+      "file": "papers-4.json",
+      "titleZh": "耦合负载行走：为何手里一抓住东西，腿就走不动",
+      "level": "fulltext"
+    },
+    "2611.41507": {
+      "file": "papers-4.json",
+      "titleZh": "RoboNoid：用可组合智能体构建可适应的人形系统",
+      "level": "fulltext"
+    },
+    "2611.40248": {
+      "file": "papers-4.json",
+      "titleZh": "Holosoma-Tracker：开放、可复现、可部署的全身跟踪",
+      "level": "fulltext"
+    },
+    "2611.38630": {
+      "file": "papers-4.json",
+      "titleZh": "FMP：流匹配运动先验给策略一个可检查的参考",
+      "level": "fulltext"
+    },
+    "2611.37012": {
+      "file": "papers-4.json",
+      "titleZh": "EmbodiedHuman：把信念、意图与生成动作连接起来",
+      "level": "fulltext"
+    },
+    "2611.35808": {
+      "file": "papers-4.json",
+      "titleZh": "COACT：通过接触指导学习人机协作搬运",
+      "level": "fulltext"
+    },
+    "2611.32944": {
+      "file": "papers-4.json",
+      "titleZh": "DynaMimic：把解析动力学嵌入可微世界模型",
+      "level": "fulltext"
+    },
+    "2412.15166": {
+      "file": "papers-4.json",
+      "titleZh": "分解对抗示范学习：跨人形本体迁移行为技能",
+      "level": "fulltext"
+    },
+    "2412.05022": {
+      "file": "papers-4.json",
+      "titleZh": "服务机器人怎样用易懂语言提高说明可理解性",
+      "level": "fulltext"
+    },
+    "2411.08389": {
+      "file": "papers-4.json",
+      "titleZh": "双臂包装系统：在连续多步骤任务中操纵纸和胶带",
+      "level": "fulltext"
+    },
+    "2411.03532": {
+      "file": "papers-4.json",
+      "titleZh": "人形快速穿门：行为树、感知与全身控制怎样协作",
+      "level": "fulltext"
+    },
+    "2410.22000": {
+      "file": "papers-4.json",
+      "titleZh": "Musashi：用于学习控制研究的模块化肌骨人形平台",
+      "level": "fulltext"
+    },
+    "2410.11799": {
+      "file": "papers-4.json",
+      "titleZh": "移动地面上的自适应踝力矩控制",
+      "level": "fulltext"
+    },
+    "2410.07849": {
+      "file": "papers-4.json",
+      "titleZh": "DNN 与非线性 MPC：保留人类步态风格并实时调落脚点",
+      "level": "fulltext"
+    },
+    "2409.19795": {
+      "file": "papers-4.json",
+      "titleZh": "Duke Humanoid：利用被动动力学降低双足行走能耗",
+      "level": "fulltext"
+    },
+    "2409.14951": {
+      "file": "papers-4.json",
+      "titleZh": "肌肉断裂后继续运动：冗余传感关系的在线学习",
+      "level": "fulltext"
+    },
+    "2409.05010": {
+      "file": "papers-4.json",
+      "titleZh": "三模态上下文生成伴随语音的机器人手势",
+      "level": "fulltext"
+    },
+    "2408.14472": {
+      "file": "papers-4.json",
+      "titleZh": "DWL：去噪表示学习支持复杂地形人形行走",
+      "level": "fulltext"
+    },
+    "2407.18558": {
+      "file": "papers-4.json",
+      "titleZh": "PANDORA：将弹性放进结构本体的开源人形",
+      "level": "fulltext"
+    },
+    "2407.08055": {
+      "file": "papers-4.json",
+      "titleZh": "在线学习热模型：估计和管理电机内部温度",
+      "level": "fulltext"
+    },
+    "2406.11420": {
+      "file": "papers-4.json",
+      "titleZh": "Alter3 与语言模型：从语言动作生成讨论最小自我",
+      "level": "fulltext"
+    },
+    "2405.20969": {
+      "file": "papers-4.json",
+      "titleZh": "柔顺夹持垫：低成本测力、对齐与防滑控制",
+      "level": "fulltext"
+    },
+    "2405.08726": {
+      "file": "papers-4.json",
+      "titleZh": "I-CTRL：用有界残差把重定向动作修成物理动作",
+      "level": "fulltext"
+    },
+    "2404.08825": {
+      "file": "papers-4.json",
+      "titleZh": "CycleIK：从笛卡尔抓取路径到神经逆运动学",
+      "level": "fulltext"
+    },
+    "2403.17459": {
+      "file": "papers-4.json",
+      "titleZh": "可承重肌骨手：加工弹簧、肌腱驱动与自重支撑",
+      "level": "fulltext"
+    },
+    "2402.18380": {
+      "file": "papers-4.json",
+      "titleZh": "无关节力矩传感器：用 UKF 融合估计力矩",
+      "level": "fulltext"
+    },
+    "2512.24321": {
+      "file": "papers-4.json",
+      "titleZh": "UniAct：多模态运动生成与因果流式执行",
+      "level": "fulltext"
+    },
+    "2512.16446": {
+      "file": "papers-4.json",
+      "titleZh": "E-SDS：让视觉语言模型结合地形自动设计奖励",
+      "level": "fulltext"
+    },
+    "2512.09431": {
+      "file": "papers-4.json",
+      "titleZh": "高性能人形足球：硬件、感知、导航与行为管理的分层系统",
+      "level": "fulltext"
+    },
+    "2512.01336": {
+      "file": "papers-4.json",
+      "titleZh": "自保护跌倒策略：通过课程强化学习减少落地损伤",
+      "level": "fulltext"
+    },
+    "2511.21169": {
+      "file": "papers-4.json",
+      "titleZh": "面向大负载操作的多策略全身强化学习",
+      "level": "fulltext"
+    },
+    "2511.16306": {
+      "file": "papers-4.json",
+      "titleZh": "InEKFormer：融合不变 Kalman 滤波与 Transformer 的状态估计",
+      "level": "fulltext"
+    },
+    "2511.10021": {
+      "file": "papers-4.json",
+      "titleZh": "DecARt Leg：通过解耦驱动和近伸缩结构提高摆腿能力",
+      "level": "fulltext"
+    },
+    "2511.04131": {
+      "file": "papers-4.json",
+      "titleZh": "BFM-Zero：把动作、目标和奖励放进统一行为潜空间",
+      "level": "fulltext"
+    },
+    "2511.00041": {
+      "file": "papers-4.json",
+      "titleZh": "BiBo：把现成视觉语言模型接到人形动作执行器",
+      "level": "fulltext"
+    },
+    "2510.14293": {
+      "file": "papers-4.json",
+      "titleZh": "COLA：仅用本体感知学习人机协作搬运",
+      "level": "fulltext"
+    },
+    "2510.11258": {
+      "file": "papers-4.json",
+      "titleZh": "DemoHLM：从一个仿真示范扩展全身移动操作",
+      "level": "fulltext"
+    },
+    "2510.07152": {
+      "file": "papers-4.json",
+      "titleZh": "DPL：用真实深度合成和跨注意力支持仅深度行走",
+      "level": "fulltext"
+    },
+    "2510.03022": {
+      "file": "papers-4.json",
+      "titleZh": "HumanoidExo：用可穿戴外骨骼扩大全身操作数据",
+      "level": "fulltext"
+    },
+    "2509.21690": {
+      "file": "papers-4.json",
+      "titleZh": "PACE：预测球轨迹与物理奖励促进全身乒乓球学习",
+      "level": "fulltext"
+    },
+    "2509.19573": {
+      "file": "papers-4.json",
+      "titleZh": "CLF-RL：用控制 Lyapunov 思想引导真实人形奔跑",
+      "level": "fulltext"
+    },
+    "2509.16469": {
+      "file": "papers-4.json",
+      "titleZh": "并联踝优化设计：统一比较 SPU 与 RSU 机构",
+      "level": "fulltext"
+    },
+    "2509.12858": {
+      "file": "papers-4.json",
+      "titleZh": "对比表示与自适应步态时钟：本体感知的地形适应",
+      "level": "fulltext"
+    },
+    "2509.05581": {
+      "file": "papers-4.json",
+      "titleZh": "穿着外壳学行走：AMP 适应审美约束人形",
+      "level": "fulltext"
+    },
+    "2508.17481": {
+      "file": "papers-4.json",
+      "titleZh": "人形机器人网络安全综述：跨层威胁与防御评估",
+      "level": "fulltext"
+    },
+    "2508.14098": {
+      "file": "papers-4.json",
+      "titleZh": "No More Marching：直接训练短距离 SE(2) 到点控制",
+      "level": "fulltext"
+    },
+    "2611.29897": {
+      "file": "papers-4.json",
+      "titleZh": "Motion Mamba 2.0：用持久记忆生成长期可控动作",
+      "level": "fulltext"
+    },
+    "2611.27552": {
+      "file": "papers-4.json",
+      "titleZh": "S-BFM：只给稀疏姿态和到达时间的行为基础模型",
+      "level": "fulltext"
+    },
+    "2611.26420": {
+      "file": "papers-4.json",
+      "titleZh": "Awaken-HI：用同步全身人类经验扩大人形 VLA 训练",
+      "level": "fulltext"
+    },
+    "2611.22445": {
+      "file": "papers-4.json",
+      "titleZh": "自主赛道人形跑步：热管理、视觉循迹与真实赛事部署",
+      "level": "fulltext"
+    },
+    "2611.19998": {
+      "file": "papers-4.json",
+      "titleZh": "MoViC：从单目实时视频控制人形全身",
+      "level": "fulltext"
+    },
+    "2611.16422": {
+      "file": "papers-4.json",
+      "titleZh": "BlinkMimic：把单 GPU 全身跟踪训练压缩到分钟级",
+      "level": "fulltext"
+    },
+    "2611.13370": {
+      "file": "papers-4.json",
+      "titleZh": "AHEADance：让人形随流式音乐提前组织舞步",
+      "level": "fulltext"
+    },
+    "2611.10872": {
+      "file": "papers-4.json",
+      "titleZh": "DreamVLA：用生成动作和纠偏示范训练人形 VLA",
+      "level": "fulltext"
+    },
+    "2611.08407": {
+      "file": "papers-4.json",
+      "titleZh": "Social Humanoid：根据人类伙伴动作生成社会响应",
+      "level": "fulltext"
+    },
+    "2508.08241": {
+      "file": "papers-4.json",
+      "titleZh": "BeyondMimic：从敏捷动作跟踪到受目标引导的技能组合",
+      "level": "fulltext"
+    },
+    "2406.10454": {
+      "file": "papers-5.json",
+      "titleZh": "HumanPlus：从人体跟随到自主模仿的完整系统",
+      "level": "fulltext"
+    },
+    "2407.21781": {
+      "file": "papers-5.json",
+      "titleZh": "Berkeley Humanoid：为学习控制而设计的中型人形平台",
+      "level": "fulltext"
+    },
+    "2612.06431": {
+      "file": "papers-5.json",
+      "titleZh": "Ψ₀.₁：用未来图像引导长时程全身操作",
+      "level": "fulltext"
+    },
+    "2612.05191": {
+      "file": "papers-5.json",
+      "titleZh": "MotionRelay：边生成边执行的长时程动作接力",
+      "level": "fulltext"
+    },
+    "2612.03218": {
+      "file": "papers-5.json",
+      "titleZh": "SomaForce-Cross：把力的方向与大小变成通用残差",
+      "level": "fulltext"
+    },
+    "2612.01924": {
+      "file": "papers-5.json",
+      "titleZh": "TeamField：把协作搬运视为团队的刚体运动",
+      "level": "fulltext"
+    },
+    "2612.01397": {
+      "file": "papers-5.json",
+      "titleZh": "SOLE：用仿真落脚试验学习哪里真正踩得稳",
+      "level": "fulltext"
+    },
+    "2611.41803": {
+      "file": "papers-5.json",
+      "titleZh": "Art2Sim：把视频中的关节物体交互变成物理技能",
+      "level": "fulltext"
+    },
+    "2611.41337": {
+      "file": "papers-5.json",
+      "titleZh": "HUMANO：系统评测通用人形全身操作",
+      "level": "fulltext"
+    },
+    "2611.39976": {
+      "file": "papers-5.json",
+      "titleZh": "HoloMotion-1.5：分阶段训练大规模稀疏动作跟踪器",
+      "level": "fulltext"
+    },
+    "2611.38624": {
+      "file": "papers-5.json",
+      "titleZh": "GC-Motion：按文本时间粒度生成连续动作并减少滑脚",
+      "level": "fulltext"
+    },
+    "2611.36906": {
+      "file": "papers-5.json",
+      "titleZh": "PIVOT：在窄空间中协作搬运大物体",
+      "level": "fulltext"
+    },
+    "2611.35328": {
+      "file": "papers-5.json",
+      "titleZh": "VIRGO：由人体示范学习有视觉反馈的全身交互",
+      "level": "fulltext"
+    },
+    "2611.32665": {
+      "file": "papers-5.json",
+      "titleZh": "DiffGR00T：让真实执行误差反传到高层 VLA",
+      "level": "fulltext"
+    },
+    "2412.14172": {
+      "file": "papers-5.json",
+      "titleZh": "Humanoid-X 与 UH-1：从海量视频学习语言姿态控制",
+      "level": "fulltext"
+    },
+    "2412.01480": {
+      "file": "papers-5.json",
+      "titleZh": "最大冲量踢球：用约束下的加速轨迹提升脚速",
+      "level": "fulltext"
+    },
+    "2411.07534": {
+      "file": "papers-5.json",
+      "titleZh": "VR 上身遥操作：修改任务雅可比并抑制自碰撞",
+      "level": "fulltext"
+    },
+    "2411.01919": {
+      "file": "papers-5.json",
+      "titleZh": "实时多边形语义地图：为人形爬楼提取落脚平面",
+      "level": "fulltext"
+    },
+    "2410.21229": {
+      "file": "papers-5.json",
+      "titleZh": "HOVER：把多种全身控制接口统一到一个策略",
+      "level": "fulltext"
+    },
+    "2410.11792": {
+      "file": "papers-5.json",
+      "titleZh": "OKAMI：从一段 RGB-D 示范视频学习操作",
+      "level": "fulltext"
+    },
+    "2410.06790": {
+      "file": "papers-5.json",
+      "titleZh": "离散时间 MPC：不预设脚步的在线落脚调整",
+      "level": "fulltext"
+    },
+    "2409.18649": {
+      "file": "papers-5.json",
+      "titleZh": "无梯度自动调参：联合优化分层行走控制器增益",
+      "level": "fulltext"
+    },
+    "2409.14342": {
+      "file": "papers-5.json",
+      "titleZh": "分层 MPC 调步频：推扰恢复时尽量保持上身姿态",
+      "level": "fulltext"
+    },
+    "2409.04639": {
+      "file": "papers-5.json",
+      "titleZh": "Nadia 高速抗冲击遥操作：感知、通信与执行器协同",
+      "level": "fulltext"
+    },
+    "2408.08282": {
+      "file": "papers-5.json",
+      "titleZh": "具身语言规划：用动作与感知行为库闭环完成移动操作",
+      "level": "fulltext"
+    },
+    "2407.14612": {
+      "file": "papers-5.json",
+      "titleZh": "生物力学踢球：优化参考轨迹再学习鲁棒反馈",
+      "level": "fulltext"
+    },
+    "2407.05148": {
+      "file": "papers-5.json",
+      "titleZh": "Brax 与 MJX 上的速度条件人形行走学习",
+      "level": "fulltext"
+    },
+    "2406.10759": {
+      "file": "papers-5.json",
+      "titleZh": "Humanoid Parkour Learning：不靠参考动作的视觉跑酷",
+      "level": "fulltext"
+    },
+    "2405.19630": {
+      "file": "papers-5.json",
+      "titleZh": "养老机构中的人形机器人：可行性与参与体验研究",
+      "level": "fulltext"
+    },
+    "2405.07901": {
+      "file": "papers-5.json",
+      "titleZh": "物理一致在线惯性适配：拿起重物后更新机器人模型",
+      "level": "fulltext"
+    },
+    "2404.05295": {
+      "file": "papers-5.json",
+      "titleZh": "肌腱人形的视觉在线学习：修正关节到肌肉长度映射",
+      "level": "fulltext"
+    },
+    "2405.15775": {
+      "file": "papers-5.json",
+      "titleZh": "人形机器人与 Humanoid AI：术语、现状与方向综述",
+      "level": "fulltext"
+    },
+    "2402.18294": {
+      "file": "papers-5.json",
+      "titleZh": "Adam：用人体参考与对抗动作先验学习全身行走",
+      "level": "fulltext"
+    },
+    "2512.23650": {
+      "file": "papers-5.json",
+      "titleZh": "RoboPerform：以音频风格直接驱动舞蹈与伴随手势",
+      "level": "fulltext"
+    },
+    "2512.14689": {
+      "file": "papers-5.json",
+      "titleZh": "CHIP：通过事后扰动学习可调的末端柔顺",
+      "level": "fulltext"
+    },
+    "2512.07819": {
+      "file": "papers-5.json",
+      "titleZh": "人与 Digit 协作搬运：规划、全身控制与刚度调节",
+      "level": "fulltext"
+    },
+    "2512.01061": {
+      "file": "papers-5.json",
+      "titleZh": "DoorMan：只靠 RGB 的人形开门仿真迁移",
+      "level": "fulltext"
+    },
+    "2511.20275": {
+      "file": "papers-5.json",
+      "titleZh": "HAFO：双策略协同处理强力交互",
+      "level": "fulltext"
+    },
+    "2511.15200": {
+      "file": "papers-5.json",
+      "titleZh": "VIRAL：用大规模仿真训练视觉全身移动操作",
+      "level": "fulltext"
+    },
+    "2511.09241": {
+      "file": "papers-5.json",
+      "titleZh": "Humanoid-Union 与 SCHUR：数据及模型规模对高层控制的影响",
+      "level": "fulltext"
+    },
+    "2511.03996": {
+      "file": "papers-5.json",
+      "titleZh": "视觉反应式人形足球：让感知与运动统一闭环",
+      "level": "fulltext"
+    },
+    "2510.22336": {
+      "file": "papers-5.json",
+      "titleZh": "RoboCraft：为跌倒恢复共同优化本体与策略",
+      "level": "fulltext"
+    },
+    "2510.13625": {
+      "file": "papers-5.json",
+      "titleZh": "YOLO 人形视觉模块：在精度、鲁棒性与算力间取舍",
+      "level": "fulltext"
+    },
+    "2510.11072": {
+      "file": "papers-5.json",
+      "titleZh": "PhysHSI：自然动作先验与稳定场景定位结合",
+      "level": "fulltext"
+    },
+    "2510.07092": {
+      "file": "papers-5.json",
+      "titleZh": "1X 世界模型挑战报告：视频预测与离散潜码预测",
+      "level": "fulltext"
+    },
+    "2510.02252": {
+      "file": "papers-5.json",
+      "titleZh": "Retargeting Matters / GMR：数据重定向质量决定跟踪上限",
+      "level": "fulltext"
+    },
+    "2509.21231": {
+      "file": "papers-5.json",
+      "titleZh": "SEEC：用模型增强残差稳定行走中的手部",
+      "level": "fulltext"
+    },
+    "2509.19545": {
+      "file": "papers-5.json",
+      "titleZh": "RoMoCo：降阶规划与全身控制的开源 C++ 工具箱",
+      "level": "fulltext"
+    },
+    "2509.14935": {
+      "file": "papers-5.json",
+      "titleZh": "喷气人形 CAD 协同设计：结构与飞行 MPC 一起优化",
+      "level": "fulltext"
+    },
+    "2509.11839": {
+      "file": "papers-5.json",
+      "titleZh": "TrajBooster：通过末端轨迹把轮式数据迁移到双足人形",
+      "level": "fulltext"
+    },
+    "2509.04722": {
+      "file": "papers-5.json",
+      "titleZh": "分层降阶 MPC：联合步时、脚步、踝力矩与上身",
+      "level": "fulltext"
+    },
+    "2508.16943": {
+      "file": "papers-5.json",
+      "titleZh": "LHM-Humanoid：不重置的连续取物搬运与放置",
+      "level": "fulltext"
+    },
+    "2508.11884": {
+      "file": "papers-5.json",
+      "titleZh": "Kid Cosmo：兼顾角色外观与力矩控制的演艺人形",
+      "level": "fulltext"
+    },
+    "2611.29868": {
+      "file": "papers-5.json",
+      "titleZh": "Arcadian：可定制的开源米级人形生态",
+      "level": "fulltext"
+    },
+    "2611.27397": {
+      "file": "papers-5.json",
+      "titleZh": "AnyBodyCodec：统一人体格式并检验控制一致性",
+      "level": "fulltext"
+    },
+    "2611.26074": {
+      "file": "papers-5.json",
+      "titleZh": "生物合理脉冲网络控制 H1-2：仿真成功与实机差距",
+      "level": "fulltext"
+    },
+    "2611.22275": {
+      "file": "papers-5.json",
+      "titleZh": "Heave-Ho：局部控制与语音协调的多机长任务协作",
+      "level": "fulltext"
+    },
+    "2611.19616": {
+      "file": "papers-5.json",
+      "titleZh": "概率安全强化学习：允许有偏估计的安全梯度方法",
+      "level": "fulltext"
+    },
+    "2611.15928": {
+      "file": "papers-5.json",
+      "titleZh": "全尺寸人形运行时安全：急停可能移除平衡能力",
+      "level": "fulltext"
+    },
+    "2611.12136": {
+      "file": "papers-5.json",
+      "titleZh": "LHNav：按不同时间尺度协调语言导航与全身运动",
+      "level": "fulltext"
+    },
+    "2611.10137": {
+      "file": "papers-5.json",
+      "titleZh": "统一惯性编码器：把人体运动知识用于人形状态估计",
+      "level": "fulltext"
+    },
+    "2611.08097": {
+      "file": "papers-5.json",
+      "titleZh": "STEP：在策略表示里显式学习跨模态与未来预测",
+      "level": "fulltext"
+    },
+    "2604.17335": {
+      "file": "papers-5.json",
+      "titleZh": "在线动作生成加跟踪：让全身参考随地形变化",
+      "level": "fulltext"
+    },
+    "1707.06347": {
+      "file": "papers-rl.json",
+      "titleZh": "PPO：从采样到策略裁剪",
+      "level": "fulltext"
+    },
+    "1506.02438": {
+      "file": "papers-rl.json",
+      "titleZh": "GAE：把多步奖励变成优势",
+      "level": "fulltext"
+    },
+    "2109.11978": {
+      "file": "papers-rl.json",
+      "titleZh": "大规模并行强化学习：从 GPU rollout 到地形课程",
+      "level": "fulltext"
+    }
+  },
+  "repos": {
+    "isaac-sim/IsaacLab": {
+      "file": "repos.json",
+      "titleZh": "Isaac Lab：读懂并行环境的一步",
+      "level": "source"
+    },
+    "google-deepmind/mujoco": {
+      "file": "repos.json",
+      "titleZh": "MuJoCo：从控制量到下一步物理状态",
+      "level": "source"
+    },
+    "leggedrobotics/rsl_rl": {
+      "file": "repos.json",
+      "titleZh": "RSL-RL：把 PPO 公式对应到 update",
+      "level": "source"
+    },
+    "leggedrobotics/legged_gym": {
+      "file": "repos.json",
+      "titleZh": "Legged Gym：速度跟踪任务怎样组成",
+      "level": "source"
+    },
+    "LeCAR-Lab/ASAP": {
+      "file": "repos.json",
+      "titleZh": "ASAP：动作残差如何修正仿真实机差异",
+      "level": "source"
+    },
+    "LeCAR-Lab/HumanoidVerse": {
+      "file": "repos.json",
+      "titleZh": "HumanoidVerse：多仿真器实验里的 PPO 主循环",
+      "level": "source"
+    },
+    "unitreerobotics/unitree_rl_lab": {
+      "file": "repos.json",
+      "titleZh": "Unitree RL Lab：从任务配置读懂步态奖励",
+      "level": "source"
+    },
+    "unitreerobotics/unitree_rl_gym": {
+      "file": "repos.json",
+      "titleZh": "Unitree RL Gym：训练到 MuJoCo 的观测闭环",
+      "level": "source"
+    },
+    "roboterax/humanoid-gym": {
+      "file": "repos.json",
+      "titleZh": "Humanoid-Gym：人形步态奖励与对称约束",
+      "level": "source"
+    },
+    "YanjieZe/GMR": {
+      "file": "repos.json",
+      "titleZh": "GMR：人体关键点如何变成机器人关节",
+      "level": "source"
+    },
+    "ZhengyiLuo/PHC": {
+      "file": "repos.json",
+      "titleZh": "PHC：物理角色怎样跟踪人体动作",
+      "level": "source"
+    },
+    "vchoutas/smplx": {
+      "file": "repos.json",
+      "titleZh": "SMPL-X：人体参数怎样生成关节与网格",
+      "level": "source"
+    },
+    "nghorbani/amass": {
+      "file": "repos.json",
+      "titleZh": "AMASS：统一动作数据如何进入训练",
+      "level": "source"
+    },
+    "MarkFzp/act-plus-plus": {
+      "file": "repos.json",
+      "titleZh": "ACT++：动作块、潜变量与行为克隆",
+      "level": "source"
+    },
+    "MarkFzp/mobile-aloha": {
+      "file": "repos.json",
+      "titleZh": "Mobile ALOHA：遥操作数据怎样采集",
+      "level": "source"
+    },
+    "unitreerobotics/xr_teleoperate": {
+      "file": "repos.json",
+      "titleZh": "XR Teleoperate：从头手位姿到双臂 IK",
+      "level": "source"
+    },
+    "OpenTeleVision/TeleVision": {
+      "file": "repos.json",
+      "titleZh": "Open-TeleVision：主动视觉与位姿共享",
+      "level": "source"
+    },
+    "YanjieZe/Humanoid-Teleoperation": {
+      "file": "repos.json",
+      "titleZh": "Humanoid Teleoperation：重定向与采集的接口",
+      "level": "source"
+    },
+    "unitreerobotics/unitree_sdk2": {
+      "file": "repos.json",
+      "titleZh": "Unitree SDK2：底层命令的生产与消费",
+      "level": "source"
+    },
+    "unitreerobotics/unitree_ros2": {
+      "file": "repos.json",
+      "titleZh": "Unitree ROS 2：消息回调与低层控制周期",
+      "level": "source"
+    },
+    "unitreerobotics/unitree_mujoco": {
+      "file": "repos.json",
+      "titleZh": "Unitree MuJoCo：用相同通信接口做 Sim2Sim",
+      "level": "source"
+    },
+    "stack-of-tasks/pinocchio": {
+      "file": "repos.json",
+      "titleZh": "Pinocchio：用雅可比迭代逆运动学",
+      "level": "source"
+    },
+    "pollen-robotics/reachy2-sdk": {
+      "file": "repos.json",
+      "titleZh": "Reachy 2 SDK：高层动作怎样交给机器人",
+      "level": "source"
+    },
+    "huggingface/lerobot": {
+      "file": "repos.json",
+      "titleZh": "LeRobot：从统一数据到动作块策略",
+      "level": "source"
+    },
+    "NVIDIA/Isaac-GR00T": {
+      "file": "repos.json",
+      "titleZh": "GR00T：多模态输入怎样进入动作模型",
+      "level": "source"
+    },
+    "facebookresearch/habitat-lab": {
+      "file": "repos.json",
+      "titleZh": "Habitat-Lab：任务、环境与评测如何分层",
+      "level": "source"
+    },
+    "kscalelabs/ksim": {
+      "file": "repos.json",
+      "titleZh": "Ksim：JAX 里的 PPO 输入与优势计算",
+      "level": "source"
+    },
+    "carlosferrazza/humanoid-bench": {
+      "file": "repos.json",
+      "titleZh": "HumanoidBench：全身任务怎样被公平评测",
+      "level": "source"
+    },
+    "HybridRobotics/supermimic": {
+      "file": "repos.json",
+      "titleZh": "SuperMimic：世界模型与策略如何共同训练",
+      "level": "source"
+    },
+    "HybridRobotics/whole_body_tracking": {
+      "file": "repos.json",
+      "titleZh": "BeyondMimic：参考动作、锚点与跟踪奖励",
+      "level": "source"
+    },
+    "HorizonRobotics/HoloMotion": {
+      "file": "repos.json",
+      "titleZh": "HoloMotion：从动作数据到跟踪与部署",
+      "level": "source"
+    },
+    "MarkFzp/humanplus": {
+      "file": "repos.json",
+      "titleZh": "HumanPlus：跟随与模仿的两条学习链路",
+      "level": "source"
+    },
+    "erwincoumans/pybullet_robots": {
+      "file": "repos.json",
+      "titleZh": "PyBullet Robots：机器人示例如何驱动仿真",
+      "level": "source"
+    },
+    "bulletphysics/bullet3": {
+      "file": "repos.json",
+      "titleZh": "Bullet：物理角色环境与参考动作示例",
+      "level": "source"
+    },
+    "google/brax": {
+      "file": "repos.json",
+      "titleZh": "Brax：函数式物理与 PPO 损失",
+      "level": "source"
+    },
+    "isaac-sim/IsaacSim": {
+      "file": "repos.json",
+      "titleZh": "Isaac Sim：仿真生命周期与机器人接口",
+      "level": "source"
+    },
+    "unitreerobotics/unitree_sdk2_python": {
+      "file": "repos.json",
+      "titleZh": "Unitree SDK2 Python：回调、缓存与命令循环",
+      "level": "source"
+    },
+    "unitreerobotics/unitree_ros": {
+      "file": "repos.json",
+      "titleZh": "Unitree ROS：Gazebo 关节控制器的数据流",
+      "level": "source"
+    },
+    "BoosterRobotics/booster_robotics_sdk": {
+      "file": "repos.json",
+      "titleZh": "Booster SDK：低层反馈与命令结构",
+      "level": "source"
+    },
+    "BoosterRobotics/booster_gym": {
+      "file": "repos.json",
+      "titleZh": "Booster Gym：T1 行走环境的状态与奖励",
+      "level": "source"
+    },
+    "ROBOTIS-GIT/ROBOTIS-OP3": {
+      "file": "repos.json",
+      "titleZh": "ROBOTIS OP3：参数步态与运动模块",
+      "level": "source"
+    },
+    "ROBOTIS-GIT/ROBOTIS-OP3-Common": {
+      "file": "repos.json",
+      "titleZh": "OP3 Common：模型描述怎样决定运动链",
+      "level": "source"
+    },
+    "robotology/icub-main": {
+      "file": "repos.json",
+      "titleZh": "iCub：运动学链与控制软件的边界",
+      "level": "source"
+    },
+    "robotology/icub-models": {
+      "file": "repos.json",
+      "titleZh": "iCub Models：从 URDF 检查模型一致性",
+      "level": "source"
+    },
+    "pollen-robotics/reachy2_core": {
+      "file": "repos.json",
+      "titleZh": "Reachy Core：硬件接口、控制器与启动配置",
+      "level": "source"
+    },
+    "gbionics/bipedal-locomotion-framework": {
+      "file": "repos.json",
+      "titleZh": "双足行走框架：质心规划与 QP 逆运动学",
+      "level": "source"
+    },
+    "pink-kinematics/pink": {
+      "file": "repos.json",
+      "titleZh": "Pink：任务级 IK 如何变成二次规划",
+      "level": "source"
+    },
+    "jrl-umi3218/mc_rtc": {
+      "file": "repos.json",
+      "titleZh": "mc_rtc：全身任务怎样进入实时 QP",
+      "level": "source"
+    },
+    "LeCAR-Lab/HDMI": {
+      "file": "repos.json",
+      "titleZh": "HDMI：从人类交互视频到物理控制",
+      "level": "source"
+    },
+    "ZhengyiLuo/SMPLSim": {
+      "file": "repos.json",
+      "titleZh": "SMPLSim：人体模型如何进入物理仿真",
+      "level": "source"
+    },
+    "YanjieZe/Improved-3D-Diffusion-Policy": {
+      "file": "repos.json",
+      "titleZh": "iDP3：点云条件怎样生成操作动作",
+      "level": "source"
+    },
+    "qiayuanl/roto": {
+      "file": "repos.json",
+      "titleZh": "Roto：把整段人体动作重定向到人形机器人",
+      "level": "source"
+    }
+  }
+}

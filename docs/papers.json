@@ -1,0 +1,3481 @@
+[
+  {
+    "title": "Beyond Decoupled Control: Rethinking Whole-Body Navigation for Humanoid Robots",
+    "date": "2026-11-27",
+    "authors": "Haihong Hao, Hui Zhu, Tingda Zhuang, Wenwen Luo",
+    "id": "2611.37799",
+    "category": "全身操作与遥操作",
+    "summary": "将导航、全身控制和操作纳入统一框架，在实机上验证导航与交互任务。",
+    "repo": null,
+    "url": "https://arxiv.org/abs/2611.37799",
+    "source": "arXiv"
+  },
+  {
+    "title": "SuperMimic: Scaling Humanoid Whole-Body Control with One Differentiable World Model",
+    "date": "2026-10-20",
+    "authors": "Qiayuan Liao, Yiyang Shao, Junfeng Long, Kevin Zakka",
+    "id": "2610.28480",
+    "category": "仿真训练",
+    "summary": "用可微世界模型扩展人形全身运动跟踪训练。",
+    "repo": "HybridRobotics/supermimic",
+    "url": "https://arxiv.org/abs/2610.28480",
+    "source": "arXiv"
+  },
+  {
+    "title": "ViLoMan: Learning Visual-Proprioceptive Whole-Body Loco-Manipulation Skills for Humanoid Robots",
+    "date": "2026-09-16",
+    "authors": "Zejie Tian, Ruibing Hou, Bingpeng Ma, Börje F. Karlsson",
+    "id": "2609.19340",
+    "category": "全身操作与遥操作",
+    "summary": "从深度观测和本体状态学习全身操作，在 G1 验证关门任务。",
+    "repo": null,
+    "url": "https://arxiv.org/abs/2609.19340",
+    "source": "arXiv"
+  },
+  {
+    "title": "Scalable and General Whole-Body Control for Cross-Humanoid Locomotion",
+    "date": "2026-02-05",
+    "authors": "Yufei Xue, YunFeng Lin, Wentao Dong, Yang Tang",
+    "id": "2602.05791",
+    "category": "行走与控制",
+    "summary": "通过形态随机化及对齐的观测和动作表示训练跨机型行走控制器。",
+    "repo": null,
+    "url": "https://arxiv.org/abs/2602.05791",
+    "source": "arXiv"
+  },
+  {
+    "title": "SONIC: Supersizing Motion Tracking for Natural Humanoid Whole-Body Control",
+    "date": "2025-11-11",
+    "authors": "Zhengyi Luo, Ye Yuan, Tingwu Wang, Chenran Li",
+    "id": "2511.07820",
+    "category": "动作重定向",
+    "summary": "用大规模动作跟踪学习自然的全身控制。",
+    "repo": null,
+    "url": "https://arxiv.org/abs/2511.07820",
+    "source": "arXiv"
+  },
+  {
+    "title": "HumanPlus: Humanoid Shadowing and Imitation from Humans",
+    "date": "2024-06-15",
+    "authors": "Zipeng Fu, Qingqing Zhao, Qi Wu, Gordon Wetzstein",
+    "id": "2406.10454",
+    "category": "全身操作与遥操作",
+    "summary": "把人体动作跟随和任务模仿用于人形实机。",
+    "repo": "MarkFzp/humanplus",
+    "url": "https://arxiv.org/abs/2406.10454",
+    "source": "arXiv"
+  },
+  {
+    "title": "Open-TeleVision: Teleoperation with Immersive Active Visual Feedback",
+    "date": "2024-07-01",
+    "authors": "Xuxin Cheng, Jialong Li, Shiqi Yang, Ge Yang",
+    "id": "2407.01512",
+    "category": "全身操作与遥操作",
+    "summary": "以主动视觉反馈实现沉浸式遥操作。",
+    "repo": "OpenTeleVision/TeleVision",
+    "url": "https://arxiv.org/abs/2407.01512",
+    "source": "arXiv"
+  },
+  {
+    "title": "HumanoidBench: Simulated Humanoid Benchmark for Whole-Body Locomotion and Manipulation",
+    "date": "2024-03-15",
+    "authors": "Carmelo Sferrazza, Dun-Ming Huang, Xingyu Lin, Youngwoon Lee",
+    "id": "2403.10506",
+    "category": "基准与数据",
+    "summary": "提供全身行走、操作及两者结合的仿真任务。",
+    "repo": "carlosferrazza/humanoid-bench",
+    "url": "https://arxiv.org/abs/2403.10506",
+    "source": "arXiv"
+  },
+  {
+    "title": "Humanoid-Gym: Reinforcement Learning for Humanoid Robot with Zero-Shot Sim2Real Transfer",
+    "date": "2024-04-08",
+    "authors": "Xinyang Gu, Yen-Jen Wang, Jianyu Chen",
+    "id": "2404.05695",
+    "category": "行走与控制",
+    "summary": "构建人形步态训练与仿真迁移流程。",
+    "repo": "roboterax/humanoid-gym",
+    "url": "https://arxiv.org/abs/2404.05695",
+    "source": "arXiv"
+  },
+  {
+    "title": "AMP: Adversarial Motion Priors for Stylized Physics-Based Character Control",
+    "date": "2021-04-05",
+    "authors": "Xue Bin Peng, Ze Ma, Pieter Abbeel, Sergey Levine",
+    "id": "2104.02180",
+    "category": "动作重定向",
+    "summary": "从参考动作学习风格奖励，为步态和全身动作模仿提供方法基础。",
+    "repo": null,
+    "url": "https://arxiv.org/abs/2104.02180",
+    "source": "arXiv"
+  },
+  {
+    "title": "DeepMimic: Example-Guided Deep Reinforcement Learning of Physics-Based Character Skills",
+    "date": "2018-04-08",
+    "authors": "Xue Bin Peng, Pieter Abbeel, Sergey Levine, Michiel van de Panne",
+    "id": "1804.02717",
+    "category": "动作重定向",
+    "summary": "以参考动作跟踪和任务目标联合训练物理角色控制。",
+    "repo": "xbpeng/DeepMimic",
+    "url": "https://arxiv.org/abs/1804.02717",
+    "source": "arXiv"
+  },
+  {
+    "id": "2407.21781",
+    "date": "2024-07-31",
+    "category": "行走与控制",
+    "title": "Berkeley Humanoid: A Research Platform for Learning-based Control",
+    "summary": "面向学习控制的中型人形平台，实机验证全向移动以及非铺装路面的步行。",
+    "authors": "Qiayuan Liao, Bike Zhang, Xuanyu Huang, Xiaoyu Huang, Zhongyu Li, Koushil Sreenath",
+    "repo": null,
+    "source": "arXiv",
+    "url": "https://arxiv.org/abs/2407.21781"
+  },
+  {
+    "title": "AM-TEC: Action-Relevant Multimodal Token Routing via Expert Choice in Vision-Language-Action Models",
+    "date": "2026-12-04",
+    "authors": "Shichao Fan, Kun Wu, Zhuo Zhou, Wenxi Huang",
+    "id": "2612.07450",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2612.07450",
+    "source": "arXiv"
+  },
+  {
+    "title": "AgentHOI: A Promptable Agentic Framework for Robust Humanoid-Object Interaction",
+    "date": "2026-12-04",
+    "authors": "Yufei Liu, Xieyuanli Chen, Zilong Zhang, Ang Li",
+    "id": "2612.07435",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2612.07435",
+    "source": "arXiv"
+  },
+  {
+    "title": "Beyond Motion Priors: Adversarial Force Priors for Generalizable Humanoid Parkour",
+    "date": "2026-12-04",
+    "authors": "Haizhou Wang, Yiting He, Chaoyue Xing, Cailan Ling",
+    "id": "2612.07133",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2612.07133",
+    "source": "arXiv"
+  },
+  {
+    "title": "Perspective-Aware Visual Harm Anticipation with Pain Memory for Humanoid Safety",
+    "date": "2026-12-04",
+    "authors": "Jonas Kiemel, Minoru Asada, Erhan Öztop, Tamim Asfour",
+    "id": "2612.06981",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2612.06981",
+    "source": "arXiv"
+  },
+  {
+    "title": "CURRY: A Vision-Conditioned Residual Learning Framework for Agile Whole-Body Loco-Manipulation",
+    "date": "2026-12-04",
+    "authors": "Zhixing Zhang, Yinhuai Wang, Zixuan Zhuang, Yansong Zhang",
+    "id": "2612.06923",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2612.06923",
+    "source": "arXiv"
+  },
+  {
+    "title": "$Ψ_{0.1}$: A Steerable Humanoid VLA Model for Long-Horizon Loco-Manipulation",
+    "date": "2026-12-03",
+    "authors": "Hongyi Jing, Jionghao Wang, Songlin Wei, Weiduo Yuan",
+    "id": "2612.06431",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2612.06431",
+    "source": "arXiv"
+  },
+  {
+    "title": "RoboLINE: Learning Interaction-Aware Navigation from Egocentric Human Videos",
+    "date": "2026-12-03",
+    "authors": "Mingfei Chen, Amrita Mazumdar, Elie Aljalbout, Alperen Degirmenci",
+    "id": "2612.06297",
+    "category": "感知与导航",
+    "url": "https://arxiv.org/abs/2612.06297",
+    "source": "arXiv"
+  },
+  {
+    "title": "RoboMo: Bridging Humanoid Motion Generation and Whole-Body Dynamics via a Motion-Tracker-Guided Differentiable World Model",
+    "date": "2026-12-03",
+    "authors": "Chenhui Dong, Zhipeng Wang, Haozhe Xu, Wenhao Feng",
+    "id": "2612.06159",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2612.06159",
+    "source": "arXiv"
+  },
+  {
+    "title": "ADLIB: Agentic Motion Adaptation on Demand for Humanoid Loco-Manipulation with Improvised Behaviors",
+    "date": "2026-12-03",
+    "authors": "Wontaek Kim, Daesol Cho, Jeongeun Park, Minjung Kim",
+    "id": "2612.05833",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2612.05833",
+    "source": "arXiv"
+  },
+  {
+    "title": "Thor2: Force-Aware Humanoid Whole-Body Control from Aligned Motion-Force Priors",
+    "date": "2026-12-03",
+    "authors": "Gangyang Li, Weitao Zhang, Hongwu Wang, Hongzhe Shi",
+    "id": "2612.05666",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2612.05666",
+    "source": "arXiv"
+  },
+  {
+    "title": "Taming First-Order Gradients in Differentiable World Models for Agile Humanoid Control",
+    "date": "2026-12-03",
+    "authors": "Han Yu, Yubiao Ma",
+    "id": "2612.05318",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2612.05318",
+    "source": "arXiv"
+  },
+  {
+    "title": "MotionRelay: Real-Time Generation and Continuous Execution of Long-Horizon Humanoid Motions",
+    "date": "2026-12-03",
+    "authors": "Yuwei Gui, Shuai Yuan, Siyuan Meng, Wenhao Cui",
+    "id": "2612.05191",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2612.05191",
+    "source": "arXiv"
+  },
+  {
+    "title": "HuGEM: A Humanoid Manipulation Dataset with Paired Goal- and Execution-Level Instructions",
+    "date": "2026-12-03",
+    "authors": "Yeongjae Choi, Woo-han Yun, Jaeho Shin, Jaehong Kim",
+    "id": "2612.05026",
+    "category": "基准与数据",
+    "url": "https://arxiv.org/abs/2612.05026",
+    "source": "arXiv"
+  },
+  {
+    "title": "SomaWAM: Learning How the Body Meets the World",
+    "date": "2026-12-02",
+    "authors": "Yinxi Wang, Yiming Zhang, Jiaming Liu, Hao Chen",
+    "id": "2612.04358",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2612.04358",
+    "source": "arXiv"
+  },
+  {
+    "title": "EMR: Efficient and High-Fidelity Motion Retargeting for Humanoids and Dexterous Hands",
+    "date": "2026-12-02",
+    "authors": "Zuxing Lu, Jinyi Sun, Han Zhou, Changyin Sun",
+    "id": "2612.03948",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2612.03948",
+    "source": "arXiv"
+  },
+  {
+    "title": "Beyond Hitting: Learning Diverse Humanoid Badminton Skills with Targeted Return Control",
+    "date": "2026-12-02",
+    "authors": "Chenhao Liu, Ningyuan Tian, Leyun Jiang, Kairan Yao",
+    "id": "2612.03794",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2612.03794",
+    "source": "arXiv"
+  },
+  {
+    "title": "What Matters for Sim-to-Real Locomotion on Your Newly Built Humanoid",
+    "date": "2026-12-02",
+    "authors": "Ariel Bowen Hu, Ishneet Sukhvinder Singh, Jasshan Kumeresh, Zhi Yoong Lim",
+    "id": "2612.03747",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2612.03747",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Cross-Semantic Force Residuals for Whole-Body Humanoid Manipulation",
+    "date": "2026-12-02",
+    "authors": "Mengfan Liu, Dianyu Yin, Bi-Ke Zhu, Sichen Wu",
+    "id": "2612.03218",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2612.03218",
+    "source": "arXiv"
+  },
+  {
+    "title": "State-Dependent Effects of Leg Linkage Mechanisms on Joint-Space Dynamics in Humanoid Robots",
+    "date": "2026-12-02",
+    "authors": "Kenya Mori, Shoichi Matsuda, Taiki Ishigaki, Mehdi Benallegue",
+    "id": "2612.03166",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2612.03166",
+    "source": "arXiv"
+  },
+  {
+    "title": "BOLT: Behavior Mode Learning Without Retraining Controllers for Heterogeneous Robots in Highly Unstructured Environments",
+    "date": "2026-12-02",
+    "authors": "Vignesh Rajagopal, Rohan Chandra",
+    "id": "2612.03153",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2612.03153",
+    "source": "arXiv"
+  },
+  {
+    "title": "Safety-Conditioned Motion Tracking for Humanoid Robots",
+    "date": "2026-12-02",
+    "authors": "Daniel Morton, Marco Pavone, Carmelo Sferrazza, Koushil Sreenath",
+    "id": "2612.03087",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2612.03087",
+    "source": "arXiv"
+  },
+  {
+    "title": "SplatSlopes: A Real2Sim2Real RGB-D Test-Time Training Framework for Humanoid Locomotion on Challenging Terrain",
+    "date": "2026-12-02",
+    "authors": "Aneesh Chavan, Claudia Castagna, Rohan Chandra",
+    "id": "2612.03074",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2612.03074",
+    "source": "arXiv"
+  },
+  {
+    "title": "Persistent Belief Filtering for Proprioceptive Humanoid Locomotion over Structured Terrain",
+    "date": "2026-12-01",
+    "authors": "Seokju Lee, Jeonghyeok Lim, Jeongtae Lee, Byungwook Lee",
+    "id": "2612.02168",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2612.02168",
+    "source": "arXiv"
+  },
+  {
+    "title": "TeamField: Reinforcement Learning for Humanoid Teams with Cooperative Motion Fields",
+    "date": "2026-12-01",
+    "authors": "Jinwoo Jang, Jaewon Lee, Mangyu Kong, Minsu Jeon",
+    "id": "2612.01924",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2612.01924",
+    "source": "arXiv"
+  },
+  {
+    "title": "Artificial Personality for robots and agents: Behaviora",
+    "date": "2026-12-01",
+    "authors": "Gote Nyman",
+    "id": "2612.01743",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2612.01743",
+    "source": "arXiv"
+  },
+  {
+    "title": "PoolBot: A Humanoid Robot for Playing Complete Racks of Pool",
+    "date": "2026-12-01",
+    "authors": "Haotian Meng, Ting Huang, Mingju Gao, Hao Tang",
+    "id": "2612.01696",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2612.01696",
+    "source": "arXiv"
+  },
+  {
+    "title": "LocoMan: A Large-Scale Dataset and Benchmark for Whole-Body Humanoid Loco-Manipulation",
+    "date": "2026-12-01",
+    "authors": "Tengjie Zhu, Guanzhu Ren, Tianshuo Yang, Fulong Liu",
+    "id": "2612.01678",
+    "category": "基准与数据",
+    "url": "https://arxiv.org/abs/2612.01678",
+    "source": "arXiv"
+  },
+  {
+    "title": "Re-enact, Don't Reconstruct: Compiling Human Videos into Physically Grounded Humanoid Data",
+    "date": "2026-12-01",
+    "authors": "Zhuo Chen, Yuyu Yang, Heyang Zhang, Chengkun Li",
+    "id": "2612.01632",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2612.01632",
+    "source": "arXiv"
+  },
+  {
+    "title": "DQ-Flow: Depth-Supervised Query Flow Matching for Humanoid Whole-Body Loco-Manipulation",
+    "date": "2026-12-01",
+    "authors": "Xinyi Liao, Yibo Wang, Hongyi Chen, Kairan Yao",
+    "id": "2612.01427",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2612.01427",
+    "source": "arXiv"
+  },
+  {
+    "title": "SOLE Searching: Simulated Foot Drops for Perceptive Humanoid Locomotion",
+    "date": "2026-12-01",
+    "authors": "Shivam Sood, Viswesh Nagaswamy Rajesh, Somnath Sendhil Kumar, Sangkyung Kwak",
+    "id": "2612.01397",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2612.01397",
+    "source": "arXiv"
+  },
+  {
+    "title": "DexIC: Dexterous Humanoid Agile Object Interaction Control and Skill Composition via World Models",
+    "date": "2026-12-01",
+    "authors": "Dongting Li, Shilong Tao, Tianyi Zhang, Jie Hu",
+    "id": "2612.01123",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2612.01123",
+    "source": "arXiv"
+  },
+  {
+    "title": "Perceptive whole-body loco-manipulation in the wild",
+    "date": "2026-12-01",
+    "authors": "Aravind Elanjimattathil Vijayan, Emilio Palma, Andrei Cramariuc, Christian Gehring",
+    "id": "2612.00607",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2612.00607",
+    "source": "arXiv"
+  },
+  {
+    "title": "Plausible Is Not Executable: What Text-to-Motion Metrics Miss on a Simulated Humanoid Robot",
+    "date": "2026-11-30",
+    "authors": "Saeed Ghorbani",
+    "id": "2612.00551",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2612.00551",
+    "source": "arXiv"
+  },
+  {
+    "title": "iCub-LeRobot: A VR Teleoperation Framework for Scalable VLA Dataset Generation",
+    "date": "2026-11-30",
+    "authors": "Miguel Rojas, Mauricio Araya",
+    "id": "2612.00389",
+    "category": "基准与数据",
+    "url": "https://arxiv.org/abs/2612.00389",
+    "source": "arXiv"
+  },
+  {
+    "title": "Towards Adaptive Whole-Body Control for Humanoid Loco-Manipulation of Coupled Loads",
+    "date": "2026-11-30",
+    "authors": "Sri Aditya Deevi, Guillem Casadesus Vila, Grace X. Gao",
+    "id": "2612.00188",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2612.00188",
+    "source": "arXiv"
+  },
+  {
+    "title": "Art2Sim: Learning Physically Executable Full-Body Humanoid Interaction with Articulated Objects from Video Priors",
+    "date": "2026-11-30",
+    "authors": "Hang Ye, Yuan Xu, Baiting Zhan, Jinlu Zhang",
+    "id": "2611.41803",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.41803",
+    "source": "arXiv"
+  },
+  {
+    "title": "WB-RSI: Recursive Self-Improvement for Humanoid Whole-Body Manipulation through World-Model Planning and Active Perception",
+    "date": "2026-11-30",
+    "authors": "Yutian Zhang, Siyuan Ma, Runhan Huang, Hanyu Zhu",
+    "id": "2611.41697",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.41697",
+    "source": "arXiv"
+  },
+  {
+    "title": "RAPID: Architecture-Agnostic Post-Training for Real-World Humanoid Manipulation",
+    "date": "2026-11-30",
+    "authors": "Kun Song, Luyao Zhang, Wenqi Ge, Yin Zhang",
+    "id": "2611.41658",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.41658",
+    "source": "arXiv"
+  },
+  {
+    "title": "FlowStride: Few-Step Flow Matching Policies for Distilling Multi-Gait Humanoid Locomotion",
+    "date": "2026-11-30",
+    "authors": "Savio Williams, Siddhanth Ramesh, Daan Visser",
+    "id": "2611.41600",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.41600",
+    "source": "arXiv"
+  },
+  {
+    "title": "Terrain-as-Mimic: Co-Optimization of Terrain and Policy for Multi-Contact Physics-Based Humanoid Motion Imitation",
+    "date": "2026-11-30",
+    "authors": "Yifei Zhao, Qiwen Xiao, Haozhe Xu, Wenhao Feng",
+    "id": "2611.41517",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.41517",
+    "source": "arXiv"
+  },
+  {
+    "title": "RoboNoid: Scaling Humanoid Intelligence through Agentic Composition and Adaptation",
+    "date": "2026-11-30",
+    "authors": "Yu Bai, Ziyi Bai, Ming-Ming Yu, Chaojie Li",
+    "id": "2611.41507",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.41507",
+    "source": "arXiv"
+  },
+  {
+    "title": "HUMANO: A Large-Scale Benchmark for Generalist Humanoid Loco-Manipulation",
+    "date": "2026-11-30",
+    "authors": "Jiajun Fu, Shuanghao Bai, Youyi Kou, Changjing He",
+    "id": "2611.41337",
+    "category": "基准与数据",
+    "url": "https://arxiv.org/abs/2611.41337",
+    "source": "arXiv"
+  },
+  {
+    "title": "Toward Robust, Contact-aware, and Autonomous Humanoid Loco-manipulation",
+    "date": "2026-11-30",
+    "authors": "Zhaoyuan Gu",
+    "id": "2611.40646",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.40646",
+    "source": "arXiv"
+  },
+  {
+    "title": "X-Box: Hierarchical Cross-Embodiment Boxing for Humanoid Robots",
+    "date": "2026-11-30",
+    "authors": "Kaige Liu, Wentao Dong, Kangning Yin, Yiming Sun",
+    "id": "2611.40488",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.40488",
+    "source": "arXiv"
+  },
+  {
+    "title": "Myodyssey: A Muscle-Driven Motion Generalist Trained through a Differentiable Musculoskeletal World Model",
+    "date": "2026-11-30",
+    "authors": "Yifei Yuan, Xianlian Zhou",
+    "id": "2611.40448",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2611.40448",
+    "source": "arXiv"
+  },
+  {
+    "title": "TRAIL: Expert-Aligned and Terrain-Robust Imitation Learning for Humanoid Robots",
+    "date": "2026-11-30",
+    "authors": "Lurui Wang, Yilin Chen, Pengjie Xu, Zhaojun Deng",
+    "id": "2611.40277",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.40277",
+    "source": "arXiv"
+  },
+  {
+    "title": "Holosoma-Tracker: Open, Reproducible, and Deployable Humanoid Whole-body Tracking",
+    "date": "2026-11-30",
+    "authors": "Jinkun Cao, Shibo Zhao, Adam Setapen, Guanya Shi",
+    "id": "2611.40248",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.40248",
+    "source": "arXiv"
+  },
+  {
+    "title": "HoloMotion-1.5: Training a 0.4B MoE Transformer for Humanoid Motion Tracking on 10,000+ Hours of Data within 100 GPU-Hours",
+    "date": "2026-11-29",
+    "authors": "Yucheng Wang, Min Du, Liu Liu, Zhizhong Su",
+    "id": "2611.39976",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.39976",
+    "source": "arXiv",
+    "repo": "HorizonRobotics/HoloMotion"
+  },
+  {
+    "title": "Say It Differently, Move the Same: Trustworthy Motion Generation for Language-Driven Humanoids",
+    "date": "2026-11-29",
+    "authors": "Wenshuo Chen, Zhuo Chen, Honglin Chu, Shaofeng Liang",
+    "id": "2611.39480",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.39480",
+    "source": "arXiv"
+  },
+  {
+    "title": "A Multi-Level Multimodal Dialogue System for Humanoid Robots",
+    "date": "2026-11-29",
+    "authors": "Yifan Shen, Xiaoyu Mo, Peifeng Wu, Bertram E. Shi",
+    "id": "2611.39407",
+    "category": "人机交互",
+    "url": "https://arxiv.org/abs/2611.39407",
+    "source": "arXiv"
+  },
+  {
+    "title": "Intent-Aware Whole-Body Coordination for Human-Humanoid Collaborative Transport",
+    "date": "2026-11-29",
+    "authors": "Zhiyuan Song, Dezhi Qin, Zhihai Bi, Jinglan Xu",
+    "id": "2611.39356",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.39356",
+    "source": "arXiv"
+  },
+  {
+    "title": "ExecHMR: Transition-Aware Recovery of Robot-Executable Human Motion with Bidirectional Alignment",
+    "date": "2026-11-28",
+    "authors": " Jamie, Leo Fung, Jack Yu, Zhao Wang",
+    "id": "2611.38651",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.38651",
+    "source": "arXiv"
+  },
+  {
+    "title": "FMP: Flow-Matching Motion Prior for Humanoid Control",
+    "date": "2026-11-28",
+    "authors": "Jin Cheng, Fatemeh Zargarbashi, Yijiang Huang, Taerim Yoon",
+    "id": "2611.38630",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.38630",
+    "source": "arXiv"
+  },
+  {
+    "title": "GC-Motion: Streaming Text-to-Motion with Granularity-Aware Conditioning and Contact-Guided Decoding",
+    "date": "2026-11-28",
+    "authors": "Leo Fung,  Jamie, Jack Yu, Zhao Wang",
+    "id": "2611.38624",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.38624",
+    "source": "arXiv"
+  },
+  {
+    "title": "Hold Before You Step: The Information Requirement of In-Place Push Recovery on Force-Sensorless Humanoids",
+    "date": "2026-11-28",
+    "authors": "Jeonghyeon Kim, Jaesang Kim, Shinsuk Park",
+    "id": "2611.38538",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.38538",
+    "source": "arXiv"
+  },
+  {
+    "title": "AnSER: Learning Ankle and Stepping Exploitation for Robust Humanoid Control based on Reduced-Order Representations",
+    "date": "2026-11-27",
+    "authors": "Yashuai Yan, Tobias Egle, Grazia Zambella, Christian Ott",
+    "id": "2611.38331",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.38331",
+    "source": "arXiv"
+  },
+  {
+    "title": "Control of a Biomimetic Robotic Finger Using Antagonistic Twisted and Coiled Polymer Actuators: Simulation and Experimental Validation",
+    "date": "2026-11-27",
+    "authors": "Mahdi Nozari, Aghil Yousefi-Koma, Alireza Naeini",
+    "id": "2611.37099",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2611.37099",
+    "source": "arXiv"
+  },
+  {
+    "title": "Predicting Body-Part Engagement for Humanoid Loco-Manipulation",
+    "date": "2026-11-27",
+    "authors": "Xinzhe Chen, Liangming Zhao, Xinyi Jiang, Shaozheng Zheng",
+    "id": "2611.37025",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.37025",
+    "source": "arXiv"
+  },
+  {
+    "title": "Who and Where Am I? Embodied Cognition-Aware Humanoid Agents",
+    "date": "2026-11-27",
+    "authors": "Fan Lu, Wentao Zhu, Kwan-Yee Lin, Wayne Wu",
+    "id": "2611.37012",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.37012",
+    "source": "arXiv"
+  },
+  {
+    "title": "PIVOT: Learning Cooperative Humanoid Loco-Manipulation in Confined Spaces",
+    "date": "2026-11-27",
+    "authors": "Amir Hossain Raj, Dibyendu Das, Harsh Rangwala, Xuesu Xiao",
+    "id": "2611.36906",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.36906",
+    "source": "arXiv"
+  },
+  {
+    "title": "Latent Safety Filtering for Humanoid Locomotion Using Hamilton-Jacobi Reachability",
+    "date": "2026-11-26",
+    "authors": "Junyi Li",
+    "id": "2611.36684",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.36684",
+    "source": "arXiv"
+  },
+  {
+    "title": "POINT: Robust Humanoid Tennis on Real-World Courts with Single-View Perception",
+    "date": "2026-11-26",
+    "authors": "Yiming Ren, Yichuan Yu, Aoru Xue, Yujing Sun",
+    "id": "2611.36413",
+    "category": "感知与导航",
+    "url": "https://arxiv.org/abs/2611.36413",
+    "source": "arXiv"
+  },
+  {
+    "title": "HuScale: Scalable Task-Level Data Generation for Humanoid Loco-Manipulation with KeypointVLA",
+    "date": "2026-11-26",
+    "authors": "Guanyu Cai, Zheng Cao, Quanbao Lin, Tengjie Zhu",
+    "id": "2611.36260",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.36260",
+    "source": "arXiv"
+  },
+  {
+    "title": "DexHLM: An Egocentric Dexterous Human Loco-Manipulation Dataset for Humanoids with Tactile Prediction",
+    "date": "2026-11-26",
+    "authors": "Zhenyu Wei, Haoyang Luo, Chixuan Zhang, Guo Chen",
+    "id": "2611.35954",
+    "category": "基准与数据",
+    "url": "https://arxiv.org/abs/2611.35954",
+    "source": "arXiv"
+  },
+  {
+    "title": "COACT: Learning Human-Humanoid Collaborative Carrying via Contact-Guided Motion Tracking",
+    "date": "2026-11-26",
+    "authors": "Yibo Xia, Rui Li, RongSheng Qu, Weixin Li",
+    "id": "2611.35808",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.35808",
+    "source": "arXiv"
+  },
+  {
+    "title": "VIRGO: A Visuomotor Generalist for Whole-Body Humanoid Interaction",
+    "date": "2026-11-25",
+    "authors": "Jinxian Zhou, Lin Wu, Xiangyu Huang, Yifan Sun",
+    "id": "2611.35328",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.35328",
+    "source": "arXiv"
+  },
+  {
+    "title": "FineDex: Bridging Fine-Grained Human-Object Interaction Generation to Dexterous Humanoid Manipulation",
+    "date": "2026-11-25",
+    "authors": "Yujia Zeng, Yuxin Chen, Yuzhen Song, Runhan Huang",
+    "id": "2611.34884",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.34884",
+    "source": "arXiv"
+  },
+  {
+    "title": "Riding the Wave: Sim-to-Real Humanoid Control on Elastic Terrain",
+    "date": "2026-11-25",
+    "authors": "Yinglei Zhu, Qin Li, Honghao Pan, Bozhao Wang",
+    "id": "2611.34569",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.34569",
+    "source": "arXiv"
+  },
+  {
+    "title": "AGLR: Attribute-Guided Latent Refinement for Fine-Grained Humanoid Motion Generation and Editing",
+    "date": "2026-11-25",
+    "authors": "Shuai Yuan, Yuwei Gui, Mingshuang Luo, Zhuo Li",
+    "id": "2611.34519",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.34519",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning a Whole-Body Pivot-Walking Gait for Heavy-Box Transport with a Humanoid",
+    "date": "2026-11-25",
+    "authors": "Rikuto Hidaka, Tsung-Yuan Chen, Kento Kawaharazuka",
+    "id": "2611.33828",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.33828",
+    "source": "arXiv"
+  },
+  {
+    "title": "DynaMimic: A Physics-Informed World Model for Humanoid Motion Tracking",
+    "date": "2026-11-24",
+    "authors": "Chaoyue Xing, Linyi Huang, Yiting He, Yixuan Yin",
+    "id": "2611.32944",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.32944",
+    "source": "arXiv"
+  },
+  {
+    "title": "DiffGR00T: Execution-Aware Differentiable Training for Humanoid Whole-Body Vision-Language-Action Models",
+    "date": "2026-11-24",
+    "authors": "Sichen Wu, Qian Sun, Mengfan Liu, Weikai Qin",
+    "id": "2611.32665",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.32665",
+    "source": "arXiv"
+  },
+  {
+    "title": "BARE: Body-Aware Reflexive Evasion for Humanoid Robots",
+    "date": "2026-11-24",
+    "authors": "Zihao Li, Tong Chen, Hua Song, Zitong Ding",
+    "id": "2611.32642",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.32642",
+    "source": "arXiv"
+  },
+  {
+    "title": "Humanoid Robot RHP Friends: Seamless Combination of Autonomous and Teleoperated Tasks in a Nursing Context",
+    "date": "2024-12-30",
+    "authors": "Mehdi Benallegue, Guillaume Lorthioir, Antonin Dallard, Rafael Cisneros-Limón",
+    "id": "2412.20770",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2412.20770",
+    "source": "arXiv"
+  },
+  {
+    "title": "Multi-Scenario Reasoning: Unlocking Cognitive Autonomy in Humanoid Robots for Multimodal Understanding",
+    "date": "2024-12-29",
+    "authors": "Libo Wang",
+    "id": "2412.20429",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2412.20429",
+    "source": "arXiv"
+  },
+  {
+    "title": "Mimicking-Bench: A Benchmark for Generalizable Humanoid-Scene Interaction Learning via Human Mimicking",
+    "date": "2024-12-23",
+    "authors": "Yun Liu, Bowen Yang, Licheng Zhong, He Wang",
+    "id": "2412.17730",
+    "category": "基准与数据",
+    "url": "https://arxiv.org/abs/2412.17730",
+    "source": "arXiv"
+  },
+  {
+    "title": "Human-Humanoid Robots Cross-Embodiment Behavior-Skill Transfer Using Decomposed Adversarial Learning from Demonstration",
+    "date": "2024-12-19",
+    "authors": "Junjia Liu, Zhuo Li, Minghao Yu, Zhipeng Dong",
+    "id": "2412.15166",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2412.15166",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning from Massive Human Videos for Universal Humanoid Pose Control",
+    "date": "2024-12-18",
+    "authors": "Jiageng Mao, Siheng Zhao, Siqi Song, Tianheng Shi",
+    "id": "2412.14172",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2412.14172",
+    "source": "arXiv"
+  },
+  {
+    "title": "ExBody2: Advanced Expressive Humanoid Whole-Body Control",
+    "date": "2024-12-17",
+    "authors": "Mazeyu Ji, Xuanbin Peng, Fangchen Liu, Jialong Li",
+    "id": "2412.13196",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2412.13196",
+    "source": "arXiv"
+  },
+  {
+    "title": "Task-specific Self-body Controller Acquisition by Musculoskeletal Humanoids: Application to Pedal Control in Autonomous Driving",
+    "date": "2024-12-11",
+    "authors": "Kento Kawaharazuka, Kei Tsuzuki, Shogo Makino, Moritaka Onitsuka",
+    "id": "2412.08270",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2412.08270",
+    "source": "arXiv"
+  },
+  {
+    "title": "Mobile-TeleVision: Predictive Motion Priors for Humanoid Whole-Body Control",
+    "date": "2024-12-10",
+    "authors": "Chenhao Lu, Xuxin Cheng, Jialong Li, Shiqi Yang",
+    "id": "2412.07773",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2412.07773",
+    "source": "arXiv"
+  },
+  {
+    "title": "Talking Like One of Us: Effects of Using Regional Language in a Humanoid Social Robot",
+    "date": "2024-12-06",
+    "authors": "Thomas Sievers, Nele Russwinkel",
+    "id": "2412.05024",
+    "category": "人机交互",
+    "url": "https://arxiv.org/abs/2412.05024",
+    "source": "arXiv"
+  },
+  {
+    "title": "Get It Right: Improving Comprehensibility with Adaptable Speech Expression of a Humanoid Service Robot",
+    "date": "2024-12-06",
+    "authors": "Thomas Sievers, Ralf Moeller",
+    "id": "2412.05022",
+    "category": "人机交互",
+    "url": "https://arxiv.org/abs/2412.05022",
+    "source": "arXiv"
+  },
+  {
+    "title": "Maximum Impulse Approach to Soccer Kicking for Humanoid Robots",
+    "date": "2024-12-02",
+    "authors": "Grzegorz Ficht, Sven Behnke",
+    "id": "2412.01480",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2412.01480",
+    "source": "arXiv"
+  },
+  {
+    "title": "Modification of muscle antagonistic relations and hand trajectory on the dynamic motion of Musculoskeletal Humanoid",
+    "date": "2024-12-01",
+    "authors": "Yuya Koga, Kento Kawaharazuka, Moritaka Onitsuka, Tasuku Makabe",
+    "id": "2412.00737",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2412.00737",
+    "source": "arXiv"
+  },
+  {
+    "title": "ARMOR: Egocentric Perception for Humanoid Robot Collision Avoidance and Motion Planning",
+    "date": "2024-11-30",
+    "authors": "Daehwa Kim, Mario Srouji, Chen Chen, Jian Zhang",
+    "id": "2412.00396",
+    "category": "感知与导航",
+    "url": "https://arxiv.org/abs/2412.00396",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Humanoid Locomotion with Perceptive Internal Model",
+    "date": "2024-11-21",
+    "authors": "Junfeng Long, Junli Ren, Moji Shi, Zirui Wang",
+    "id": "2411.14386",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2411.14386",
+    "source": "arXiv"
+  },
+  {
+    "title": "Joint-Space Control of a Structurally Elastic Humanoid Robot",
+    "date": "2024-11-18",
+    "authors": "Connor W. Herron, Christian Runyon, Isaac Pressgrove, Benjamin C. Beiter",
+    "id": "2411.11734",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2411.11734",
+    "source": "arXiv"
+  },
+  {
+    "title": "Integrative Wrapping System for a Dual-Arm Humanoid Robot",
+    "date": "2024-11-13",
+    "authors": "Yukina Iwata, Shun Hasegawa, Kento Kawaharazuka, Kei Okada",
+    "id": "2411.08389",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2411.08389",
+    "source": "arXiv"
+  },
+  {
+    "title": "Effective Virtual Reality Teleoperation of an Upper-body Humanoid with Modified Task Jacobians and Relaxed Barrier Functions for Self-Collision Avoidance",
+    "date": "2024-11-12",
+    "authors": "Steven Jens Jorgensen, Ravi Bhadeshiya",
+    "id": "2411.07534",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2411.07534",
+    "source": "arXiv"
+  },
+  {
+    "title": "Motion Modification Method of Musculoskeletal Humanoids by Human Teaching Using Muscle-Based Compensation Control",
+    "date": "2024-11-10",
+    "authors": "Kento Kawaharazuka, Yuya Koga, Manabu Nishiura, Yusuke Omura",
+    "id": "2411.06323",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2411.06323",
+    "source": "arXiv"
+  },
+  {
+    "title": "Adaptive Body Schema Learning System Considering Additional Muscles for Musculoskeletal Humanoids",
+    "date": "2024-11-10",
+    "authors": "Kento Kawaharazuka, Akihiro Miki, Yasunori Toshimitsu, Kei Okada",
+    "id": "2411.06322",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2411.06322",
+    "source": "arXiv"
+  },
+  {
+    "title": "Self-Body Image Acquisition and Posture Generation with Redundancy using Musculoskeletal Humanoid Shoulder Complex for Object Manipulation",
+    "date": "2024-11-10",
+    "authors": "Yuya Koga, Kento Kawaharazuka, Yasunori Toshimitsu, Manabu Nishiura",
+    "id": "2411.06320",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2411.06320",
+    "source": "arXiv"
+  },
+  {
+    "title": "To What Extent Does the Perceived Obesity Level of Humanoid Robots Affect People's Trust in Them?",
+    "date": "2024-11-09",
+    "authors": "Yoav Yoscovich, Amir Schreiber, Nir Hadar, Reuth Mirsky",
+    "id": "2411.06039",
+    "category": "人机交互",
+    "url": "https://arxiv.org/abs/2411.06039",
+    "source": "arXiv"
+  },
+  {
+    "title": "A Behavior Architecture for Fast Humanoid Robot Door Traversals",
+    "date": "2024-11-05",
+    "authors": "Duncan Calvert, Luigi Penco, Dexton Anderson, Tomasz Bialek",
+    "id": "2411.03532",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2411.03532",
+    "source": "arXiv"
+  },
+  {
+    "title": "Real-Time Polygonal Semantic Mapping for Humanoid Robot Stair Climbing",
+    "date": "2024-11-04",
+    "authors": "Teng Bin, Jianming Yao, Tin Lun Lam, Tianwei Zhang",
+    "id": "2411.01919",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2411.01919",
+    "source": "arXiv"
+  },
+  {
+    "title": "The Role of Domain Randomization in Training Diffusion Policies for Whole-Body Humanoid Control",
+    "date": "2024-11-02",
+    "authors": "Oleg Kaidanov, Firas Al-Hafez, Yusuf Suvari, Boris Belousov",
+    "id": "2411.01349",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2411.01349",
+    "source": "arXiv"
+  },
+  {
+    "title": "Mixed Reality Teleoperation Assistance for Direct Control of Humanoids",
+    "date": "2024-11-01",
+    "authors": "Luigi Penco, Kazuhiko Momose, Stephen McCrory, Dexton Anderson",
+    "id": "2411.01014",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2411.01014",
+    "source": "arXiv"
+  },
+  {
+    "title": "CubiXMusashi: Fusion of Wire-Driven CubiX and Musculoskeletal Humanoid Musashi toward Unlimited Performance",
+    "date": "2024-10-31",
+    "authors": "Shintaro Inoue, Kento Kawaharazuka, Temma Suzuki, Sota Yuzaki",
+    "id": "2410.23682",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2410.23682",
+    "source": "arXiv"
+  },
+  {
+    "title": "EMOTION: Expressive Motion Sequence Generation for Humanoid Robots with In-Context Learning",
+    "date": "2024-10-30",
+    "authors": "Peide Huang, Yuhan Hu, Nataliya Nechyporenko, Daehwa Kim",
+    "id": "2410.23234",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2410.23234",
+    "source": "arXiv"
+  },
+  {
+    "title": "Component Modularized Design of Musculoskeletal Humanoid Platform Musashi to Investigate Learning Control Systems",
+    "date": "2024-10-29",
+    "authors": "Kento Kawaharazuka, Shogo Makino, Kei Tsuzuki, Moritaka Onitsuka",
+    "id": "2410.22000",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2410.22000",
+    "source": "arXiv"
+  },
+  {
+    "title": "HOVER: Versatile Neural Whole-Body Controller for Humanoid Robots",
+    "date": "2024-10-28",
+    "authors": "Tairan He, Wenli Xiao, Toru Lin, Zhengyi Luo",
+    "id": "2410.21229",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2410.21229",
+    "source": "arXiv"
+  },
+  {
+    "title": "Interação entre robôs humanoides: desenvolvendo a colaboração e comunicação autônoma",
+    "date": "2024-10-22",
+    "authors": "Moraes Pablo, Rodríguez Mónica, Peters Christopher, Sodre Hiago",
+    "id": "2410.17450",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2410.17450",
+    "source": "arXiv"
+  },
+  {
+    "title": "Automatic Navigation and Voice Cloning Technology Deployment on a Humanoid Robot",
+    "date": "2024-10-17",
+    "authors": "Dongkun Han, Boyuan Shao",
+    "id": "2410.13612",
+    "category": "实机部署",
+    "url": "https://arxiv.org/abs/2410.13612",
+    "source": "arXiv"
+  },
+  {
+    "title": "Harmon: Whole-Body Motion Generation of Humanoid Robots from Language Descriptions",
+    "date": "2024-10-16",
+    "authors": "Zhenyu Jiang, Yuqi Xie, Jinhan Li, Ye Yuan",
+    "id": "2410.12773",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2410.12773",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Smooth Humanoid Locomotion through Lipschitz-Constrained Policies",
+    "date": "2024-10-15",
+    "authors": "Zixuan Chen, Xialin He, Yen-Jen Wang, Qiayuan Liao",
+    "id": "2410.11825",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2410.11825",
+    "source": "arXiv"
+  },
+  {
+    "title": "Adaptive Ankle Torque Control for Bipedal Humanoid Walking on Surfaces with Unknown Horizontal and Vertical Motion",
+    "date": "2024-10-15",
+    "authors": "Jacob Stewart, I-Chia Chang, Yan Gu, Petros A. Ioannou",
+    "id": "2410.11799",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2410.11799",
+    "source": "arXiv"
+  },
+  {
+    "title": "OKAMI: Teaching Humanoid Robots Manipulation Skills through Single Video Imitation",
+    "date": "2024-10-15",
+    "authors": "Jinhan Li, Yifeng Zhu, Yuqi Xie, Zhenyu Jiang",
+    "id": "2410.11792",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2410.11792",
+    "source": "arXiv"
+  },
+  {
+    "title": "Generalizable Humanoid Manipulation with 3D Diffusion Policies",
+    "date": "2024-10-14",
+    "authors": "Yanjie Ze, Zixuan Chen, Wenhao Wang, Tianyi Chen",
+    "id": "2410.10803",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2410.10803",
+    "source": "arXiv"
+  },
+  {
+    "title": "FRASA: An End-to-End Reinforcement Learning Agent for Fall Recovery and Stand Up of Humanoid Robots",
+    "date": "2024-10-11",
+    "authors": "Clément Gaspard, Marc Duclusaud, Grégoire Passault, Mélodie Daniel",
+    "id": "2410.08655",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2410.08655",
+    "source": "arXiv"
+  },
+  {
+    "title": "Guiding Collision-Free Humanoid Multi-Contact Locomotion using Convex Kinematic Relaxations and Dynamic Optimization",
+    "date": "2024-10-10",
+    "authors": "Carlos Gonzalez, Luis Sentis",
+    "id": "2410.08335",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2410.08335",
+    "source": "arXiv"
+  },
+  {
+    "title": "From CAD to URDF: Co-Design of a Jet-Powered Humanoid Robot Including CAD Geometry",
+    "date": "2024-10-10",
+    "authors": "Punith Reddy Vanteddu, Gabriele Nava, Fabio Bergonti, Giuseppe L'Erario",
+    "id": "2410.07963",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2410.07963",
+    "source": "arXiv"
+  },
+  {
+    "title": "Online DNN-driven Nonlinear MPC for Stylistic Humanoid Robot Walking with Step Adjustment",
+    "date": "2024-10-10",
+    "authors": "Giulio Romualdi, Paolo Maria Viceconte, Lorenzo Moretti, Ines Sorrentino",
+    "id": "2410.07849",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2410.07849",
+    "source": "arXiv"
+  },
+  {
+    "title": "Discrete time model predictive control for humanoid walking with step adjustment",
+    "date": "2024-10-09",
+    "authors": "Vishnu Joshi, Suraj Kumar, Nithin V, Shishir Kolathaya",
+    "id": "2410.06790",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2410.06790",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Humanoid Locomotion over Challenging Terrain",
+    "date": "2024-10-04",
+    "authors": "Ilija Radosavovic, Sarthak Kamat, Trevor Darrell, Jitendra Malik",
+    "id": "2410.03654",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2410.03654",
+    "source": "arXiv"
+  },
+  {
+    "title": "E2H: A Two-Stage Non-Invasive Neural Signal Driven Humanoid Robotic Whole-Body Control Framework",
+    "date": "2024-10-03",
+    "authors": "Yiqun Duan, Qiang Zhang, Jinzhao Zhou, Jingkai Sun",
+    "id": "2410.02141",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2410.02141",
+    "source": "arXiv"
+  },
+  {
+    "title": "Bi-Level Motion Imitation for Humanoid Robots",
+    "date": "2024-10-02",
+    "authors": "Wenshuai Zhao, Yi Zhao, Joni Pajarinen, Michael Muehlebach",
+    "id": "2410.01968",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2410.01968",
+    "source": "arXiv"
+  },
+  {
+    "title": "Opt2Skill: Imitating Dynamically-feasible Whole-Body Trajectories for Versatile Humanoid Loco-Manipulation",
+    "date": "2024-09-30",
+    "authors": "Fukang Liu, Zhaoyuan Gu, Yilin Cai, Ziyi Zhou",
+    "id": "2409.20514",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2409.20514",
+    "source": "arXiv"
+  },
+  {
+    "title": "The Duke Humanoid: Design and Control For Energy Efficient Bipedal Locomotion Using Passive Dynamics",
+    "date": "2024-09-29",
+    "authors": "Boxi Xia, Bokuan Li, Jacob Lee, Michael Scutari",
+    "id": "2409.19795",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2409.19795",
+    "source": "arXiv"
+  },
+  {
+    "title": "Automatic Gain Tuning for Humanoid Robots Walking Architectures Using Gradient-Free Optimization Techniques",
+    "date": "2024-09-27",
+    "authors": "Carlotta Sartore, Marco Rando, Giulio Romualdi, Cesare Molinari",
+    "id": "2409.18649",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2409.18649",
+    "source": "arXiv"
+  },
+  {
+    "title": "iWalker: Imperative Visual Planning for Walking Humanoid Robot",
+    "date": "2024-09-27",
+    "authors": "Xiao Lin, Yuhao Huang, Taimeng Fu, Xiaobin Xiong",
+    "id": "2409.18361",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2409.18361",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Bipedal Walking for Humanoid Robots in Challenging Environments with Obstacle Avoidance",
+    "date": "2024-09-25",
+    "authors": "Marwan Hamze, Mitsuharu Morisawa, Eiichi Yoshida",
+    "id": "2410.08212",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2410.08212",
+    "source": "arXiv"
+  },
+  {
+    "title": "Achieving Stable High-Speed Locomotion for Humanoid Robots with Deep Reinforcement Learning",
+    "date": "2024-09-25",
+    "authors": "Xinming Zhang, Xianghui Wang, Lerong Zhang, Guodong Guo",
+    "id": "2409.16611",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2409.16611",
+    "source": "arXiv"
+  },
+  {
+    "title": "Beyond Humanoid Prosthetic Hands: Modular Terminal Devices That Improve User Performance",
+    "date": "2024-09-23",
+    "authors": "Digby Chappell, Barry Mulvey, Shehara Perera, Fernando Bello",
+    "id": "2409.15589",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2409.15589",
+    "source": "arXiv"
+  },
+  {
+    "title": "Robust Continuous Motion Strategy Against Muscle Rupture using Online Learning of Redundant Intersensory Networks for Musculoskeletal Humanoids",
+    "date": "2024-09-23",
+    "authors": "Kento Kawaharazuka, Manabu Nishiura, Yasunori Toshimitsu, Yusuke Omura",
+    "id": "2409.14951",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2409.14951",
+    "source": "arXiv"
+  },
+  {
+    "title": "Adapting Gait Frequency for Posture-regulating Humanoid Push-recovery via Hierarchical Model Predictive Control",
+    "date": "2024-09-22",
+    "authors": "Junheng Li, Zhanhao Le, Junchao Ma, Quan Nguyen",
+    "id": "2409.14342",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2409.14342",
+    "source": "arXiv"
+  },
+  {
+    "title": "Hierarchical Learning Framework for Whole-Body Model Predictive Control of a Real Humanoid Robot",
+    "date": "2024-09-13",
+    "authors": "Koji Ishihara, Hiroaki Gomi, Jun Morimoto",
+    "id": "2409.08488",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2409.08488",
+    "source": "arXiv"
+  },
+  {
+    "title": "Time-Varying Foot-Placement Control for Underactuated Humanoid Walking on Swaying Rigid Surfaces",
+    "date": "2024-09-12",
+    "authors": "Yuan Gao, Victor Paredes, Yukai Gong, Zijian He",
+    "id": "2409.08371",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2409.08371",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Skateboarding for Humanoid Robots through Massively Parallel Reinforcement Learning",
+    "date": "2024-09-12",
+    "authors": "William Thibault, Vidyasagar Rajendran, William Melek, Katja Mombaur",
+    "id": "2409.07846",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2409.07846",
+    "source": "arXiv"
+  },
+  {
+    "title": "Human-mimetic binaural ear design and sound source direction estimation for task realization of musculoskeletal humanoids",
+    "date": "2024-09-10",
+    "authors": "Yusuke Omura, Kento Kawaharazuka, Yuya Nagamatsu, Yuya Koga",
+    "id": "2409.06429",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2409.06429",
+    "source": "arXiv"
+  },
+  {
+    "title": "Gesture Generation from Trimodal Context for Humanoid Robots",
+    "date": "2024-09-08",
+    "authors": "Shiyi Tang, Christian Dondrup",
+    "id": "2409.05010",
+    "category": "人机交互",
+    "url": "https://arxiv.org/abs/2409.05010",
+    "source": "arXiv"
+  },
+  {
+    "title": "High-Speed and Impact Resilient Teleoperation of Humanoid Robots",
+    "date": "2024-09-06",
+    "authors": "Sylvain Bertrand, Luigi Penco, Dexton Anderson, Duncan Calvert",
+    "id": "2409.04639",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2409.04639",
+    "source": "arXiv"
+  },
+  {
+    "title": "PR2: A Physics- and Photo-realistic Humanoid Testbed with Pilot Study in Competition",
+    "date": "2024-09-03",
+    "authors": "Hangxin Liu, Qi Xie, Zeyu Zhang, Tao Yuan",
+    "id": "2409.01559",
+    "category": "基准与数据",
+    "url": "https://arxiv.org/abs/2409.01559",
+    "source": "arXiv"
+  },
+  {
+    "title": "Antagonist Inhibition Control in Redundant Tendon-driven Structures Based on Human Reciprocal Innervation for Wide Range Limb Motion of Musculoskeletal Humanoids",
+    "date": "2024-09-01",
+    "authors": "Kento Kawaharazuka, Masaya Kawamura, Shogo Makino, Yuki Asano",
+    "id": "2409.00705",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2409.00705",
+    "source": "arXiv"
+  },
+  {
+    "title": "Automatic Grouping of Redundant Sensors and Actuators Using Functional and Spatial Connections: Application to Muscle Grouping for Musculoskeletal Humanoids",
+    "date": "2024-09-01",
+    "authors": "Kento Kawaharazuka, Manabu Nishiura, Yuya Koga, Yusuke Omura",
+    "id": "2409.00678",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2409.00678",
+    "source": "arXiv"
+  },
+  {
+    "title": "Rapid and Robust Trajectory Optimization for Humanoids",
+    "date": "2024-08-31",
+    "authors": "Bohao Zhang, Ram Vasudevan",
+    "id": "2409.00303",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2409.00303",
+    "source": "arXiv"
+  },
+  {
+    "title": "Advancing Humanoid Locomotion: Mastering Challenging Terrains with Denoising World Model Learning",
+    "date": "2024-08-26",
+    "authors": "Xinyang Gu, Yen-Jen Wang, Xiang Zhu, Chengming Shi",
+    "id": "2408.14472",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2408.14472",
+    "source": "arXiv"
+  },
+  {
+    "title": "Autonomous Behavior Planning For Humanoid Loco-manipulation Through Grounded Language Model",
+    "date": "2024-08-15",
+    "authors": "Jin Wang, Arturo Laurenzi, Nikos Tsagarakis",
+    "id": "2408.08282",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2408.08282",
+    "source": "arXiv"
+  },
+  {
+    "title": "Moving past point-contacts: Extending the ALIP model to humanoids with non-trivial feet using hierarchical, full-body momentum control",
+    "date": "2024-08-09",
+    "authors": "Victor C. Paredes, Daniel A. Hagen, Samuel W. Chesebrough, Riley Swann",
+    "id": "2408.05308",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2408.05308",
+    "source": "arXiv"
+  },
+  {
+    "title": "The NING Humanoid: The Concurrent Design and Development of a Dynamic and Agile Platform",
+    "date": "2024-08-02",
+    "authors": "Yan Ning, Song Liu, Taiwen Yang, Liang Zheng",
+    "id": "2408.01056",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2408.01056",
+    "source": "arXiv"
+  },
+  {
+    "title": "MuJoCo MPC for Humanoid Control: Evaluation on HumanoidBench",
+    "date": "2024-08-01",
+    "authors": "Moritz Meser, Aditya Bhatt, Boris Belousov, Jan Peters",
+    "id": "2408.00342",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2408.00342",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Multi-Modal Whole-Body Control for Real-World Humanoid Robots",
+    "date": "2024-07-30",
+    "authors": "Pranay Dugar, Aayam Shrestha, Fangzhou Yu, Bart van Marum",
+    "id": "2408.07295",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2408.07295",
+    "source": "arXiv"
+  },
+  {
+    "title": "PANDORA: The Open-Source, Structurally Elastic Humanoid Robot",
+    "date": "2024-07-26",
+    "authors": "Connor W. Herron, Alexander J. Fuge, Benjamin C. Beiter, Zachary J. Fuge",
+    "id": "2407.18558",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2407.18558",
+    "source": "arXiv"
+  },
+  {
+    "title": "A Biomechanics-Inspired Approach to Soccer Kicking for Humanoid Robots",
+    "date": "2024-07-19",
+    "authors": "Daniel Marew, Nisal Perera, Shangqun Yu, Sarah Roelker",
+    "id": "2407.14612",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2407.14612",
+    "source": "arXiv"
+  },
+  {
+    "title": "Wheeled Humanoid Bilateral Teleoperation with Position-Force Control Modes for Dynamic Loco-Manipulation",
+    "date": "2024-07-16",
+    "authors": "Amartya Purushottam, Jack Yan, Christopher Xu, Youngwoo Sim",
+    "id": "2407.12189",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2407.12189",
+    "source": "arXiv"
+  },
+  {
+    "title": "Imitation of human motion achieves natural head movements for humanoid robots in an active-speaker detection task",
+    "date": "2024-07-16",
+    "authors": "Bosong Ding, Murat Kirtay, Giacomo Spigler",
+    "id": "2407.11915",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2407.11915",
+    "source": "arXiv"
+  },
+  {
+    "title": "Exciting Action: Investigating Efficient Exploration for Learning Musculoskeletal Humanoid Locomotion",
+    "date": "2024-07-16",
+    "authors": "Henri-Jacques Geiß, Firas Al-Hafez, Andre Seyfarth, Jan Peters",
+    "id": "2407.11658",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2407.11658",
+    "source": "arXiv"
+  },
+  {
+    "title": "Omnigrasp: Grasping Diverse Objects with Simulated Humanoids",
+    "date": "2024-07-16",
+    "authors": "Zhengyi Luo, Jinkun Cao, Sammy Christen, Alexander Winkler",
+    "id": "2407.11385",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2407.11385",
+    "source": "arXiv"
+  },
+  {
+    "title": "Estimation and Control of Motor Core Temperature with Online Learning of Thermal Model Parameters: Application to Musculoskeletal Humanoids",
+    "date": "2024-07-10",
+    "authors": "Kento Kawaharazuka, Naoki Hiraoka, Kei Tsuzuki, Moritaka Onitsuka",
+    "id": "2407.08055",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2407.08055",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Velocity-based Humanoid Locomotion: Massively Parallel Learning with Brax and MJX",
+    "date": "2024-07-06",
+    "authors": "William Thibault, William Melek, Katja Mombaur",
+    "id": "2407.05148",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2407.05148",
+    "source": "arXiv"
+  },
+  {
+    "title": "SMPLOlympics: Sports Environments for Physically Simulated Humanoids",
+    "date": "2024-06-28",
+    "authors": "Zhengyi Luo, Jiashun Wang, Kangni Liu, Haotian Zhang",
+    "id": "2407.00187",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2407.00187",
+    "source": "arXiv"
+  },
+  {
+    "title": "HumanVLA: Towards Vision-Language Directed Object Rearrangement by Physical Humanoid",
+    "date": "2024-06-28",
+    "authors": "Xinyu Xu, Yizheng Zhang, Yong-Lu Li, Lei Han",
+    "id": "2406.19972",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2406.19972",
+    "source": "arXiv"
+  },
+  {
+    "title": "Musculoskeletal AutoEncoder: A Unified Online Acquisition Method of Intersensory Networks for State Estimation, Control, and Simulation of Musculoskeletal Humanoids",
+    "date": "2024-06-24",
+    "authors": "Kento Kawaharazuka, Kei Tsuzuki, Moritaka Onitsuka, Yuki Asano",
+    "id": "2406.17134",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2406.17134",
+    "source": "arXiv"
+  },
+  {
+    "title": "Dynamic Walking on Highly Underactuated Point Foot Humanoids: Closing the Loop between HZD and HLIP",
+    "date": "2024-06-19",
+    "authors": "Adrian B. Ghansah, Jeeseop Kim, Kejun Li, Aaron D. Ames",
+    "id": "2406.13115",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2406.13115",
+    "source": "arXiv"
+  },
+  {
+    "title": "Minimal Self in Humanoid Robot \"Alter3\" Driven by Large Language Model",
+    "date": "2024-06-17",
+    "authors": "Takahide Yoshida, Suzune Baba, Atsushi Masumori, Takashi Ikegami",
+    "id": "2406.11420",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2406.11420",
+    "source": "arXiv"
+  },
+  {
+    "title": "Humanoid Parkour Learning",
+    "date": "2024-06-15",
+    "authors": "Ziwen Zhuang, Shenzhe Yao, Hang Zhao",
+    "id": "2406.10759",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2406.10759",
+    "source": "arXiv"
+  },
+  {
+    "title": "OmniH2O: Universal and Dexterous Human-to-Humanoid Whole-Body Teleoperation and Learning",
+    "date": "2024-06-13",
+    "authors": "Tairan He, Zhengyi Luo, Xialin He, Wenli Xiao",
+    "id": "2406.08858",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2406.08858",
+    "source": "arXiv"
+  },
+  {
+    "title": "WoCoCo: Learning Whole-Body Humanoid Control with Sequential Contacts",
+    "date": "2024-06-10",
+    "authors": "Chong Zhang, Wenli Xiao, Tairan He, Guanya Shi",
+    "id": "2406.06005",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2406.06005",
+    "source": "arXiv"
+  },
+  {
+    "title": "Toward Autonomous Driving by Musculoskeletal Humanoids: A Study of Developed Hardware and Learning-Based Software",
+    "date": "2024-06-08",
+    "authors": "Kento Kawaharazuka, Kei Tsuzuki, Yuya Koga, Yusuke Omura",
+    "id": "2406.05573",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2406.05573",
+    "source": "arXiv"
+  },
+  {
+    "title": "Unsupervised Neural Motion Retargeting for Humanoid Teleoperation",
+    "date": "2024-06-02",
+    "authors": "Satoshi Yagi, Mitsunori Tada, Eiji Uchibe, Suguru Kanoga",
+    "id": "2406.00727",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2406.00727",
+    "source": "arXiv"
+  },
+  {
+    "title": "Design, Calibration, and Control of Compliant Force-sensing Gripping Pads for Humanoid Robots",
+    "date": "2024-05-31",
+    "authors": "Yuanfeng Han, Boren Jiang, Gregory S. Chirikjian",
+    "id": "2405.20969",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2405.20969",
+    "source": "arXiv"
+  },
+  {
+    "title": "The use of a humanoid robot for older people with dementia in aged care facilities",
+    "date": "2024-05-30",
+    "authors": "Dongjun Wu, Lihui Pu, Jun Jo, Rene Hexel",
+    "id": "2405.19630",
+    "category": "人机交互",
+    "url": "https://arxiv.org/abs/2405.19630",
+    "source": "arXiv"
+  },
+  {
+    "title": "Data-Efficient Approach to Humanoid Control via Fine-Tuning a Pre-Trained GPT on Action Data",
+    "date": "2024-05-29",
+    "authors": "Siddharth Padmanabhan, Kazuki Miyazawa, Takato Horii, Takayuki Nagai",
+    "id": "2405.18695",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2405.18695",
+    "source": "arXiv"
+  },
+  {
+    "title": "Hierarchical World Models as Visual Whole-Body Humanoid Controllers",
+    "date": "2024-05-28",
+    "authors": "Nicklas Hansen, Jyothir S, Vlad Sobal, Yann LeCun",
+    "id": "2405.18418",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2405.18418",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Generic and Dynamic Locomotion of Humanoids Across Discrete Terrains",
+    "date": "2024-05-27",
+    "authors": "Shangqun Yu, Nisal Perera, Daniel Marew, Donghyun Kim",
+    "id": "2405.17227",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2405.17227",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning of Balance Controller Considering Changes in Body State for Musculoskeletal Humanoids",
+    "date": "2024-05-20",
+    "authors": "Kento Kawaharazuka, Yoshimoto Ribayashi, Akihiro Miki, Yasunori Toshimitsu",
+    "id": "2405.11803",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2405.11803",
+    "source": "arXiv"
+  },
+  {
+    "title": "I-CTRL: Imitation to Control Humanoid Robots Through Bounded Residual Reinforcement Learning",
+    "date": "2024-05-14",
+    "authors": "Yashuai Yan, Esteve Valls Mascaro, Tobias Egle, Dongheui Lee",
+    "id": "2405.08726",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2405.08726",
+    "source": "arXiv"
+  },
+  {
+    "title": "Physically Consistent Online Inertial Adaptation for Humanoid Loco-manipulation",
+    "date": "2024-05-13",
+    "authors": "James Foster, Stephen McCrory, Christian DeBuys, Sylvain Bertrand",
+    "id": "2405.07901",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2405.07901",
+    "source": "arXiv"
+  },
+  {
+    "title": "Adaptive Whole-body Robotic Tool-use Learning on Low-rigidity Plastic-made Humanoids Using Vision and Tactile Sensors",
+    "date": "2024-05-08",
+    "authors": "Kento Kawaharazuka, Kei Okada, Masayuki Inaba",
+    "id": "2405.04826",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2405.04826",
+    "source": "arXiv"
+  },
+  {
+    "title": "Revisiting Reward Design and Evaluation for Robust Humanoid Standing and Walking",
+    "date": "2024-04-30",
+    "authors": "Bart van Marum, Aayam Shrestha, Helei Duan, Pranay Dugar",
+    "id": "2404.19173",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2404.19173",
+    "source": "arXiv"
+  },
+  {
+    "title": "A Method of Joint Angle Estimation Using Only Relative Changes in Muscle Lengths for Tendon-driven Humanoids with Complex Musculoskeletal Structures",
+    "date": "2024-04-22",
+    "authors": "Kento Kawaharazuka, Shogo Makino, Masaya Kawamura, Yuki Asano",
+    "id": "2404.14100",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2404.14100",
+    "source": "arXiv"
+  },
+  {
+    "title": "GuLu XuanYuan , a biomimetic Transformer that intergrates humanoid MIP, reptile UGV, and bird UAV",
+    "date": "2024-04-15",
+    "authors": "Le Chen, Jie Yu, XingWu Chen",
+    "id": "2404.09822",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2404.09822",
+    "source": "arXiv"
+  },
+  {
+    "title": "Inverse Kinematics for Neuro-Robotic Grasping with Humanoid Embodied Agents",
+    "date": "2024-04-12",
+    "authors": "Jan-Gerrit Habekost, Connor Gäde, Philipp Allgeuer, Stefan Wermter",
+    "id": "2404.08825",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2404.08825",
+    "source": "arXiv"
+  },
+  {
+    "title": "Online Learning of Joint-Muscle Mapping Using Vision in Tendon-driven Musculoskeletal Humanoids",
+    "date": "2024-04-08",
+    "authors": "Kento Kawaharazuka, Shogo Makino, Masaya Kawamura, Yuki Asano",
+    "id": "2404.05295",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2404.05295",
+    "source": "arXiv"
+  },
+  {
+    "title": "Online Self-body Image Acquisition Considering Changes in Muscle Routes Caused by Softness of Body Tissue for Tendon-driven Musculoskeletal Humanoids",
+    "date": "2024-04-08",
+    "authors": "Kento Kawaharazuka, Shogo Makino, Masaya Kawamura, Ayaka Fujii",
+    "id": "2404.05286",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2404.05286",
+    "source": "arXiv"
+  },
+  {
+    "title": "Humanoid Robots at work: where are we ?",
+    "date": "2024-04-05",
+    "authors": "Fabrice R. Noreils",
+    "id": "2404.04249",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2404.04249",
+    "source": "arXiv"
+  },
+  {
+    "title": "PhysReaction: Physically Plausible Real-Time Humanoid Reaction Synthesis via Forward Dynamics Guided 4D Imitation",
+    "date": "2024-04-01",
+    "authors": "Yunze Liu, Changxi Chen, Chenjing Ding, Li Yi",
+    "id": "2404.01081",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2404.01081",
+    "source": "arXiv"
+  },
+  {
+    "title": "Realization of Seated Walk by a Musculoskeletal Humanoid with Buttock-Contact Sensors From Human Constrained Teaching",
+    "date": "2024-04-01",
+    "authors": "Kento Kawaharazuka, Kei Okada, Masayuki Inaba",
+    "id": "2404.00892",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2404.00892",
+    "source": "arXiv"
+  },
+  {
+    "title": "High-Power, Flexible, Robust Hand: Development of Musculoskeletal Hand Using Machined Springs and Realization of Self-Weight Supporting Motion with Humanoid",
+    "date": "2024-03-26",
+    "authors": "Shogo Makino, Kento Kawaharazuka, Masaya Kawamura, Yuki Asano",
+    "id": "2403.17459",
+    "category": "硬件与开源本体",
+    "url": "https://arxiv.org/abs/2403.17459",
+    "source": "arXiv"
+  },
+  {
+    "title": "Humanoid Robots and Humanoid AI: Review, Perspectives and Directions",
+    "date": "2024-03-19",
+    "authors": "Longbing Cao",
+    "id": "2405.15775",
+    "category": "基准与数据",
+    "url": "https://arxiv.org/abs/2405.15775",
+    "source": "arXiv"
+  },
+  {
+    "title": "Toward Control of Wheeled Humanoid Robots with Unknown Payloads: Equilibrium Point Estimation via Real-to-Sim Adaptation",
+    "date": "2024-03-16",
+    "authors": "Donghoon Baek, Youngwoo Sim, Amartya Purushottam, Saurabh Gupta",
+    "id": "2403.10948",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2403.10948",
+    "source": "arXiv"
+  },
+  {
+    "title": "Toward Understanding Key Estimation in Learning Robust Humanoid Locomotion",
+    "date": "2024-03-09",
+    "authors": "Zhicheng Wang, Wandi Wei, Ruiqi Yu, Jun Wu",
+    "id": "2403.05868",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2403.05868",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Human-to-Humanoid Real-Time Whole-Body Teleoperation",
+    "date": "2024-03-07",
+    "authors": "Tairan He, Zhengyi Luo, Wenli Xiao, Chong Zhang",
+    "id": "2403.04436",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2403.04436",
+    "source": "arXiv"
+  },
+  {
+    "title": "Humanoid Locomotion as Next Token Prediction",
+    "date": "2024-02-29",
+    "authors": "Ilija Radosavovic, Bike Zhang, Baifeng Shi, Jathushan Rajasegaran",
+    "id": "2402.19469",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2402.19469",
+    "source": "arXiv"
+  },
+  {
+    "title": "UKF-Based Sensor Fusion for Joint-Torque Sensorless Humanoid Robots",
+    "date": "2024-02-28",
+    "authors": "Ines Sorrentino, Giulio Romualdi, Daniele Pucci",
+    "id": "2402.18380",
+    "category": "感知与导航",
+    "url": "https://arxiv.org/abs/2402.18380",
+    "source": "arXiv"
+  },
+  {
+    "title": "Whole-body Humanoid Robot Locomotion with Human Reference",
+    "date": "2024-02-28",
+    "authors": "Qiang Zhang, Peter Cui, David Yan, Jingkai Sun",
+    "id": "2402.18294",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2402.18294",
+    "source": "arXiv"
+  },
+  {
+    "title": "Expressive Whole-Body Control for Humanoid Robots",
+    "date": "2024-02-26",
+    "authors": "Xuxin Cheng, Yandong Ji, Junming Chen, Ruihan Yang",
+    "id": "2402.16796",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2402.16796",
+    "source": "arXiv"
+  },
+  {
+    "title": "MOB-Net: Limb-modularized Uncertainty Torque Learning of Humanoids for Sensorless External Torque Estimation",
+    "date": "2024-02-17",
+    "authors": "Daegyu Lim, Myeong-Ju Kim, Junhyeok Cha, Jaeheung Park",
+    "id": "2402.11221",
+    "category": "感知与导航",
+    "url": "https://arxiv.org/abs/2402.11221",
+    "source": "arXiv"
+  },
+  {
+    "title": "Coordinated Humanoid Manipulation with Choice Policies",
+    "date": "2025-12-31",
+    "authors": "Haozhi Qi, Yen-Jen Wang, Toru Lin, Brent Yi",
+    "id": "2512.25072",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2512.25072",
+    "source": "arXiv"
+  },
+  {
+    "title": "Antagonistic Bowden-Cable Actuation of a Lightweight Robotic Hand: Toward Dexterous Manipulation for Payload Constrained Humanoids",
+    "date": "2025-12-31",
+    "authors": "Sungjae Min, Hyungjoo Kim, David Hyunchul Shim",
+    "id": "2512.24657",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2512.24657",
+    "source": "arXiv"
+  },
+  {
+    "title": "UniAct: Unified Motion Generation and Action Streaming for Humanoid Robots",
+    "date": "2025-12-30",
+    "authors": "Nan Jiang, Zimo He, Wanhe Yu, Lexi Pang",
+    "id": "2512.24321",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2512.24321",
+    "source": "arXiv"
+  },
+  {
+    "title": "Do You Have Freestyle? Expressive Humanoid Locomotion via Audio Control",
+    "date": "2025-12-29",
+    "authors": "Zhe Li, Yangyang Wei, Boan Zhu, Tao Huang",
+    "id": "2512.23650",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2512.23650",
+    "source": "arXiv"
+  },
+  {
+    "title": "RoboMirror: Understand Before You Imitate for Video to Humanoid Locomotion",
+    "date": "2025-12-29",
+    "authors": "Zhe Li, Boan Zhu, Yangyang Wei, Shuanghao Bai",
+    "id": "2512.23649",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2512.23649",
+    "source": "arXiv"
+  },
+  {
+    "title": "Wireless Center of Pressure Feedback System for Humanoid Robot Balance Control using ESP32-C3",
+    "date": "2025-12-24",
+    "authors": " Muhtadin, Faris Rafi Pramana, Dion Hayu Fandiantoro, Moh Ismarintan Zazuli",
+    "id": "2512.21219",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2512.21219",
+    "source": "arXiv"
+  },
+  {
+    "title": "EGM: Efficiently Learning General Motion Tracking Policy for High Dynamic Humanoid Whole-Body Control",
+    "date": "2025-12-22",
+    "authors": "Chao Yang, Yingkai Sun, Peng Ye, Xin Chen",
+    "id": "2512.19043",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2512.19043",
+    "source": "arXiv"
+  },
+  {
+    "title": "Semantic Co-Speech Gesture Synthesis and Real-Time Control for Humanoid Robots",
+    "date": "2025-12-19",
+    "authors": "Gang Zhang",
+    "id": "2512.17183",
+    "category": "人机交互",
+    "url": "https://arxiv.org/abs/2512.17183",
+    "source": "arXiv"
+  },
+  {
+    "title": "E-SDS: Environment-aware See it, Do it, Sorted - Automated Environment-Aware Reinforcement Learning for Humanoid Locomotion",
+    "date": "2025-12-18",
+    "authors": "Enis Yalcin, Joshua O'Hara, Maria Stamatopoulou, Chengxu Zhou",
+    "id": "2512.16446",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2512.16446",
+    "source": "arXiv"
+  },
+  {
+    "title": "CHIP: Adaptive Compliance for Humanoid Control through Hindsight Perturbation",
+    "date": "2025-12-16",
+    "authors": "Sirui Chen, Zi-ang Cao, Zhengyi Luo, Fernando Castañeda",
+    "id": "2512.14689",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2512.14689",
+    "source": "arXiv"
+  },
+  {
+    "title": "Humanoid Robot Running Through Random Stepping Stones and Jumping Over Obstacles: Step Adaptation Using Spring-Mass Trajectories",
+    "date": "2025-12-15",
+    "authors": "Sait Sovukluk, Johannes Englsberger, Christian Ott",
+    "id": "2512.13304",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2512.13304",
+    "source": "arXiv"
+  },
+  {
+    "title": "PvP: Data-Efficient Humanoid Robot Learning with Proprioceptive-Privileged Contrastive Representations",
+    "date": "2025-12-15",
+    "authors": "Mingqi Yuan, Tao Yu, Haolin Song, Bo Li",
+    "id": "2512.13093",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2512.13093",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning to Get Up Across Morphologies: Zero-Shot Recovery with a Unified Humanoid Policy",
+    "date": "2025-12-13",
+    "authors": "Jonathan Spraggett",
+    "id": "2512.12230",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2512.12230",
+    "source": "arXiv"
+  },
+  {
+    "title": "Symphony: A Heuristic Normalized Calibrated Advantage Actor and Critic Algorithm in application for Humanoid Robots",
+    "date": "2025-12-11",
+    "authors": "Timur Ishuov, Michele Folgheraiter, Madi Nurmanov, Goncalo Gordo",
+    "id": "2512.10477",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2512.10477",
+    "source": "arXiv"
+  },
+  {
+    "title": "A Hierarchical, Model-Based System for High-Performance Humanoid Soccer",
+    "date": "2025-12-10",
+    "authors": "Quanyou Wang, Mingzhang Zhu, Ruochen Hou, Kay Gillespie",
+    "id": "2512.09431",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2512.09431",
+    "source": "arXiv"
+  },
+  {
+    "title": "Efficient and Compliant Control Framework for Versatile Human-Humanoid Collaborative Transportation",
+    "date": "2025-12-08",
+    "authors": "Shubham S. Kumbhar, Abhijeet M. Kulkarni, Panagiotis Artemiadis",
+    "id": "2512.07819",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2512.07819",
+    "source": "arXiv"
+  },
+  {
+    "title": "Toward Seamless Physical Human-Humanoid Interaction: Insights from Control, Intent, and Modeling with a Vision for What Comes Next",
+    "date": "2025-12-08",
+    "authors": "Gustavo A. Cardona, Shubham S. Kumbhar, Panagiotis Artemiadis",
+    "id": "2512.07765",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2512.07765",
+    "source": "arXiv"
+  },
+  {
+    "title": "Gait-Adaptive Perceptive Humanoid Locomotion with Real-Time Under-Base Terrain Reconstruction",
+    "date": "2025-12-08",
+    "authors": "Haolin Song, Hongbo Zhu, Tao Yu, Yan Liu",
+    "id": "2512.07464",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2512.07464",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Agile Striker Skills for Humanoid Soccer Robots from Noisy Sensory Input",
+    "date": "2025-12-06",
+    "authors": "Zifan Xu, Myoungkyu Seo, Dongmyeong Lee, Hao Fu",
+    "id": "2512.06571",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2512.06571",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Sim-to-Real Humanoid Locomotion in 15 Minutes",
+    "date": "2025-12-01",
+    "authors": "Younggyo Seo, Carmelo Sferrazza, Juyue Chen, Guanya Shi",
+    "id": "2512.01996",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2512.01996",
+    "source": "arXiv"
+  },
+  {
+    "title": "Discovering Self-Protective Falling Policy for Humanoid Robot via Deep Reinforcement Learning",
+    "date": "2025-12-01",
+    "authors": "Diyuan Shi, Shangke Lyu, Donglin Wang",
+    "id": "2512.01336",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2512.01336",
+    "source": "arXiv"
+  },
+  {
+    "title": "Opening the Sim-to-Real Door for Humanoid Pixel-to-Action Policy Transfer",
+    "date": "2025-11-30",
+    "authors": "Haoru Xue, Tairan He, Zi Wang, Qingwei Ben",
+    "id": "2512.01061",
+    "category": "实机部署",
+    "url": "https://arxiv.org/abs/2512.01061",
+    "source": "arXiv"
+  },
+  {
+    "title": "H-Zero: Cross-Humanoid Locomotion Pretraining Enables Few-shot Novel Embodiment Transfer",
+    "date": "2025-11-30",
+    "authors": "Yunfeng Lin, Minghuan Liu, Yufei Xue, Ming Zhou",
+    "id": "2512.00971",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2512.00971",
+    "source": "arXiv"
+  },
+  {
+    "title": "SafeHumanoid: VLM-RAG-driven Control of Upper Body Impedance for Humanoid Robot",
+    "date": "2025-11-28",
+    "authors": "Yara Mahmoud, Jeffrin Sam, Nguyen Khang, Marcelino Fernando",
+    "id": "2511.23300",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2511.23300",
+    "source": "arXiv"
+  },
+  {
+    "title": "Commanding Humanoid by Free-form Language: A Large Language Action Model with Unified Motion Vocabulary",
+    "date": "2025-11-28",
+    "authors": "Zhirui Liu, Kaiyang Ji, Ke Yang, Yahao Fan",
+    "id": "2511.22963",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2511.22963",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning When to Ask: Simulation-Trained Humanoids for Mental-Health Diagnosis",
+    "date": "2025-11-28",
+    "authors": "Filippo Cenacchi, Deborah Richards, Longbing Cao",
+    "id": "2512.08952",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2512.08952",
+    "source": "arXiv"
+  },
+  {
+    "title": "Kinematics-Aware Multi-Policy Reinforcement Learning for Force-Capable Humanoid Loco-Manipulation",
+    "date": "2025-11-26",
+    "authors": "Kaiyan Xiao, Zihan Xu, Cheng Zhe, Chengju Liu",
+    "id": "2511.21169",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2511.21169",
+    "source": "arXiv"
+  },
+  {
+    "title": "HAFO: A Force-Adaptive Control Framework for Humanoid Robots in Intense Interaction Environments",
+    "date": "2025-11-25",
+    "authors": "Chenhui Dong, Haozhe Xu, Wenhao Feng, Zhipeng Wang",
+    "id": "2511.20275",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2511.20275",
+    "source": "arXiv"
+  },
+  {
+    "title": "A Hierarchical Framework for Humanoid Locomotion with Supernumerary Limbs",
+    "date": "2025-11-25",
+    "authors": "Bowen Zhi",
+    "id": "2512.00077",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2512.00077",
+    "source": "arXiv"
+  },
+  {
+    "title": "SENTINEL: A Fully End-to-End Language-Action Model for Humanoid Whole Body Control",
+    "date": "2025-11-24",
+    "authors": "Yuxuan Wang, Haobin Jiang, Shiqing Yao, Ziluo Ding",
+    "id": "2511.19236",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2511.19236",
+    "source": "arXiv"
+  },
+  {
+    "title": "SafeFall: Learning Protective Control for Humanoid Robots",
+    "date": "2025-11-23",
+    "authors": "Ziyu Meng, Tengyu Liu, Le Ma, Yingying Wu",
+    "id": "2511.18509",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2511.18509",
+    "source": "arXiv"
+  },
+  {
+    "title": "Agility Meets Stability: Versatile Humanoid Control with Heterogeneous Data",
+    "date": "2025-11-21",
+    "authors": "Yixuan Pan, Ruoyi Qiao, Li Chen, Kashyap Chitta",
+    "id": "2511.17373",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2511.17373",
+    "source": "arXiv"
+  },
+  {
+    "title": "InEKFormer: A Hybrid State Estimator for Humanoid Robots",
+    "date": "2025-11-20",
+    "authors": "Lasse Hohmeyer, Mihaela Popescu, Ivan Bergonzani, Dennis Mronga",
+    "id": "2511.16306",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2511.16306",
+    "source": "arXiv"
+  },
+  {
+    "title": "VIRAL: Visual Sim-to-Real at Scale for Humanoid Loco-Manipulation",
+    "date": "2025-11-19",
+    "authors": "Tairan He, Zi Wang, Haoru Xue, Qingwei Ben",
+    "id": "2511.15200",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2511.15200",
+    "source": "arXiv"
+  },
+  {
+    "title": "Gallant: Voxel Grid-based Humanoid Locomotion and Local-navigation across 3D Constrained Terrains",
+    "date": "2025-11-18",
+    "authors": "Qingwei Ben, Botian Xu, Kailin Li, Feiyu Jia",
+    "id": "2511.14625",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2511.14625",
+    "source": "arXiv"
+  },
+  {
+    "title": "Translating Cultural Choreography from Humanoid Forms to Robotic Arm",
+    "date": "2025-11-18",
+    "authors": "Chelsea-Xi Chen, Zhe Zhang, Aven-Le Zhou",
+    "id": "2511.17603",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2511.17603",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Adaptive Neural Teleoperation for Humanoid Robots: From Inverse Kinematics to End-to-End Control",
+    "date": "2025-11-15",
+    "authors": "Sanjar Atamuradov",
+    "id": "2511.12390",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2511.12390",
+    "source": "arXiv"
+  },
+  {
+    "title": "Humanoid Whole-Body Badminton via an Annealed Reinforcement Learning Curriculum",
+    "date": "2025-11-14",
+    "authors": "Chenhao Liu, Leyun Jiang, Ningyuan Tian, Yibo Wang",
+    "id": "2511.11218",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2511.11218",
+    "source": "arXiv"
+  },
+  {
+    "title": "DecARt Leg: Design and Evaluation of a Novel Humanoid Robot Leg with Decoupled Actuation for Agile Locomotion",
+    "date": "2025-11-13",
+    "authors": "Egor Davydenko, Andrei Volchenkov, Vladimir Gerasimov, Roman Gorbachev",
+    "id": "2511.10021",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2511.10021",
+    "source": "arXiv"
+  },
+  {
+    "title": "Unveiling the Impact of Data and Model Scaling on High-Level Control for Humanoid Robots",
+    "date": "2025-11-12",
+    "authors": "Yuxi Wei, Zirui Wang, Kangning Yin, Yue Hu",
+    "id": "2511.09241",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2511.09241",
+    "source": "arXiv"
+  },
+  {
+    "title": "RGMP: Recurrent Geometric-prior Multimodal Policy for Generalizable Humanoid Robot Manipulation",
+    "date": "2025-11-12",
+    "authors": "Xuetao Li, Wenke Huang, Nengyuan Pan, Kaiyan Zhao",
+    "id": "2511.09141",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2511.09141",
+    "source": "arXiv"
+  },
+  {
+    "title": "Unified Humanoid Fall-Safety Policy from a Few Demonstrations",
+    "date": "2025-11-10",
+    "authors": "Zhengjie Xu, Ye Li, Kwan-yee Lin, Stella X. Yu",
+    "id": "2511.07407",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2511.07407",
+    "source": "arXiv"
+  },
+  {
+    "title": "Human-Level Actuation for Humanoids",
+    "date": "2025-11-10",
+    "authors": "MD-Nazmus Sunbeam",
+    "id": "2511.06796",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2511.06796",
+    "source": "arXiv"
+  },
+  {
+    "title": "Towards Adaptive Humanoid Control via Multi-Behavior Distillation and Reinforced Fine-Tuning",
+    "date": "2025-11-09",
+    "authors": "Yingnan Zhao, Xinmiao Wang, Dewei Wang, Xinzhe Liu",
+    "id": "2511.06371",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2511.06371",
+    "source": "arXiv"
+  },
+  {
+    "title": "BFM-Zero: A Promptable Behavioral Foundation Model for Humanoid Control Using Unsupervised Reinforcement Learning",
+    "date": "2025-11-06",
+    "authors": "Yitang Li, Zhengyi Luo, Tonghe Zhang, Cunxi Dai",
+    "id": "2511.04131",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2511.04131",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Vision-Driven Reactive Soccer Skills for Humanoid Robots",
+    "date": "2025-11-06",
+    "authors": "Yushi Wang, Changsheng Luo, Penghui Chen, Jianran Liu",
+    "id": "2511.03996",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2511.03996",
+    "source": "arXiv"
+  },
+  {
+    "title": "TWIST2: Scalable, Portable, and Holistic Humanoid Data Collection System",
+    "date": "2025-11-04",
+    "authors": "Yanjie Ze, Siheng Zhao, Weizhuo Wang, Angjoo Kanazawa",
+    "id": "2511.02832",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2511.02832",
+    "source": "arXiv"
+  },
+  {
+    "title": "PHUMA: Physically Reliable Humanoid Locomotion Dataset",
+    "date": "2025-10-30",
+    "authors": "Kyungmin Lee, Sibeen Kim, Youngdo Lee, Minho Park",
+    "id": "2510.26236",
+    "category": "基准与数据",
+    "url": "https://arxiv.org/abs/2510.26236",
+    "source": "arXiv"
+  },
+  {
+    "title": "One-shot Adaptation of Humanoid Whole-body Motion with Walking Priors",
+    "date": "2025-10-29",
+    "authors": "Hao Huang, Geeta Chandra Raju Bethala, Shuaihang Yuan, Congcong Wen",
+    "id": "2510.25241",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2510.25241",
+    "source": "arXiv"
+  },
+  {
+    "title": "A Humanoid Visual-Tactile-Action Dataset for Contact-Rich Manipulation",
+    "date": "2025-10-28",
+    "authors": "Eunju Kwon, Seungwon Oh, In-Chang Baek, Yucheon Park",
+    "id": "2510.25725",
+    "category": "基准与数据",
+    "url": "https://arxiv.org/abs/2510.25725",
+    "source": "arXiv"
+  },
+  {
+    "title": "Endowing GPT-4 with a Humanoid Body: Building the Bridge Between Off-the-Shelf VLMs and the Physical World",
+    "date": "2025-10-28",
+    "authors": "Yingzhao Jian, Zhongan Wang, Yi Yang, Hehe Fan",
+    "id": "2511.00041",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2511.00041",
+    "source": "arXiv"
+  },
+  {
+    "title": "Toward Humanoid Brain-Body Co-design: Joint Optimization of Control and Morphology for Fall Recovery",
+    "date": "2025-10-25",
+    "authors": "Bo Yue, Sheng Xu, Kui Jia, Guiliang Liu",
+    "id": "2510.22336",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2510.22336",
+    "source": "arXiv"
+  },
+  {
+    "title": "Humanoid Goalkeeper: Learning from Position Conditioned Task-Motion Constraints",
+    "date": "2025-10-20",
+    "authors": "Junli Ren, Junfeng Long, Tao Huang, Huayi Wang",
+    "id": "2510.18002",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2510.18002",
+    "source": "arXiv"
+  },
+  {
+    "title": "From Language to Locomotion: Retargeting-free Humanoid Control via Motion Latent Guidance",
+    "date": "2025-10-16",
+    "authors": "Zhe Li, Cheng Chi, Yangyang Wei, Boan Zhu",
+    "id": "2510.14952",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2510.14952",
+    "source": "arXiv"
+  },
+  {
+    "title": "Architecture Is All You Need: Diversity-Enabled Sweet Spots for Robust Humanoid Locomotion",
+    "date": "2025-10-16",
+    "authors": "Blake Werner, Lizhi Yang, Aaron D. Ames",
+    "id": "2510.14947",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2510.14947",
+    "source": "arXiv"
+  },
+  {
+    "title": "Towards Adaptable Humanoid Control via Adaptive Motion Tracking",
+    "date": "2025-10-16",
+    "authors": "Tao Huang, Huayi Wang, Junli Ren, Kangning Yin",
+    "id": "2510.14454",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2510.14454",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning Human-Humanoid Coordination for Collaborative Object Carrying",
+    "date": "2025-10-16",
+    "authors": "Yushi Du, Yixuan Li, Baoxiong Jia, Yutang Lin",
+    "id": "2510.14293",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2510.14293",
+    "source": "arXiv"
+  },
+  {
+    "title": "A Modular Object Detection System for Humanoid Robots Using YOLO",
+    "date": "2025-10-15",
+    "authors": "Nicolas Pottier, Meng Cheng Lau",
+    "id": "2510.13625",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2510.13625",
+    "source": "arXiv"
+  },
+  {
+    "title": "Development of an Intuitive GUI for Non-Expert Teleoperation of Humanoid Robots",
+    "date": "2025-10-15",
+    "authors": "Austin Barret, Meng Cheng Lau",
+    "id": "2510.13594",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2510.13594",
+    "source": "arXiv"
+  },
+  {
+    "title": "PolygMap: A Perceptive Locomotion Framework for Humanoid Robot Stair Climbing",
+    "date": "2025-10-14",
+    "authors": "Bingquan Li, Ning Wang, Zhicheng He, Yucong Wu",
+    "id": "2510.12346",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2510.12346",
+    "source": "arXiv"
+  },
+  {
+    "title": "Ego-Vision World Model for Humanoid Contact Planning",
+    "date": "2025-10-13",
+    "authors": "Hang Liu, Yuman Gao, Sangli Teng, Yufeng Chi",
+    "id": "2510.11682",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2510.11682",
+    "source": "arXiv"
+  },
+  {
+    "title": "Path and Motion Optimization for Efficient Multi-Location Inspection with Humanoid Robots",
+    "date": "2025-10-13",
+    "authors": "Jiayang Wu, Jiongye Li, Shibowen Zhang, Zhicheng He",
+    "id": "2510.11401",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2510.11401",
+    "source": "arXiv"
+  },
+  {
+    "title": "DemoHLM: From One Demonstration to Generalizable Humanoid Loco-Manipulation",
+    "date": "2025-10-13",
+    "authors": "Yuhui Fu, Feiyang Xie, Chaoyi Xu, Jing Xiong",
+    "id": "2510.11258",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2510.11258",
+    "source": "arXiv"
+  },
+  {
+    "title": "PhysHSI: Towards a Real-World Generalizable and Natural Humanoid-Scene Interaction System",
+    "date": "2025-10-13",
+    "authors": "Huayi Wang, Wentao Zhang, Runyi Yu, Tao Huang",
+    "id": "2510.11072",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2510.11072",
+    "source": "arXiv"
+  },
+  {
+    "title": "Preference-Conditioned Multi-Objective RL for Integrated Command Tracking and Force Compliance in Humanoid Locomotion",
+    "date": "2025-10-12",
+    "authors": "Tingxuan Leng, Yushi Wang, Tinglong Zheng, Changsheng Luo",
+    "id": "2510.10851",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2510.10851",
+    "source": "arXiv"
+  },
+  {
+    "title": "It Takes Two: Learning Interactive Whole-Body Control Between Humanoid Robots",
+    "date": "2025-10-11",
+    "authors": "Zuhong Liu, Junhao Ge, Minhao Xiong, Jiahao Gu",
+    "id": "2510.10206",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2510.10206",
+    "source": "arXiv"
+  },
+  {
+    "title": "Humanoid Everyday: A Comprehensive Robotic Dataset for Open-World Humanoid Manipulation",
+    "date": "2025-10-09",
+    "authors": "Zhenyu Zhao, Hongyi Jing, Xiawei Liu, Jiageng Mao",
+    "id": "2510.08807",
+    "category": "基准与数据",
+    "url": "https://arxiv.org/abs/2510.08807",
+    "source": "arXiv"
+  },
+  {
+    "title": "Towards Proprioception-Aware Embodied Planning for Dual-Arm Humanoid Robots",
+    "date": "2025-10-09",
+    "authors": "Boyu Li, Siyuan He, Hang Xu, Haoqi Yuan",
+    "id": "2510.07882",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2510.07882",
+    "source": "arXiv"
+  },
+  {
+    "title": "DPL: Depth-only Perceptive Humanoid Locomotion via Realistic Depth Synthesis and Cross-Attention Terrain Reconstruction",
+    "date": "2025-10-08",
+    "authors": "Jingkai Sun, Gang Han, Pihai Sun, Wen Zhao",
+    "id": "2510.07152",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2510.07152",
+    "source": "arXiv"
+  },
+  {
+    "title": "Generative World Modelling for Humanoids: 1X World Model Challenge Technical Report",
+    "date": "2025-10-08",
+    "authors": "Riccardo Mereu, Aidan Scannell, Yuxin Hou, Yi Zhao",
+    "id": "2510.07092",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2510.07092",
+    "source": "arXiv"
+  },
+  {
+    "title": "ResMimic: From General Motion Tracking to Humanoid Whole-body Loco-Manipulation via Residual Learning",
+    "date": "2025-10-06",
+    "authors": "Siheng Zhao, Yanjie Ze, Yue Wang, C. Karen Liu",
+    "id": "2510.05070",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2510.05070",
+    "source": "arXiv"
+  },
+  {
+    "title": "Stability-Aware Retargeting for Humanoid Multi-Contact Teleoperation",
+    "date": "2025-10-05",
+    "authors": "Stephen McCrory, Romeo Orsolino, Dhruv Thanki, Luigi Penco",
+    "id": "2510.04353",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2510.04353",
+    "source": "arXiv"
+  },
+  {
+    "title": "LapSurgie: Humanoid Robots Performing Surgery via Teleoperated Handheld Laparoscopy",
+    "date": "2025-10-03",
+    "authors": "Zekai Liang, Xiao Liang, Soofiyan Atar, Sreyan Das",
+    "id": "2510.03529",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2510.03529",
+    "source": "arXiv"
+  },
+  {
+    "title": "Toward Physical Recursive Self-Improvement: A Call for Body-Control Co-Design for Humanoid Robot",
+    "date": "2025-10-03",
+    "authors": "Guiliang Liu, Bo Yue, Yi Jin Kim, Kui Jia",
+    "id": "2510.03081",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2510.03081",
+    "source": "arXiv"
+  },
+  {
+    "title": "HumanoidExo: Scalable Whole-Body Humanoid Manipulation via Wearable Exoskeleton",
+    "date": "2025-10-03",
+    "authors": "Rui Zhong, Yizhe Sun, Junjie Wen, Jinming Li",
+    "id": "2510.03022",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2510.03022",
+    "source": "arXiv"
+  },
+  {
+    "title": "Retargeting Matters: General Motion Retargeting for Humanoid Motion Tracking",
+    "date": "2025-10-02",
+    "authors": "Joao Pedro Araujo, Yanjie Ze, Pei Xu, Jiajun Wu",
+    "id": "2510.02252",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2510.02252",
+    "source": "arXiv",
+    "repo": "YanjieZe/GMR"
+  },
+  {
+    "title": "PolySim: Bridging the Sim-to-Real Gap for Humanoid Control via Multi-Simulator Dynamics Randomization",
+    "date": "2025-10-02",
+    "authors": "Zixing Lei, Zibo Zhou, Sheng Yin, Yueru Chen",
+    "id": "2510.01708",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2510.01708",
+    "source": "arXiv"
+  },
+  {
+    "title": "OmniRetarget: Interaction-Preserving Data Generation for Humanoid Whole-Body Loco-Manipulation and Scene Interaction",
+    "date": "2025-09-30",
+    "authors": "Lujie Yang, Xiaoyu Huang, Zhen Wu, Angjoo Kanazawa",
+    "id": "2509.26633",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2509.26633",
+    "source": "arXiv"
+  },
+  {
+    "title": "Evolutionary Continuous Adaptive RL-Powered Co-Design for Humanoid Chin-Up Performance",
+    "date": "2025-09-30",
+    "authors": "Tianyi Jin, Melya Boukheddimi, Rohit Kumar, Gabriele Fadini",
+    "id": "2509.26082",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2509.26082",
+    "source": "arXiv"
+  },
+  {
+    "title": "Stabilizing Humanoid Robot Trajectory Generation via Physics-Informed Learning and Control-Informed Steering",
+    "date": "2025-09-29",
+    "authors": "Evelyn D'Elia, Paolo Maria Viceconte, Lorenzo Rapetti, Diego Ferigo",
+    "id": "2509.24697",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2509.24697",
+    "source": "arXiv"
+  },
+  {
+    "title": "PACE: Physics Augmentation for Coordinated End-to-end Reinforcement Learning toward Versatile Humanoid Table Tennis",
+    "date": "2025-09-25",
+    "authors": "Muqun Hu, Wenxi Chen, Wenjing Li, Falak Mandali",
+    "id": "2509.21690",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2509.21690",
+    "source": "arXiv"
+  },
+  {
+    "title": "SEEC: Stable End-Effector Control with Model-Enhanced Residual Learning for Humanoid Loco-Manipulation",
+    "date": "2025-09-25",
+    "authors": "Jaehwi Jang, Zhuoheng Wang, Ziyi Zhou, Feiyang Wu",
+    "id": "2509.21231",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2509.21231",
+    "source": "arXiv"
+  },
+  {
+    "title": "RobotDancing: Residual-Action Reinforcement Learning Enables Robust Long-Horizon Humanoid Motion Tracking",
+    "date": "2025-09-25",
+    "authors": "Zhenguo Sun, Yibo Peng, Yuan Meng, Xukun Li",
+    "id": "2509.20717",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2509.20717",
+    "source": "arXiv"
+  },
+  {
+    "title": "RuN: Residual Policy for Natural Humanoid Locomotion",
+    "date": "2025-09-25",
+    "authors": "Qingpeng Li, Chengrui Zhu, Yanming Wu, Xin Yuan",
+    "id": "2509.20696",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2509.20696",
+    "source": "arXiv"
+  },
+  {
+    "title": "VisualMimic: Visual Humanoid Loco-Manipulation via Motion Tracking and Generation",
+    "date": "2025-09-24",
+    "authors": "Shaofeng Yin, Yanjie Ze, Hong-Xing Yu, C. Karen Liu",
+    "id": "2509.20322",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2509.20322",
+    "source": "arXiv"
+  },
+  {
+    "title": "HL-IK: A Lightweight Implementation of Human-Like Inverse Kinematics in Humanoid Arms",
+    "date": "2025-09-24",
+    "authors": "Bingjie Chen, Zihan Wang, Zhe Han, Guoping Pan",
+    "id": "2509.20263",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2509.20263",
+    "source": "arXiv"
+  },
+  {
+    "title": "Chasing Stability: Humanoid Running via Control Lyapunov Function Guided Reinforcement Learning",
+    "date": "2025-09-23",
+    "authors": "Zachary Olkin, Kejun Li, William D. Compton, Aaron D. Ames",
+    "id": "2509.19573",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2509.19573",
+    "source": "arXiv"
+  },
+  {
+    "title": "RoMoCo: Robotic Motion Control Toolbox for Reduced-Order Model-Based Locomotion on Bipedal and Humanoid Robots",
+    "date": "2025-09-23",
+    "authors": "Min Dai, Aaron D. Ames",
+    "id": "2509.19545",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2509.19545",
+    "source": "arXiv"
+  },
+  {
+    "title": "Reduced-Order Model-Guided Reinforcement Learning for Demonstration-Free Humanoid Locomotion",
+    "date": "2025-09-23",
+    "authors": "Shuai Liu, Meng Cheng Lau",
+    "id": "2509.19023",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2509.19023",
+    "source": "arXiv"
+  },
+  {
+    "title": "HuMam: Humanoid Motion Control via End-to-End Deep Reinforcement Learning with Mamba",
+    "date": "2025-09-22",
+    "authors": "Yinuo Wang, Yuanyang Qi, Jinzhao Zhou, Pengxiang Meng",
+    "id": "2509.18046",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2509.18046",
+    "source": "arXiv"
+  },
+  {
+    "title": "HDMI: Learning Interactive Humanoid Whole-Body Control from Human Videos",
+    "date": "2025-09-20",
+    "authors": "Haoyang Weng, Yitang Li, Nikhil Sobanbabu, Zihan Wang",
+    "id": "2509.16757",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2509.16757",
+    "source": "arXiv",
+    "repo": "LeCAR-Lab/HDMI"
+  },
+  {
+    "title": "KungfuBot2: Learning Versatile Motion Skills for Humanoid Whole-Body Control",
+    "date": "2025-09-20",
+    "authors": "Jinrui Han, Weiji Xie, Jiakun Zheng, Jiyuan Shi",
+    "id": "2509.16638",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2509.16638",
+    "source": "arXiv"
+  },
+  {
+    "title": "A Framework for Optimal Ankle Design of Humanoid Robots",
+    "date": "2025-09-19",
+    "authors": "Guglielmo Cervettini, Roberto Mauceri, Alex Coppola, Fabio Bergonti",
+    "id": "2509.16469",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2509.16469",
+    "source": "arXiv"
+  },
+  {
+    "title": "CAD-Driven Co-Design for Flight-Ready Jet-Powered Humanoids",
+    "date": "2025-09-18",
+    "authors": "Punith Reddy Vanteddu, Davide Gorbani, Giuseppe L'Erario, Hosameldin Awadalla Omer Mohamed",
+    "id": "2509.14935",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2509.14935",
+    "source": "arXiv"
+  },
+  {
+    "title": "DreamControl: Human-Inspired Whole-Body Humanoid Control for Scene Interaction via Guided Diffusion",
+    "date": "2025-09-17",
+    "authors": "Dvij Kalaria, Sudarshan S Harithas, Pushkal Katara, Sangkyung Kwak",
+    "id": "2509.14353",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2509.14353",
+    "source": "arXiv"
+  },
+  {
+    "title": "Behavior Foundation Model for Humanoid Robots",
+    "date": "2025-09-17",
+    "authors": "Weishuai Zeng, Shunlin Lu, Kangning Yin, Xiaojie Niu",
+    "id": "2509.13780",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2509.13780",
+    "source": "arXiv"
+  },
+  {
+    "title": "Embracing Bulky Objects with Humanoid Robots: Whole-Body Manipulation with Reinforcement Learning",
+    "date": "2025-09-16",
+    "authors": "Chunxin Zheng, Kai Chen, Zhihai Bi, Yulin Li",
+    "id": "2509.13534",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2509.13534",
+    "source": "arXiv"
+  },
+  {
+    "title": "StageACT: Stage-Conditioned Imitation for Robust Humanoid Door Opening",
+    "date": "2025-09-16",
+    "authors": "Moonyoung Lee, Dong Ki Kim, Jai Krishna Bandi, Max Smith",
+    "id": "2509.13200",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2509.13200",
+    "source": "arXiv"
+  },
+  {
+    "title": "Contrastive Representation Learning for Robust Sim-to-Real Transfer of Adaptive Humanoid Locomotion",
+    "date": "2025-09-16",
+    "authors": "Yidan Lu, Rurui Yang, Qiran Kou, Mengting Chen",
+    "id": "2509.12858",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2509.12858",
+    "source": "arXiv"
+  },
+  {
+    "title": "TrajBooster: Boosting Humanoid Whole-Body Manipulation via Trajectory-Centric Learning",
+    "date": "2025-09-15",
+    "authors": "Jiacheng Liu, Pengxiang Ding, Qihang Zhou, Yuxuan Wu",
+    "id": "2509.11839",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2509.11839",
+    "source": "arXiv"
+  },
+  {
+    "title": "Quantum deep reinforcement learning for humanoid robot navigation task",
+    "date": "2025-09-14",
+    "authors": "Romerik Lokossou, Birhanu Shimelis Girma, Ozan K. Tonguz, Ahmed Biyabani",
+    "id": "2509.11388",
+    "category": "感知与导航",
+    "url": "https://arxiv.org/abs/2509.11388",
+    "source": "arXiv"
+  },
+  {
+    "title": "Data-fused MPC with Guarantees: Application to Flying Humanoid Robots",
+    "date": "2025-09-12",
+    "authors": "Davide Gorbani, Mohamed Elobaid, Giuseppe L'Erario, Hosameldin Awadalla Omer Mohamed",
+    "id": "2509.10353",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2509.10353",
+    "source": "arXiv"
+  },
+  {
+    "title": "MimicDroid: In-Context Learning for Humanoid Robot Manipulation from Human Play Videos",
+    "date": "2025-09-11",
+    "authors": "Rutav Shah, Shuijing Liu, Qi Wang, Zhenyu Jiang",
+    "id": "2509.09769",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2509.09769",
+    "source": "arXiv"
+  },
+  {
+    "title": "AGILOped: Agile Open-Source Humanoid Robot for Research",
+    "date": "2025-09-11",
+    "authors": "Grzegorz Ficht, Luis Denninger, Sven Behnke",
+    "id": "2509.09364",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2509.09364",
+    "source": "arXiv"
+  },
+  {
+    "title": "Learning to Walk in Costume: Adversarial Motion Priors for Aesthetically Constrained Humanoids",
+    "date": "2025-09-06",
+    "authors": "Arturo Flores Alvarez, Fatemeh Zargarbashi, Havel Liu, Shiqi Wang",
+    "id": "2509.05581",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2509.05581",
+    "source": "arXiv"
+  },
+  {
+    "title": "Hierarchical Reduced-Order Model Predictive Control for Robust Locomotion on Humanoid Robots",
+    "date": "2025-09-05",
+    "authors": "Adrian B. Ghansah, Sergio A. Esteban, Aaron D. Ames",
+    "id": "2509.04722",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2509.04722",
+    "source": "arXiv"
+  },
+  {
+    "title": "HITTER: A HumanoId Table TEnnis Robot via Hierarchical Planning and Learning",
+    "date": "2025-08-28",
+    "authors": "Zhi Su, Bike Zhang, Nima Rahmanian, Yuman Gao",
+    "id": "2508.21043",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2508.21043",
+    "source": "arXiv"
+  },
+  {
+    "title": "Physics-Guided Residual Reinforcement Learning for Humanoid Narrow-Path Traversal",
+    "date": "2025-08-28",
+    "authors": "Tianchen Huang, Sisheng Chen, Wei Zhou, Haopeng Zhang",
+    "id": "2508.20661",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2508.20661",
+    "source": "arXiv"
+  },
+  {
+    "title": "FARM: Frame-Accelerated Augmentation and Residual Mixture-of-Experts for Physics-Based High-Dynamic Humanoid Control",
+    "date": "2025-08-27",
+    "authors": "Tan Jing, Shiting Chen, Yangfan Li, Weisheng Xu",
+    "id": "2508.19926",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2508.19926",
+    "source": "arXiv"
+  },
+  {
+    "title": "HuBE: Cross-Embodiment Human-like Behavior Execution for Humanoid Robots",
+    "date": "2025-08-26",
+    "authors": "Shipeng Lyu, Fangyuan Wang, Weiwei Lin, Luhao Zhu",
+    "id": "2508.19002",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2508.19002",
+    "source": "arXiv"
+  },
+  {
+    "title": "SoK: Cybersecurity Assessment of Humanoid Ecosystem",
+    "date": "2025-08-24",
+    "authors": "Priyanka Prakash Surve, Asaf Shabtai, Yuval Elovici",
+    "id": "2508.17481",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2508.17481",
+    "source": "arXiv"
+  },
+  {
+    "title": "LHM-Humanoid: Long-Horizon Human Motion Control for Continuous Object Transport in Cluttered Scenes",
+    "date": "2025-08-23",
+    "authors": "Haozhuo Zhang, Jingkai Sun, Michele Caprio, Angelo Cangelosi",
+    "id": "2508.16943",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2508.16943",
+    "source": "arXiv"
+  },
+  {
+    "title": "SimGenHOI: Physically Realistic Whole-Body Humanoid-Object Interaction via Generative Modeling and Reinforcement Learning",
+    "date": "2025-08-18",
+    "authors": "Yuhang Lin, Yijia Xie, Jiahong Xie, Yuehao Huang",
+    "id": "2508.14120",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2508.14120",
+    "source": "arXiv"
+  },
+  {
+    "title": "Robot Trains Robot: Automatic Real-World Policy Adaptation and Learning for Humanoids",
+    "date": "2025-08-17",
+    "authors": "Kaizhe Hu, Haochen Shi, Yao He, Weizhuo Wang",
+    "id": "2508.12252",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2508.12252",
+    "source": "arXiv"
+  },
+  {
+    "title": "Humanoid Motion Scripting with Postural Synergies",
+    "date": "2025-08-17",
+    "authors": "Rhea Malhotra, William Chong, Catie Cuan, Oussama Khatib",
+    "id": "2508.12184",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2508.12184",
+    "source": "arXiv"
+  },
+  {
+    "title": "Task and Motion Planning for Humanoid Loco-manipulation",
+    "date": "2025-08-16",
+    "authors": "Michal Ciebielski, Victor Dhédin, Majid Khadiv",
+    "id": "2508.14099",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2508.14099",
+    "source": "arXiv"
+  },
+  {
+    "title": "No More Marching: Learning Humanoid Locomotion for Short-Range SE(2) Targets",
+    "date": "2025-08-16",
+    "authors": "Pranay Dugar, Mohitvishnu S. Gadde, Jonah Siekmann, Yesh Godse",
+    "id": "2508.14098",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2508.14098",
+    "source": "arXiv"
+  },
+  {
+    "title": "From Screen to Stage: Kid Cosmo, A Life-Like, Torque-Controlled Humanoid for Entertainment Robotics",
+    "date": "2025-08-16",
+    "authors": "Havel Liu, Mingzhang Zhu, Arturo Moises Flores Alvarez, Yuan Hung Lo",
+    "id": "2508.11884",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2508.11884",
+    "source": "arXiv"
+  },
+  {
+    "title": "EgoLoAF: Learning Humanoid Loco-Manipulation from Egocentric Demonstrations with Hand-Object Affordances",
+    "date": "2026-11-24",
+    "authors": "Yiming Zeng, Jiangyuxuan Dai, Yuheng Na, Tan Zhu Xuan",
+    "id": "2611.32260",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.32260",
+    "source": "arXiv"
+  },
+  {
+    "title": "Ada-BFM: Adapting Behavior Foundation Models for Humanoid Scene Interaction",
+    "date": "2026-11-24",
+    "authors": "Furui Xu, Weishuai Zeng, Zirui Wang, Kangning Yin",
+    "id": "2611.31863",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.31863",
+    "source": "arXiv"
+  },
+  {
+    "title": "CHAMP: Coordinated Humanoid Loco-Manipulation with Whole-Body Motion Priors",
+    "date": "2026-11-23",
+    "authors": "Lijun Han, Muyuan Ma, Zichen Wang, Siyuan Liu",
+    "id": "2611.30449",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.30449",
+    "source": "arXiv"
+  },
+  {
+    "title": "PushMimic: Learning Adaptive Humanoid Box Pushing via Dynamic Motion Augmentation and Reference Distillation",
+    "date": "2026-11-23",
+    "authors": "Yulun Zhuang, Hanyu Zhang, Jingyu Liu, Yanran Ding",
+    "id": "2611.30077",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.30077",
+    "source": "arXiv"
+  },
+  {
+    "title": "Motion Mamba 2.0: Autoregressive Diffusion Mamba for Long-Horizon Humanoid Control",
+    "date": "2026-11-23",
+    "authors": "Yue Huang, Tianshan Zhang, Zeyu Zhang, Jayeon Kang",
+    "id": "2611.29897",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.29897",
+    "source": "arXiv"
+  },
+  {
+    "title": "Arcadian: Open-Source Humanoid Ecosystem for Accessible and Customizable Research and Education",
+    "date": "2026-11-23",
+    "authors": "Zelin Shen, Gabriel Ramos Salinas, Qiyu Zhang, Yue Qin",
+    "id": "2611.29868",
+    "category": "人机交互",
+    "url": "https://arxiv.org/abs/2611.29868",
+    "source": "arXiv"
+  },
+  {
+    "title": "CarlHOI: Counterfactual Predictive Imagination for Generalizable Multi-Humanoid Object Interaction under Constrained Environments",
+    "date": "2026-11-22",
+    "authors": "Wenjie Lin, Jin Wei-Kocsis",
+    "id": "2611.29749",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.29749",
+    "source": "arXiv"
+  },
+  {
+    "title": "$ζ_0$: A Framework for World Action Models with Joint Scene and Body Foresight in Humanoid Control",
+    "date": "2026-11-22",
+    "authors": "Yizhi Chen, Zhanxiang Cao, Yitong Wang, Junyu Liu",
+    "id": "2611.29277",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.29277",
+    "source": "arXiv"
+  },
+  {
+    "title": "Humanoid robots for safety-critical electrical switching: A perception-informed runtime constraint filter",
+    "date": "2026-11-20",
+    "authors": "Songyang Liu, Yu Hou, Yuqing Hu, Shuai Li",
+    "id": "2611.27845",
+    "category": "感知与导航",
+    "url": "https://arxiv.org/abs/2611.27845",
+    "source": "arXiv"
+  },
+  {
+    "title": "Trust What Repeats: Capped World-Model Policy Gradients for Humanoid Motion Tracking",
+    "date": "2026-11-20",
+    "authors": "Xuzhe Dang, Stefan Edelkamp",
+    "id": "2611.27648",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.27648",
+    "source": "arXiv"
+  },
+  {
+    "title": "S-BFM: A Behavioral Foundation Model for Humanoid Control from Sparse Spatiotemporal Goals",
+    "date": "2026-11-20",
+    "authors": "Kun Yang, Xuanyu Chen, Jing Tan, Yanjing Liu",
+    "id": "2611.27552",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.27552",
+    "source": "arXiv"
+  },
+  {
+    "title": "AnyBodyCodec: A Shared Native Interface for Body-Model Conversion, Extension, and Humanoid Control",
+    "date": "2026-11-20",
+    "authors": "Qianxing Li",
+    "id": "2611.27397",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.27397",
+    "source": "arXiv"
+  },
+  {
+    "title": "Latent Jacobian Steer: Eliciting Contact-Rich Out-of-Distribution Behaviors from Pretrained Humanoid Controllers",
+    "date": "2026-11-20",
+    "authors": "S K Swaminathan, Shivam Sood, Shreyansh Kansal, Chengyang He",
+    "id": "2611.27338",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.27338",
+    "source": "arXiv"
+  },
+  {
+    "title": "HumanoidPose: Monocular 3D Pose Estimation for Humanoid Robots",
+    "date": "2026-11-20",
+    "authors": "Jinlin Gan, Mingzhe Li, Junsheng Zhang, Zhibo Zhou",
+    "id": "2611.27181",
+    "category": "感知与导航",
+    "url": "https://arxiv.org/abs/2611.27181",
+    "source": "arXiv"
+  },
+  {
+    "title": "BeyondEgo: Learning to Act Beyond Egocentric Perception via Humanoid Ego-Exo Foresight",
+    "date": "2026-11-20",
+    "authors": "Zhaoshan Yang, Chenglei Li, Haoyu Lei, Yutao Zhang",
+    "id": "2611.27047",
+    "category": "感知与导航",
+    "url": "https://arxiv.org/abs/2611.27047",
+    "source": "arXiv"
+  },
+  {
+    "title": "PGX: Physically Grounded Execution for Long-Horizon Humanoid Loco-Manipulation",
+    "date": "2026-11-19",
+    "authors": "Kai Lu, Chenyang Ma, Ioannis Havoutis",
+    "id": "2611.26596",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.26596",
+    "source": "arXiv"
+  },
+  {
+    "title": "Awaken-HI: Scaling Humanoid Intelligence with Whole-Body Human Experience",
+    "date": "2026-11-19",
+    "authors": " EngineAI",
+    "id": "2611.26420",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.26420",
+    "source": "arXiv"
+  },
+  {
+    "title": "Controlling the Humanoid Robot H1-2 With a Simulated Biologically Plausible Network",
+    "date": "2026-11-19",
+    "authors": "Fatima Atwi, Constant Roux, Christian Bergaud, Olivier Stasse",
+    "id": "2611.26074",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.26074",
+    "source": "arXiv"
+  },
+  {
+    "title": "Reference-Free Humanoid Skateboarding via Termination-Shaped Reinforcement Learning",
+    "date": "2026-11-19",
+    "authors": "Ganeshvar Soenessardien, Michael Przystupa, Kevin Sebastian Luck",
+    "id": "2611.26054",
+    "category": "仿真训练",
+    "url": "https://arxiv.org/abs/2611.26054",
+    "source": "arXiv"
+  },
+  {
+    "title": "ECHO: In-Context Behavior foundation model for Humanoid Whole-Body Control",
+    "date": "2026-11-19",
+    "authors": "Xingyi Wang, Bin Li, Jiyuan Shi, Chenyun Zhang",
+    "id": "2611.25778",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.25778",
+    "source": "arXiv"
+  },
+  {
+    "title": "SemPhys: Semantic-Physical Co-Learning for Humanoid Motion Generation via Differentiable World Models",
+    "date": "2026-11-18",
+    "authors": "Zejian Kang, Yeqiang Wang, Zekai Chen, Boyang Shen",
+    "id": "2611.24074",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.24074",
+    "source": "arXiv"
+  },
+  {
+    "title": "ReLoco: Unified Humanoid Locomotion and Fall Recovery via Behavior-Conditioned Motion Priors",
+    "date": "2026-11-18",
+    "authors": "Lequn Fu, Yufeng Hu, Yijun Zhong, Jie Zhang",
+    "id": "2611.23916",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.23916",
+    "source": "arXiv"
+  },
+  {
+    "title": "Autonomous Track Racing with a Commercially Available Humanoid: System Design and Real-World Deployment",
+    "date": "2026-11-17",
+    "authors": "Koki Inami, Takashi Sato, Hiroyuki Oka, Shota Takizawa",
+    "id": "2611.22445",
+    "category": "实机部署",
+    "url": "https://arxiv.org/abs/2611.22445",
+    "source": "arXiv"
+  },
+  {
+    "title": "Heave-Ho: Decentralized Long-Horizon Multi-Humanoid Collaboration",
+    "date": "2026-11-17",
+    "authors": "Ting-Hsuan Chen, Siheng Zhao, Han Jiang, Qi Pan",
+    "id": "2611.22275",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.22275",
+    "source": "arXiv"
+  },
+  {
+    "title": "ALERT: Extending Humanoid Motion Trackers with a General and Lightweight Human Avoidance Pipeline",
+    "date": "2026-11-17",
+    "authors": "Zhaoyang Li, Chiyu Zhang, Chengxin Xu, Peng Yang",
+    "id": "2611.22258",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.22258",
+    "source": "arXiv"
+  },
+  {
+    "title": "ROSE: A Shared Cross-Embodiment Facial-Motion Latent Space for Humanoid Robot Expression",
+    "date": "2026-11-16",
+    "authors": "Yongji Fu, Man Cao, Yi Zhou, Fei Lin",
+    "id": "2611.20950",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.20950",
+    "source": "arXiv"
+  },
+  {
+    "title": "QTOP: Scaling Humanoid Motion Tracking with Quantile Critics",
+    "date": "2026-11-16",
+    "authors": "Markus Peschl, Dana Kianfar, Daniel Dijkman",
+    "id": "2611.20791",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.20791",
+    "source": "arXiv"
+  },
+  {
+    "title": "XMimic and XSoma: Learning Humanoid Motion Tracking and Locomotion in Under a Minute",
+    "date": "2026-11-16",
+    "authors": "Nico Bohlinger, Jan Peters",
+    "id": "2611.20452",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.20452",
+    "source": "arXiv"
+  },
+  {
+    "title": "MoViC: Real-Time Humanoid Whole-Body Control from Monocular Video Streams",
+    "date": "2026-11-15",
+    "authors": "Yimin Han, Jiahui Zhang, Wanyue Li, Zeren Luo",
+    "id": "2611.19998",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.19998",
+    "source": "arXiv"
+  },
+  {
+    "title": "Towards Probabilistically Safe Reinforcement Learning: Theory and Deployment on Humanoid and Aerial Robots",
+    "date": "2026-11-14",
+    "authors": "Pol Mestres, Varun Gabbita, Jason H. K. Siu, Sergio A. Esteban",
+    "id": "2611.19616",
+    "category": "实机部署",
+    "url": "https://arxiv.org/abs/2611.19616",
+    "source": "arXiv"
+  },
+  {
+    "title": "TMA: Sim-to-Real Forceful Humanoid Manipulation via Tactile-Driven Motor Adaptation",
+    "date": "2026-11-13",
+    "authors": "Yiting Chen, Kelin Yu, Sarthak Kaingade, Bryan Trinh",
+    "id": "2611.18976",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.18976",
+    "source": "arXiv"
+  },
+  {
+    "title": "Reusing Locomotion Training Recipes Across Humanoids via Body-Aligned Virtual Joints",
+    "date": "2026-11-13",
+    "authors": "Sol Choi, Mingon Kim, Seokin Seo, Jongeun Choi",
+    "id": "2611.18003",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.18003",
+    "source": "arXiv"
+  },
+  {
+    "title": "X-Nav Technical Report: Real-World Long-Horizon Indoor-to-Outdoor Navigation on a Humanoid Robot",
+    "date": "2026-11-12",
+    "authors": "Jiaxin Huang, Chengxing Lin, Xiaoyu Luo, Sirui Chen",
+    "id": "2611.17598",
+    "category": "感知与导航",
+    "url": "https://arxiv.org/abs/2611.17598",
+    "source": "arXiv"
+  },
+  {
+    "title": "FORGE: Force-Aware Multi-Granularity Control for Efficient Humanoid Loco-Manipulation",
+    "date": "2026-11-12",
+    "authors": "Liangjun Xing, Ke Fan, Kailin Li, Bin Wang",
+    "id": "2611.17142",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.17142",
+    "source": "arXiv"
+  },
+  {
+    "title": "BlinkMimic: Training a Humanoid Motion Tracker in Minutes on a Single GPU",
+    "date": "2026-11-12",
+    "authors": "Fuyi Chen",
+    "id": "2611.16422",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.16422",
+    "source": "arXiv"
+  },
+  {
+    "title": "Runtime Safety and Emergency Stops on a Full-Size Humanoid: Deployment Lessons and a Case for Graduated Force Authority",
+    "date": "2026-11-11",
+    "authors": "Max Conway, Yutong Zhang, Allen Devaraj, William Xie",
+    "id": "2611.15928",
+    "category": "实机部署",
+    "url": "https://arxiv.org/abs/2611.15928",
+    "source": "arXiv"
+  },
+  {
+    "title": "ILA: A Transferable Interface-Level Adapter for Compliant Humanoid Motion Tracking",
+    "date": "2026-11-11",
+    "authors": "ZhuoChang Cai, Zihao Yan, Jinxuan Zhu, Yanjie Li",
+    "id": "2611.14985",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.14985",
+    "source": "arXiv"
+  },
+  {
+    "title": "Can I join you? Extended Social Force Based Model with Predictive Control and Barrier Functions for Humanoid Group Repositioning Amidst Obstacles",
+    "date": "2026-11-11",
+    "authors": "Chuxuan Zhang, Niloofar Jahanshahi, Yasaman Etesam, Mo Chen",
+    "id": "2611.14853",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.14853",
+    "source": "arXiv"
+  },
+  {
+    "title": "RedirectMimic: Local Motion Content Redaction for Humanoid Whole-Body Control",
+    "date": "2026-11-10",
+    "authors": "Zepeng Wang, Xiaochuan Shi",
+    "id": "2611.14049",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.14049",
+    "source": "arXiv"
+  },
+  {
+    "title": "ReACT: Reflection-Consistent Modulation and Cross-Load Consistency for Humanoid Velocity Tracking Under Asymmetric Loads",
+    "date": "2026-11-10",
+    "authors": "Xianghui Wang, Aoran Fu, Liyou Luo, Shanze Wang",
+    "id": "2611.13929",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.13929",
+    "source": "arXiv"
+  },
+  {
+    "title": "AHEADance: Anticipatory Humanoid Dance from Streaming Audio",
+    "date": "2026-11-09",
+    "authors": "Tianhu Peng, Yukun Wang, Lingfan Bao, Yiyang Jia",
+    "id": "2611.13370",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.13370",
+    "source": "arXiv"
+  },
+  {
+    "title": "LHNav: Long-Horizon Humanoid Navigation via Multirate Coordination and Physics-Grounded Action Data",
+    "date": "2026-11-09",
+    "authors": "Xueyang Wang, Zehong Shen, Dingkun Wei, Huaijin Pi",
+    "id": "2611.12136",
+    "category": "感知与导航",
+    "url": "https://arxiv.org/abs/2611.12136",
+    "source": "arXiv"
+  },
+  {
+    "title": "Decoupled Asynchronous System for Humanoids (DASH): Latency-Agnostic Scaling of Vision-Language-Action Models for Humanoid Manipulation",
+    "date": "2026-11-09",
+    "authors": "Bingzhang Wang, Nathan Zhao, Jialeng Ni, Jiayin Zheng",
+    "id": "2611.11854",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.11854",
+    "source": "arXiv"
+  },
+  {
+    "title": "HINT-VLM: Humanoid Interactive Navigation over Rough Terrain with Embodiment-Grounded Vision-Language Model",
+    "date": "2026-11-08",
+    "authors": "Ziwon Yoon, Seok Hwan Kim, Yiyu Chen, Quan Nguyen",
+    "id": "2611.11665",
+    "category": "感知与导航",
+    "url": "https://arxiv.org/abs/2611.11665",
+    "source": "arXiv"
+  },
+  {
+    "title": "Kimodo-Policy: Learning Kinematic Action Models for Humanoid Loco-Manipulation",
+    "date": "2026-11-08",
+    "authors": "Yunheng Wang, Jiaxi Zhang, Wei Lu, Yuetong Fang",
+    "id": "2611.11554",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.11554",
+    "source": "arXiv"
+  },
+  {
+    "title": "From Festival Video to the Stage: A Sim-to-Real Ladder for Long-Horizon Expressive Whole-Body Dance on a Commercial Humanoid",
+    "date": "2026-11-08",
+    "authors": "Hesham Shehata",
+    "id": "2611.11127",
+    "category": "实机部署",
+    "url": "https://arxiv.org/abs/2611.11127",
+    "source": "arXiv"
+  },
+  {
+    "title": "DreamVLA: From Generated Human Motions to Humanoid Vision-Language-Action Policies",
+    "date": "2026-11-07",
+    "authors": "Kevin Park, Izat Rasyad, Dvij Kalaria, Shankar Sastry",
+    "id": "2611.10872",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.10872",
+    "source": "arXiv"
+  },
+  {
+    "title": "A Unified Inertial Encoder for Human and Humanoid Motion",
+    "date": "2026-11-06",
+    "authors": "Yutian Chen, Shibo Zhao, Rocky Duan, Karen Liu",
+    "id": "2611.10137",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.10137",
+    "source": "arXiv"
+  },
+  {
+    "title": "DKWBC: Decoupling Motion Tracking and Balancing for Humanoid Whole-Body Control",
+    "date": "2026-11-06",
+    "authors": "Dingkun Wei, Zehong Shen, Huaijin Pi, Xueyang Wang",
+    "id": "2611.09605",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.09605",
+    "source": "arXiv"
+  },
+  {
+    "title": "SUGARv2: Learning Diverse Visual Humanoid Loco-Manipulation Skills from Synthesized Interaction References",
+    "date": "2026-11-06",
+    "authors": "Tianshu Wu, Tianxiang Gui, Yue Chen, Tingxu Liu",
+    "id": "2611.09266",
+    "category": "全身操作与遥操作",
+    "url": "https://arxiv.org/abs/2611.09266",
+    "source": "arXiv"
+  },
+  {
+    "title": "STRIDE: Learning Humanoid Locomotion in Minutes with Acceleration-Based Rewards",
+    "date": "2026-11-06",
+    "authors": "Nico Bohlinger, Jan Peters",
+    "id": "2611.08857",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.08857",
+    "source": "arXiv"
+  },
+  {
+    "title": "ForPC: Force-Aware Whole-Body Control for Precise Humanoid Cart Pushing",
+    "date": "2026-11-05",
+    "authors": "ZhenYu Zou, Xing Liu, ShiChuang Wang, YunLong Dong",
+    "id": "2611.08664",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.08664",
+    "source": "arXiv"
+  },
+  {
+    "title": "Social Humanoid: Socially Responsive Human-Humanoid Interaction",
+    "date": "2026-11-05",
+    "authors": "Vongani H. Maluleke, James Ni, Kie Horiuchi, Lea Wilken",
+    "id": "2611.08407",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.08407",
+    "source": "arXiv"
+  },
+  {
+    "title": "STEP: Spatiotemporal Training with Explicit Prediction for Perceptive Humanoid Locomotion",
+    "date": "2026-11-05",
+    "authors": "Youhao Lyu, Chenghao Sun, Zhenxuan Ding, Shuting Zhang",
+    "id": "2611.08097",
+    "category": "行走与控制",
+    "url": "https://arxiv.org/abs/2611.08097",
+    "source": "arXiv"
+  },
+  {
+    "title": "Terrain-Indexed Motion Priors and Geometric Support for Extreme Humanoid Parkour",
+    "date": "2026-11-05",
+    "authors": "Chenghao Sun, Youhao Lyu, Zizheng Li, Shuting Zhang",
+    "id": "2611.08056",
+    "category": "动作重定向",
+    "url": "https://arxiv.org/abs/2611.08056",
+    "source": "arXiv"
+  },
+  {
+    "title": "HITCH: Teaching a Vision-Language Model to Operate a Humanoid through a Whole-Body Harness",
+    "date": "2026-11-05",
+    "authors": "Qingzhou Lu, Chenxin Liu, Xinming Wang, Liu Cao",
+    "id": "2611.08039",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.08039",
+    "source": "arXiv"
+  },
+  {
+    "title": "AffectiveVLA: Safe and Intent-Aware VLA Control for Human-Humanoid Social Interaction",
+    "date": "2026-11-05",
+    "authors": "Nikita Kuzmin, Georgii Demianchuk, Mariya Lezina, Yara Mahmoud",
+    "id": "2611.07712",
+    "category": "其他人形研究",
+    "url": "https://arxiv.org/abs/2611.07712",
+    "source": "arXiv"
+  },
+  {
+    "id": "2505.20619",
+    "date": "2025-05-27",
+    "category": "行走与控制",
+    "title": "Gait-Conditioned Reinforcement Learning with Multi-Phase Curriculum for Humanoid Locomotion",
+    "summary": "单一循环策略训练站立、行走和奔跑。实机 G1 验证站立、行走和行走到站立，奖励包含直膝支撑和协调摆臂。",
+    "authors": "Tianhu Peng, Lingfan Bao, Chengxu Zhou",
+    "repo": null,
+    "source": "arXiv",
+    "url": "https://arxiv.org/abs/2505.20619"
+  },
+  {
+    "id": "2508.08241",
+    "date": "2025-08-11",
+    "category": "行走与控制",
+    "title": "BeyondMimic: From Motion Tracking to Versatile Humanoid Control via Guided Diffusion",
+    "summary": "先训练全身动作跟踪策略，再用带测试时引导的扩散策略组合技能。公开代码覆盖动作跟踪训练。",
+    "authors": "Qiayuan Liao, Takara Truong, Xiaoyu Huang, Guy Tevet, Koushil Sreenath, C. Karen Liu",
+    "repo": "HybridRobotics/whole_body_tracking",
+    "source": "arXiv",
+    "url": "https://arxiv.org/abs/2508.08241"
+  },
+  {
+    "id": "2604.17335",
+    "date": "2026-04-19",
+    "category": "行走与控制",
+    "title": "Learning Whole-Body Humanoid Locomotion via Motion Generation and Motion Tracking",
+    "summary": "结合地形感知的扩散动作生成与全身跟踪，让行走参考动作随地形变化。",
+    "authors": "",
+    "repo": null,
+    "source": "arXiv",
+    "url": "https://arxiv.org/abs/2604.17335"
+  },
+  {
+    "id": "2607.12114",
+    "date": "2026-07-13",
+    "category": "行走与控制",
+    "title": "GaitSpan: Growing Humanoid Locomotion from Walking to Running",
+    "summary": "研究从已有步行策略拓展到奔跑的训练思路。",
+    "authors": "",
+    "repo": null,
+    "source": "arXiv",
+    "url": "https://arxiv.org/abs/2607.12114"
+  },
+  {
+    "id": "1707.06347",
+    "title": "Proximal Policy Optimization Algorithms",
+    "date": "2017-07-20",
+    "authors": "John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, Oleg Klimov",
+    "summary": "PPO 交替收集当前策略的数据，再用同一批数据做数轮优化。裁剪目标限制部分样本继续推动策略概率变化的收益。",
+    "category": "强化学习基础",
+    "source": "arXiv",
+    "url": "https://arxiv.org/abs/1707.06347",
+    "repo": "leggedrobotics/rsl_rl"
+  },
+  {
+    "id": "1506.02438",
+    "title": "High-Dimensional Continuous Control Using Generalized Advantage Estimation",
+    "date": "2015-06-08",
+    "authors": "John Schulman, Philipp Moritz, Sergey Levine, Michael Jordan, Pieter Abbeel",
+    "summary": "GAE 用指数衰减加权 TD 残差，控制优势估计的偏差和方差。",
+    "category": "强化学习基础",
+    "source": "arXiv",
+    "url": "https://arxiv.org/abs/1506.02438",
+    "repo": "leggedrobotics/rsl_rl"
+  },
+  {
+    "id": "2109.11978",
+    "title": "Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning",
+    "date": "2021-09-24",
+    "authors": "Nikita Rudin, David Hoeller, Philipp Reist, Marco Hutter",
+    "summary": "在 GPU 上并行推进大量机器人环境，把样本批量交给 PPO，再通过课程调整地形难度。",
+    "category": "强化学习基础",
+    "source": "arXiv",
+    "url": "https://arxiv.org/abs/2109.11978",
+    "repo": "leggedrobotics/legged_gym"
+  }
+]

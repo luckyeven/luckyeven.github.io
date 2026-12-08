@@ -1,0 +1,112 @@
+{
+  "id": "ppo-amp",
+  "titleZh": "PPO + AMP：从专家动作到自然步态",
+  "intro": "同一个控制策略既要跟踪速度指令，也要学到自然动作风格。PPO 负责更新策略，AMP 判别器把参考动作的风格转成训练奖励。",
+  "problem": "只靠速度奖励，策略有可能学会拖脚、僵硬摆臂或站立时原地抖动。AMP 用专家数据定义希望看到的动作统计特征。命令和步态数据分布要覆盖站立、前后左右与原地转向，否则任务奖励和风格奖励可能互相拉扯。",
+  "method": [
+    {
+      "title": "准备专家数据并做逐项对齐",
+      "text": "把人体动作重定向到目标机器人。专家与策略样本使用同一关节/刚体顺序、同一坐标系、四元数约定和时间间隔。原论文判别器比较相邻状态对。工程实现可扩展为历史窗口，例如把每帧 82 维堆成 10 帧，但专家与策略窗口的构造要一致。"
+    },
+    {
+      "title": "交替更新判别器与策略",
+      "text": "用专家和策略状态转移训练判别器 D，专家标签为 +1，策略标签为 −1。随后用固定的 D 计算本批风格奖励，和任务奖励混合后再计算 GAE。PPO 更新 Actor/Critic，判别器用自己的损失与优化器更新。"
+    },
+    {
+      "title": "验证任务与风格的折中",
+      "text": "先训无 AMP 的速度基线，再保持环境与评估指令一致做 AMP 对照。用状态序列检查脚接触、滑移、膝部形态和肩肘摆幅，同时统计 vx、vy、yaw 的跟踪误差。"
+    }
+  ],
+  "evidence": "AMP 论文在物理仿真的角色控制中验证了动作先验。这里的站立、全向行走和摆臂练习是面向人形机器人研发的课程设计。",
+  "limitations": "如果只打印判别器准确率，无法确认奖励是否健康。策略样本 D 接近 −1 会使原式风格奖励接近 0，D 接近 +1 会使其接近 1。应分开看专家/策略分数分布、特征统计与奖励贡献。部署仍需核对下层观测和执行器接口。",
+  "practical": [
+    "抽同一姿态分别走专家数据和仿真特征管线。确认根坐标、body 顺序与旋转表示逐项对应。",
+    "评估静止时头肩姿态与脚接触，低速时手臂接近腿侧的自然摆动，同时监控自碰和穿模。",
+    "做 task-only 与 task+style 对照，并按站立、纵向、横向、原地转向、停走切换评估。"
+  ],
+  "equations": [
+    {
+      "label": "从判别器分数得到风格奖励",
+      "tex": "r_s=\\max\\left(0,1-\\tfrac14(D(z)-1)^2\\right),\\qquad r=w_t r_t+w_s r_s",
+      "symbols": [
+        [
+          "D(z)",
+          "判别器对状态转移特征 z 的分数"
+        ],
+        [
+          "r_s",
+          "风格奖励"
+        ],
+        [
+          "r_t",
+          "任务奖励，例如速度跟踪"
+        ],
+        [
+          "w_t,w_s",
+          "任务与风格权重"
+        ],
+        [
+          "r",
+          "传给策略训练的总奖励"
+        ]
+      ],
+      "steps": [
+        "判别器以 +1 拟合专家转移，以 −1 拟合策略转移。",
+        "把距离专家目标分数 +1 的平方误差变成奖励，并在 0 处截断。",
+        "按任务与风格权重混合，再用总奖励算价值目标与优势。"
+      ],
+      "example": "D=0 时，风格奖励为 0.75。若任务奖励为 0.6，两项权重均为 0.5，总奖励为 0.675。D=−1 时风格奖励为 0。",
+      "caution": "教材代码省略判别器梯度惩罚、奖励归一化与具体采样策略。",
+      "origin": "原文关系式（符号整理）"
+    }
+  ],
+  "readingLevel": "course",
+  "demo": "amp",
+  "sources": [
+    {
+      "label": "AMP 原论文",
+      "url": "https://arxiv.org/abs/2104.02180"
+    },
+    {
+      "label": "PPO 原论文",
+      "url": "https://arxiv.org/abs/1707.06347"
+    },
+    {
+      "label": "PHC 的 AMP 特征与动作缓冲实现",
+      "url": "https://github.com/ZhengyiLuo/PHC/blob/846988d433ce1f341e85ac6fbd2cd51911bb3341/phc/env/tasks/humanoid_amp.py"
+    }
+  ],
+  "code": {
+    "language": "Python / 伪代码",
+    "context": "两套优化器分别更新判别器和 PPO。以下代码省略梯度惩罚、完整 rollout 与优化器实现。",
+    "sample": "expert_score = discriminator(expert_features)\npolicy_score = discriminator(policy_features.detach())\ndisc_loss = 0.5 * ((expert_score - 1).square().mean()\n                   + (policy_score + 1).square().mean())\nupdate_discriminator(disc_loss)\n\nwith torch.no_grad():\n    score = discriminator(rollout.style_features)\n    style = (1 - 0.25 * (score - 1).square()).clamp_min(0)\n    total_reward = task_weight * rollout.task_reward + style_weight * style\nadvantages, returns = compute_gae(rollout, total_reward)\nupdate_ppo(rollout, advantages, returns)",
+    "explanation": [
+      {
+        "line": "判别器更新",
+        "text": "对专家和策略分别取均值，再组合两个分类回归项。策略特征来自已采样数据。"
+      },
+      {
+        "line": "风格奖励与 PPO",
+        "text": "在这一步固定判别器。奖励进入 GAE，策略梯度通过 PPO 的 log-prob 计算。"
+      }
+    ]
+  },
+  "demoNote": "这个实验固定任务奖励，方便观察判别器分数和混合权重的影响。PPO 裁剪的交互实验见 PPO 中文精读。",
+  "files": [
+    {
+      "path": "phc/env/tasks/humanoid_amp.py",
+      "url": "https://github.com/ZhengyiLuo/PHC/blob/846988d433ce1f341e85ac6fbd2cd51911bb3341/phc/env/tasks/humanoid_amp.py",
+      "description": "读取专家动作、构造 AMP 观测和维护历史特征的参考实现。策略和判别器的完整更新路径需要结合具体训练任务。",
+      "functions": [
+        "_compute_observations",
+        "resample_motions",
+        "pre_physics_step",
+        "get_task_obs_size_detail",
+        "post_physics_step",
+        "get_num_amp_obs",
+        "fetch_amp_obs_demo"
+      ],
+      "sha": "846988d433ce1f341e85ac6fbd2cd51911bb3341"
+    }
+  ]
+}
