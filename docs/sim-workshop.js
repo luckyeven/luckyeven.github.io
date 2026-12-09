@@ -1,3 +1,5 @@
+import {tutorialListings} from './sim-listings.js';
+
 const labVersions = {
   '2.1.0': {sim:'4.5.0',py:'3.10',wheel:'2.5.1 torchvision==0.20.1',cuda:'cu121'},
   '2.2.0': {sim:'5.0.0',py:'3.11',wheel:'2.7.0 torchvision==0.22.0',cuda:'cu128'},
@@ -11,8 +13,7 @@ const mjVersions = {
 };
 const pkg='examples/sim_workshop/';
 const src='https://github.com/luckyeven/luckyeven.github.io/tree/main/docs/'+pkg;
-const download='https://luckyeven.github.io/examples/sim_workshop.zip';
-const getKit='mkdir -p ~/robot-course && cd ~/robot-course\ncurl -fLO '+download+'\nunzip -n sim_workshop.zip\nexport W="$PWD/sim_workshop"';
+const getKit='mkdir -p "$HOME/robot-course" && cd "$HOME/robot-course"\ngit clone --depth 1 --filter=blob:none --sparse https://github.com/luckyeven/luckyeven.github.io.git notes\ngit -C notes sparse-checkout set docs/examples/sim_workshop\nexport W="$HOME/robot-course/notes/docs/examples/sim_workshop"';
 function node(tag,s,cls) {
   const e=document.createElement(tag);
   if(s!==undefined)e.textContent=s;
@@ -24,6 +25,7 @@ function p(s,text){s.append(node('p',text));}
 function h(s,text){s.append(node('h3',text));}
 
 export async function renderSimWorkshop(key,{section,link}) {
+  const {add,ready}=tutorialListings(link);
   const mj=key==='mujoco';
   const versions=mj?mjVersions:labVersions;
   const query=new URLSearchParams(location.search);
@@ -43,7 +45,8 @@ export async function renderSimWorkshop(key,{section,link}) {
   select.onchange=()=>{const url=new URL(location.href);url.searchParams.set('version',select.value);url.hash='workshop';location.assign(url);};
   const picker=node('div',undefined,'amp-picker');picker.append(label,select);start.append(picker);
   p(start,mj?mjVersions[version]:'本页命令使用 Linux x86_64、Python '+v.py+'、Isaac Sim '+v.sim+' 和 Isaac Lab v'+version+'。有现成工程时，以工程使用的 Lab Git 标签选择版本。');
-  const kit=link('下载仿真实验包（ZIP）','examples/sim_workshop.zip');kit.download='sim_workshop.zip';start.append(kit);
+  p(start,'正文里的代码可以逐段阅读和复制。完整示例可单独运行，源码节选标有文件和行号。要运行整套台架，可用下文的 Git 命令取源码，也可以将实验包解压到 ~/robot-course 并令 W 指向解压后的 sim_workshop 目录。');
+  const kit=link('完整台架实验包（ZIP）','examples/sim_workshop.zip');kit.download='sim_workshop.zip';start.append(kit);
   refs(start,[['查看练习源码',src],['URDF 与 Isaac Sim',course('isaac-sim','workshop',mj?null:version)],['Isaac Lab 训练',course('isaac-lab','workshop',mj?null:version)],['MuJoCo 复现',course('mujoco','workshop',mj?version:null)]]);
   const cli=three?'uv run --extra isaacsim --extra skrl isaaclab':'./isaaclab.sh -p scripts/reinforcement_learning/skrl/';
   const python=three?'uv run --extra isaacsim --extra skrl python':'./isaaclab.sh -p';
@@ -58,7 +61,7 @@ export async function renderSimWorkshop(key,{section,link}) {
   const official=three?'IsaacContrib-Humanoid-AMP-Walk-Direct':'Isaac-Humanoid-AMP-Walk-Direct-v0';
   if(key==='isaac-sim'){
     const install=section('install','安装、启动与目录');
-    p(install,'下载后可以直接打开 bench_leg.urdf。它只有髋、膝两个转轴和三段刚体，外观和碰撞体都用基本几何体。先用这份没有外部网格依赖的模型确认整条工具链，再换成自己的机器人。下列命令在同一个终端执行。');
+    p(install,'先取课程源码，再打开 bench_leg.urdf。它只有髋、膝两个转轴和三段刚体，外观和碰撞体都用基本几何体。先用这份没有外部网格依赖的模型确认整条工具链，再换成自己的机器人。下列命令在同一个终端执行。已经有源码的读者把 W 指向自己的 sim_workshop 目录，从设置 LAB 的命令开始。');
     code(install,getKit+'\n'+checkout);
     if(three){
       p(install,'3.0 从源码仓库用 uv 建独立环境。显式选择 isaacsim 和 skrl，这样使用的是下面课程要求的 Isaac Sim PhysX 与训练库。首次安装前需具备 uv、匹配的 NVIDIA 驱动并完成 Isaac Sim 的许可流程。');
@@ -71,35 +74,84 @@ export async function renderSimWorkshop(key,{section,link}) {
     const asset=section('urdf','读 URDF，导出 USD');
     p(asset,'沿 base → hip_pitch → thigh → knee_pitch → shin 读 XML。thigh 长 0.30 m，质心在自身坐标 (0, 0, −0.15) m，质量 0.8 kg。沿 y 正方向转动悬垂的大腿时，脚端向 −x 偏。可以先用右手定则预测方向，再去视窗拖动髋关节验证。');
     p(asset,'visual 决定看到什么，collision 决定何处接触，inertial 决定给定力矩后怎样加速。惯量单位是 kg·m²，转动限位和策略角度用 rad。换成带网格的 URDF 后，先把 xacro 展开成 URDF，并确认每个 mesh 路径从导入器所在的环境可读。检查尺寸时把 0.30 m 的大腿作为标尺。');
+    add(asset,'读一个关节的四个字段','bench_leg.urdf','<joint name="hip_pitch"','</joint>',
+      '先只看 base 和 thigh 之间的髋关节。下面四行就能确定它接在哪、绕什么轴转、允许转多远。',
+      'origin 的 −0.05 m 是髋关节相对 base 的安装位置。axis 在关节局部坐标中表示方向。lower 和 upper 以 rad 给出可动范围，effort 以 N·m 给出力矩上限。把 axis 反号会翻转正转方向，改 origin 则会移动转动中心。');
     code(asset,'mkdir -p "$W/build"\n'+python+' scripts/tools/convert_urdf.py "$W/bench_leg.urdf" "'+(three?'$W/build/usd':'$W/build/bench_leg.usd')+'" --fix-base --joint-target-type none '+silent);
     p(asset,three?'3.0 的第二个参数是目录。转换器按 URDF 的 robot name 生成资产层，使用终端 Generated USD file 给出的主文件。这份 bench_leg 应位于 build/usd/bench_leg/bench_leg.usda。':'2.x 的第二个参数是完整的输出文件名。确认 build/bench_leg.usd 已生成；若转换器还生成材质或子层，保留整个目录。');
     p(asset,'在 Isaac Sim 通过 File → Open 打开生成的主 USD，展开 Stage 找刚体和 revolute joint，检查髋、膝的轴、上下限和 collision 显示。台架固定在世界坐标，允许腿悬空。导入走路的人形时去掉 --fix-base，增加地面，并把基座设在脚底刚好接近地面的高度。');
-    refs(asset,[['URDF 转换脚本',gh+'scripts/tools/convert_urdf.py'],['台架 URDF',pkg+'bench_leg.urdf']]);
+    add(asset,'在 Isaac Sim 里查导入后的转轴','inspect_joints.py',null,null,
+      '先打开刚生成的主 USD。在 Isaac Sim 的 Window → Script Editor 粘贴整段并运行。它从当前 Stage 找出旋转关节，输出两端刚体、局部轴和角度限位。',
+      '在输出中找髋和膝。台架髋的 ±0.9 rad 换算后约为 ±51.57°。USD 的 axis 枚举表示关节坐标系的轴，导入器还可能旋转该坐标系；检查方向时结合关节局部姿态和实际运动。',{standalone:true});
+    refs(asset,[['URDF 转换脚本',gh+'scripts/tools/convert_urdf.py'],['台架 URDF',pkg+'bench_leg.urdf'],['USD 转轴和角度限位','https://openusd.org/release/api/class_usd_physics_revolute_joint.html']]);
     const step=section('bench','做单轴阶跃并读输出');
+    add(step,'让两个关节接受外部力矩','isaac_leg.py','config = ArticulationCfg(','robot = Articulation(config)',
+      '下面这段在 workshop() 中运行。每个 /World/Rig… 父节点下都生成同一条腿。UsdFileCfg 指定资产，actuators 描述这组关节怎样接收命令。',
+      'stiffness 和 damping 为零，让本例手写的 PD 负责计算驱动力矩。替换自己的 USD 时，先看 prim_path 是否能匹配每个环境，再检查 robot.joint_names。');
+    add(step,'看自己的版本怎样启动物理场景','isaac_leg.py',
+      three?'from isaaclab.app import launch_simulation':'from isaaclab.app import AppLauncher',
+      three?'workshop(args, cfg)':'app.close()',
+      three?'这是 Lab 3.0 的启动分支。先配置 PhysX、设备和步长，再在 launch_simulation 的上下文中创建资产和仿真实例。':'这是 Lab 2.x 的启动分支。先创建 AppLauncher，再导入依赖 Kit 的仿真模块。程序退出时关闭 app。',
+      'DT 来自 contract.py，值为 0.005 秒。这里建立 200 Hz 的物理时钟，下一段的控制循环才决定多久更换一次目标角。',{after:'if __name__ == "__main__":'});
     code(step,rig('step','--envs 1')+'\nhead -n 3 "$W/build/IsaacLeg_step.csv"');
     p(step,'第 25 个控制步将髋目标从 0 切到 +0.20 rad，膝目标保持 0.45 rad。CSV 每一行先记当前状态和即将施加的目标，下一行才是响应。若 target_hip 变化但 q_knee 先出现大幅运动，先查关节索引；两个关节间也存在真实动力学耦合，一点跟随运动属于正常现象。');
     p(step,'本例在每个 5 ms 物理步重新算外部 PD，四步内保持同一目标。USD drive 的 stiffness、damping 均设为零。以髋角 0、角速度 0 为例，阶跃瞬间 18 × 0.20 = 3.6 N·m，低于该轴 12 N·m 上限。若响应失真，依次检查方向、反馈单位、力矩限制和重复施加的驱动。');
-    refs(step,[['下一步：给这条腿写 PPO 与 AMP',course('isaac-lab','environment',version)],['用 MuJoCo 对照阶跃',course('mujoco','trace')]]);
+    add(step,'从 CSV 对齐目标和反馈的时刻','training.py','for i in range(250):','phase += PERIOD * OMEGA',
+      '先找 log.writerow，再找 env.step。代码在本步施力前记一行，所以目标刚跳变的那一行仍然是旧反馈。desired 用 rad，q 和 dq 分别用 rad、rad/s。',
+      '把步号 25 乘以 0.02 s，目标应在 t=0.50 s 变成 0.20 rad。从下一行观察髋角和髋角速度。若要练习延迟同一个目标，把 25 改成 50，再用相同初态重跑，跳变应移到 1.00 s。');
+    refs(step,[['在 Lab 单独运行四步力矩实验',course('isaac-lab','first-pulse',version)],['下一步：给这条腿写 PPO 与 AMP',course('isaac-lab','environment',version)],['用 MuJoCo 对照阶跃',course('mujoco','trace')]]);
   }else if(key==='isaac-lab'){
     p(start,'本章沿用上一章的 $W、$LAB 和 USD。若换了终端，重新设置目录并激活同一环境。NVIDIA 的全身 Walk 和课程双关节台架各有自己的观测、动作与检查点。');
-    code(start,'export W="$HOME/robot-course/sim_workshop"\nexport LAB="$HOME/robot-course/IsaacLab-'+version+'"\ncd "$LAB"'+(three?'':'\nconda activate leglab-'+version));
+    code(start,'export W="${W:-$HOME/robot-course/notes/docs/examples/sim_workshop}"\n[ -d "$W" ] || export W="$HOME/robot-course/sim_workshop"\nexport LAB="$HOME/robot-course/IsaacLab-'+version+'"\ncd "$LAB"'+(three?'':'\nconda activate leglab-'+version));
+    const pulse=section('first-pulse','用一个 Python 文件推进四个物理步');
+    p(pulse,'准备好上一章生成的固定基座 bench_leg USD 后，这个脚本可以单独运行。它只做一件事：在一台仿真机器人上给髋关节 1 N·m，逐步打印反馈。');
+    code(pulse,'curl -fLo "$W/build/lab_pulse.py" https://luckyeven.github.io/examples/sim_basics/lab_pulse.py\n'+python+' "$W/build/lab_pulse.py" --usd "'+pathUsd+'"'+ext+' '+silent);
+    add(pulse,'从创建关节系统到读回髋角','lab_pulse.py','def pulse(cfg, usd, lab3):','print(f"t=',
+      'cfg 来自脚本末尾的启动入口，usd 是刚转换的主资产。sim.reset() 建立运行时句柄，随后按名字找髋关节，只在这一列写入力矩。复制上面的命令可取得含启动入口的整份脚本。',
+      '终端应依次打印 t=0.005、0.010、0.015、0.020 s。将 effort[0, hip] 改为 0 再从相同初态运行，对比四行髋角；保持资产、重力与步长相同，就能单独观察这次输入的影响。',{standalone:true});
     const env=section('environment','写出一次环境步');
     p(env,'在 isaac_leg.py 中先为每个并行环境创建一个 Xform 父节点，让同一个 USD 实例化在不同位置。每个并行环境的髋、膝顺序固定为 [hip_pitch, knee_pitch]。用资产给出的 joint_names 查索引，读状态时排成策略顺序，写力矩时排回资产顺序。');
-    code(env,three?'q = robot.data.joint_pos.torch[:, ids]\ndq = robot.data.joint_vel.torch[:, ids]\nrobot.actuators.target_command.set_effort_index(value=effort)':'q = robot.data.joint_pos[:, ids]\ndq = robot.data.joint_vel[:, ids]\nrobot.set_joint_effort_target(effort)');
+    add(env,'先复位，再按策略顺序读状态','isaac_leg.py','def reset(self):','return pos[:, self.ids], vel[:, self.ids]',
+      '类的构造函数已经用 JOINTS 的名字生成 self.ids。reset() 按这些列把髋、膝设回 0 和 0.45 rad，并把速度清零。批量张量第一维始终是环境编号。',
+      three?'当前版本走 if self.lab3 分支：位置和速度分别写入仿真；tensors() 读取 joint_pos.torch 和 joint_vel.torch。调用 robot.reset() 后再开始下一段。':'当前版本走 else 分支：write_joint_state_to_sim(pos, vel) 一次写入两组状态，tensors() 直接返回张量。若复位姿态对调，先打印 JOINTS 和 self.ids。');
+    add(env,'写完整的四个物理子步','isaac_leg.py','def step(self, targets):','return self.state()',
+      'targets 是 [B,2] 的目标角。一个策略周期内保持 targets，循环里每 5 ms 刷新 q 和 dq。effort[:, self.ids] 把按策略顺序算出的两列力矩放回仿真器的关节槽。',
+      (three?'当前版本用 set_effort_index。':'当前版本用 set_joint_effort_target。')+'接下来三行分别写缓冲、推进物理、刷新关节状态。试算 q髋=0、dq髋=0、目标=0.2 rad 的第一个子步，髋力矩为 3.6 N·m；第二个子步要用新的反馈再算。');
     p(env,'策略输出两个有界动作 a。目标角等于 [0, 0.45] + [0.55, 0.50] × a。外部 PD 根据当前 q、dq 得到力矩，分别限幅到 ±12 和 ±8 N·m。写入目标后依次 write_data_to_sim()、sim.step()、robot.update(dt)，执行四次才重新取策略动作。');
     p(env,'在 training.py 的 observe() 先写出 [q髋−0, q膝−0.45, dq髋/5, dq膝/5, sin φ, cos φ]。最后两项指明目标摆动的相位。因此 Actor 输入 [B,6]、输出 [B,2]；Critic 用同一观测输出 [B,1]。先在 B=1 时打印，再改成 B=16。');
+    add(env,'用两个环境验证观测和动作的形状','lab_shapes.py',null,null,
+      '把整段存为 lab_shapes.py，用已安装 PyTorch 的 Python 运行即可。第一行状态是静止台架，第二行有非零关节速度。逐列对应上文的六个观测量。',
+      '第一行应为 [0,0,0,0,0,1]，批量形状 [2,6]。第二个动作 [0.2,−0.2] 变成目标角 [0.11,0.35] rad。把最后一个动作改成 0，再运行，膝目标应回到 0.45 rad。',{standalone:true});
     refs(env,[['Isaac 环境与版本分支',pkg+'isaac_leg.py'],['单位、轴序、力矩和周期',pkg+'contract.py']]);
     const ppo=section('ppo-training','把第一次 rollout 写进 PPO');
     code(ppo,rig('train','--envs 16 --iterations 60 --style 0 --policy "$W/build/ppo.pt"'));
     p(ppo,'打开 training.py 的 train()。每步从高斯分布采样 raw，存下 raw、旧 log_prob、观测、价值和奖励，再把 tanh(raw) 送给台架。更新时对保存的同一个 raw 求新概率；若拿下发给 PD 的目标关节角求概率，动作变换和单位都变了。');
     p(ppo,'每个环境收集 32 步。16 个环境合计 512 个样本，打散后每 128 个样本更新一次，重复 3 轮。先用 r = exp(−15‖q−q参考‖²) 学角度跟踪。循环末尾用最后状态的价值引导估值，从后往前计算 GAE；浮动人形若因摔倒真实终止，末端价值要置零。');
+    add(ppo,'在策略分布采样，把实际动作交给环境','training.py','obs = observe(q, dq, phase)','z = torch.cat((before, frame(q, dq)), dim=-1)',
+      '看 raw、raw.tanh() 和 target() 三个数值的区别。raw 用来计算本次采样的概率，tanh 后的动作进入 [−1,1]，target() 再换成关节目标角。env.step 返回运动后的 q、dq。',
+      'z 先放步前的一帧，再放步后的一帧。若把 before 的计算移到 env.step 后，两帧会相同；这样的输入很难区分抬脚和落脚。');
+    add(ppo,'倒过来计算每一步的优势','training.py','next_value = value(observe(q, dq, phase))','advantages = (adv.flatten()',
+      '32 个时间步收集完整之后，r、v 和 adv 都是 [32,B]。从最后一帧起逐环境向前递推，最后才展平。末端估值来自这段台架轨迹真实到达的状态。',
+      'returns 是给 Critic 的回归目标，advantages 是标准化后给 Actor 的权重。若在有跌倒终止的任务中沿用这几行，需要为真实终止屏蔽 bootstrap，并在回合边界切断 GAE 递推。');
     code(ppo,'δₜ = rₜ + γ V(sₜ₊₁) − V(sₜ)\nAₜ = δₜ + γλ Aₜ₊₁\nρ = exp(log π新(raw|s) − log π旧(raw|s))\nL_actor = −mean(min(ρ A, clip(ρ, 0.8, 1.2) A))');
     p(ppo,'假设优势为 +0.5，概率比升到 1.4，裁剪后用于目标的是 1.2 × 0.5 = 0.6。继续把这次动作的概率推高，裁剪项不再增加收益。Critic 单独拟合 A + V旧。');
+    add(ppo,'对同一批旧动作更新 Actor 和 Critic','training.py','for _ in range(3):','ppo.step()',
+      '每个 ids 是一个随机小批。分子用当前网络重新评价 raw[ids]，分母用 rollout 保存的 old_logp。sum(−1) 将髋和膝的对数概率合成一次动作的对数概率。',
+      '第一次参数更新前，同一批样本的 ratio 应接近 1。发现 ratio 形状是 [B,B] 时，查旧概率和新概率是否一个是列向量、另一个是一维张量。');
     const amp=section('amp-training','为同一个环境接上 AMP');
     code(amp,rig('train','--envs 16 --iterations 60 --style 0.3 --policy "$W/build/amp.pt"')+'\n'+rig('play','--policy "$W/build/amp.pt"'));
     p(amp,'Expert.sample() 读取 100 Hz 的 demo.npz，按名字取关节角与角速度。专家一对样本取 t 和 t+0.02 秒，各按文件时间线插值。策略侧在一次 env.step 前后各取一帧。两侧都按 [髋角偏差, 膝角偏差, 两轴速度/5] 排列，拼起来是 [B,8]。相位只进 Actor 和 Critic，D 看不到它。');
+    add(amp,'按相同物理间隔取两帧专家动作','training.py','def sample(self, count):','return torch.cat((at(times)',
+      '构造函数里 offset=fps×PERIOD，单位是数据帧。100 Hz 动作库配 0.02 s 控制周期时，offset=2。times 可以是小数，at() 对两帧之间的角度和速度特征做线性插值。',
+      '假设 times=10.5，第一帧取第 10、11 帧的中点，第二帧取第 12、13 帧的中点。拼接后的 [B,8] 要和策略侧的 z 完全同序。这里处理两根铰链的标量角度；推广到三维姿态时还需选合适的旋转插值。');
+    add(amp,'先把风格分记进这一批奖励','training.py','task = torch.exp(-15','reward = (1 - args.style)',
+      'q、ref 是 [B,2] 的实际角与参考角。先沿关节维平方求和得到每个环境的跟踪误差，再把判别器输出转换为风格分，逐环境混合。',
+      '给定任务分 0.6、判别器输出 0、风格权重 0.3，传给 GAE 的 reward 应为 0.645。比较两次训练时要单独记录 task，不能直接拿 mixed 当作跟踪精度。');
     code(amp,'L_D = ½ mean((D专家 − 1)²) + ½ mean((D策略 + 1)²) + 2 mean(‖∇专家 D‖²)\nr_style = max(0, 1 − (D策略 − 1)² / 4)\nr_PPO = 0.7 r_task + 0.3 r_style');
     p(amp,'先在 no_grad 下打分、混合奖励并算 GAE，再用真实专家窗口与已采集的策略窗口更新 D。若 D=0，风格项是 0.75；任务奖励是 0.6 时，传给 PPO 的数是 0.645。导出的 amp.pt 只含确定性 Actor 和 tanh，部署侧继续使用相同特征、动作缩放与 PD。');
+    add(amp,'分开更新判别器的参数','training.py','if expert is not None:','adversary.step()',
+      'positive 从专家片段采样，z[ids] 来自在环境里实际发生的运动。回归目标分别为 +1 和 −1。autograd.grad 对专家输入求斜率，create_graph=True 保留这项惩罚对判别器权重的梯度。',
+      '只改 --style 0，代码就跳过这一组判别器更新；PPO 仍然只用任务分训练。若两边特征的单位或轴序不同，D 可能很快学会区别两条数据管线，先用同一参考片段逐列核对。');
     refs(amp,[['可直接运行的 PPO＋AMP 实现',pkg+'training.py'],['比较天工、智元等四种实现','read.html?course=ppo-amp#frameworks']]);
     const full=section('nvidia','复现 NVIDIA 人形 Walk');
     p(full,'先运行注册好的普通人形 PPO 任务熟悉训练入口，再运行另一项官方 AMP Walk。两者使用各自的任务和奖励，这里用它们检查安装与数据路径；算法消融应在上面的同一台架或下方同一人形任务里做。首次获取官方资产和动作需要可访问对应的资源。');
@@ -117,22 +169,39 @@ export async function renderSimWorkshop(key,{section,link}) {
     code(custom,python+' "$W/humanoid_task.py" "$LAB" "$W/robot.json"\n'+taskCommand('train','Notes-Humanoid-AMP-v0','AMP','--num_envs 16 --max_iterations 3 '+silent)+'\n'+taskCommand('train','Notes-Humanoid-AMP-v0','AMP','--num_envs 256 '+silent));
     p(custom,'生成器从当前标签的 NVIDIA 源码派生 notes_amp 目录。__init__.py 负责注册；humanoid_amp_env_cfg.py 绑定资产、维数和跌倒高度；humanoid_amp_env.py 将速度奖励设为 exp(−4(vx−v目标)²)，把关节目标限制到软限位，并按控制周期取专家历史；walk.yaml 将任务和风格权重设为 0.6、0.4。速度取世界 x，适用于固定朝向前行的第一课。');
     p(custom,'若机器人有 23 个独立转轴，四个末端下每帧为 2×23+25=71 维，两帧为 142 维。先用一个环境回放专家、检查脚底高度、躯干朝向和左右摆臂，再看 16 个环境能否重置和完成更新。要继续做全向行走，把 vx、vy、yaw 命令送入 Actor，同时在机体坐标系计算跟踪误差，并补上横移、原地转向和停走的专家片段。');
+    add(custom,'在启动大批量训练前检查动作文件','humanoid_task.py','for name, shape in (','raise ValueError("参考四元数必须为单位四元数")',
+      'checked_motion() 已取得总帧数 t、关节名 joints 和刚体名 bnames。这里逐项验证 NPZ 的形状和数值；body_rotations 的最后一维是 4，body_positions 的最后一维是 3。',
+      '23 个转轴、24 个刚体、300 帧时，dof_positions 应为 [300,23]，body_positions 应为 [300,24,3]。左右脚即便互换也可能通过形状检查，所以还要用已知的抬左脚片段回放。');
     refs(custom,[['人形任务生成器',pkg+'humanoid_task.py'],['机器人清单示例',pkg+'robot.example.json'],['下一步：MuJoCo 对齐',course('mujoco','closed-loop')]]);
   }else{
     await renderMujoco();
   }
+  await ready();
   async function renderTrace(s){
     const {traceLab}=await import('./sim-trace.js');
     await traceLab(s,version);
   }
   async function renderMujoco(){
     const install=section('mj-install','安装并从 URDF 建 MJCF');
-    p(install,'MuJoCo 的 CPU 物理步进可以在没有显示器的 Linux 环境运行。这里用独立 Python 3.12 环境；已经下载课程包时直接进入 sim_workshop。第一条 prepare 命令只需 mujoco 和 NumPy，训练与策略推理再用 PyTorch。');
-    code(install,getKit+'\ncd "$W"\npython3.12 -m venv ".venv-mj-'+version+'"\nsource ".venv-mj-'+version+'/bin/activate"\npython -m pip install "mujoco=='+version+'" numpy\npython mujoco_leg.py prepare --out build\npython -m pip install torch --index-url https://download.pytorch.org/whl/cpu');
+    p(install,'MuJoCo 的 CPU 物理步进可以在没有显示器的 Linux 环境运行。这里用独立 Python 3.12 环境；已经下载课程包时直接进入 sim_workshop。已有源码时先设置 W，从 cd "$W" 那一行开始。第一条 prepare 命令只需 mujoco 和 NumPy，训练与策略推理再用 PyTorch。');
+    code(install,'python3.12 -m venv ".venv-mj-'+version+'"\nsource ".venv-mj-'+version+'/bin/activate"\npython -m pip install "mujoco=='+version+'"');
+    add(install,'先用一个文件，让关节走四步','mj_first_step.py',null,null,
+      '在这个环境中，将下面整段存为 mj_first_step.py，执行 python mj_first_step.py。模型写在 Python 字符串里，这一步不需要网格、URDF、PyTorch 或实验包。',
+      '本例关掉重力，给减速比为 1 的髋电机持续 1 N·m。在三个课程版本中，四步输出均为 t=0.020 s、q=0.009644 rad、dq=0.771542 rad/s。把 1.0 改为 −1.0，重新从初态运行，时间相同、方向反转。',{standalone:true});
+    code(install,getKit+'\ncd "$W"\npython -m pip install numpy\npython mujoco_leg.py prepare --out build\npython -m pip install torch --index-url https://download.pytorch.org/whl/cpu');
     p(install,'prepare() 先用 MjModel.from_xml_path 读同一份 bench_leg.urdf，然后用 mj_saveLastXML 写 MJCF，在 worldbody 之外增加两个 motor 并设置 0.005 秒步长。输出是 build/bench_leg.xml 和用于 AMP 的 demo.npz。打开 XML 查 thigh 的质量 0.8、髋轴 0 1 0、股骨长 0.30 m。');
+    add(install,'把 URDF 编译成 MJCF，再创建两个 motor','mujoco_leg.py','model = mujoco.MjModel.from_xml_path(str(HERE','tree.write(path,',
+      '先由编译器将 URDF 转换为 MJCF，再向 MJCF 添加 timestep 和 actuator。每个 motor 的 joint 是关节名，name 是写控制时要查的执行器名，两者用途不同。',
+      '打开 build/bench_leg.xml，搜索 hip_pitch_motor，检查它绑定 hip_pitch、gear=1、控制范围为 −12 到 +12。若模型可以加载但写 ctrl 后没反应，先打印 model.nu；本台架应有两个执行器。');
     refs(install,[['本版本 Python 手册','https://mujoco.readthedocs.io/en/'+version+'/python.html'],['本版本 XML 参考','https://mujoco.readthedocs.io/en/'+version+'/XMLreference.html'],['转换与控制源码',pkg+'mujoco_leg.py']]);
     const drive=section('motor','给髋关节一次可解释的输入');
     p(drive,'MjModel 保存结构、索引与参数，MjData 保存每个世界此刻的状态。本例用两个 hinge 和两个 gear=1 的 motor。通过 joint(name).qposadr、joint(name).dofadr 找角度和速度，通过 actuator(name).id 写 ctrl；actuator 顺序可以和关节顺序不同。手工写入 qpos 后调用 mj_forward()，再读取派生的刚体位置和传感器。');
+    add(drive,'从名字查地址，复位后刷新派生量','mujoco_leg.py','self.model = mujoco.MjModel.from_xml_path(str(xml))','return self.state()',
+      '一个 MjModel 可供多个独立的 MjData 使用。qadr 指向 qpos，vadr 指向 qvel，motors 指向 ctrl。按名字建立三张表，导入顺序改变后仍能写对轴。',
+      'reset 先清空状态，再按 qadr 写入 REST。mj_forward 用这套新姿态重算派生量，时间仍是零。浮动基座占 7 个位置量和 6 个速度量，移植到人形时尤其要分开两套地址。');
+    add(drive,'把目标角变成 MuJoCo 的力矩输入','mujoco_leg.py','def step(self, targets):','return self.state()',
+      '外层逐个取环境，内层在同一目标上做四次反馈控制。np.clip 用每根轴各自的上限，mj_step 消耗的 ctrl 是这次物理步的命令。',
+      '用同一个静止髋状态试算目标 1 rad：未经限幅得到 18 N·m，写进髋 motor 的是 12 N·m。这个结果可和 Isaac 页的力矩子步逐项对照。');
     code(drive,'python mujoco_leg.py step --out build\nhead -n 4 build/MujocoLeg_step.csv\n# 有桌面时可打开观察窗\npython mujoco_leg.py step --out build --viewer');
     p(drive,'程序起始髋为 0、膝为 0.45 rad，0.50 秒将髋目标升至 0.20 rad。每个物理步按当前反馈重新算 τ=Kp(q目标−q)−Kd·dq，再把有限力矩写入 motor.ctrl。若选 XML 的 position 执行器，ctrl 的输入是位置目标；两种路径只选一条。');
     const trace=section('trace','拖动阶跃记录');
@@ -141,6 +210,9 @@ export async function renderSimWorkshop(key,{section,link}) {
     const sim=section('closed-loop','导入 Actor，做闭环对照');
     p(sim,'在 Isaac Lab 完成台架训练后，将那次导出的 amp.pt 放在 build 目录。play 加载确定性 Actor，使用相同六维输入和相位初值，用同一份 REST、SCALE 和 PD 生成关节目标。NVIDIA 全身 skrl checkpoint 包含模型和预处理器，需要用它自身的加载器导出策略；本命令读取课程台架的 TorchScript Actor。');
     p(sim,'如果手头还没有 Isaac 检查点，可以先用包里的 mj_reference_actor.pt 熟悉回放。它来自 3.3.7 的 8 个并行台架、60 轮 PPO＋AMP 训练。');
+    add(sim,'从策略输出追到 CSV 里的一行','training.py','for i in range(250):','phase += PERIOD * OMEGA',
+      'play 入口已经通过 torch.jit.load 加载课程 Actor，并在 inference_mode 中运行。每次先构造 obs，再由 Actor 得到有界动作；target() 用相同的 REST、SCALE 转成关节角。',
+      '导出的 Actor 末层已经有 tanh，回放时再次 tanh 会缩小动作。在两台仿真器使用同一检查点时，先比较 t=0 的 target_hip 和 target_knee，再比较动力学响应。');
     code(sim,'python mujoco_leg.py play --out build --policy mj_reference_actor.pt\n# 换成 Isaac Lab 导出的台架策略\npython mujoco_leg.py play --out build --policy build/amp.pt\nhead -n 4 build/MujocoLeg_play.csv');
     p(sim,'只有 CPU 也可以完整运行这一课。以下两次训练从同一随机种子起步，各自保存模型。用同一个评估初始态回放，比较关节跟踪误差、风格项对混合奖励的贡献以及力矩饱和。');
     code(sim,'python mujoco_leg.py train --out build --envs 8 --style 0 --iterations 60 --policy build/mj_ppo.pt\npython mujoco_leg.py train --out build --envs 8 --style 0.3 --iterations 60 --policy build/mj_amp.pt\npython mujoco_leg.py play --out build --policy build/mj_amp.pt');
@@ -154,6 +226,9 @@ export async function renderSimWorkshop(key,{section,link}) {
     h(biped,'实做一次落地接触试验');
     code(biped,'python free_contact.py --out build\n# 使用自己已经带地面的浮动 MJCF 时，替换根关节名\npython free_contact.py --xml /绝对路径/humanoid.xml --root-joint base_free --seconds 0.6');
     p(biped,'课程脚本保留根 body 的质量，再加自由关节和地面。两关节台架现在 nq=9、nv=8。三个版本的无驱动落地试验都在 0.135 s 首次检测到地面与小腿承力接触。脚本打印的是单接触点的峰值法向力；估算整足载荷时，还需把各接触力转到同一坐标系后求和。');
+    add(biped,'找第一次真正承力的接触','free_contact.py','wrench = np.zeros(6)','mujoco.mj_step(model, d)',
+      '每个物理步先用同一时刻的位姿算接触，再遍历 ncon。mj_contactForce 写入接触坐标系里的六维力和力矩。wrench[0] 是法向力，代码只记录超过阈值的第一个接触，以及单点峰值。',
+      '把 first 中的两个 geom 名和时间一起读出来。接触点存在与接触点承力是两件事。自己的模型可能先发生自碰撞；要统计足底对地载荷，应按 geom 对筛选，并统一坐标系。');
     refs(biped,[['自由基座和接触力代码',pkg+'free_contact.py'],['官方仿真循环','https://mujoco.readthedocs.io/en/'+version+'/programming/simulation.html'],['策略导出与输入对齐','read.html?course=export-policy'],['训练自己的浮动人形',course('isaac-lab','your-humanoid')]]);
   }
 }

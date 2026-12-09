@@ -56,7 +56,7 @@ if(isAmpCourse){
   $('readingMeta').append(jump,link('先读 PPO','read.html?paper=1707.06347'));
 }
 if(type==='course'&&['isaac-sim','isaac-lab','mujoco'].includes(key)){
-  const {renderSimWorkshop}=await import('./sim-workshop.js');
+  const {renderSimWorkshop}=await import('./sim-workshop.js?v=sim-listings1');
   await renderSimWorkshop(key,{section,link});
 }
 if(isAmpCourse){
