@@ -22,6 +22,8 @@ function readProgress(){const total=document.documentElement.scrollHeight-innerH
 async function main(){if(!key)throw Error('没有指定论文或仓库，请从研究目录打开中文解读。');if(type==='course'&&key==='rsl-rl'){
   const {renderRslGuide}=await import('./rsl-guide.js');
   await renderRslGuide({section, link});
+  const {addPractice}=await import('./gait.js');
+  addPractice(key,{section,link});
   showReader();
   return;
 }
@@ -31,7 +33,7 @@ if(type==='course'&&key==='ppo-amp'){
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json':'deployment-course.json?v=sim-workshop1');
+  const courses=await json(isBook?'book-notes.json':'deployment-course.json?v=gait-course1');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -62,18 +64,47 @@ if(type==='course'&&['isaac-sim','isaac-lab','mujoco'].includes(key)){
 if(isAmpCourse){
   $('readingMeta').append(link('从 URDF 动手写训练环境','read.html?course=isaac-lab#environment'));
 }
+const isGaitCourse=type==='course'&&key==='train-gait';
+const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type==='repo'&&['unitreerobotics/unitree_rl_lab','LeCAR-Lab/HumanoidVerse','leggedrobotics/rsl_rl','isaac-sim/IsaacLab','unitreerobotics/unitree_mujoco'].includes(key));
+const readings=isGaitCourse?await json('gait-papers.json'):type==='paper'?await json('gait-papers.json').catch(()=>null):null;
+const reading=type==='paper'?readings?.[key]:null;
+const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js'):null;
+if(isGaitCourse){
+  $('readingMeta').append(link('行走论文索引','#gait-papers'),link('步态日志分析','#evaluation'));
+  gait.renderGaitCourse(readings,{section,link});
+} else {
 const overview=lesson.problem?section('problem','研究问题'):null;if(overview)paragraph(overview,lesson.problem);if(overview&&lesson.readingLevel==='abstract')paragraph(overview,'方法概述据论文摘要整理。公式和实验为配套示例。','callout source-note');if(overview&&lesson.readingLevel==='unavailable')paragraph(overview,'原文待核对，此处列出背景资料。','callout source-note');
 const studyReader=lesson.study?await import('./paper-reading.js?v=1'):null;
 if(studyReader)studyReader.renderChapters(lesson,section);
 else {
 const method=section('method','方法');for(const item of lesson.method||[]){if(item.title)method.append(el('h3',item.title));paragraph(method,item.text);}
 }
+if(reading) {
+  $('readingMeta').append(link('行走训练分析','#walking'),link('行走论文索引','read.html?course=train-gait#gait-papers'));
+  gait.addReading(reading,readings,{section,link},key);
+}
 if(isAmpCourse){
   const [module,cases]=await Promise.all([import('./amp-frameworks.js'),json('amp-frameworks.json')]);
   module.renderAmpFrameworks({section,link},cases);
 }
-renderEquations(lesson);
-if(!isAmpCourse&&lesson.equations?.length){const simulation=section('simulation','交互实验');if(lesson.demoNote)paragraph(simulation,lesson.demoNote,'callout source-note');if(studyReader)studyReader.renderLab(simulation,lesson.study.tag);if(lesson.study?.tag!=='supermimic'){for(const demo of lesson.demos||[lesson.demo])simulation.append(createLab(demo));}}
+if(!reading?.useTopicEquation)renderEquations(lesson);
+if(!isAmpCourse&&(lesson.equations?.length||reading)){
+  const simulation=section('simulation',reading?.useTopicEquation?'公式与交互实验':'交互实验');
+  if(reading?.useTopicEquation)simulation.querySelector('h2').id='equations';
+  if(reading&&!studyReader){
+    gait.lab(simulation,reading.topic);
+    const {exercises}=await import('./gait-exercises.js');
+    gait.addExercise(simulation,reading.topic,exercises);
+  }
+  const demos=lesson.demos||[lesson.demo];
+  const keepOriginal=!reading||studyReader||(!reading.useTopicEquation&&(
+    lesson.demo!=='tracking'||['tracking','route','goal'].includes(reading.topic)));
+  if(keepOriginal){
+    if(lesson.demoNote)paragraph(simulation,lesson.demoNote,'callout source-note');
+    if(studyReader)studyReader.renderLab(simulation,lesson.study.tag);
+    if(lesson.study?.tag!=='supermimic')for(const demo of demos)simulation.append(createLab(demo));
+  }
+}
 let repo=type==='repo'?key:row.repo,repoLesson;
 if(type==='paper'&&repo&&index.repos[repo]){try{const rs=await json('lessons/'+index.repos[repo].file);repoLesson=rs.find(x=>x.repo===repo);}catch{}}
 renderCode(lesson,repoLesson,repo);
@@ -89,6 +120,8 @@ if(isAmpCourse){
 if(lesson.evidence||lesson.limitations){const evidence=section('evidence',lesson.evidence?'实验与局限':'局限');paragraph(evidence,lesson.evidence);if(lesson.evidence&&lesson.limitations)evidence.append(el('h3','局限'));paragraph(evidence,lesson.limitations,'callout source-note');}const practical=section('practical','工程实践');list(practical,lesson.practical,true);
 if(studyReader)studyReader.renderPractice(lesson.study,{section,link});
 if(type==='repo'){const papers=await json('papers.json');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
+if(type!=='paper')gait?.addPractice(key,{section,link});
+}
 const sources=section('sources','来源'),ul=el('ul',undefined,'source-list');for(const source of lesson.sources||[]){const li=el('li'),a=link(source.label,source.url);try{a.append(el('small',new URL(source.url).hostname));}catch{}li.append(a);ul.append(li);}sources.append(ul);if(row.previous||row.next){
  const navigation=section('lessons','课程导航');
  const links=el('div',undefined,'related-cards');

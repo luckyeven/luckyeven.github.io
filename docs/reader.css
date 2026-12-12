@@ -71,3 +71,36 @@
 .sim-listing-bar a{overflow-wrap:anywhere}.sim-listing-bar button{font:inherit;margin-inline-start:auto;padding:.32rem .65rem;background:#fff;color:#214572;border:1px solid #b4c7de;border-radius:8px;cursor:pointer}
 .sim-listing .sim-code{margin:0;border-radius:0;max-width:100%}.sim-listing code{font:inherit;color:inherit}
 .reading-article .sim-check{margin-top:.55rem;padding-inline-start:.85rem;border-left:2px solid #bdcfe6}
+
+.gait-lab,.gait-source,#article #equations{scroll-margin-top:155px}
+.gait-lab{padding:1.1rem 1.3rem;margin:1.4rem 0;border:1px solid #d2e0f5;border-radius:18px;background:linear-gradient(145deg,#f4f8ff,#fbfdff);color:#243a54}
+.reading-article .gait-lab h3{margin:0}
+.gait-lab small,.gait-collection small{color:#536982;line-height:1.55}
+.gait-lab .math-display{font-size:.95em}
+.gait-lab .study-range{min-width:0}
+.gait-output{padding:.65rem .95rem;color:#163f77;background:#e5f0ff;border-radius:12px;line-height:1.7;font-variant-numeric:tabular-nums}
+.reading-article .gait-lab p:last-child{margin-bottom:0}
+.gait-trace{margin:1rem 0;font-size:.93em}
+.gait-trace>div{display:flex;align-items:center;gap:1rem}
+.gait-trace span{flex:1;position:relative;height:.9rem;background:#e3ebf7;border-radius:4px;overflow:hidden}
+.gait-trace i{position:absolute;top:0;bottom:0;background:#3667c7}
+.gait-trace div+div i{background:#138172}
+.gait-source{margin:1rem 0;background:#eaf1fb;border:1px solid #d8e2f1;border-radius:14px;overflow:hidden}
+.gait-source .sim-code{margin:0;border-radius:0;font-size:.85rem;line-height:1.7}
+.gait-collection details{border-top:1px solid #d6e2ef}
+.gait-collection summary{font-weight:650;cursor:pointer;padding:.75rem .3rem;color:#294e79}
+.gait-collection details>div{padding:.65rem 1rem;border-left:2px solid #c7d8ef;line-height:1.6;margin:.35rem 0;overflow-wrap:anywhere}
+.gait-collection a{display:block;text-decoration:none}
+.gait-collection a:hover{text-decoration:underline}
+.gait-collection small{display:block;margin-top:.25rem}
+.gait-filters{display:grid;gap:.6rem;grid-template-columns:minmax(0,1fr) minmax(0,15rem)}
+.gait-filters>*{font:inherit;min-width:0;width:100%;color:#1e3f67;border:1px solid #bdcfe6;padding:.65rem .85rem;background:white;border-radius:12px;font-size:1rem}
+#article:has(#gait-papers) .study-table table{min-width:31em}
+#article:has(#gait-papers) .study-table th:first-child{width:26%}
+@media(min-width:901px){.reading-layout:has(.gait-lab) .reading-toc nav{max-height:calc(100dvh - 225px);overflow-y:auto}}
+@media(max-width:620px){.gait-lab{padding:.85rem}.gait-filters{grid-template-columns:minmax(0,1fr)}.gait-source .sim-code{font-size:.79rem}}
+
+#walking,#walking-test,#article:has(#gait-papers) p{overflow-wrap:anywhere}
+.gait-formula{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 1.25rem;padding:.65rem 0}
+.gait-formula .math-display{min-width:0;padding:.25rem}
+@media(max-width:480px){.gait-lab .math-display{font-size:.83em}}
