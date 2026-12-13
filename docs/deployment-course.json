@@ -569,6 +569,34 @@
     }
   },
   {
+    "id": "microduck-bam",
+    "bam": "course",
+    "titleZh": "MicroDuck 的 BAM 执行器模型",
+    "intro": "目标角在 0.54 秒反向，为什么力矩还在朝原来的方向推？从一段 MuJoCo 单摆回放出发，拆开 XL330 的位置环、限流、反电动势、M6 摩擦与齿隙，再回到双足行走训练。",
+    "sources": [
+      {
+        "label": "扩展摩擦模型论文 · ICRA 2025",
+        "url": "https://arxiv.org/abs/2410.08650"
+      },
+      {
+        "label": "BAM · MicroDuck 锁定版本",
+        "url": "https://github.com/Rhoban/bam/tree/7aa9bb8c2d6d926fb60972e3de121893a3d7d6ec"
+      },
+      {
+        "label": "MicroDuck 训练仓库",
+        "url": "https://github.com/pollen-robotics/microduck_rl/tree/5cb94acc14fdaeca0e0e2b20e076b18761db0aaf"
+      },
+      {
+        "label": "MicroDuck 运行时",
+        "url": "https://github.com/pollen-robotics/microduck/tree/e104504712a838519c437491c4b5540d5b4386c4"
+      },
+      {
+        "label": "BAM 模型与理论",
+        "url": "https://bam.readthedocs.io/en/latest/theory/models.html"
+      }
+    ]
+  },
+  {
     "id": "humanoid-imu",
     "titleZh": "IMU：从台架校验到人形机器人状态估计",
     "intro": "把 IMU 固定到躯干后，依次确认轴向、静态零偏和数据时序，再把角速度与重力投影接入策略。行走时若还需要机身线速度和位置，就要融合编码器、触地信息或外部定位。",

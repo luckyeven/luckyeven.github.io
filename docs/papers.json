@@ -3477,5 +3477,16 @@
     "source": "arXiv",
     "url": "https://arxiv.org/abs/2109.11978",
     "repo": "leggedrobotics/legged_gym"
+  },
+  {
+    "title": "Extended Friction Models for the Physics Simulation of Servo Actuators",
+    "id": "2410.08650",
+    "date": "2024-10-11",
+    "authors": "Marc Duclusaud, Grégoire Passault, Vincent Padois, Olivier Ly",
+    "category": "仿真训练",
+    "summary": "BAM 的 M1 至 M6 如何建模低速、反驱与负载摩擦。结合 MicroDuck 的 XL330 执行器复算。",
+    "repo": "Rhoban/bam",
+    "url": "https://arxiv.org/abs/2410.08650",
+    "source": "arXiv"
   }
 ]

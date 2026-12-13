@@ -22,18 +22,18 @@ function readProgress(){const total=document.documentElement.scrollHeight-innerH
 async function main(){if(!key)throw Error('没有指定论文或仓库，请从研究目录打开中文解读。');if(type==='course'&&key==='rsl-rl'){
   const {renderRslGuide}=await import('./rsl-guide.js');
   await renderRslGuide({section, link});
-  const {addPractice}=await import('./gait.js');
+  const {addPractice}=await import('./gait.js?v=bam1');
   addPractice(key,{section,link});
   showReader();
   return;
 }
-const index=await json('lessons/index.json');let lesson,row;
+const index=await json('lessons/index.json?v=bam1');let lesson,row;
 if(type==='course'&&key==='ppo-amp'){
   lesson=await json('amp-course.json?v=frameworks1');
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json':'deployment-course.json?v=gait-course1');
+  const courses=await json(isBook?'book-notes.json':'deployment-course.json?v=bam1');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -41,7 +41,7 @@ if(type==='course'&&key==='ppo-amp'){
 }else{
   const entry=index[type==='paper'?'papers':'repos'][key];
   if(!entry)throw Error('这条内容尚未收录，请返回目录重新选择。');
-  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+(type==='paper'&&['1707.06347','2104.02180','2610.28480'].includes(key)?'?v=paper-study1':'')),json(type==='paper'?'papers.json':'repos.json')]);
+  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+(type==='paper'&&['1707.06347','2104.02180','2610.28480'].includes(key)?'?v=paper-study1':'')),json(type==='paper'?'papers.json?v=bam1':'repos.json?v=bam1')]);
   lesson=all.find(x=>(x.id||x.repo)===key);
   row=catalog.find(x=>(x.id||x.repo)===key);
 }
@@ -66,10 +66,14 @@ if(isAmpCourse){
 }
 const isGaitCourse=type==='course'&&key==='train-gait';
 const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type==='repo'&&['unitreerobotics/unitree_rl_lab','LeCAR-Lab/HumanoidVerse','leggedrobotics/rsl_rl','isaac-sim/IsaacLab','unitreerobotics/unitree_mujoco'].includes(key));
-const readings=isGaitCourse?await json('gait-papers.json'):type==='paper'?await json('gait-papers.json').catch(()=>null):null;
+const readings=isGaitCourse?await json('gait-papers.json?v=bam1'):type==='paper'?await json('gait-papers.json?v=bam1').catch(()=>null):null;
 const reading=type==='paper'?readings?.[key]:null;
-const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js'):null;
-if(isGaitCourse){
+const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=bam1'):null;
+if(lesson.bam){
+  const [{renderBam},data]=await Promise.all([import('./bam.js'),json('bam-traces.json')]);
+  renderBam(lesson.bam,data,{section,link,el,meta:$('readingMeta')});
+  if(reading)gait.addReading(reading,readings,{section,link},key);
+} else if(isGaitCourse){
   $('readingMeta').append(link('行走论文索引','#gait-papers'),link('步态日志分析','#evaluation'));
   gait.renderGaitCourse(readings,{section,link});
 } else {
@@ -121,6 +125,12 @@ if(lesson.evidence||lesson.limitations){const evidence=section('evidence',lesson
 if(studyReader)studyReader.renderPractice(lesson.study,{section,link});
 if(type==='repo'){const papers=await json('papers.json');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
 if(type!=='paper')gait?.addPractice(key,{section,link});
+if(type==='course'&&['mujoco','actuator-sysid'].includes(key)){
+  const links=el('div',undefined,'related-cards');
+  links.append(link('MicroDuck 的 BAM 单摆实验','read.html?course=microduck-bam#replay'),
+               link('M1 到 M6 的辨识与验证','read.html?paper=2410.08650'));
+  practical.append(links);
+}
 }
 const sources=section('sources','来源'),ul=el('ul',undefined,'source-list');for(const source of lesson.sources||[]){const li=el('li'),a=link(source.label,source.url);try{a.append(el('small',new URL(source.url).hostname));}catch{}li.append(a);ul.append(li);}sources.append(ul);if(row.previous||row.next){
  const navigation=section('lessons','课程导航');

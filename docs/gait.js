@@ -165,7 +165,7 @@ tau_sim[:, cols] = torch.tensor([[1.0, -4.4]])
 print(q_policy, tau_sim)`);
   model.append(el('p','读状态时取列，写力矩时把数值放回原列。例子里 q_policy 的髋、膝依次为 0.08、0.40，tau_sim 的膝、髋则为 −4.4、1.0。真机电机如果还有减速比、并联映射或编码器零偏，要在这张映射表之外单独处理。'));
   lab(model,'kinematics');
-  cards(model,link,[['URDF 和轴映射','read.html?course=robot-model'],['执行器参数辨识','read.html?course=actuator-sysid'],['检查 USD 转轴','read.html?course=isaac-sim#urdf']]);
+  cards(model,link,[['URDF 和轴映射','read.html?course=robot-model'],['执行器参数辨识','read.html?course=actuator-sysid'],['MicroDuck · BAM 执行器实验','read.html?course=microduck-bam#replay'],['检查 USD 转轴','read.html?course=isaac-sim#urdf']]);
   const base = part('baseline',
     '从已安装的 Isaac Lab v2.3.2 仓库根目录运行。第一条确认 RSL-RL 可以导入。用 64 个环境跑三轮只验证启动、采样、反传和存盘。日志出现非有限值或机器人每帧都重置时，先查复位姿态与碰撞体。');
   listing(base,'Linux · G1 平地 PPO',`./isaaclab.sh -p -c "import rsl_rl; print(rsl_rl.__file__)"
@@ -375,7 +375,7 @@ compare([0., 0.6, -1.], [0., -0.6, -1.],
   transfer.append(el('p','这里 cmd_yaw 方向相反。把示例数组换成同一帧的浮点数据，容差按精度和单位分别设定。导出端若带观测归一化，部署端再做一次会把输入分布拉偏。循环模型还要对齐隐状态、批次位置和回合重置标志。'));
   lab(transfer,'delay');
   transfer.append(el('p','按三步缩小范围。先对相同观测做离线推理，再在两台仿真器里回放同一串目标角，最后才在 MuJoCo 闭环评估。若只在触地后分叉，固定时间步后逐项检查脚底几何、摩擦、碰撞过滤和驱动限幅。实机验证从无输出的传感器回放开始，按设备的保护流程分级测试。'));
-  cards(transfer,link,[['策略导出','read.html?course=export-policy'],['MuJoCo 复现','read.html?course=mujoco'],['运行时','read.html?course=real-runtime'],['验收记录','read.html?course=acceptance']]);
+  cards(transfer,link,[['策略导出','read.html?course=export-policy'],['MuJoCo 复现','read.html?course=mujoco'],['电压、延迟与齿隙对照','read.html?course=microduck-bam#training'],['运行时','read.html?course=real-runtime'],['验收记录','read.html?course=acceptance']]);
   refs(transfer,'2404.05695','2510.01708','2612.03747');
 
   const evaluation = part('evaluation',
@@ -404,7 +404,7 @@ print(rmse, slip)`);
   evaluation.querySelector('.gait-source').id = 'practical';
 }
 
-export {lab};
+export {lab, listing, table, cards};
 
 
 const practices = {

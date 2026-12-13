@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="reader.css">
 <link rel="stylesheet" href="danmaku.css?v=reading2">
 <link rel="stylesheet" href="roadmap.css?v=book-notes">
-<script type="module" src="roadmap.js?v=gait-course1"></script>
+<script type="module" src="roadmap.js?v=bam1"></script>
 <script type="module" src="catalog-ui.js?v=reading2"></script>
 <script type="module" src="danmaku.js?v=reading2"></script>
 </head>
@@ -60,6 +60,7 @@
 </div></section>
 <section class="route-phase"><h3>部署与验收</h3><div class="route-stages">
 <article class="route-card"><h4><a href="read.html?course=actuator-sysid">电机与关节参数辨识</a></h4><p>用已知负载标定力矩，用恒速和加减速日志拆出摩擦与惯量，再测延迟并回填仿真。</p></article>
+<article class="route-card"><h4><a href="read.html?course=microduck-bam">MicroDuck · BAM 执行器建模</a></h4><p>回放单摆换向过程，逐帧看延迟、供电限流和 M6 摩擦如何改变关节响应。</p><ul><li><a href="read.html?course=microduck-bam#replay">交互回放</a></li><li><a href="read.html?paper=2410.08650">论文精读</a></li><li><a href="read.html?repo=pollen-robotics%2Fmicroduck_rl">训练源码</a></li></ul></article>
 <article class="route-card"><h4><a href="read.html?course=humanoid-imu">IMU 与人形机器人状态估计</a></h4><p>从六面校验、安装外参和 ROS 2 日志，到姿态反馈、策略观测和接触融合。</p></article>
 <article class="route-card"><h4><a href="read.html?course=real-runtime">真机运行时：通信、推理与状态机</a></h4><p>通信线程更新状态，推理线程读取快照，状态机决定何时发送目标角。上电先检查反馈，再切换站立和行走。</p></article>
 <article class="route-card"><h4><a href="read.html?course=acceptance">实机验收与仿真差距</a></h4><p>保存同一时钟下的指令、状态和动作。实机在哪一步失稳，就从那一段日志开始回放。</p></article>
@@ -74,7 +75,7 @@
 <div class="route-head"><div><h2 id="simTitle">Sim2Real</h2><p>用同一份策略权重对照训练环境、MuJoCo 和真机。先逐帧核对输入输出，再比较闭环响应。</p></div></div>
 <div class="route-stages">
 <article class="route-card"><h3>对齐策略接口</h3><p>保存同一帧原始状态、最终观测张量和网络输出。逐项比较关节顺序、角度单位、重力投影、历史帧及归一化。假设物理步长为 5 ms、decimation 为 4，策略周期就是 20 ms。</p><a href="read.html?repo=unitreerobotics%2Funitree_rl_gym">MuJoCo 部署源码</a></article>
-<article class="route-card"><h3>测量执行器差异</h3><p>用关节阶跃日志对比目标角、反馈角、速度和力矩，估计有效延迟和响应曲线。实测差异用于修正执行器模型，或确定域随机化的范围。</p><a href="read.html?course=actuator-sysid">参数辨识与日志拟合</a></article>
+<article class="route-card"><h3>测量执行器差异</h3><p>用关节阶跃日志对比目标角、反馈角、速度和力矩，估计有效延迟和响应曲线。实测差异用于修正执行器模型，或确定域随机化的范围。</p><a href="read.html?course=actuator-sysid">参数辨识与日志拟合</a> · <a href="read.html?course=microduck-bam#transfer">BAM 迁移到人形关节</a></article>
 <article class="route-card"><h3>从站立到全向行走</h3><p>先确认反馈距当前时刻的间隔、急停和命令超时的处理，再按站立、低速直行、侧移、原地转向、停走切换验证。用相同指令回放仿真和实机日志，比较速度误差、脚滑和饱和率。</p><a href="read.html?repo=unitreerobotics%2Funitree_ros2">ROS 2 状态与命令</a></article>
 <article class="route-card"><h3>缩小仿真差距</h3><p>域随机化训练策略适应一组可能的动力学。ASAP 则用真实轨迹学习动作修正，再在补偿后的仿真中微调策略。</p><ul><li><a href="read.html?paper=2404.05695">Humanoid-Gym 中文精读</a></li><li><a href="read.html?repo=LeCAR-Lab%2FASAP">ASAP 源码导读</a></li><li><a href="https://arxiv.org/abs/2502.01143">ASAP 原论文</a></li></ul></article>
 </div></section>

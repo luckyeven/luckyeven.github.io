@@ -1050,5 +1050,71 @@
     "repo": "qiayuanl/roto",
     "category": "动作重定向",
     "description": "离线重定向整段人体动捕，在 MuJoCo 模型的关节、联动限位与地形约束下生成动作跟踪数据。"
+  },
+  {
+    "repo": "Rhoban/bam",
+    "category": "仿真训练",
+    "description": "BAM 执行器辨识与扩展摩擦模型，含 MicroDuck 所用的 XL330 M6 实现。",
+    "snapshot": {
+      "stargazers_count": 660,
+      "forks_count": 89,
+      "open_issues_count": 8,
+      "pushed_at": "2026-12-10T10:53:11Z",
+      "archived": false,
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "html_url": "https://github.com/Rhoban/bam",
+      "full_name": "Rhoban/bam"
+    },
+    "captured": "2026-12-13T17:49:44.517681+00:00"
+  },
+  {
+    "repo": "pollen-robotics/microduck_rl",
+    "category": "仿真训练",
+    "description": "MicroDuck 的 mjlab 双足步态训练，含混合舵机、BAM、齿隙和 ONNX 回放。",
+    "snapshot": {
+      "stargazers_count": 3049,
+      "forks_count": 758,
+      "open_issues_count": 67,
+      "pushed_at": "2026-12-13T16:00:31Z",
+      "archived": false,
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "html_url": "https://github.com/pollen-robotics/microduck_rl",
+      "full_name": "pollen-robotics/microduck_rl"
+    },
+    "captured": "2026-12-13T17:49:44.517799+00:00"
+  },
+  {
+    "repo": "pollen-robotics/microduck",
+    "category": "实机部署",
+    "description": "MicroDuck 实机运行时，核对 BAM 仿真假设、策略动作映射与 XL330 固件增益。",
+    "snapshot": {
+      "stargazers_count": 14462,
+      "forks_count": 1861,
+      "open_issues_count": 126,
+      "pushed_at": "2026-12-13T16:04:36Z",
+      "archived": false,
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "html_url": "https://github.com/pollen-robotics/microduck",
+      "full_name": "pollen-robotics/microduck"
+    },
+    "captured": "2026-12-13T17:49:44.517927+00:00"
   }
 ]

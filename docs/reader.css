@@ -104,3 +104,50 @@
 .gait-formula{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 1.25rem;padding:.65rem 0}
 .gait-formula .math-display{min-width:0;padding:.25rem}
 @media(max-width:480px){.gait-lab .math-display{font-size:.83em}}
+
+.reading-article .bam-section{overflow-wrap:anywhere;scroll-margin-top:10px}
+@media(max-width:900px){.reading-article .bam-section{scroll-margin-top:52px}}
+.bam-bar select{appearance:auto}
+.bam-compare .study-controls{display:block}
+.bam-compare .study-range{display:block}
+.bam-compare .bam-row{display:grid;grid-template-columns:2em minmax(0,1fr) 5em;align-items:center;gap:10px;font-size:.9em;font-variant-numeric:tabular-nums;margin:.45em 0}
+.bam-row b{font-weight:600;text-align:right}
+.bam-row span{display:block;background:#dbe6f7;height:.72rem;border-radius:6px;overflow:hidden}
+.bam-row i{display:block;background:#4774bf;height:100%;border-radius:6px}
+.bam-row:last-child i{background:#088373}
+.bam-section .study-table table{min-width:32em}
+.bam-section .study-table th:first-child{width:25%}
+.bam-section .math-display{font-size:.98em;padding:.5em 0}
+.bam-lab{padding:1.15rem 1.2rem;margin:1.5rem 0;background:linear-gradient(145deg,#f8fbff,#edf4ff);border:1px solid #d2e1f6;border-radius:18px;color:#173456;line-height:1.65}
+.bam-bar,.bam-bar label,.bam-legend{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .6rem}
+.bam-bar label{min-width:0;max-width:100%;font-weight:600}
+.bam-bar select,.bam-bar button{min-width:0;max-width:100%;font:inherit;font-size:.9rem;border:1px solid #bdcee7;border-radius:11px;padding:.45rem .78rem;background:white;color:#204f89;cursor:pointer}
+.bam-bar button:hover{border-color:#3769b8;background:#e9f1ff}
+.bam-replay .bam-bar button:first-child{color:white;background:#275fba;border-color:#275fba}
+.bam-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:1rem 0 0}
+.bam-values div{padding:.65rem .85rem;border-radius:12px;background:#ffffffda;border:1px solid #dce8f6}
+.bam-values dt{font-size:.8rem;color:#466284}
+.bam-values dd{font-size:1rem;font-weight:600;margin:0;line-height:1.5;font-variant-numeric:tabular-nums}
+.bam-lab .gait-output{margin-top:.8rem;font-size:.94em}
+.bam-lab .study-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bam-screen{display:grid;grid-template-columns:29% 71%;align-items:center;font:14px system-ui,sans-serif;fill:#415978;padding:.9rem 0 .55rem}
+.bam-screen svg{width:100%;height:auto;display:block}
+.bam-legend{justify-content:center;font-size:.86rem;column-gap:1rem}
+.bam-legend span:before{content:"";display:inline-block;width:1.2rem;margin-right:.3rem;vertical-align:middle;border-top:2px dashed #bb6719}
+.bam-legend span:nth-child(2):before{border-color:#088373;border-top-style:dotted}
+.bam-legend span:nth-child(3):before{border-color:#275fba;border-top-style:solid}
+.bam-lab>input{width:100%;margin:.75rem 0;height:1.8rem;accent-color:#265dc1;cursor:ew-resize}
+@media(min-width:901px){.reading-layout:has(.bam-section) .reading-toc nav{max-height:calc(100dvh - 225px);overflow-y:auto}}
+@media(max-width:640px){
+ .bam-lab{padding:.8rem}
+ .bam-screen{display:flex;flex-direction:column;gap:.3rem;font-size:16px}
+ .bam-screen svg:first-child{height:135px}
+ .bam-values{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+ .bam-values div{padding:.55rem}
+ .bam-values dd{font-size:.87rem}
+ .bam-lab .study-controls{grid-template-columns:minmax(0,1fr)}
+ .bam-legend{font-size:.75rem;column-gap:.55rem}
+ .bam-legend span:before{width:.75rem}
+ .bam-bar button,.bam-bar select{font-size:.87rem;padding:.42rem .6rem}
+ .bam-section .math-display{font-size:.87em}
+}

@@ -1909,6 +1909,11 @@
       "file": "papers-rl.json",
       "titleZh": "大规模并行强化学习：从 GPU rollout 到地形课程",
       "level": "fulltext"
+    },
+    "2410.08650": {
+      "file": "microduck.json",
+      "titleZh": "BAM 论文精读 · 为什么关节反向时会卡住",
+      "level": "fulltext"
     }
   },
   "repos": {
@@ -2170,6 +2175,21 @@
     "qiayuanl/roto": {
       "file": "repos.json",
       "titleZh": "Roto：把整段人体动作重定向到人形机器人",
+      "level": "source"
+    },
+    "Rhoban/bam": {
+      "file": "microduck.json",
+      "titleZh": "BAM 源码 · 从辨识参数到 MuJoCo 摩擦约束",
+      "level": "source"
+    },
+    "pollen-robotics/microduck_rl": {
+      "file": "microduck.json",
+      "titleZh": "MicroDuck RL · BAM 如何接进步态训练",
+      "level": "source"
+    },
+    "pollen-robotics/microduck": {
+      "file": "microduck.json",
+      "titleZh": "MicroDuck 实机 · 从 ONNX 输出到舵机目标",
       "level": "source"
     }
   }
