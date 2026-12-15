@@ -1,4 +1,4 @@
-import {tutorialListings} from './sim-listings.js';
+import {tutorialListings} from './sim-listings.js?v=inline1';
 
 const labVersions = {
   '2.1.0': {sim:'4.5.0',py:'3.10',wheel:'2.5.1 torchvision==0.20.1',cuda:'cu121'},
@@ -13,7 +13,7 @@ const mjVersions = {
 };
 const pkg='examples/sim_workshop/';
 const src='https://github.com/luckyeven/luckyeven.github.io/tree/main/docs/'+pkg;
-const getKit='mkdir -p "$HOME/robot-course" && cd "$HOME/robot-course"\ngit clone --depth 1 --filter=blob:none --sparse https://github.com/luckyeven/luckyeven.github.io.git notes\ngit -C notes sparse-checkout set docs/examples/sim_workshop\nexport W="$HOME/robot-course/notes/docs/examples/sim_workshop"';
+const getKit='mkdir -p "$HOME/robot-course" && cd "$HOME/robot-course"\ngit clone --depth 1 --filter=blob:none --sparse https://github.com/luckyeven/luckyeven.github.io.git notes\ngit -C notes sparse-checkout set docs/examples/sim_workshop docs/examples/sim_basics\nexport W="$HOME/robot-course/notes/docs/examples/sim_workshop"';
 function node(tag,s,cls) {
   const e=document.createElement(tag);
   if(s!==undefined)e.textContent=s;
@@ -45,7 +45,7 @@ export async function renderSimWorkshop(key,{section,link}) {
   select.onchange=()=>{const url=new URL(location.href);url.searchParams.set('version',select.value);url.hash='workshop';location.assign(url);};
   const picker=node('div',undefined,'amp-picker');picker.append(label,select);start.append(picker);
   p(start,mj?mjVersions[version]:'本页命令使用 Linux x86_64、Python '+v.py+'、Isaac Sim '+v.sim+' 和 Isaac Lab v'+version+'。有现成工程时，以工程使用的 Lab Git 标签选择版本。');
-  p(start,'正文里的代码可以逐段阅读和复制。完整示例可单独运行，源码节选标有文件和行号。要运行整套台架，可用下文的 Git 命令取源码，也可以将实验包解压到 ~/robot-course 并令 W 指向解压后的 sim_workshop 目录。');
+  p(start,'用文件菜单查看完整源码，正文按实验步骤标出对应片段。手动搭建台架时，将所需文件保存在同一个目录，把 W 设为该目录的绝对路径。预训练模型随工程包提供。');
   const kit=link('完整台架实验包（ZIP）','examples/sim_workshop.zip');kit.download='sim_workshop.zip';start.append(kit);
   refs(start,[['查看练习源码',src],['URDF 与 Isaac Sim',course('isaac-sim','workshop',mj?null:version)],['Isaac Lab 训练',course('isaac-lab','workshop',mj?null:version)],['MuJoCo 复现',course('mujoco','workshop',mj?version:null)]]);
   const cli=three?'uv run --extra isaacsim --extra skrl isaaclab':'./isaaclab.sh -p scripts/reinforcement_learning/skrl/';
@@ -104,10 +104,10 @@ export async function renderSimWorkshop(key,{section,link}) {
     p(start,'本章沿用上一章的 $W、$LAB 和 USD。若换了终端，重新设置目录并激活同一环境。NVIDIA 的全身 Walk 和课程双关节台架各有自己的观测、动作与检查点。');
     code(start,'export W="${W:-$HOME/robot-course/notes/docs/examples/sim_workshop}"\n[ -d "$W" ] || export W="$HOME/robot-course/sim_workshop"\nexport LAB="$HOME/robot-course/IsaacLab-'+version+'"\ncd "$LAB"'+(three?'':'\nconda activate leglab-'+version));
     const pulse=section('first-pulse','用一个 Python 文件推进四个物理步');
-    p(pulse,'准备好上一章生成的固定基座 bench_leg USD 后，这个脚本可以单独运行。它只做一件事：在一台仿真机器人上给髋关节 1 N·m，逐步打印反馈。');
-    code(pulse,'curl -fLo "$W/build/lab_pulse.py" https://luckyeven.github.io/examples/sim_basics/lab_pulse.py\n'+python+' "$W/build/lab_pulse.py" --usd "'+pathUsd+'"'+ext+' '+silent);
+    p(pulse,'准备好上一章生成的固定基座 bench_leg USD 后，从页首完整源码中选 lab_pulse.py。使用 Git 取课程的读者已有该文件。手动复制时，将它放到与台架目录并列的 sim_basics 目录。在髋关节施加 1 N·m，逐步打印反馈。');
+    code(pulse,''+python+' "$W/../sim_basics/lab_pulse.py" --usd "'+pathUsd+'"'+ext+' '+silent);
     add(pulse,'从创建关节系统到读回髋角','lab_pulse.py','def pulse(cfg, usd, lab3):','print(f"t=',
-      'cfg 来自脚本末尾的启动入口，usd 是刚转换的主资产。sim.reset() 建立运行时句柄，随后按名字找髋关节，只在这一列写入力矩。复制上面的命令可取得含启动入口的整份脚本。',
+      'cfg 来自脚本末尾的启动入口，usd 是刚转换的主资产。sim.reset() 建立运行时句柄，随后按名字找髋关节，只在这一列写入力矩。点击文件名可以读到启动入口和参数处理。',
       '终端应依次打印 t=0.005、0.010、0.015、0.020 s。将 effort[0, hip] 改为 0 再从相同初态运行，对比四行髋角；保持资产、重力与步长相同，就能单独观察这次输入的影响。',{standalone:true});
     const env=section('environment','写出一次环境步');
     p(env,'在 isaac_leg.py 中先为每个并行环境创建一个 Xform 父节点，让同一个 USD 实例化在不同位置。每个并行环境的髋、膝顺序固定为 [hip_pitch, knee_pitch]。用资产给出的 joint_names 查索引，读状态时排成策略顺序，写力矩时排回资产顺序。');
@@ -183,7 +183,7 @@ export async function renderSimWorkshop(key,{section,link}) {
   }
   async function renderMujoco(){
     const install=section('mj-install','安装并从 URDF 建 MJCF');
-    p(install,'MuJoCo 的 CPU 物理步进可以在没有显示器的 Linux 环境运行。这里用独立 Python 3.12 环境；已经下载课程包时直接进入 sim_workshop。已有源码时先设置 W，从 cd "$W" 那一行开始。第一条 prepare 命令只需 mujoco 和 NumPy，训练与策略推理再用 PyTorch。');
+    p(install,'MuJoCo 的 CPU 物理步进可以在没有显示器的 Linux 环境运行。这里用独立 Python 3.12 环境；已备好台架时先设置 W，从 cd "$W" 那一行开始。prepare 需要 mujoco_leg.py、contract.py 和 bench_leg.urdf，安装 MuJoCo 和 NumPy 即可。做阶跃、训练与回放时再加入 training.py 和 PyTorch。');
     code(install,'python3.12 -m venv ".venv-mj-'+version+'"\nsource ".venv-mj-'+version+'/bin/activate"\npython -m pip install "mujoco=='+version+'"');
     add(install,'先用一个文件，让关节走四步','mj_first_step.py',null,null,
       '在这个环境中，将下面整段存为 mj_first_step.py，执行 python mj_first_step.py。模型写在 Python 字符串里，这一步不需要网格、URDF、PyTorch 或实验包。',

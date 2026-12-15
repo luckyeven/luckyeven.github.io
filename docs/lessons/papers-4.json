@@ -1871,7 +1871,7 @@
     "practical": [
       "记录原始参考、策略修正和实际执行三条曲线；对失败动作区分参考不可行、修正饱和和控制器建模错误。",
       "ImitationNet 先提供风格像人但物理不可执行的参考，I-CTRL 再在物理仿真中受限细化。前者的重定向质量和后者的控制改善应分开评估，避免把全部收益归于 RL。",
-      "arXiv 当前 v2 原文标题已改为 Through Bounded Residual Reinforcement Learning；目录旧标题写作 Constrained Reinforcement Learning。本页按新版有界残差方法讲解，两者不是不同论文。"
+      "arXiv 条目标题使用 Constrained Reinforcement Learning，v2 正文标题使用 Bounded Residual Reinforcement Learning。两处指向同一篇 I-CTRL，方法核心是用有界残差细化参考动作。"
     ],
     "equations": [
       {

@@ -93,7 +93,14 @@ function paperCard(row) {
   card.append(node('div', [row.category,row.source,row.date].filter(Boolean).join(' · '), 'tag'), heading);
   const description = row.summary || row.authors;
   if (description) card.append(node('p', description));
-  if (row.summary && row.authors) card.append(node('small',row.authors,'meta'));
+  if (row.summary && row.authors) {
+    const authors = row.authors.split(', ');
+    if (authors.length > 4) {
+      const list = node('details', undefined, 'meta author-list');
+      list.append(node('summary', authors.slice(0,3).join(', ')+' 等'), node('div',row.authors));
+      card.append(list);
+    } else card.append(node('small',row.authors,'meta'));
+  }
   if (row.repo) card.append(link('查看配套代码', 'https://github.com/' + row.repo));
   if (Number.isFinite(row.citations)) card.append(node('small','Crossref 引用 '+formatter.format(row.citations), 'meta'));
   card.append(lessonAction(row,'paper'));
@@ -305,7 +312,7 @@ $('discovery').addEventListener('submit',async event=>{
       state.remote = data.message.items.filter(row=>row.title?.[0] && row.URL).map(row=>({
         title:row.title[0],url:'https://doi.org/'+row.DOI,source:row['container-title']?.[0] || 'Crossref',category:'Crossref',
         date:(row.published?.['date-parts']?.[0] || []).map((n,i)=>String(n).padStart(i ? 2 : 4,'0')).join('-'),
-        authors:(row.author || []).slice(0,4).map(a=>[a.given,a.family].filter(Boolean).join(' ')).filter(Boolean).join(', '),
+        authors:(row.author || []).map(a=>[a.given,a.family].filter(Boolean).join(' ')).filter(Boolean).join(', '),
         citations:row['is-referenced-by-count']
       }));
     } else {

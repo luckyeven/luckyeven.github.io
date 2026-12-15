@@ -92,6 +92,8 @@ select { appearance: none; padding-right: 29px; background-image: linear-gradien
 .stats { border-top: 1px solid var(--line); padding-top: 7px; display: flex; flex-wrap: wrap; gap: 4px 11px; font-size: .85rem; }
 .stats b { color: var(--blue); font-variant-numeric: tabular-nums; }
 .meta { font-size: .8rem; color: var(--muted); }
+.author-list summary { cursor: pointer; }
+.author-list[open] div { margin-top: 6px; line-height: 1.6; overflow-wrap: anywhere; }
 .rank { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 9px; margin-block: 12px; }
 .rank a { display: grid; text-decoration: none; gap: 5px; font-size: .8rem; overflow-wrap: anywhere; }
 .track { height: 5px; background: #dfebff; border-radius: 8px; overflow: hidden; }
@@ -112,8 +114,8 @@ footer { padding: 18px 0; color: var(--muted); font-size: .86rem; }
   .head { gap: 3px; padding-inline: 8px; }
   .head nav a { padding: 6px 8px; }
   .source-link { display: none; }
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; padding: 8px 10px; }
+  .layout { grid-template-columns: minmax(0,1fr); }
+  .sidebar { min-width: 0; position: static; padding: 8px 10px; }
   .sidebar h2 { font-size: .9rem; margin: 3px 3px 5px; }
   .topic-grid { display: flex; overflow-x: auto; padding: 3px; }
   .topic-grid button { white-space: nowrap; }

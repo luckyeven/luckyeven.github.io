@@ -1404,13 +1404,13 @@
           "解码器根据观测和潜变量预测动作块，重建误差只计算有效时间步。",
           "KL 使潜变量靠近先验。推理不能再读取未来示范动作，使用先验对应的潜变量和动作块执行机制。"
         ],
-        "example": "动作重建均值为 0.08、KL=2、β=0.01 时，总教学损失为 0.10。若加入很多 padding 却不正确处理分母，损失尺度会随轨迹长度改变。",
+        "example": "一段动作共 4 帧，每帧 2 个分量，前两帧有效且每个分量的绝对误差都是 0.2。掩码把后两帧清零，误差之和为 0.8。这里对所有 8 个分量取平均，得到 0.1。再加上 β 乘以 KL 散度，才是训练损失。",
         "caution": "该式对应 ACT 类 CVAE 思路，仓库还可能提供 Diffusion、VINN 等其他分支。真实 reduction 与权重以源码为准。 本仓库 ACTPolicy 以 masked tensor 的全张量 mean 计算 L1；LeRobot 则按有效分量计数归一化。存在 padding 时两者损失尺度不同。"
       }
     ],
     "code": {
       "language": "Python / 伪代码",
-      "sample": "# mask 形状 B×T×1，1 表示有效时间步\npredicted, mu, logvar = model(observation, demonstrated_actions)\nmask = (~is_padding).float().unsqueeze(-1)\nreconstruction = (torch.abs(predicted-actions) * mask).mean()\nkl = -0.5 * (1 + logvar - mu.square() - logvar.exp()).sum(-1).mean()\nloss = reconstruction + beta * kl",
+      "sample": "# mask 形状 B×T×1，1 表示有效时间步\npredicted, mu, logvar = model(observation, actions)\nmask = (~is_padding).float().unsqueeze(-1)\nreconstruction = (torch.abs(predicted-actions) * mask).mean()\nkl = -0.5 * (1 + logvar - mu.square() - logvar.exp()).sum(-1).mean()\nloss = reconstruction + beta * kl",
       "explanation": [
         {
           "line": "训练与推理信息",
@@ -1519,7 +1519,7 @@
     ],
     "code": {
       "language": "Python / 伪代码",
-      "sample": "# 线性插值仅用于欧氏位置\nleft = np.searchsorted(source_time, target_time, side='right') - 1\nleft = np.clip(left, 0, len(source_time)-2)\nright = left + 1\nalpha = (target_time-source_time[left]) / (source_time[right]-source_time[left])\nalpha = np.clip(alpha, 0.0, 1.0)\nresampled = (1-alpha[:, None])*position[left] + alpha[:, None]*position[right]",
+      "sample": "# position 为 [N, D]，时间戳按秒计\nsource_time = np.asarray(source_time, dtype=float)\ntarget_time = np.atleast_1d(target_time)\nposition = np.asarray(position)\nif (source_time.ndim != 1 or len(source_time) < 2\n        or not np.isfinite(source_time).all() or not np.all(np.diff(source_time) > 0)\n        or position.ndim != 2 or len(position) != len(source_time)):\n    raise ValueError(\"至少需要两个严格递增的时间戳及对应的位置向量\")\nleft = np.searchsorted(source_time, target_time, side='right') - 1\nleft = np.clip(left, 0, len(source_time)-2)\nright = left + 1\nalpha = (target_time-source_time[left]) / (source_time[right]-source_time[left])\nalpha = np.clip(alpha, 0.0, 1.0)\nresampled = (1-alpha[:, None])*position[left] + alpha[:, None]*position[right]",
       "explanation": [
         {
           "line": "对齐时间轴",
@@ -2493,13 +2493,13 @@
           "解码器根据观测和潜变量预测动作块，重建误差只计算有效时间步。",
           "KL 使潜变量靠近先验。推理不能再读取未来示范动作，使用先验对应的潜变量和动作块执行机制。"
         ],
-        "example": "动作重建均值为 0.08、KL=2、β=0.01 时，总教学损失为 0.10。若加入很多 padding 却不正确处理分母，损失尺度会随轨迹长度改变。",
+        "example": "一段动作共 4 帧，每帧 2 个分量，前两帧有效且每个分量的绝对误差都是 0.2。掩码把后两帧清零，误差之和为 0.8。LeRobot 的 ACT 分支除以 4 个有效分量，得到 0.2。再加上 β 乘以 KL 散度，才是训练损失。",
         "caution": "该式对应 ACT 类 CVAE 思路，仓库还可能提供 Diffusion、VINN 等其他分支。真实 reduction 与权重以源码为准。"
       }
     ],
     "code": {
       "language": "Python / 伪代码",
-      "sample": "# mask 形状 B×T×1，1 表示有效时间步\npredicted, mu, logvar = model(observation, demonstrated_actions)\nmask = (~is_padding).float().unsqueeze(-1)\nreconstruction = (torch.abs(predicted-actions) * mask).sum()\nreconstruction /= (mask.sum() * actions.shape[-1]).clamp_min(1)\nkl = -0.5 * (1 + logvar - mu.square() - logvar.exp()).sum(-1).mean()\nloss = reconstruction + beta * kl",
+      "sample": "# mask 形状 B×T×1，1 表示有效时间步\npredicted, mu, logvar = model(observation, actions)\nmask = (~is_padding).float().unsqueeze(-1)\nreconstruction = (torch.abs(predicted-actions) * mask).sum()\nreconstruction /= (mask.sum() * actions.shape[-1]).clamp_min(1)\nkl = -0.5 * (1 + logvar - mu.square() - logvar.exp()).sum(-1).mean()\nloss = reconstruction + beta * kl",
       "explanation": [
         {
           "line": "训练与推理信息",
@@ -2614,7 +2614,7 @@
     ],
     "code": {
       "language": "Python / 伪代码",
-      "sample": "# 时间方向取决于模型的采样约定\nnoise = torch.randn_like(actions)\nt = sample_uniform_time(batch_size)\nstate_t = (1-t)*noise + t*actions\nvelocity_target = actions - noise\nvelocity_prediction = action_head(state_t, t, observation_features)\nloss = ((velocity_prediction-velocity_target)**2).mean()",
+      "sample": "# 时间方向取决于模型的采样约定\nnoise = torch.randn_like(actions)\nt = torch.rand(actions.shape[0], device=actions.device, dtype=actions.dtype)\nweight = t.reshape(-1, 1, 1)  # [B, 1, 1]，同一段的所有步共享时间\nstate_t = (1-weight)*noise + weight*actions\nvelocity_target = actions - noise\nvelocity_prediction = action_head(state_t, t, observation_features)\nloss = ((velocity_prediction-velocity_target)**2).mean()",
       "explanation": [
         {
           "line": "多模态输入",
@@ -2622,7 +2622,7 @@
         },
         {
           "line": "速度场与力学速度",
-          "text": "这里的 velocity 是动作生成空间里的时间导数，不必等于机器人关节速度 dq。"
+          "text": "动作块形状为 [B,T,D]。把每个样本的时间从 [B] 展开成 [B,1,1]，才能沿时间步和动作维广播。这里均匀采样便于演算，训练分布看对应配置。速度场描述动作生成路径的导数，和关节角速度含义不同。"
         },
         {
           "line": "模型到机器人",
@@ -3340,7 +3340,7 @@
           ],
           [
             "\\mathcal V,N",
-            "非 padding 的动作分量集合及数量"
+            "有效动作分量集合；本仓库 N 为完整 B×T×D 分量数，padding 对应项置零后仍参与分母"
           ],
           [
             "q(z\\mid o,a)",
@@ -3356,13 +3356,13 @@
           "解码器根据观测和潜变量预测动作块，重建误差只计算有效时间步。",
           "KL 使潜变量靠近先验。推理不能再读取未来示范动作，使用先验对应的潜变量和动作块执行机制。"
         ],
-        "example": "动作重建均值为 0.08、KL=2、β=0.01 时，总教学损失为 0.10。若加入很多 padding 却不正确处理分母，损失尺度会随轨迹长度改变。",
-        "caution": "该式对应 ACT 类 CVAE 思路，仓库还可能提供 Diffusion、VINN 等其他分支。真实 reduction 与权重以源码为准。"
+        "example": "一段动作共 4 帧，每帧 2 个分量，前两帧有效且每个分量的绝对误差都是 0.2。掩码把后两帧清零，误差之和为 0.8。这里对所有 8 个分量取平均，得到 0.1。再加上 β 乘以 KL 散度，才是训练损失。",
+        "caution": "比较 HumanPlus 和 LeRobot 的 ACT 损失前，先检查每批的有效帧比例。前者对完整张量取均值，后者按有效分量归一化。"
       }
     ],
     "code": {
       "language": "Python / 伪代码",
-      "sample": "# mask 形状 B×T×1，1 表示有效时间步\npredicted, mu, logvar = model(observation, demonstrated_actions)\nmask = (~is_padding).float().unsqueeze(-1)\nreconstruction = (torch.abs(predicted-actions) * mask).sum()\nreconstruction /= (mask.sum() * actions.shape[-1]).clamp_min(1)\nkl = -0.5 * (1 + logvar - mu.square() - logvar.exp()).sum(-1).mean()\nloss = reconstruction + beta * kl",
+      "sample": "# mask 形状 B×T×1，1 表示有效时间步\npredicted, mu, logvar = model(observation, actions)\nmask = (~is_padding).float().unsqueeze(-1)\nreconstruction = (torch.abs(predicted-actions) * mask).mean()\nkl = -0.5 * (1 + logvar - mu.square() - logvar.exp()).sum(-1).mean()\nloss = reconstruction + beta * kl",
       "explanation": [
         {
           "line": "训练与推理信息",
@@ -3370,7 +3370,7 @@
         },
         {
           "line": "padding 与归一化",
-          "text": "排除无效时间步后，分母也要与有效动作分量匹配。不同仓库可能采用不同 reduction。"
+          "text": "HumanPlus 的 ACTPolicy 先把无效帧置零，再对整个张量取平均。同一条序列再补一倍空帧，重建项会减半，KL 项的计算方式不变。"
         },
         {
           "line": "动作块的消费",
@@ -4262,7 +4262,7 @@
     ],
     "code": {
       "language": "Python / 伪代码",
-      "sample": "# 关节几何角尚未转换为电机角\nif not abs(thigh-calf) <= hip_ankle_distance <= thigh+calf:\n    report_unreachable_target()\ncos_alpha = (thigh**2 + calf**2 - hip_ankle_distance**2) / (2*thigh*calf)\nalpha = np.arccos(np.clip(cos_alpha, -1.0, 1.0))\nknee_flexion = np.pi - alpha",
+      "sample": "# 关节几何角尚未转换为电机角\nif not abs(thigh-calf) <= hip_ankle_distance <= thigh+calf:\n    raise ValueError(\"目标超出两连杆可达范围\")\ncos_alpha = (thigh**2 + calf**2 - hip_ankle_distance**2) / (2*thigh*calf)\nalpha = np.arccos(np.clip(cos_alpha, -1.0, 1.0))\nknee_flexion = np.pi - alpha",
       "explanation": [
         {
           "line": "可达性",

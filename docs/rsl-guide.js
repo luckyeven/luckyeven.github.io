@@ -152,7 +152,7 @@ export async function renderRslGuide({section, link}) {
       '此版本的检查点用于 Python 训练和回放。要交给机器人运行时，使用与环境适配器匹配的导出函数。先在仿真中保存一帧观测和策略输出，用它核对导出的模型。',
     projectNote: '下面的链接指向具体版本或提交。任务注册、环境适配、更新策略和导出检查点各有入口；读源码时从你要改变的那一步开始。',
   };
-  const response = await fetch('rsl-guide.html', {signal: AbortSignal.timeout(15000)});
+  const response = await fetch('rsl-guide.html?v=inline1', {signal: AbortSignal.timeout(15000)});
   if (!response.ok) throw Error('RSL-RL 讲义暂时无法载入');
   const template = document.createElement('template');
   template.innerHTML = await response.text();

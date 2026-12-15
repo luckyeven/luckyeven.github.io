@@ -1,0 +1,925 @@
+[
+  {
+    "ids": [
+      "2609.19340",
+      "2611.36260",
+      "2412.20429",
+      "2512.25072",
+      "2511.22963",
+      "2511.12390",
+      "2509.09769"
+    ],
+    "title": "把示范和预测放在同一动作尺度",
+    "sample": "teacher, student = 0.30, 0.10\nfor scale in (1.0, 0.25):\n    error = (student - teacher) * scale\n    print(scale, round(error**2, 5))",
+    "output": "1.0 0.04\n0.25 0.0025",
+    "explain": "两边同时乘 0.25，平方误差会缩小到原来的十六分之一。比较实验前先核对单位。"
+  },
+  {
+    "ids": [
+      "2611.41658",
+      "2611.40488",
+      "2411.01014",
+      "2406.19972",
+      "2611.20950",
+      "2611.09266",
+      "2611.08039"
+    ],
+    "title": "平均误差会掩盖方向相反的偏差",
+    "sample": "errors = [0.1, -0.3]\nmse = sum(e**2 for e in errors) / len(errors)\nprint(round(mse, 4), round(mse**0.5, 4))",
+    "output": "0.05 0.2236",
+    "explain": "先逐项平方再求均值。最后开根号得到与动作同单位的均方根误差。"
+  },
+  {
+    "ids": [
+      "2412.20770",
+      "2406.00727",
+      "2511.17603",
+      "2510.07882",
+      "2509.20263",
+      "2508.19002",
+      "2611.27181"
+    ],
+    "title": "单关节的阻尼最小二乘",
+    "sample": "J, error = 2.0, 0.1\nfor damping in (0.0, 0.01, 1.0):\n    dq = J * error / (J**2 + damping)\n    print(round(dq, 6), round(error-J*dq, 6))",
+    "output": "0.05 0.0\n0.049875 0.000249\n0.04 0.02",
+    "explain": "两列依次是关节增量与剩余任务误差。增大正则系数会让本步更保守。"
+  },
+  {
+    "ids": [
+      "2412.15166",
+      "2409.05010",
+      "2512.24321",
+      "2510.03022",
+      "2611.26420",
+      "2611.10872",
+      "2611.08407"
+    ],
+    "title": "一帧内沿动作维求和",
+    "sample": "demo = [0.2, -0.1]\naction = [0.1, -0.05]\nloss = sum((a-b)**2 for a, b in zip(action, demo))\nprint(round(loss, 5), round(loss / len(action), 5))",
+    "output": "0.0125 0.00625",
+    "explain": "第一项是这帧的平方范数，第二项还平均了动作维。读损失曲线时要确认分母。"
+  },
+  {
+    "ids": [
+      "2612.06297",
+      "2611.41697",
+      "2508.21043",
+      "2611.29749",
+      "2611.11854"
+    ],
+    "title": "控制代价怎样改变候选轨迹的排序",
+    "sample": "plans = {\"A\": (4, 1), \"B\": (2, 4)}\nfor weight in (1., 0.25):\n    cost = {k: track + weight*effort\n            for k, (track, effort) in plans.items()}\n    print(cost, min(cost, key=cost.get))",
+    "output": "{'A': 5.0, 'B': 6.0} A\n{'A': 4.25, 'B': 3.0} B",
+    "explain": "保持轨迹不变，降低控制代价的权重，跟踪更准的 B 会被选中。"
+  },
+  {
+    "ids": [
+      "2611.38624",
+      "2412.14172",
+      "2511.09241",
+      "2611.22275",
+      "2611.12136"
+    ],
+    "title": "跟踪误差翻倍后还剩多少奖励",
+    "sample": "from math import exp\nsigma = 0.2\nfor error in (0., 0.1, 0.2, 0.4):\n    print(error, round(exp(-(error/sigma)**2), 4))",
+    "output": "0.0 1.0\n0.1 0.7788\n0.2 0.3679\n0.4 0.0183",
+    "explain": "误差等于尺度时，指数为 −1。误差翻倍，指数里的平方项会变成四倍。"
+  },
+  {
+    "ids": [
+      "2612.05833",
+      "2611.34519",
+      "2410.12773",
+      "2611.11554"
+    ],
+    "title": "限制残差动作的影响",
+    "sample": "base, correction = 0.4, -0.1\nfor alpha in (0., 0.5, 1.):\n    target = base + alpha * correction\n    print(round(target, 3))",
+    "output": "0.4\n0.35\n0.3",
+    "explain": "先把系数调到零核对基线，再逐步增加它。这里两项使用相同的角度单位。"
+  },
+  {
+    "ids": [
+      "2612.01632",
+      "2410.07963",
+      "2404.09822",
+      "2509.09364"
+    ],
+    "title": "从力矩平衡解出单轴加速度",
+    "sample": "inertia, gravity = 0.2, 8.\nfor torque in (7., 8., 9.):\n    acceleration = (torque - gravity) / inertia\n    print(acceleration)",
+    "output": "-5.0\n0.0\n5.0",
+    "explain": "固定当前姿态、忽略其他力。8 N·m 正好抵消重力项，其余差值由惯量换成角加速度。"
+  },
+  {
+    "ids": [
+      "2612.00389",
+      "2611.37025",
+      "2412.17730",
+      "2509.13200"
+    ],
+    "title": "把监督误差按样本平均",
+    "sample": "label = [0.2, 0.4]\nprediction = [0.3, 0.2]\nsquared = [(p-y)**2 for p,y in zip(prediction, label)]\nprint(round(sum(squared) / len(label), 5))",
+    "output": "0.025",
+    "explain": "第二条样本的误差幅度是第一条的两倍，贡献的平方误差是四倍。"
+  },
+  {
+    "ids": [
+      "2612.00551",
+      "2511.06796",
+      "2510.08807",
+      "2509.26082"
+    ],
+    "title": "区分等权与按样本数汇总",
+    "sample": "rates = [0.9, 0.2]\ncounts = [900, 100]\nmacro = sum(rates) / len(rates)\npooled = sum(r*n for r,n in zip(rates,counts)) / sum(counts)\nprint(round(macro, 3), round(pooled, 3))",
+    "output": "0.55 0.83",
+    "explain": "两种算法使用相同的组内成功率。只改变较易组的占比，汇总值就会变化。"
+  },
+  {
+    "ids": [
+      "2611.41337",
+      "2408.08282",
+      "2405.19630",
+      "2405.15775"
+    ],
+    "title": "每个任务都占相同权重",
+    "sample": "for repeats in (1, 10):\n    groups = [(9*repeats, 10*repeats), (3, 10)]\n    macro = sum(k/n for k,n in groups) / len(groups)\n    print(round(macro, 3))",
+    "output": "0.6\n0.6",
+    "explain": "重复第一组不会改变宏平均。若某组没有样本，应单独标记缺测。"
+  },
+  {
+    "ids": [
+      "2611.35328",
+      "2512.01061",
+      "2511.15200",
+      "2611.26074"
+    ],
+    "title": "让预测沿负梯度靠近示范",
+    "sample": "action, target = 0.1, 0.4\nfor step in range(3):\n    print(step, round((action-target)**2, 6))\n    action -= 0.25 * 2 * (action-target)",
+    "output": "0 0.09\n1 0.0225\n2 0.005625",
+    "explain": "每次直接优化一个标量，误差减半，平方损失变为上一步的四分之一。"
+  },
+  {
+    "ids": [
+      "2411.06320",
+      "2406.05573",
+      "2404.14100",
+      "2510.03529"
+    ],
+    "title": "两个关节如何共享一个末端任务",
+    "sample": "for offset in (0., 0.02, -0.02):\n    dq = [0.05+offset, 0.05-offset]\n    dx = sum(dq)  # J = [1, 1]\n    print([round(v, 3) for v in dq], round(dx, 3))",
+    "output": "[0.05, 0.05] 0.1\n[0.07, 0.03] 0.1\n[0.03, 0.07] 0.1",
+    "explain": "增量在零空间里成对抵消。真实机械臂每走一步都需要更新雅可比。"
+  },
+  {
+    "ids": [
+      "2410.22000",
+      "2409.14951",
+      "2407.18558",
+      "2403.17459"
+    ],
+    "title": "弹性变形与储能",
+    "sample": "stiffness = 100.\nfor twist in (0.05, 0.10):\n    torque = stiffness * twist\n    energy = stiffness * twist**2 / 2\n    print(torque, round(energy, 3))",
+    "output": "5.0 0.125\n10.0 0.5",
+    "explain": "第一列是 N·m，第二列是 J。扭转角翻倍，储能变为四倍。"
+  },
+  {
+    "ids": [
+      "2407.00187",
+      "2510.18002",
+      "2509.11388",
+      "2611.26054"
+    ],
+    "title": "逐拍折扣与逆序累加",
+    "sample": "gamma, rewards = 0.9, [1., 1., 1.]\nvalue = 0.\nfor reward in reversed(rewards):\n    value = reward + gamma * value\nprint(round(value, 3))",
+    "output": "2.71",
+    "explain": "把最后一项改成 2，起点只增加 0.81。若采样在中途截断，还要考虑末状态的价值。"
+  },
+  {
+    "ids": [
+      "2612.03218",
+      "2611.41803",
+      "2511.20275"
+    ],
+    "title": "修正项与基线相加",
+    "sample": "base, residual = 0.30, -0.08\nfor gain in (0., 0.5, 1.):\n    print(round(base + gain * residual, 3))",
+    "output": "0.3\n0.26\n0.22",
+    "explain": "输出是修正后的目标。先检查两项是否处在同一坐标系，再看缩放。"
+  },
+  {
+    "ids": [
+      "2612.01123",
+      "2611.34884",
+      "2611.18976"
+    ],
+    "title": "对齐位置和速度的量纲",
+    "sample": "position, velocity = 0.01, 0.1\nfor horizon in (0.05, 0.1, 0.2):\n    cost = position**2 + (horizon * velocity)**2\n    print(f\"{cost:.6f}\")",
+    "output": "0.000125\n0.000200\n0.000500",
+    "explain": "用秒把相对速度换成特征位移。取 0.1 s 时，两项对总损失贡献相同。"
+  },
+  {
+    "ids": [
+      "2611.40448",
+      "2410.23682",
+      "2409.00678"
+    ],
+    "title": "拮抗肌的力臂符号",
+    "sample": "arms = [0.03, -0.03]\nfor preload in (0., 20.):\n    forces = [100+preload, 60+preload]\n    print(round(sum(r*f for r,f in zip(arms,forces)), 3))",
+    "output": "1.2\n1.2",
+    "explain": "两条力臂大小相等、方向相反。共同增加的拉力相互抵消，净力矩保持不变。"
+  },
+  {
+    "ids": [
+      "2611.36413",
+      "2410.13612",
+      "2509.10353"
+    ],
+    "title": "同一时域内比较两组候选输入",
+    "sample": "tracking = [4., 2.]\neffort = [1., 4.]\ntotal = [q+r for q,r in zip(tracking, effort)]\nprint(total, total.index(min(total)))",
+    "output": "[5.0, 6.0] 0",
+    "explain": "第二个输出是从零开始的候选编号。滚动优化通常只执行优选序列的第一步。"
+  },
+  {
+    "ids": [
+      "2611.35954",
+      "2407.11385",
+      "2510.25725"
+    ],
+    "title": "检查切向力是否落在摩擦锥内",
+    "sample": "from math import hypot\nmu, normal = 0.5, 100.\nfor fx,fy in [(30., 40.), (80., 0.)]:\n    margin = mu*normal - hypot(fx,fy)\n    print(margin, normal >= 0 and margin >= 0)",
+    "output": "0.0 True\n-30.0 False",
+    "explain": "零余量恰好在理想摩擦边界上，负余量说明这组力无法维持静摩擦。"
+  },
+  {
+    "ids": [
+      "2412.05024",
+      "2411.06039",
+      "2409.15589"
+    ],
+    "title": "相同均值下的差异有多大",
+    "sample": "from statistics import mean, stdev\nfor changes in ([1, 2, 0], [-5, 8, 0]):\n    print(mean(changes), round(stdev(changes), 3))",
+    "output": "1 1.0\n1 6.557",
+    "explain": "两组均值都为 1，样本标准差却相差很大。保留配对差值才能看到个体变化。"
+  },
+  {
+    "ids": [
+      "2411.07534",
+      "2410.11792",
+      "2404.05295"
+    ],
+    "title": "改变正则项观察任务残差",
+    "sample": "J, W, error = 1., 1., 0.11\nfor lam in (0., 0.1, 1.):\n    dq = J*W*error / (J*W*J + lam)\n    print(round(dq, 4), round(error-J*dq, 4))",
+    "output": "0.11 0.0\n0.1 0.01\n0.055 0.055",
+    "explain": "同一个目标，正则越大，求出的动作越小，当前一步留下的误差越大。"
+  },
+  {
+    "ids": [
+      "2411.06323",
+      "2407.12189",
+      "2512.07765"
+    ],
+    "title": "导纳模型从初始响应到平衡",
+    "sample": "mass, damping, stiffness = 1., 60., 1000.\nx = v = 0.\ndt = 0.001\nfor _ in range(1000):\n    a = (10. - damping*v - stiffness*x) / mass\n    v += dt*a\n    x += dt*v\nprint(round(x, 5), 10/stiffness)",
+    "output": "0.01 0.01",
+    "explain": "数值积分和静态平衡式都给出约 1 cm。这里所有力和位移都沿同一轴。"
+  },
+  {
+    "ids": [
+      "2408.01056",
+      "2511.23300",
+      "2509.24697"
+    ],
+    "title": "位置项和速度项分别贡献多少",
+    "sample": "kp, kd = 20., 2.\nposition_error, velocity_error = 0.05, -0.1\np = kp * position_error\nd = kd * velocity_error\nprint(p, d, p+d)",
+    "output": "1.0 -0.2 0.8",
+    "explain": "速度项抵消了部分正向力矩。将速度误差换成正数，观察输出方向。"
+  },
+  {
+    "ids": [
+      "2511.09141",
+      "2511.02832",
+      "2611.32260"
+    ],
+    "title": "用局部导数求角度增量",
+    "sample": "from math import degrees\nJ, error = 0.5, 0.02\ndq = error/J\nprint(dq, round(degrees(dq), 2))",
+    "output": "0.04 2.29",
+    "explain": "第一项用弧度，第二项用度。该除法要求局部导数非零，接近奇异位形时要加阻尼。"
+  },
+  {
+    "ids": [
+      "2511.03996",
+      "2510.11072",
+      "2508.16943"
+    ],
+    "title": "二分类判别器的两个负对数项",
+    "sample": "from math import log, log1p\nexpert, policy = 0.8, 0.2\nloss = -log(expert) - log1p(-policy)\nprint(round(loss, 5))",
+    "output": "0.44629",
+    "explain": "这里的输入是概率。若模型输出未过 sigmoid 的分数，应使用匹配的 logits 损失。"
+  },
+  {
+    "ids": [
+      "2510.11401",
+      "2510.03081",
+      "2611.26596"
+    ],
+    "title": "路径长度和时间怎样影响规划选择",
+    "sample": "options = [(10., 20.), (12., 15.)]\nfor time_cost in (1., 0.2):\n    print([length + time_cost*t for length,t in options])",
+    "output": "[30.0, 27.0]\n[14.0, 15.0]",
+    "explain": "时间权重把秒换成与路径长度可比较的代价。权重变小后，最短路径会胜出。"
+  },
+  {
+    "ids": [
+      "2612.06159",
+      "2412.08270"
+    ],
+    "title": "用差分检查一条梯度路径",
+    "sample": "def reward(theta):\n    action = 3 * theta\n    state = 0.1 * action\n    return -2 * state\n\nh = 1e-5\nprint(round((reward(h)-reward(-h))/(2*h), 4))",
+    "output": "-0.6",
+    "explain": "三个局部斜率依次为 3、0.1、−2，乘积与中心差分一致。"
+  },
+  {
+    "ids": [
+      "2612.05026",
+      "2510.13594"
+    ],
+    "title": "目标成功与细节合规",
+    "sample": "goals = [True]*9 + [False]\ndetails = [True]*6 + [False]*3 + [True]\njoint = sum(g and d for g,d in zip(goals, details))\nprint(sum(goals)/len(goals), joint/len(goals))",
+    "output": "0.9 0.6",
+    "explain": "最后一条只满足细节要求，不能计入联合成功。"
+  },
+  {
+    "ids": [
+      "2612.01743",
+      "2410.17450"
+    ],
+    "title": "同一组偏差下比较两种修订规则",
+    "sample": "errors = [0.1, 0.3, 0.45, 0.6]\nfor threshold in (0.2, 0.5):\n    print(sum(e > threshold for e in errors))",
+    "output": "3\n1",
+    "explain": "用显式阈值模拟决策风格。计数反映规则的影响，不能直接解释为人格测量。"
+  },
+  {
+    "ids": [
+      "2612.01696",
+      "2611.31863"
+    ],
+    "title": "把无量纲修正换成目标角",
+    "sample": "base, raw = 0.3, -0.4\nfor scale in (0.1, 0.25):\n    print(round(base + scale * raw, 3))",
+    "output": "0.26\n0.2",
+    "explain": "同一个网络输出，动作缩放不同，实际目标角也会不同。"
+  },
+  {
+    "ids": [
+      "2611.32642",
+      "2406.08858"
+    ],
+    "title": "用无量纲距离计算跟踪奖励",
+    "sample": "from math import exp\nfor distance in (0.05, 0.10):\n    print(round(exp(-(distance/0.10)**2), 4))",
+    "output": "0.7788\n0.3679",
+    "explain": "把距离和尺度同时从米换到毫米，二者比值和奖励都不变。"
+  },
+  {
+    "ids": [
+      "2412.00737",
+      "2404.05286"
+    ],
+    "title": "传动比变化与反射惯量",
+    "sample": "motor_inertia = 0.01\nfor jacobian in (2., 3.):\n    print(round(motor_inertia * jacobian**2, 4))",
+    "output": "0.04\n0.09",
+    "explain": "这里的雅可比是电机速度除以关节速度。惯量按其平方折算到关节侧。"
+  },
+  {
+    "ids": [
+      "2412.00396",
+      "2611.14853"
+    ],
+    "title": "检验距离裕量的变化率",
+    "sample": "margin, alpha = 0.2, 2.\nfor rate in (-0.2, -0.5):\n    print(round(rate+alpha*margin, 3), rate >= -alpha*margin)",
+    "output": "0.2 True\n-0.1 False",
+    "explain": "这里只验证标量不等式。速率越负，越快接近边界。"
+  },
+  {
+    "ids": [
+      "2411.08389",
+      "2405.20969"
+    ],
+    "title": "外力怎样转成关节力矩",
+    "sample": "from math import sin, radians\nfor angle in (0, 30, 90):\n    print(round(0.4 * 10 * sin(radians(angle)), 3))",
+    "output": "0.0\n2.0\n4.0",
+    "explain": "力与力臂垂直时力矩最大，平行时为零。力矩正负还取决于轴向。"
+  },
+  {
+    "ids": [
+      "2411.06322",
+      "2409.00705"
+    ],
+    "title": "两条只能受拉的绳索",
+    "sample": "radius = 0.02\nfor t1,t2 in ((100,60), (110,70), (60,100)):\n    print(round(radius*(t1-t2), 3))",
+    "output": "0.8\n0.8\n-0.8",
+    "explain": "差动张力改变力矩，等量预紧在这个对称例子里不改变净力矩。"
+  },
+  {
+    "ids": [
+      "2411.03532",
+      "2509.21690"
+    ],
+    "title": "用枚举验证一步最优输入",
+    "sample": "def cost(u):\n    return (u-1)**2 + u**2\n\nu = min([i/100 for i in range(101)], key=cost)\nprint(u, cost(u))",
+    "output": "0.5 0.5",
+    "explain": "展开代价再求导得到 4u−2，极小点与网格搜索一致。"
+  },
+  {
+    "ids": [
+      "2410.23234",
+      "2611.11127"
+    ],
+    "title": "比较两段动作的平滑代价",
+    "sample": "for actions in ([0,1,0], [0,0.5,0]):\n    print(sum((b-a)**2 for a,b in zip(actions,actions[1:])))",
+    "output": "2\n0.5",
+    "explain": "两段时长与采样间隔相同。该代价只衡量动作变化，不能单独判断任务是否完成。"
+  },
+  {
+    "ids": [
+      "2410.10803",
+      "2508.14120"
+    ],
+    "title": "固定噪声看信号衰减",
+    "sample": "from math import sqrt\nclean, noise = 1., -0.5\nfor alpha_bar in (1., 0.64, 0.):\n    sample = sqrt(alpha_bar)*clean + sqrt(1-alpha_bar)*noise\n    print(round(sample, 4))",
+    "output": "1.0\n0.5\n-0.5",
+    "explain": "两个系数的平方和为 1。末端完全由本次选定的噪声决定。"
+  },
+  {
+    "ids": [
+      "2407.11915",
+      "2509.13780"
+    ],
+    "title": "重构损失和 KL 分开记账",
+    "sample": "reconstruction, kl = 2., 0.4\nfor beta in (0., 0.5, 1.):\n    print(reconstruction + beta*kl)",
+    "output": "2.0\n2.2\n2.4",
+    "explain": "改变 β 先改变两项的相对权重。实际重构误差还要在重新训练后评估。"
+  },
+  {
+    "ids": [
+      "2406.17134",
+      "2611.27047"
+    ],
+    "title": "恢复预测误差的物理单位",
+    "sample": "errors = [0.01, 0.03]\nmse = sum(e*e for e in errors)/len(errors)\nprint(round(mse, 6), round(mse**0.5, 5))",
+    "output": "0.0005 0.02236",
+    "explain": "第二个值是均方根误差。若输入用米，两个输出分别用平方米和米。"
+  },
+  {
+    "ids": [
+      "2404.01081",
+      "2611.24074"
+    ],
+    "title": "由状态误差反传到策略参数",
+    "sample": "d_loss_state = 2.0\nd_state_action = 0.3\nd_action_param = 0.5\ngradient = d_loss_state * d_state_action * d_action_param\nprint(gradient)",
+    "output": "0.3",
+    "explain": "这里取一条路径。若同一参数在多个时刻参与计算，还要累加各时刻的贡献。"
+  },
+  {
+    "ids": [
+      "2403.04436",
+      "2508.12184"
+    ],
+    "title": "检查各关节的加权误差",
+    "sample": "errors, weights = [0.1, 0.2], [2., 1.]\ncosts = [w*e*e for w,e in zip(weights, errors)]\nprint([round(v, 4) for v in costs], round(sum(costs), 4))",
+    "output": "[0.02, 0.04] 0.06",
+    "explain": "权重更大的第一项，因误差较小，贡献反而较低。"
+  },
+  {
+    "ids": [
+      "2512.10477",
+      "2512.08952"
+    ],
+    "title": "把动作价值换成相对优势",
+    "sample": "baseline = 10.\nfor q in (12., 8.):\n    print(q-baseline)",
+    "output": "2.0\n-2.0",
+    "explain": "两个动作的预期回报都为正，但第二个低于当前状态的平均水平。"
+  },
+  {
+    "ids": [
+      "2511.00041",
+      "2611.13370"
+    ],
+    "title": "加噪结果与噪声预测误差",
+    "sample": "from math import sqrt\nalpha_bar, x, noise = 0.25, 2., 1.\nnoisy = sqrt(alpha_bar)*x + sqrt(1-alpha_bar)*noise\nprediction = 0.8\nprint(round(noisy, 4), round((noise-prediction)**2, 4))",
+    "output": "1.866 0.04",
+    "explain": "第二个数比较真实噪声和预测噪声。若模型预测干净样本，监督目标要随之改变。"
+  },
+  {
+    "ids": [
+      "2509.14935",
+      "2611.29868"
+    ],
+    "title": "把结构代价算进目标",
+    "sample": "candidates = {\"A\": (10., 2.), \"B\": (9., 0.5)}\nscores = {k: reward-penalty for k,(reward,penalty) in candidates.items()}\nprint(scores, max(scores, key=scores.get))",
+    "output": "{'A': 8.0, 'B': 8.5} B",
+    "explain": "选择时要对齐不同结构的训练预算和评估任务，避免把训练不足误判成结构劣势。"
+  },
+  {
+    "ids": [
+      "2611.27845",
+      "2611.07712"
+    ],
+    "title": "把标量输入投影回允许区间",
+    "sample": "lower, upper = -0.1, 0.06\nfor request in (0.02, 0.1, -0.2):\n    print(min(upper, max(lower, request)))",
+    "output": "0.02\n0.06\n-0.1",
+    "explain": "对于一维闭区间，最小平方修改就是截断。多关节耦合约束通常不能逐项处理。"
+  },
+  {
+    "ids": [
+      "2611.30077",
+      "2611.17142"
+    ],
+    "title": "验证雅可比转置保持功率",
+    "sample": "J, force, dq = 0.3, 20., 0.5\nvelocity = J*dq\ntorque = J*force\nprint(torque, force*velocity, torque*dq)",
+    "output": "6.0 3.0 3.0",
+    "explain": "第一项是关节力矩，后两项是末端和关节侧功率，单位 W。"
+  },
+  {
+    "ids": [
+      "2612.07450"
+    ],
+    "title": "算出专家容量与路由贡献",
+    "sample": "from math import ceil\ntokens, fraction, experts = 100, 0.25, 1\nprint(ceil(tokens*fraction/experts))\nfor selected in (False, True):\n    print(2 + selected * 0.4 * 3)",
+    "output": "25\n2.0\n3.2",
+    "explain": "共享项始终保留。路由分支只给选中的输入增加贡献。"
+  },
+  {
+    "ids": [
+      "2612.07435"
+    ],
+    "title": "按样本奖励加权特征",
+    "sample": "features = [1., 3.]\nrewards = [0., 1.]\nz = sum(b*r for b,r in zip(features,rewards)) / len(features)\nprint(z)",
+    "output": "1.5",
+    "explain": "这里的分母是样本数。改用奖励之和归一化会得到另一个统计量。"
+  },
+  {
+    "ids": [
+      "2612.06981"
+    ],
+    "title": "比较两种缓存复用阈值",
+    "sample": "from math import hypot\nq, key = (1., 0.), (0.8, 0.6)\nsimilarity = sum(x*y for x,y in zip(q,key))/(hypot(*q)*hypot(*key))\nprint(similarity, similarity >= 0.90, similarity >= 0.75)",
+    "output": "0.8 False True",
+    "explain": "零向量的余弦相似度没有定义，遇到它应直接跳过复用判断。"
+  },
+  {
+    "ids": [
+      "2612.06431"
+    ],
+    "title": "动作块和条件图像的时刻",
+    "sample": "dt, horizon = 0.02, 25\nfuture = 2.0\nprint(horizon*dt, (horizon-1)*dt, round(future/dt))",
+    "output": "0.5 0.48 100",
+    "explain": "25 个控制区间共 0.50 s，首末样本之间为 0.48 s。两秒后的条件图像对应第 100 个间隔。"
+  },
+  {
+    "ids": [
+      "2612.05191"
+    ],
+    "title": "已提交的动作前缀",
+    "sample": "length, sent = 50, 10\nfor elapsed in (0, 5, 45):\n    first_free = min(length, sent+elapsed)\n    print(first_free, length-first_free)",
+    "output": "10 40\n15 35\n50 0",
+    "explain": "第一列从零开始计数，第二列是还可改写的帧数。生成时间长到覆盖完整窗口时，需要另取新窗口。"
+  },
+  {
+    "ids": [
+      "2612.03948"
+    ],
+    "title": "用一维软约束理解松弛变量",
+    "sample": "request, limit = 0.10, 0.06\nfor penalty in (1., 99., 999.):\n    dq = (request + penalty*limit)/(1+penalty)\n    print(round(dq, 6), round(max(0, dq-limit), 6))",
+    "output": "0.08 0.02\n0.0604 0.0004\n0.06004 4e-05",
+    "explain": "这里最小化跟踪误差平方与超限量平方的加权和。有限惩罚允许非零松弛，硬限位仍要独立满足。"
+  },
+  {
+    "ids": [
+      "2612.03794"
+    ],
+    "title": "从判别器分数到风格奖励",
+    "sample": "for d in (-1., 0., 1., 2.):\n    style = max(0., 1-(d-1)**2/4)\n    print(d, style)",
+    "output": "-1.0 0.0\n0.0 0.75\n1.0 1.0\n2.0 0.75",
+    "explain": "当判别器输出超过 1 时，该二次型奖励开始回落。"
+  },
+  {
+    "ids": [
+      "2612.04358"
+    ],
+    "title": "先归一化权重，再加权求和",
+    "sample": "from math import exp, log\nlogits = [log(4), 0.]\nterms = [exp(v-max(logits)) for v in logits]\nweights = [v/sum(terms) for v in terms]\nprint(weights, sum(w*x for w,x in zip(weights,[10.,0.])))",
+    "output": "[0.8, 0.2] 8.0",
+    "explain": "减去最大分数不改变 softmax 的比例，还能降低指数溢出的风险。"
+  },
+  {
+    "ids": [
+      "2612.01427"
+    ],
+    "title": "在直线路径上走一步",
+    "sample": "start, end = -1., 3.\nt, dt = 0.25, 0.1\nx = (1-t)*start + t*end\nvelocity = end-start\nprint(x, velocity, x+dt*velocity)",
+    "output": "0.0 4.0 0.4",
+    "explain": "这里 t 从起点向终点增加，反向写时间时速度的符号也要换。"
+  },
+  {
+    "ids": [
+      "2611.39480"
+    ],
+    "title": "检查同义条件下的输出差异",
+    "sample": "prediction, frozen_target = 0.3, 0.5\nerror = prediction - frozen_target\nprint(round(error**2, 3), round(2*error, 3))",
+    "output": "0.04 -0.4",
+    "explain": "第一项是平方损失，第二项是对预测的导数。固定目标分支不参与这次反传。"
+  },
+  {
+    "ids": [
+      "2611.39407"
+    ],
+    "title": "多时间尺度的更新次数",
+    "sample": "duration_ms = 1000\nfor interval_ms in (1000, 200, 50):\n    ticks = range(0, duration_ms, interval_ms)\n    print(interval_ms, len(ticks))",
+    "output": "1000 1\n200 5\n50 20",
+    "explain": "从 0 ms 开始，终点不重复计数。示例只说明不同周期的调度关系。"
+  },
+  {
+    "ids": [
+      "2611.36906"
+    ],
+    "title": "逐项核对二次型代价",
+    "sample": "error, control = 0.1, 0.2\nQ, R = 4., 1.\nprint(round(Q*error**2 + R*control**2, 4))",
+    "output": "0.08",
+    "explain": "这一步两个代价项恰好相等。增加状态误差权重后，跟踪误差会占更大比例。"
+  },
+  {
+    "ids": [
+      "2611.37099"
+    ],
+    "title": "检查速度反馈的符号",
+    "sample": "error, kp, kd = 0.1, 10., 1.\nfor speed in (0.2, 0., -0.2):\n    print(kp*error - kd*speed)",
+    "output": "0.8\n1.0\n1.2",
+    "explain": "同一正位置误差下，若已经沿正向运动，阻尼项会减小控制量。"
+  },
+  {
+    "ids": [
+      "2412.01480"
+    ],
+    "title": "从速度改变量求冲量",
+    "sample": "mass, before, after = 0.45, 0., 4.\nimpulse = mass * (after-before)\nprint(impulse, impulse/0.03)",
+    "output": "1.8 60.00000000000001",
+    "explain": "第一列为净冲量 N·s，第二列是在 30 ms 内完成该动量变化所需的平均净力 N。"
+  },
+  {
+    "ids": [
+      "2409.06429"
+    ],
+    "title": "将到达时间差换成采样点",
+    "sample": "from math import sin, radians\ndt = 0.18 * sin(radians(30)) / 343\nprint(round(1000*dt, 4), round(48000*dt, 2))",
+    "output": "0.2624 12.59",
+    "explain": "得到毫秒和 48 kHz 下的采样点差。先核对角度零点和通道顺序。"
+  },
+  {
+    "ids": [
+      "2407.08055"
+    ],
+    "title": "对照热平衡和短时升温",
+    "sample": "from math import exp\npower = 5**2 * 0.4\nthermal_r, capacity = 2., 100.\nrise = power * thermal_r\ntau = thermal_r * capacity\nprint(power, rise, tau, round(rise*(1-exp(-1/tau)), 4))",
+    "output": "10.0 20.0 200.0 0.0998",
+    "explain": "依次为发热功率、稳态温升、时间常数和第一秒温升。这里从环境温度起算，假定参数恒定。"
+  },
+  {
+    "ids": [
+      "2405.04826"
+    ],
+    "title": "核对模型梯度的三个乘数",
+    "sample": "def loss(theta):\n    action = 0.5*theta\n    state = 0.3*action\n    return 2*state\n\nh = 1e-5\nprint(round((loss(h)-loss(-h))/(2*h), 4))",
+    "output": "0.3",
+    "explain": "沿单条线性路径，中心差分等于 2×0.3×0.5。"
+  },
+  {
+    "ids": [
+      "2404.08825"
+    ],
+    "title": "比较有阻尼和无阻尼的关节步长",
+    "sample": "J, error = 2., 0.1\nfor damping in (0., 0.1):\n    print(round(J*error/(J*J+damping), 5))",
+    "output": "0.05\n0.04878",
+    "explain": "分母里的正则项限制更新幅度。误差符号改变时，更新方向也会反转。"
+  },
+  {
+    "ids": [
+      "2404.04249"
+    ],
+    "title": "成功率相同，样本数不同",
+    "sample": "from math import sqrt\nfor wins,n in ((16,20), (80,100)):\n    p = wins/n\n    print(p, round(sqrt(p*(1-p)/n), 4))",
+    "output": "0.8 0.0894\n0.8 0.04",
+    "explain": "这里用独立伯努利试验的标准误近似。同一轨迹内的相邻帧通常不独立。"
+  },
+  {
+    "ids": [
+      "2403.10948"
+    ],
+    "title": "延迟如何放大发散分量",
+    "sample": "from math import exp, sqrt\nomega = sqrt(9.81 / 0.72)\nfor dt in (0.01, 0.05, 0.1):\n    print(dt, round(exp(omega*dt), 4))",
+    "output": "0.01 1.0376\n0.05 1.2027\n0.1 1.4465",
+    "explain": "在质心高度和支撑点固定的线性模型中，打印的是相对支撑点偏差的放大倍数。"
+  },
+  {
+    "ids": [
+      "2512.24657"
+    ],
+    "title": "相同预紧与差动力矩",
+    "sample": "r = 0.01\nfor preload in (0., 10.):\n    torque = r * ((30+preload)-(10+preload))\n    print(torque)",
+    "output": "0.2\n0.2",
+    "explain": "两侧加同样的预紧，理想净力矩不变，内部张力会增加。"
+  },
+  {
+    "ids": [
+      "2402.18380"
+    ],
+    "title": "观测残差如何修正预测",
+    "sample": "prediction, measurement = 0.4, 0.5\nfor gain in (0., 0.3, 1.):\n    print(round(prediction+gain*(measurement-prediction), 4))",
+    "output": "0.4\n0.43\n0.5",
+    "explain": "取 0 保留预测，取 1 完全使用测量。这里的标量观测模型为恒等映射。"
+  },
+  {
+    "ids": [
+      "2512.17183"
+    ],
+    "title": "将条件概率连乘",
+    "sample": "from math import exp, log\nprob = [0.8, 0.9, 0.7]\nprint(round(exp(sum(log(p) for p in prob)), 4))",
+    "output": "0.504",
+    "explain": "每一项都是给定正确前缀后的条件概率。对数求和适用于长序列。"
+  },
+  {
+    "ids": [
+      "2510.13625"
+    ],
+    "title": "交并比与通过阈值",
+    "sample": "intersection, union = 40., 80.\niou = intersection / union\nprint(iou, iou >= 0.50, iou >= 0.75)",
+    "output": "0.5 True False",
+    "explain": "指标本身保持不变，匹配结论取决于阈值和等号的约定。"
+  },
+  {
+    "ids": [
+      "2510.11682"
+    ],
+    "title": "终端代价会改变选择",
+    "sample": "running, terminal = [3,2], [0,4]\ntotal = [r+t for r,t in zip(running,terminal)]\nprint(total, total.index(min(total)))",
+    "output": "[3, 6] 0",
+    "explain": "只比较阶段代价会选第二条，加入终端代价后最优编号变成 0。"
+  },
+  {
+    "ids": [
+      "2510.07092"
+    ],
+    "title": "一步误差与递推漂移",
+    "sample": "prediction, label = 0.7, 0.5\nbias = prediction-label\nfor steps in (1,2,5):\n    print(steps, round((steps*bias)**2, 4))",
+    "output": "1 0.04\n2 0.16\n5 1.0",
+    "explain": "假设同向偏差逐步相加且没有反馈修正。真实模型需要用闭环回放验证。"
+  },
+  {
+    "ids": [
+      "2509.16469"
+    ],
+    "title": "从电机到关节的虚功核对",
+    "sample": "J = [[1., 1.], [1., -1.]]\ndq, motor_tau = [0.2, 0.1], [3., 1.]\ndef dot(a,b):\n    return sum(x*y for x,y in zip(a,b))\nmotor_speed = [dot(row,dq) for row in J]\njoint_tau = [dot(col,motor_tau) for col in zip(*J)]\nprint(joint_tau)\nprint(round(dot(motor_speed,motor_tau)-dot(dq,joint_tau), 8))",
+    "output": "[4.0, 2.0]\n0.0",
+    "explain": "雅可比把速度映射到电机侧，转置把力矩映回关节侧。理想无损模型的两侧功率差应为零。"
+  },
+  {
+    "ids": [
+      "2508.17481"
+    ],
+    "title": "按发生概率比较期望代价",
+    "sample": "events = [(0.01,100.), (0.02,10.)]\nprint(sum(p*cost for p,cost in events))",
+    "output": "1.2",
+    "explain": "这里把其他结果的代价记为零。频率较低的第一类事件贡献反而更高。"
+  },
+  {
+    "ids": [
+      "2611.22258"
+    ],
+    "title": "把一维距离约束写成速度上界",
+    "sample": "h, alpha, requested = 0.2, 2., 0.6\nlimit = alpha*h\nv = min(requested, limit)\nprint(v, -v+alpha*h)",
+    "output": "0.4 0.0",
+    "explain": "第二项是约束余量。这里假设距离变化率等于速度的负值，仅演示一维投影。"
+  },
+  {
+    "ids": [
+      "2611.19616"
+    ],
+    "title": "逐步风险如何累加到整段",
+    "sample": "p = 0.001\nfor horizon in (10, 100, 1000):\n    print(horizon, min(1., horizon*p))",
+    "output": "10 0.01\n100 0.1\n1000 1.0",
+    "explain": "联合界不要求各步独立。这里给的是任一步失败的上界，通常较保守。"
+  },
+  {
+    "ids": [
+      "2611.16422"
+    ],
+    "title": "看一步梯度上升能改善多少",
+    "sample": "s, theta = 1., 0.\ngradient = -2*(s+theta)\nupdated = theta + 0.1*gradient\nprint(gradient, round(-(s+updated)**2, 4))",
+    "output": "-2.0 -0.64",
+    "explain": "回报从 −1 变为 −0.64。改用损失最小化时要把目标的符号反转。"
+  },
+  {
+    "ids": [
+      "2611.10137"
+    ],
+    "title": "位置距离和平方距离",
+    "sample": "error = [0.01, 0.02, 0.]\nsquared = sum(e**2 for e in error)\nprint(squared, round(squared**0.5*1000, 2))",
+    "output": "0.0005 22.36",
+    "explain": "依次为平方米和毫米。按关节汇总前，先核对所用坐标系与尺度。"
+  },
+  {
+    "ids": [
+      "2611.41507"
+    ],
+    "title": "逐段检查组合任务的完成率",
+    "sample": "trials = [(1,1,1), (1,1,0), (1,0,0), (1,1,1)]\nprint([sum(x)/len(x) for x in zip(*trials)])\nprint(sum(all(row) for row in trials)/len(trials))",
+    "output": "[1.0, 0.75, 0.5]\n0.5",
+    "explain": "每行表示感知、到位、抓取是否完成，未到达阶段记零。整条任务只在三项均通过时成功。"
+  },
+  {
+    "ids": [
+      "2611.37012"
+    ],
+    "title": "把意图、前置条件和执行结果分开记录",
+    "sample": "def decide(has_goal, reachable, finished):\n    if finished or not has_goal:\n        return \"等待\"\n    return \"执行\" if reachable else \"重规划\"\n\nfor event in [(True,False,False), (True,True,False), (True,True,True)]:\n    print(decide(*event))",
+    "output": "重规划\n执行\n等待",
+    "explain": "这是一个技能调用的状态检查例子，用来观察同一意图下环境反馈如何改变下一步。"
+  },
+  {
+    "ids": [
+      "2412.05022"
+    ],
+    "title": "检查简化表述后能否复述关键信息",
+    "sample": "facts = {\"时间\", \"地点\", \"材料\"}\nfor recalled in ({\"时间\",\"地点\"}, {\"地点\",\"材料\",\"时间\"}):\n    print(round(len(facts & recalled)/len(facts), 3))",
+    "output": "0.667\n1.0",
+    "explain": "先由评估者标注复述正确的事实。覆盖率只反映这些事实的保留程度，仍需检查额外错误。"
+  },
+  {
+    "ids": [
+      "2406.11420"
+    ],
+    "title": "把动作是否执行和意图是否匹配分开统计",
+    "sample": "trials = [(True,True), (True,False), (False,False)]\nprint(sum(ok for ok,match in trials))\nprint(sum(ok and match for ok,match in trials))",
+    "output": "2\n1",
+    "explain": "两列布尔值来自执行反馈与人工标注。记录可测结果，避免从动作表现直接推断主观体验。"
+  },
+  {
+    "ids": [
+      "robot-model"
+    ],
+    "title": "从编码器角度换到关节侧",
+    "sample": "sign, ratio, zero = -1, 50., 0.1\nmotor = 2.6\nq = sign*(motor-zero)/ratio\nprint(q, zero+sign*ratio*q)",
+    "output": "-0.05 2.6",
+    "explain": "正向换算得到关节位置 −0.05 rad，反向换算应回到原始读数。前提是输入为电机侧角度。"
+  },
+  {
+    "ids": [
+      "acceptance"
+    ],
+    "title": "给同一段日志计算偏差与均方根",
+    "sample": "errors = [0.1, -0.2, 0.1]\nbias = sum(errors)/len(errors)\nrmse = (sum(e**2 for e in errors)/len(errors))**0.5\nprint(round(bias, 4), round(rmse, 4))",
+    "output": "0.0 0.1414",
+    "explain": "均值恰好为零，跟踪过程仍有误差。若各帧时间间隔差异明显，还需要按时长加权。"
+  },
+  {
+    "ids": [
+      "book-modern-robotics"
+    ],
+    "title": "坐标变换的先后次序",
+    "sample": "from math import cos, sin, pi\ndef to_parent(x, y, yaw, dx):\n    return (cos(yaw)*x - sin(yaw)*y + dx,\n            sin(yaw)*x + cos(yaw)*y)\n\np_B = to_parent(0., 0., 0., 0.10)\nfor angle in (0., pi/2):\n    p_A = to_parent(*p_B, angle, 0.20)\n    print([round(v, 3) for v in p_A])",
+    "output": "[0.3, 0.0]\n[0.2, 0.1]",
+    "explain": "先把 C 的原点变到 B，再变到 A。转动 B 后，原本沿 B 的 x 方向的 0.10 m 在 A 中指向 y。"
+  },
+  {
+    "ids": [
+      "book-feedback"
+    ],
+    "title": "质量惯量改变后阻尼比怎么变",
+    "sample": "from math import sqrt, pi\nkp, damping = 20., 1.\nfor inertia in (0.05, 0.10):\n    omega = sqrt(kp/inertia)\n    zeta = damping/(2*sqrt(kp*inertia))\n    print(round(omega, 3), round(omega/(2*pi), 3), round(zeta, 3))",
+    "output": "20.0 3.183 0.5\n14.142 2.251 0.354",
+    "explain": "三列依次是固有角频率、以 Hz 表示的固有频率和阻尼比。增加惯量后，后两项都会下降。"
+  },
+  {
+    "ids": [
+      "book-underactuated"
+    ],
+    "title": "从质心速度估计捕获点",
+    "sample": "from math import sqrt\nomega = sqrt(9.81/0.8)\nfor speed in (0., 0.4, -0.4):\n    xi = 0. + speed/omega\n    print(round(xi, 4), -0.09 <= xi <= 0.09)",
+    "output": "0.0 True\n0.1142 False\n-0.1142 False",
+    "explain": "判断捕获点是否在假设的支撑区间内。质心高度固定且忽略角动量变化时，这个一维模型才适用。"
+  },
+  {
+    "ids": [
+      "book-estimation"
+    ],
+    "title": "一维卡尔曼校正",
+    "sample": "x, P, measurement = 1., 0.04, 1.3\nfor R in (0.01, 0.04, 0.16):\n    K = P/(P+R)\n    corrected = x+K*(measurement-x)\n    print(round(K, 3), round(corrected, 4), round((1-K)*P, 4))",
+    "output": "0.8 1.24 0.008\n0.5 1.15 0.02\n0.2 1.06 0.032",
+    "explain": "每行从相同先验独立计算。测量方差越大，增益越小，更新值越靠近预测。"
+  },
+  {
+    "ids": [
+      "book-rl"
+    ],
+    "title": "比较终止和时间截断的 TD 目标",
+    "sample": "r, gamma, current, next_value = 0.5, 0.9, 1.5, 2.\nfor terminated in (False, True):\n    target = r + gamma*(not terminated)*next_value\n    print(terminated, round(target-current, 4))",
+    "output": "False 0.8\nTrue -1.0",
+    "explain": "下一状态价值来自重置前的末帧。真正终止后没有未来回报，时间截断时保留自举。"
+  }
+]

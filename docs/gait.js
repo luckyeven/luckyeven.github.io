@@ -379,7 +379,7 @@ compare([0., 0.6, -1.], [0., -0.6, -1.],
   refs(transfer,'2404.05695','2510.01708','2612.03747');
 
   const evaluation = part('evaluation',
-    '先用内置合成数据检验统计逻辑，再读自己的回放。脚本只用 Python 3 标准库。点击下载后，在文件所在目录运行。');
+    '先用内置合成数据检验统计逻辑，再读自己的回放。脚本只用 Python 3 标准库。下面是完整脚本，可直接复制为 gait_eval.py，再在同一目录运行。');
   const download = link('下载 gait_eval.py','examples/gait_eval.py');
   download.download = 'gait_eval.py';
   evaluation.append(download);

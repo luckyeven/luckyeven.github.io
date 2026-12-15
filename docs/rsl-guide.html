@@ -12,7 +12,8 @@
   <p>目标角是 0.8 rad，当前角是 0。策略第一次看到的误差是 +0.8，它应当让关节往正方向动。换成 −0.8 rad，动作也应换方向。这个练习只用 CPU，无需安装 Isaac Sim 或加载机器人模型。</p>
   <p>下面是 Linux 下的独立 CPU 环境，练习使用 Python 3.12 验证。复现已有机器人项目时，先核对项目声明的依赖和 Python 版本，再进入它自己的环境安装。</p>
   <pre data-code="install" aria-label="安装所选版本"></pre>
-  <p><a href="examples/rsl_joint.py" download>下载单关节练习 rsl_joint.py</a>，在脚本所在目录运行：</p>
+  <p>把下面的脚本存为 rsl_joint.py。先读 JointTask.advance，再看 training_config 如何适配当前版本。运行命令放在脚本下方。</p>
+  <a href="examples/rsl_joint.py" download>rsl_joint.py</a>
   <pre data-code="run" aria-label="运行和查看训练曲线"></pre>
   <p>脚本先让未训练的策略控制 16 个固定目标，再训练 40 轮，用同一组目标回放。终端的 tracking MAE 是前 16 个控制步的平均绝对角度误差，单位是弧度。<span data-fill="result"></span>打开 TensorBoard 给出的本地地址，看每回合累计奖励怎样变化。</p>
   <details><summary>为什么要把安装包名和导入名分开核对？</summary><p>Python 在当前解释器的搜索路径里找模块。激活错误环境，或从另一个版本的源码目录启动，都会让训练脚本读到意外的实现。安装命令的最后一行同时打印分发包版本和实际导入路径，这两项都应和当前讲义对应。</p></details>

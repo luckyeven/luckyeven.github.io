@@ -1,9 +1,10 @@
-import {createLab} from './labs.js?v=reading2';
+import {prepareCode} from './code-view.js?v=inline1';
+import {createLab} from './labs.js?v=inline1';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const type=params.has('course')?'course':params.has('paper')?'paper':'repo',key=params.get(type);
 const storeKey=type+':'+key;
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
-function link(text,href){const e=el('a',text);try{const u=new URL(href,location.href);if(['http:','https:'].includes(u.protocol))e.href=u.href;}catch{}if(e.origin!==location.origin){e.target='_blank';e.rel='noopener noreferrer';}return e;}
+function link(text,href){const e=el('a',text);if(href?.startsWith('#')){e.href=href;return e;}try{const u=new URL(href,location.href);if(['http:','https:'].includes(u.protocol))e.href=u.href;}catch{}if(e.origin!==location.origin){e.target='_blank';e.rel='noopener noreferrer';}return e;}
 function paragraph(parent,text,cls){if(!text)return;const e=el('p',text,cls);parent.append(e);return e;}
 function list(parent,items,ordered=false){if(!items?.length)return;const e=el(ordered?'ol':'ul');for(const item of items)e.append(el('li',typeof item==='string'?item:item.text));parent.append(e);return e;}
 function section(id,title){const s=el('section');s.id=id;s.append(el('h2',title));$('article').append(s);const a=el('a',title);a.href='#'+id;$('toc').append(a);return s;}
@@ -20,9 +21,9 @@ if(d.files?.length){const map=el('div',undefined,'code-map');for(const f of d.fi
 function mathRender(){if(!window.katex)return;for(const e of document.querySelectorAll('[data-tex]'))try{katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:false,strict:'ignore',trust:false});}catch{}for(const e of document.querySelectorAll('[data-inline-math]')){const t=e.dataset.inlineMath;if(/\\|_|\^|\{|=/.test(t))try{katex.render(t,e,{throwOnError:false,strict:'ignore',trust:false});}catch{}}}
 function readProgress(){const total=document.documentElement.scrollHeight-innerHeight;const pct=total>0?Math.max(0,Math.min(100,scrollY/total*100)):100;$('progress').style.width=pct+'%';$('readingPosition').textContent='阅读进度 '+Math.round(pct)+'%';let active;for(const s of $('article').children)if(s.getBoundingClientRect().top<190)active=s.id;for(const a of $('toc').children)a.setAttribute('aria-current',String(a.hash==='#'+active));}
 async function main(){if(!key)throw Error('没有指定论文或仓库，请从研究目录打开中文解读。');if(type==='course'&&key==='rsl-rl'){
-  const {renderRslGuide}=await import('./rsl-guide.js');
+  const {renderRslGuide}=await import('./rsl-guide.js?v=inline1');
   await renderRslGuide({section, link});
-  const {addPractice}=await import('./gait.js?v=bam1');
+  const {addPractice}=await import('./gait.js?v=inline1');
   addPractice(key,{section,link});
   showReader();
   return;
@@ -41,7 +42,7 @@ if(type==='course'&&key==='ppo-amp'){
 }else{
   const entry=index[type==='paper'?'papers':'repos'][key];
   if(!entry)throw Error('这条内容尚未收录，请返回目录重新选择。');
-  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+(type==='paper'&&['1707.06347','2104.02180','2610.28480'].includes(key)?'?v=paper-study1':'')),json(type==='paper'?'papers.json?v=dev1':'repos.json?v=bam1')]);
+  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=inline1'),json(type==='paper'?'papers.json?v=inline1':'repos.json?v=bam1')]);
   lesson=all.find(x=>(x.id||x.repo)===key);
   row=catalog.find(x=>(x.id||x.repo)===key);
 }
@@ -52,6 +53,7 @@ if(type==='course'&&['actuator-sysid','microduck-bam','humanoid-imu','mujoco'].i
     link('伯德图与扫频','read.html?course=bode'));
 }
 if(lesson.bookUrl)$('readingMeta').append(link('在线原书',lesson.bookUrl));
+if(type==='paper'&&row.authors)$('originalTitle').after(el('p',row.authors,'paper-authors'));
 if(type==='paper')$('readingMeta').append(link('论文原文',row.url));else if(type==='repo') $('readingMeta').append(link('GitHub 仓库','https://github.com/'+key));
 if((type==='repo'&&key==='leggedrobotics/rsl_rl')||(type==='course'&&['isaac-lab','train-gait'].includes(key))){
   $('readingMeta').append(link('RSL-RL 分版本训练教程','read.html?course=rsl-rl'));
@@ -63,7 +65,7 @@ if(isAmpCourse){
   $('readingMeta').append(jump,link('先读 PPO','read.html?paper=1707.06347'));
 }
 if(type==='course'&&['isaac-sim','isaac-lab','mujoco'].includes(key)){
-  const {renderSimWorkshop}=await import('./sim-workshop.js?v=sim-listings1');
+  const {renderSimWorkshop}=await import('./sim-workshop.js?v=inline1');
   await renderSimWorkshop(key,{section,link});
 }
 if(isAmpCourse){
@@ -71,20 +73,20 @@ if(isAmpCourse){
 }
 const isGaitCourse=type==='course'&&key==='train-gait';
 const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type==='repo'&&['unitreerobotics/unitree_rl_lab','LeCAR-Lab/HumanoidVerse','leggedrobotics/rsl_rl','isaac-sim/IsaacLab','unitreerobotics/unitree_mujoco'].includes(key));
-const readings=isGaitCourse?await json('gait-papers.json?v=dev1'):type==='paper'?await json('gait-papers.json?v=dev1').catch(()=>null):null;
+const readings=isGaitCourse?await json('gait-papers.json?v=inline1'):type==='paper'?await json('gait-papers.json?v=inline1').catch(()=>null):null;
 const reading=type==='paper'?readings?.[key]:null;
-const gait=needsGait&&(type!=='paper'||reading)?await import(isGaitCourse?'./gait.js?v=dev1':'./gait.js?v=bam1'):null;
+const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=inline1'):null;
 if(type==='course'&&key==='book-math'){
   const {renderMath}=await import('./math-course.js?v=mml1');
   renderMath({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&['first-order','bode'].includes(key)){
-  const {renderResponse}=await import('./response-course.js?v=bode2');
+  const {renderResponse}=await import('./response-course.js?v=inline1');
   renderResponse(key,{section,link,el,meta:$('readingMeta')});
 } else if(lesson.development){
   const {renderDevelopment}=await import('./development.js?v=dev1');
   renderDevelopment(lesson.development,{section,link,meta:$('readingMeta')});
 } else if(lesson.bam){
-  const [{renderBam},data]=await Promise.all([import('./bam.js'),json('bam-traces.json')]);
+  const [{renderBam},data]=await Promise.all([import('./bam.js?v=inline1'),json('bam-traces.json')]);
   renderBam(lesson.bam,data,{section,link,el,meta:$('readingMeta')});
   if(reading)gait.addReading(reading,readings,{section,link},key);
 } else if(isGaitCourse){
@@ -92,7 +94,7 @@ if(type==='course'&&key==='book-math'){
   gait.renderGaitCourse(readings,{section,link});
 } else {
 const overview=lesson.problem?section('problem','研究问题'):null;if(overview)paragraph(overview,lesson.problem);if(overview&&lesson.readingLevel==='abstract')paragraph(overview,'方法概述据论文摘要整理。公式和实验为配套示例。','callout source-note');if(overview&&lesson.readingLevel==='unavailable')paragraph(overview,'原文待核对，此处列出背景资料。','callout source-note');
-const studyReader=lesson.study?await import('./paper-reading.js?v=1'):null;
+const studyReader=lesson.study?await import('./paper-reading.js?v=inline1'):null;
 if(studyReader)studyReader.renderChapters(lesson,section);
 else {
 const method=section('method','方法');for(const item of lesson.method||[]){if(item.title)method.append(el('h3',item.title));paragraph(method,item.text);}
@@ -102,7 +104,7 @@ if(reading) {
   gait.addReading(reading,readings,{section,link},key);
 }
 if(isAmpCourse){
-  const [module,cases]=await Promise.all([import('./amp-frameworks.js'),json('amp-frameworks.json')]);
+  const [module,cases]=await Promise.all([import('./amp-frameworks.js?v=inline1'),json('amp-frameworks.json')]);
   module.renderAmpFrameworks({section,link},cases);
 }
 if(!reading?.useTopicEquation)renderEquations(lesson);
@@ -124,8 +126,19 @@ if(!isAmpCourse&&(lesson.equations?.length||reading)){
   }
 }
 let repo=type==='repo'?key:row.repo,repoLesson;
-if(type==='paper'&&repo&&index.repos[repo]){try{const rs=await json('lessons/'+index.repos[repo].file);repoLesson=rs.find(x=>x.repo===repo);}catch{}}
+if(type==='paper'&&repo&&index.repos[repo]){try{const rs=await json('lessons/'+index.repos[repo].file+'?v=inline1');repoLesson=rs.find(x=>x.repo===repo);}catch{}}
 renderCode(lesson,repoLesson,repo);
+if (!$('article').querySelector('pre')) {
+  const exercises = await json('lesson-exercises.json?v=inline1').catch(()=>[]);
+  const example = exercises.find(item=>item.ids.includes(key));
+  if (example) {
+    const {listing} = await import('./gait.js?v=inline1');
+    const calculation = section('calculation',example.title);
+    listing(calculation, 'Python 3 · 教学算例', example.sample);
+    calculation.append(el('h3','运行结果'), el('samp',example.output,'example-result'));
+    paragraph(calculation, example.explain);
+  }
+}
 if(isAmpCourse){
   const practice=$('code');
   practice.append(el('h3','在 CPU 上跑一个单关节 PPO＋AMP'));
@@ -133,11 +146,11 @@ if(isAmpCourse){
   const download=link('下载单关节练习 ppo_amp_joint.py','examples/ppo_amp_joint.py');
   download.download='ppo_amp_joint.py';
   practice.append(download,el('pre','python -m pip install torch\npython ppo_amp_joint.py --iterations 160 --seed 7\npython ppo_amp_joint.py --iterations 160 --seed 7 --style-weight 0','rsl-code'));
-  paragraph(practice,'两个命令使用同一随机种子。第二次运行把风格权重置零，仍然更新并记录判别器，便于比较。比较每次打印的 task、style 和两个 D 分数；原配置的 mixed 应等于 0.7 × task + 0.3 × style（显示值有四舍五入）。本例的一次 CPU 运行在第 160 轮得到 task=0.8589、style=0.7511、mixed=0.8266。');
+  paragraph(practice,'后两条训练命令使用同一随机种子。第二次训练把风格权重置零。比较每次打印的 task、style 和两个 D 分数；原配置的 mixed 应等于 0.7 × task + 0.3 × style（显示值有四舍五入）。本例的默认权重的 CPU 复算在第 160 轮得到 task=0.8589、style=0.7511、mixed=0.8266。同一种子关闭风格项时，末批 task 接近 0。脚本仍会更新判别器，这一组只用于比较奖励的影响。');
 }
 if(lesson.evidence||lesson.limitations){const evidence=section('evidence',lesson.evidence?'实验与局限':'局限');paragraph(evidence,lesson.evidence);if(lesson.evidence&&lesson.limitations)evidence.append(el('h3','局限'));paragraph(evidence,lesson.limitations,'callout source-note');}const practical=section('practical','工程实践');list(practical,lesson.practical,true);
 if(studyReader)studyReader.renderPractice(lesson.study,{section,link});
-if(type==='repo'){const papers=await json('papers.json');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
+if(type==='repo'){const papers=await json('papers.json?v=inline1');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
 if(type!=='paper')gait?.addPractice(key,{section,link});
 if(type==='course'&&['mujoco','actuator-sysid'].includes(key)){
   const links=el('div',undefined,'related-cards');
@@ -152,5 +165,12 @@ const sources=section('sources','来源'),ul=el('ul',undefined,'source-list');fo
  for(const [label,course] of [['上一章',row.previous],['下一章',row.next]])if(course)links.append(link(label+' · '+course.titleZh,'read.html?course='+course.id));
  navigation.append(links);
 }showReader();}
-function showReader(){$('loading').hidden=true;$('reader').hidden=false;markState();mathRender();if(!window.katex)window.addEventListener('load',mathRender,{once:true});readProgress();window.addEventListener('scroll',readProgress,{passive:true});window.addEventListener('resize',readProgress);if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());}
+function showReader(){
+  prepareCode($('article'),key);
+  for (const panel of $('article').querySelectorAll('figure.file-view[id],#calculation')) {
+    const label = panel.id==='calculation' ? '计算示例' : panel.id==='workshop-files' ? '完整源码' :
+      panel.id==='upstream' ? '仓库源码' : panel.querySelector('.file-bar span')?.textContent;
+    if (label) $('readingMeta').append(link(label, '#'+panel.id));
+  }
+  $('loading').hidden=true;$('reader').hidden=false;markState();mathRender();if(!window.katex)window.addEventListener('load',mathRender,{once:true});readProgress();window.addEventListener('scroll',readProgress,{passive:true});window.addEventListener('resize',readProgress);if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());}
 main().catch(error=>{const p=el('p',error.message),a=link('返回研究目录','./');$('loading').replaceChildren(el('h2','暂时无法打开解读'),p,a);});

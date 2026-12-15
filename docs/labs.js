@@ -14,15 +14,60 @@ function ppo(){const a=frame('PPO：为什么要裁剪策略更新？','调节�
 const draw=()=>{if(!eps)return;const r=ratio.value,A=adv.value,e=eps.value,clip=v=>Math.max(1-e,Math.min(1+e,v));a.svg.replaceChildren();axes(a.svg,65,43,500,190,'概率比 r','目标项 L（越大越好）');const X=v=>65+v*250,Y=v=>138-v*45;line(a.svg,X(1-e),43,X(1-e),233,'#d6ad68');line(a.svg,X(1+e),43,X(1+e),233,'#d6ad68');line(a.svg,65,Y(0),565,Y(0),'#aebfdd');let raw=[],clipped=[],obj=[];for(let i=0;i<=200;i++){const v=i/100;raw.push([X(v),Y(v*A)]);clipped.push([X(v),Y(clip(v)*A)]);obj.push([X(v),Y(Math.min(v*A,clip(v)*A))]);}path(a.svg,raw,'#a7b4cd',2,true);path(a.svg,clipped,'#c0914f',2,true);path(a.svg,obj,'#426fe0',4);dot(a.svg,X(r),Y(Math.min(r*A,clip(r)*A)));label(a.svg,75,270,'灰：原始项   金：裁剪项   蓝：两项的最小值');a.result.textContent=`r×A = ${(r*A).toFixed(3)}；clip(r)×A = ${(clip(r)*A).toFixed(3)}；L = ${Math.min(r*A,clip(r)*A).toFixed(3)}。${A>0?'好动作：概率增加超过上界后，继续增加不再提高这一目标项。':A<0?'坏动作：概率降低超过下界后，继续降低不再提高这一目标项。':'优势为零时，这个样本不推动策略更新。'}裁剪限制的是代理目标的激励，不是直接把网络参数或所有概率比锁在区间内。`;};ratio=slider(a.controls,'新旧策略概率比 r',0,2,.01,1.35,draw);adv=slider(a.controls,'优势估计 A',-1,1,.1,1,draw);eps=slider(a.controls,'裁剪阈值 ε',.05,.5,.01,.2,draw);draw();return a.box;}
 function tracking(){const a=frame('动作跟踪：误差怎样变成奖励？','调整误差与奖励敏感度，比较参考姿态、当前姿态和指数奖励。');let error,k;
 const draw=()=>{if(!k)return;a.svg.replaceChildren();const e=error.value,c=k.value;axes(a.svg,285,45,290,180,'误差 e','奖励');let pts=[];for(let n=0;n<=100;n++){const x=n/100;pts.push([285+x*290,225-180*Math.exp(-c*x*x)]);}path(a.svg,pts);dot(a.svg,285+e*290,225-180*Math.exp(-c*e*e));const robot=(cx,delta,color,dashed)=>{dot(a.svg,cx,76,color,16);line(a.svg,cx,94,cx,164,color,8);line(a.svg,cx,108,cx-30,144,color,6);line(a.svg,cx,108,cx+30,144,color,6);line(a.svg,cx,164,cx-24+delta,230,color,7);line(a.svg,cx,164,cx+24+delta,230,color,7);};robot(135,0,'#c9d8f3');robot(135,e*55,'#416bd2');label(a.svg,61,270,'浅色：参考   蓝色：当前');const reward=Math.exp(-c*e*e);a.result.textContent=`教学式 r = exp(−k·e²)。e=${e.toFixed(2)}，k=${c.toFixed(1)}，r=${reward.toFixed(4)}。局部斜率 dr/de = ${(-2*c*e*reward).toFixed(3)}。敏感度过大时，大误差样本的奖励和梯度都可能接近零；动画只示意误差大小，不执行完整多体运动学。`;};error=slider(a.controls,'归一化跟踪误差 e',0,1,.01,.25,draw);k=slider(a.controls,'奖励敏感度 k',.5,20,.5,5,draw);draw();return a.box;}
-function ik(){const a=frame('逆运动学：末端目标如何变成关节变化？','调节目标，单步或播放阻尼最小二乘迭代。两根连杆各长 0.7 m。');let tx,ty,damp,q=[.3,.8],running=false,timer;
+function ik(){const a=frame('逆运动学：末端目标如何变成关节变化？','调节目标，单步或播放阻尼最小二乘迭代。两根连杆各长 0.7 m。');let tx,ty,damp,q=[.3,.8],running=false,timer,playButton;
 const kin=()=>{const[t,u]=q;return[.7*Math.cos(t)+.7*Math.cos(t+u),.7*Math.sin(t)+.7*Math.sin(t+u)];};
 const draw=()=>{if(!damp)return;a.svg.replaceChildren();for(let n=-1;n<=1;n+=.5){line(a.svg,75,210-n*105,560,210-n*105);line(a.svg,320+n*105,35,320+n*105,270);}const X=v=>320+v*145,Y=v=>210-v*145;const end=kin(),mid=[.7*Math.cos(q[0]),.7*Math.sin(q[0])];line(a.svg,X(0),Y(0),X(mid[0]),Y(mid[1]),'#4c70cf',10);line(a.svg,X(mid[0]),Y(mid[1]),X(end[0]),Y(end[1]),'#7599ed',10);dot(a.svg,X(0),Y(0),'#273f74',9);dot(a.svg,X(mid[0]),Y(mid[1]),'#273f74',8);dot(a.svg,X(end[0]),Y(end[1]),'#416bd2',8);const goal=svgEl('circle',{cx:X(tx.value),cy:Y(ty.value),r:10,fill:'none',stroke:'#d37c45','stroke-width':3});a.svg.append(goal);line(a.svg,X(end[0]),Y(end[1]),X(tx.value),Y(ty.value),'#d37c45',1);label(a.svg,27,30,'蓝：机器人末端   橙：目标');const err=Math.hypot(tx.value-end[0],ty.value-end[1]);a.result.textContent=`末端误差 ${err.toFixed(4)} m；q₁=${q[0].toFixed(3)} rad，q₂=${q[1].toFixed(3)} rad。${Math.hypot(tx.value,ty.value)>1.4?'目标超出最大伸展半径，误差不能收敛到零。':'每步用雅可比把笛卡尔误差映射为关节增量。'}阻尼项改善奇异位置的数值稳定性；本实验未加入关节限位和碰撞约束。`;};
 const step=()=>{const[t,u]=q,e=kin(),dx=tx.value-e[0],dy=ty.value-e[1];const J=[[-.7*Math.sin(t)-.7*Math.sin(t+u),-.7*Math.sin(t+u)],[.7*Math.cos(t)+.7*Math.cos(t+u),.7*Math.cos(t+u)]];const aa=J[0][0]**2+J[0][1]**2+damp.value**2,bb=J[0][0]*J[1][0]+J[0][1]*J[1][1],cc=J[1][0]**2+J[1][1]**2+damp.value**2,det=aa*cc-bb*bb;const v=[(cc*dx-bb*dy)/det,(-bb*dx+aa*dy)/det];for(let j=0;j<2;j++)q[j]+=.3*Math.max(-.25,Math.min(.25,J[0][j]*v[0]+J[1][j]*v[1]));draw();};
-tx=slider(a.controls,'目标 x（m）',-1.5,1.5,.01,.55,draw);ty=slider(a.controls,'目标 y（m）',-.2,1.4,.01,1.05,draw);damp=slider(a.controls,'阻尼 λ',.01,.6,.01,.12,draw);buttons(a,[['单步迭代',step],['播放',b=>{running=!running;b.textContent=running?'暂停':'播放';clearInterval(timer);if(running)timer=setInterval(()=>{if(!a.box.isConnected){clearInterval(timer);return;}step();},90);}],['重置',()=>{q=[.3,.8];draw();}]]);draw();return a.box;}
+tx=slider(a.controls,'目标 x（m）',-1.5,1.5,.01,.55,draw);ty=slider(a.controls,'目标 y（m）',-.2,1.4,.01,1.05,draw);damp=slider(a.controls,'阻尼 λ',.01,.6,.01,.12,draw);buttons(a,[['单步迭代',step],['播放',b=>{playButton=b;running=!running;b.textContent=running?'暂停':'播放';clearInterval(timer);if(running)timer=setInterval(()=>{if(!a.box.isConnected){clearInterval(timer);return;}step();},90);}],['重置',()=>{clearInterval(timer);running=false;if(playButton)playButton.textContent='播放';q=[.3,.8];draw();}]]);draw();return a.box;}
 function world(){const a=frame('世界模型：一步误差如何积累？','比较参考系统与带偏差模型的多步预测，观察滚动长度带来的代价。');let horizon,bias,action;
 const draw=()=>{if(!action)return;a.svg.replaceChildren();axes(a.svg,65,45,500,180,'预测步数','状态 x');const H=horizon.value,b=bias.value,u=action.value;let x=0,z=0;const truth=[[65,0]],model=[[65,0]];let error=0;for(let t=1;t<=H;t++){x=.92*x+.1*u;z=(.92+b)*z+.1*u;truth.push([65+t/H*500,x]);model.push([65+t/H*500,z]);error+=(x-z)**2;}const scale=175/Math.max(1,...truth.map(v=>v[1]),...model.map(v=>v[1]));path(a.svg,truth.map(([t,v])=>[t,225-scale*v]),'#416bd2');path(a.svg,model.map(([t,v])=>[t,225-scale*v]),'#cf8e4b',3,true);label(a.svg,70,270,'蓝：参考系统   橙：模型预测');const jac=.1*Array.from({length:H},(_,i)=>(.92+b)**i).reduce((s,v)=>s+v,0);a.result.textContent=`真实系统 xₜ₊₁=0.92xₜ+0.1u；模型 x̂ₜ₊₁=(0.92+δ)x̂ₜ+0.1u。末端误差 ${(z-x).toFixed(4)}，累计平方误差 ${error.toFixed(4)}。共同动作 u 对模型末端状态的导数 ∂x̂H/∂u=${jac.toFixed(3)}。可微模型能传递梯度；滚动更长也会放大建模误差，梯度可用不等于梯度准确。`;};horizon=slider(a.controls,'预测长度 H',2,40,1,18,draw);bias=slider(a.controls,'状态转移系数偏差 δ',-.08,.08,.005,.025,draw);action=slider(a.controls,'恒定教学动作 u',.2,1.5,.1,.8,draw);draw();return a.box;}
-function pd(){const a=frame('执行器：刚度、阻尼与延迟如何影响跟踪？','单关节惯量 1 kg·m²，目标角 1 rad；半隐式欧拉积分，dt=0.005 s，力矩限幅 ±80 N·m。');let kp,kd,delay;
-const draw=()=>{if(!delay)return;const P=kp.value,D=kd.value,N=Math.round(delay.value/5),qs=[0],dt=.005;let q=0,v=0,clipped=0,unstable=false;const pts=[];for(let n=0;n<=600;n++){const old=qs[Math.max(0,qs.length-1-N)],tau=P*(1-old)-D*v,t=Math.max(-80,Math.min(80,tau));if(Math.abs(tau)>80)clipped++;v+=t*dt;q+=v*dt;qs.push(q);if(Math.abs(q)>5){unstable=true;break;}pts.push([65+n/600*500,228-q*85]);}a.svg.replaceChildren();axes(a.svg,65,42,500,190,'时间（0–3 s）','关节角 q（rad）');line(a.svg,65,143,565,143,'#8aa1cc',2);path(a.svg,pts,'#426fe0');label(a.svg,75,267,'水平线：1 rad 目标；蓝线：单关节响应');a.result.textContent=`Kp=${P} N·m/rad，Kd=${D} N·m·s/rad，距上帧反馈的时间=${delay.value} ms。无延迟线性近似的阻尼比 ζ=${D/(2*Math.sqrt(P)) < 10?(D/(2*Math.sqrt(P))).toFixed(2):'—'}；最终角度 ${q.toFixed(3)} rad，限幅步数 ${clipped}。${unstable?'响应超出显示范围，教学系统出现大幅振荡。':'延迟改变闭环稳定性，临界阻尼公式只适用于无延迟、未饱和线性模型。'}这里仅延迟位置反馈，速度反馈保持即时。`;};kp=slider(a.controls,'位置增益 Kp',5,120,1,45,draw);kd=slider(a.controls,'速度增益 Kd',0,30,.5,6,draw);delay=slider(a.controls,'位置距上帧反馈的时间（ms）',0,100,5,20,draw);draw();return a.box;}
+function pd(){
+  const a=frame('执行器：刚度、阻尼与延迟如何影响跟踪？','单关节惯量 1 kg·m²，从静止位置 0 rad 跟踪 1 rad。半隐式欧拉积分，步长 5 ms，力矩限幅 ±80 N·m。');
+  const visual=a.svg.parentElement;
+  visual.classList.add('pd-plot');
+  visual.setAttribute('aria-label','关节角阶跃响应');
+  let kp,kd,delay;
+  const draw=()=>{
+    if(!delay)return;
+    const P=kp.value,D=kd.value,N=Math.round(delay.value/5),qs=[0],dt=.005;
+    let q=0,v=0,clipped=0;
+    for(let n=0;n<600;n++){
+      const old=qs[Math.max(0,n-N)];
+      const tau=P*(1-old)-D*v;
+      if(Math.abs(tau)>80)clipped++;
+      v+=Math.max(-80,Math.min(80,tau))*dt;
+      q+=v*dt;
+      qs.push(q);
+      if(Math.abs(q)>5)break;
+    }
+    const lo=Math.floor(Math.min(...qs)),hi=Math.max(2,Math.ceil(Math.max(...qs)));
+    const y=angle=>228-180*(angle-lo)/(hi-lo);
+    const compact=visual.clientWidth<510;
+    const width=compact?360:640, left=compact?53:65, span=compact?277:500;
+    a.svg.setAttribute('viewBox','0 0 '+width+' 290');
+    a.svg.replaceChildren();
+    axes(a.svg,left,48,span,180,'','关节角 q（rad）');
+    label(a.svg,left+span/2-30,249,'时间（s）');
+    for(let n=0;n<=4;n++){
+      const angle=lo+(hi-lo)*n/4;
+      label(a.svg,left-8,y(angle)+5,String(angle)).setAttribute('text-anchor','end');
+    }
+    for(let t=0;t<=3;t++)label(a.svg,left-3+span*t/3,249,String(t));
+    if(lo<0)line(a.svg,left,y(0),left+span,y(0),'#a9bce1',1);
+    line(a.svg,left,y(1),left+span,y(1),'#8aa1cc',2);
+    path(a.svg,qs.map((angle,n)=>[left+n/600*span,y(angle)]),'#426fe0');
+    label(a.svg,compact?18:left,278,'浅蓝线为 1 rad 目标，深蓝线为关节响应');
+    const t=((qs.length-1)*dt).toFixed(3);
+    const message=Math.abs(q)>5?'角度绝对值超过 5 rad，提前停止积分。':'阻尼比按无延迟、未饱和的线性模型计算。';
+    a.result.textContent=`Kp=${P} N·m/rad，Kd=${D} N·m·s/rad，位置反馈延迟 ${delay.value} ms。无延迟阻尼比 ζ=${(D/(2*Math.sqrt(P))).toFixed(2)}。在 ${t} s 时，角度为 ${q.toFixed(3)} rad，共有 ${clipped} 步触发力矩限幅。${message}这里仅延迟位置反馈，速度反馈保持即时。`;
+  };
+  kp=slider(a.controls,'位置增益 Kp',5,120,1,45,draw);
+  kd=slider(a.controls,'速度增益 Kd',0,30,.5,6,draw);
+  delay=slider(a.controls,'位置反馈延迟（ms）',0,100,5,20,draw);
+  draw();
+  if('ResizeObserver' in window)new ResizeObserver(draw).observe(visual);
+  return a.box;
+}
 function diffusion(){const a=frame('去噪生成：从噪声逐步靠近条件目标','用一维高斯分布的解析 score 观察迭代。它解释去噪方向，不复现论文的完整扩散采样器。');let goal,eta,noise,x=2.4,iter=0,history=[2.4];
 const draw=()=>{if(!noise)return;a.svg.replaceChildren();axes(a.svg,65,50,500,170,'状态 x','条件密度（相对高度）');const X=v=>315+v*80;const pts=[];for(let n=0;n<=200;n++){const v=-3+n*.03;pts.push([X(v),220-160*Math.exp(-.5*((v-goal.value)/noise.value)**2)]);}path(a.svg,pts);dot(a.svg,X(x),220-160*Math.exp(-.5*((x-goal.value)/noise.value)**2),'#d58349',8);line(a.svg,X(goal.value),45,X(goal.value),220,'#9cb3df');label(a.svg,75,265,`迭代 ${iter} 次；橙点为当前样本`);a.result.textContent=`高斯 score ∂log p(x|μ)/∂x = (μ−x)/σ² = ${((goal.value-x)/noise.value**2).toFixed(3)}；更新 x←clip(x+η·score, −3, 3)，截断仅用于保持图示范围。当前 x=${x.toFixed(3)}，条件中心 μ=${goal.value.toFixed(2)}。步长太大会振荡或发散；实际扩散策略还需要噪声时间表、学习到的噪声/速度预测器，以及完整动作轨迹条件。`;};goal=slider(a.controls,'条件中心 μ',-1.5,1.5,.1,.3,draw);eta=slider(a.controls,'迭代步长 η',.01,.6,.01,.12,draw);noise=slider(a.controls,'条件分布标准差 σ',.4,1.5,.05,.8,draw);buttons(a,[['去噪一步',()=>{x=Math.max(-3,Math.min(3,x+eta.value*(goal.value-x)/noise.value**2));iter++;history.push(x);draw();}],['重置噪声',()=>{x=2.4;iter=0;history=[x];draw();}]]);draw();return a.box;}
 function routing(){const a=frame('专家路由：哪些 token 获得额外计算？','共享分支处理所有 token，额外专家只处理预算内的高分 token。调节接触阶段，比较触觉 token 的排序变化。');let capacity,contact;

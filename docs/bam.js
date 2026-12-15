@@ -163,7 +163,7 @@ for q in (lagged, offset):
       h(fit,'怎样沿着 bam.fit 读一次搜索');
       p(fit,'Logs 从目录读取已经处理的 JSON。用 --validation_kp 指定一个确实存在的增益值时，split 会把该增益的整批日志移出训练集。这是按增益留出的测试，与论文给出的固定比例划分是两种实验。objective 先创建模型，再向 Optuna 请求待优化参数，最后由 compute_score 做仿真和误差统计。',
         '若用 --reset_period 缩短连续模拟窗口，初期更容易看出局部拟合效果。最终要再做不周期复位的完整回放。输出文件每次取新名字，便于和上一次试验比较。');
-      refs(fit,['日志字段与按增益切分',src+'logs.py#L17-L61'],['目标函数与参数搜索',src+'fit.py#L51-L111'],['闭环回放',src+'simulate.py#L82-L155']);
+      refs(fit,['日志字段与按增益切分',src+'logs.py#L17-L61'],['目标函数与参数搜索',src+'fit.py#L51-L111'],['闭环回放',src+'simulate.py#L82-L134']);
     }
     refs(fit,['原文图 5 和图 7','https://arxiv.org/pdf/2410.08650#page=6'],['电机与关节参数辨识','read.html?course=actuator-sysid']);
   }
@@ -181,7 +181,7 @@ export PYTHONPATH="$PWD/bam:$PWD"
 python microduck_bam.py --case base --csv base.csv
 python microduck_bam.py --case slow --csv slow.csv`);
     p(code,'--case 可选 base、fast、slow、low、plastic。CSV 以秒、弧度、弧度每秒和 N·m 记录。脚本只创建新文件，第二次运行时换一个输出文件名。去掉 --csv 可以直接在终端看关键帧。');
-    listing(code,'Python · 从下载的脚本调用控制器',`from microduck_bam import servo, XML
+    listing(code,'Python · 从上方脚本调用控制器',`from microduck_bam import servo, XML
 import mujoco as mj
 from bam.mujoco import MujocoController
 

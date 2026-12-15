@@ -1,3 +1,5 @@
+import {copyButton} from './sim-listings.js?v=inline1';
+
 function element(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -9,7 +11,9 @@ function codeBlock(sample, caption) {
   const box = element('div', undefined, 'code-window');
   const pre = element('pre');
   pre.append(element('code', sample));
-  box.append(element('div', caption, 'code-caption'), pre);
+  const bar=element('div', caption, 'code-caption copy-bar');
+  bar.append(copyButton(pre));
+  box.append(bar, pre);
   return box;
 }
 
@@ -159,6 +163,7 @@ export function renderAmpFrameworks({section, link}, cases) {
     content.append(element('h4', '动手核对'), element('p', c.check, 'callout source-note'));
     labs.replaceChildren(rewardLab(c), windowLab(c));
     labCase.textContent = c.label+' · 切换框架';
+    article.dispatchEvent(new Event('frameworkchange'));
   }
   function sync() {
     const id = new URL(location.href).searchParams.get('framework');

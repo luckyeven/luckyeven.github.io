@@ -2,11 +2,11 @@ const workshop = 'examples/sim_workshop/';
 const basics = 'examples/sim_basics/';
 const fileCache = new Map();
 
-function loadLines(path) {
+export function loadLines(path) {
   if (!fileCache.has(path)) {
-    const request = fetch(path, {signal: AbortSignal.timeout(8000)})
+    const request = fetch(path, {signal: AbortSignal.timeout(14000),referrerPolicy:'no-referrer'})
       .then(response => {
-        if (!response.ok) throw new Error('source unavailable');
+        if (!response.ok || response.headers.get('content-type')?.includes('text/html')) throw new Error('source unavailable');
         return response.text();
       })
       .then(text => text.trimEnd().split(/\r?\n/));
@@ -35,7 +35,7 @@ function node(tag, text, cls) {
   return el;
 }
 
-function copyButton(code) {
+export function copyButton(code) {
   const button = node('button', '复制代码');
   button.type = 'button';
   let timer;
