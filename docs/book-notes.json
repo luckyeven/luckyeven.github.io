@@ -5,7 +5,7 @@
     "book": "Mathematics for Machine Learning",
     "author": "Deisenroth、Faisal、Ong",
     "bookUrl": "https://mml-book.com",
-    "intro": "第 2 章讲线性代数，第 5–7 章讲向量微积分、概率和优化。读完用第 9 章的线性回归算一次梯度。",
+    "intro": "三帧膝关节数据，两种学习任务。先用示范算出回归权重，再遮住示范，只靠动作和奖励更新策略。一路手算到 PPO，并用 NumPy 和 PyTorch 复核每一步。",
     "method": [
       {
         "title": "矩阵乘法先写清每个轴",
@@ -83,11 +83,43 @@
     "demo": "ppo",
     "sources": [
       {
-        "label": "在线原书 · Mathematics for Machine Learning",
+        "label": "原书配套网站与习题 · Mathematics for Machine Learning",
         "url": "https://mml-book.com"
       },
       {
-        "label": "连接课程 · PPO 中文精读",
+        "label": "原书在线版 · 数学基础与机器学习算法",
+        "url": "https://mml-book.github.io/book/mml-book.pdf"
+      },
+      {
+        "label": "NumPy · 最小二乘求解与秩",
+        "url": "https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html"
+      },
+      {
+        "label": "PyTorch · 自动微分与计算图",
+        "url": "https://docs.pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html"
+      },
+      {
+        "label": "Kingma 与 Ba · Adam 优化器",
+        "url": "https://arxiv.org/abs/1412.6980"
+      },
+      {
+        "label": "Spinning Up · 策略梯度与基线推导",
+        "url": "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html"
+      },
+      {
+        "label": "Schulman 等 · 广义优势估计 GAE",
+        "url": "https://arxiv.org/abs/1506.02438"
+      },
+      {
+        "label": "Schulman 等 · PPO 原论文",
+        "url": "https://arxiv.org/abs/1707.06347"
+      },
+      {
+        "label": "Spinning Up · PPO-Clip 目标",
+        "url": "https://spinningup.openai.com/en/latest/algorithms/ppo.html"
+      },
+      {
+        "label": "站内精读 · PPO",
         "url": "read.html?paper=1707.06347"
       }
     ]

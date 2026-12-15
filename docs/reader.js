@@ -33,7 +33,7 @@ if(type==='course'&&key==='ppo-amp'){
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json':'deployment-course.json?v=bode2');
+  const courses=await json(isBook?'book-notes.json?v=mml1':'deployment-course.json?v=bode2');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -74,7 +74,10 @@ const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type
 const readings=isGaitCourse?await json('gait-papers.json?v=bam1'):type==='paper'?await json('gait-papers.json?v=bam1').catch(()=>null):null;
 const reading=type==='paper'?readings?.[key]:null;
 const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=bam1'):null;
-if(type==='course'&&['first-order','bode'].includes(key)){
+if(type==='course'&&key==='book-math'){
+  const {renderMath}=await import('./math-course.js?v=mml1');
+  renderMath({section,link,el,meta:$('readingMeta')});
+} else if(type==='course'&&['first-order','bode'].includes(key)){
   const {renderResponse}=await import('./response-course.js?v=bode2');
   renderResponse(key,{section,link,el,meta:$('readingMeta')});
 } else if(lesson.bam){
