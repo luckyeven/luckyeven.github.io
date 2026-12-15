@@ -445,6 +445,14 @@
     "intro": "让膝关节跟着正弦目标往返。幅值小了多少，峰值晚了多久？从一次测量画出伯德图（Bode plot），再判断跟踪带宽、共振和反馈回路的稳定裕度。",
     "sources": [
       {
+        "label": "加州理工 CDS 101 · 从正弦稳态响应画出伯德图",
+        "url": "https://www.cds.caltech.edu/~murray/courses/cds101/fa08/pdf/L6-1_xferfcns.pdf#page=16"
+      },
+      {
+        "label": "Åström 与 Murray · 环路分析及裕度的图解",
+        "url": "https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-loopanal_24Jul2020.pdf#page=17"
+      },
+      {
         "label": "伊利诺伊大学 ECE 486 · 频域控制",
         "url": "https://courses.grainger.illinois.edu/ece486/sp2025/documentation/handbook/lec16.html"
       },

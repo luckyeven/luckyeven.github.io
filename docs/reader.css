@@ -203,3 +203,5 @@
  .response-lab .study-controls{grid-template-columns:minmax(0,1fr)}
  .response-section .math-display{font-size:.88em}
 }
+
+.response-actions button[aria-pressed=true]{background:#d9f3ec;border-color:#8acab8;color:#115e4f}

@@ -170,24 +170,79 @@ export function bodeLab(area){
   watch(draw);
 }
 
+export function strideLab(area){
+  const {actions,panel,range,paint,watch}=base(area,'一条膝角指令里有两种频率');
+  const cutoff=range('跟踪截止频率',2,30,.5,10,draw,' Hz');
+  const delay=range('附加输出延迟',0,20,.5,5,draw,' ms');
+  let selected='both';
+  const modes=[['both','合成指令'],['slow','只看 2 Hz'],['fast','只看 10 Hz']];
+  const buttons=modes.map(([key,label])=>btn(label,()=>{selected=key;draw();}));
+  actions.append(...buttons,btn('恢复默认参数',()=>{selected='both';cutoff.set(10);delay.set(5);draw();}));
+  function draw(){
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(modes[i][0]===selected)));
+    const components=[[2,.10,'slow'],[10,.03,'fast']]
+      .filter(([, ,key])=>selected==='both'||key===selected)
+      .map(([f,a])=>({f,a,...response(f,cutoff.get(),delay.get())}));
+    const command=[],measured=[],error=[];
+    for(const ms of sample(0,500,600)){
+      let u=.30,y=.30;
+      for(const {f,a,gain,phase} of components){
+        const angle=tau*f*ms/1000;
+        u+=a*Math.sin(angle);
+        y+=a*gain*Math.sin(angle+phase*tau/360);
+      }
+      command.push([ms,u]);measured.push([ms,y]);error.push([ms,u-y]);
+    }
+    const peak=Math.max(...error.map(([,e])=>Math.abs(e)));
+    const rms=Math.sqrt(components.reduce((v,{a,gain,phase})=>
+      v+a*a*(1+gain*gain-2*gain*Math.cos(phase*tau/360))/2,0));
+    paint([['误差峰值（图上取样）',num(peak,4)+' rad'],['误差均方根',num(rms,4)+' rad']],
+      [['目标角',2],['反馈角',0],['同一时刻的差值',1]],
+      components.map(({f,a,gain,phase})=>f+' Hz 的反馈摆幅 '+num(a*gain,4)+' rad，相位 '+num(phase,1)+'°').join('。')+'。两图使用同一时间轴，下图的零线表示这时两个角度重合。');
+    const xs=[0,100,200,300,400,500];
+    const half=selected==='fast'?.04:.15;
+    plot(panel,{name:'关节角 · rad',unit:'ms',xs,ys:grid(.30-half,.30+half),
+      lines:[[command,2,true],[measured,0]],height:184});
+    const bound=Math.max(.01,Math.ceil(peak/.01)*.01);
+    plot(panel,{name:'指令减反馈 · rad',unit:'ms',xs,ys:grid(-bound,bound),lines:[[error,1]],height:150});
+  }
+  watch(draw);
+}
+
 export function marginLab(area){
   const {actions,panel,range,paint,watch}=base(area,'同一个回路，延迟最多还能加多少');
   const fg=range('增益交越频率',1,25,.5,10,draw,' Hz');
   const p=range('附加极点频率',5,40,1,10,draw,' Hz');
   const delay=range('回路总延迟',0,25,.5,5,draw,' ms');
+  let reading='pm';
+  const selectReading=value=>{reading=value;draw();};
+  const pmButton=btn('读相位裕度',()=>selectReading('pm'));
+  const gmButton=btn('读增益裕度',()=>selectReading('gm'));
+  actions.append(pmButton,gmButton);
   for(const ms of [0,5,12.5,15])actions.append(btn(ms+' ms',()=>{delay.set(ms);draw();}));
   function draw(){
     const f=fg.get(),m=margins(f,p.get(),delay.get());
-    const upper=Math.max(60,Math.min(180,m.fc*1.2)), hi=Math.ceil(upper/10)*10;
-    const freq=sample(.1,hi,400,true);
+    pmButton.setAttribute('aria-pressed',String(reading==='pm'));
+    gmButton.setAttribute('aria-pressed',String(reading==='gm'));
+    const hasCrossing=Number.isFinite(m.fc);
+    const hz=reading==='pm'?f:m.fc;
+    const upper=hasCrossing?Math.max(60,m.fc*1.2):60;
+    const hi=Math.ceil(upper/10)*10, freq=sample(.1,hi,400,true);
     const xs=[.1,.3,1,3,10,30,hi];
-    paint([['相位裕度',num(m.pm,1)+'°'],['增益裕度',Number.isFinite(m.gm)?num(m.gm,2)+' dB':'∞'],
-      ['相位交越',Number.isFinite(m.fc)?num(m.fc,2)+' Hz':'无有限交点']],
-      [['开环幅值',0],['开环相位',1],['判读线',2]],
-      'K = '+num(m.k)+' s⁻¹。'+(m.pm>1e-6?'保持其余参数固定，继续增加约 '+num(m.pm/(.36*f),2)+' ms 纯延迟就到首个临界点。':m.pm< -1e-6?'此例已经越过首个稳定边界，尝试降低增益交越频率或减小延迟。':'相位裕度为零，此例处于临界点。'));
+    const text=reading==='pm'
+      ?'先读上图：'+num(f,2)+' Hz 为 0 dB。沿游标向下读 '+num(m.at(f).phase,2)+'°，加 180° 得到相位裕度 '+num(m.pm,2)+'°。'
+      :hasCrossing?'先读下图：'+num(m.fc,2)+' Hz 达到 −180°。沿游标向上读 '+num(-m.gm,2)+' dB，取相反数得到增益裕度 '+num(m.gm,2)+' dB。':'零延迟时，积分器与实极点合计相位在有限频率内始终高于 −180°，图中没有可标的相位交点，增益裕度为无穷大。';
+    paint([['相位裕度',num(m.pm,1)+'°'],['增益裕度',hasCrossing?num(m.gm,2)+' dB':'∞'],
+      ['相位交越',hasCrossing?num(m.fc,2)+' Hz':'无有限交点']],
+      [['环路幅值',0],['环路相位',1],['判读线',2]],
+      text+' K = '+num(m.k)+' s⁻¹。'+(m.pm>1e-6?'额外增加约 '+num(m.pm/(.36*f),2)+' ms 纯延迟就到首个临界点。':m.pm< -1e-6?'本例已越过首个稳定边界。':'本例处于临界点。'));
     const g=freq.map(x=>[x,m.at(x).mag]),ph=freq.map(x=>[x,m.at(x).phase]);
-    plot(panel,{name:'开环幅值 · dB',log:true,xs,ys:grid(Math.floor(g.at(-1)[1]/20)*20,Math.ceil(g[0][1]/20)*20),guide:0,lines:[[g,0]],mark:[f,0]});
-    plot(panel,{name:'开环相位 · °',log:true,xs,ys:m.at(f).phase< -360?[-450,-360,-270,-180,-90,0]:[-360,-270,-180,-90,0],guide:-180,lines:[[ph,1]],mark:[f,m.at(f).phase,1]});
+    const point=Number.isFinite(hz)?m.at(hz):null;
+    const bottom=Math.min(-270,90*Math.floor((point?.phase??-180)/90));
+    plot(panel,{name:'环路幅值 · dB',log:true,xs,ys:grid(Math.floor(g.at(-1)[1]/20)*20,Math.ceil(g[0][1]/20)*20),
+      guide:0,lines:[[g,0]],mark:point?[hz,point.mag]:undefined});
+    plot(panel,{name:'环路相位 · °',log:true,xs,ys:grid(bottom,0,Math.round(-bottom/90)),
+      guide:-180,lines:[[ph,1]],mark:point?[hz,point.phase,1]:undefined});
   }
   watch(draw);
 }
