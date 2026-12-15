@@ -33,7 +33,7 @@ if(type==='course'&&key==='ppo-amp'){
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json':'deployment-course.json?v=bam1');
+  const courses=await json(isBook?'book-notes.json':'deployment-course.json?v=frequency1');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -46,6 +46,11 @@ if(type==='course'&&key==='ppo-amp'){
   row=catalog.find(x=>(x.id||x.repo)===key);
 }
 if(!lesson||!row)throw Error('解读内容未找到，请返回目录重试。');document.title=lesson.titleZh+' · 具身智能笔记';$('back').href='./#'+(type==='course'?(key.startsWith('book-')?'book-shelf':key==='ppo-amp'?'roadmap':'training-chain'):type==='paper'?'papers':'repos');$('readerTitle').textContent=lesson.titleZh;$('originalTitle').textContent=row.title||row.repo||'';$('eyebrow').textContent=row.category;$('lead').textContent=lesson.intro;$('readingMeta').append(...(row.date?[el('span',row.date)]:[]));
+if(type==='course'&&['actuator-sysid','microduck-bam','humanoid-imu','mujoco'].includes(key)){
+  const imu=key==='humanoid-imu';
+  $('readingMeta').append(link(imu?'低通滤波实验':'关节阶跃分析','read.html?course=first-order#'+(imu?'filter':'identify')),
+    link('伯德图与扫频','read.html?course=bode'));
+}
 if(lesson.bookUrl)$('readingMeta').append(link('在线原书',lesson.bookUrl));
 if(type==='paper')$('readingMeta').append(link('论文原文',row.url));else if(type==='repo') $('readingMeta').append(link('GitHub 仓库','https://github.com/'+key));
 if((type==='repo'&&key==='leggedrobotics/rsl_rl')||(type==='course'&&['isaac-lab','train-gait'].includes(key))){
@@ -69,7 +74,10 @@ const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type
 const readings=isGaitCourse?await json('gait-papers.json?v=bam1'):type==='paper'?await json('gait-papers.json?v=bam1').catch(()=>null):null;
 const reading=type==='paper'?readings?.[key]:null;
 const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=bam1'):null;
-if(lesson.bam){
+if(type==='course'&&['first-order','bode'].includes(key)){
+  const {renderResponse}=await import('./response-course.js');
+  renderResponse(key,{section,link,el,meta:$('readingMeta')});
+} else if(lesson.bam){
   const [{renderBam},data]=await Promise.all([import('./bam.js'),json('bam-traces.json')]);
   renderBam(lesson.bam,data,{section,link,el,meta:$('readingMeta')});
   if(reading)gait.addReading(reading,readings,{section,link},key);

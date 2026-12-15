@@ -421,6 +421,52 @@
     }
   },
   {
+    "id": "first-order",
+    "titleZh": "一阶响应与低通滤波",
+    "intro": "给关节一个阶跃，从响应曲线上读出时间常数和延迟。再给角速度信号加上一段振动，看看低通滤波怎样改变真实运动的幅值与相位。",
+    "sources": [
+      {
+        "label": "一阶系统的阶跃响应与时间常数",
+        "url": "https://faculty.ksu.edu.sa/sites/default/files/measurements_03_systemdynamics.pdf#page=9"
+      },
+      {
+        "label": "The Scientist and Engineer’s Guide to DSP · 单极点递归滤波器",
+        "url": "https://www.dspguide.com/ch19/2.htm"
+      },
+      {
+        "label": "SciPy · 一阶及高阶离散滤波器",
+        "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.lfilter.html"
+      }
+    ]
+  },
+  {
+    "id": "bode",
+    "titleZh": "伯德图与关节扫频",
+    "intro": "让膝关节跟着正弦目标往返。幅值小了多少，峰值晚了多久？从一次测量画出伯德图（Bode plot），再判断跟踪带宽、共振和反馈回路的稳定裕度。",
+    "sources": [
+      {
+        "label": "伊利诺伊大学 ECE 486 · 频域控制",
+        "url": "https://courses.grainger.illinois.edu/ece486/sp2025/documentation/handbook/lec16.html"
+      },
+      {
+        "label": "SciPy · 连续系统的 Bode 数据与频率单位",
+        "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.bode.html"
+      },
+      {
+        "label": "Python Control · 增益裕度和相位裕度",
+        "url": "https://python-control.readthedocs.io/en/stable/generated/control.stability_margins.html"
+      },
+      {
+        "label": "MathWorks · 相对直流增益的带宽定义",
+        "url": "https://www.mathworks.com/help/control/ref/dynamicsystem.bandwidth.html"
+      },
+      {
+        "label": "NumPy · 最小二乘拟合",
+        "url": "https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html"
+      }
+    ]
+  },
+  {
     "id": "actuator-sysid",
     "titleZh": "电机与关节参数辨识",
     "intro": "先用台架日志拆出扭矩系数、惯量、摩擦与延迟，再把参数回填 Isaac Lab 或 MuJoCo。用没参与拟合的轨迹检查响应是否更接近实机。",
