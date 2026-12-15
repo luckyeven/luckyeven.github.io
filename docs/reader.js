@@ -27,7 +27,7 @@ async function main(){if(!key)throw Error('没有指定论文或仓库，请从�
   showReader();
   return;
 }
-const index=await json('lessons/index.json?v=bam1');let lesson,row;
+const index=await json('lessons/index.json?v=dev1');let lesson,row;
 if(type==='course'&&key==='ppo-amp'){
   lesson=await json('amp-course.json?v=frameworks1');
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
@@ -41,7 +41,7 @@ if(type==='course'&&key==='ppo-amp'){
 }else{
   const entry=index[type==='paper'?'papers':'repos'][key];
   if(!entry)throw Error('这条内容尚未收录，请返回目录重新选择。');
-  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+(type==='paper'&&['1707.06347','2104.02180','2610.28480'].includes(key)?'?v=paper-study1':'')),json(type==='paper'?'papers.json?v=bam1':'repos.json?v=bam1')]);
+  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+(type==='paper'&&['1707.06347','2104.02180','2610.28480'].includes(key)?'?v=paper-study1':'')),json(type==='paper'?'papers.json?v=dev1':'repos.json?v=bam1')]);
   lesson=all.find(x=>(x.id||x.repo)===key);
   row=catalog.find(x=>(x.id||x.repo)===key);
 }
@@ -71,15 +71,18 @@ if(isAmpCourse){
 }
 const isGaitCourse=type==='course'&&key==='train-gait';
 const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type==='repo'&&['unitreerobotics/unitree_rl_lab','LeCAR-Lab/HumanoidVerse','leggedrobotics/rsl_rl','isaac-sim/IsaacLab','unitreerobotics/unitree_mujoco'].includes(key));
-const readings=isGaitCourse?await json('gait-papers.json?v=bam1'):type==='paper'?await json('gait-papers.json?v=bam1').catch(()=>null):null;
+const readings=isGaitCourse?await json('gait-papers.json?v=dev1'):type==='paper'?await json('gait-papers.json?v=dev1').catch(()=>null):null;
 const reading=type==='paper'?readings?.[key]:null;
-const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=bam1'):null;
+const gait=needsGait&&(type!=='paper'||reading)?await import(isGaitCourse?'./gait.js?v=dev1':'./gait.js?v=bam1'):null;
 if(type==='course'&&key==='book-math'){
   const {renderMath}=await import('./math-course.js?v=mml1');
   renderMath({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&['first-order','bode'].includes(key)){
   const {renderResponse}=await import('./response-course.js?v=bode2');
   renderResponse(key,{section,link,el,meta:$('readingMeta')});
+} else if(lesson.development){
+  const {renderDevelopment}=await import('./development.js?v=dev1');
+  renderDevelopment(lesson.development,{section,link,meta:$('readingMeta')});
 } else if(lesson.bam){
   const [{renderBam},data]=await Promise.all([import('./bam.js'),json('bam-traces.json')]);
   renderBam(lesson.bam,data,{section,link,el,meta:$('readingMeta')});

@@ -1,5 +1,10 @@
 {
   "papers": {
+    "2610.25701": {
+      "file": "development.json",
+      "titleZh": "从仰卧到行走：用婴幼儿运动发育量表训练人形机器人",
+      "level": "fulltext"
+    },
     "2611.37799": {
       "file": "papers-0.json",
       "titleZh": "HumiAct：把导航、行走和交互放进同一套全身系统",

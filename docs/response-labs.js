@@ -377,4 +377,4 @@ export function filterLab(area){
   }
   watch(draw);
 }
-export {base, btn, el, grid, num, plot, sample, svg};
+export {base, btn, el, grid, num, playback, plot, sample, svg};

@@ -239,3 +239,24 @@
  .math-course .math-display .katex-display{min-width:max-content}
  .math-course .response-actions button{padding:.5rem .54rem}
 }
+
+.reading-article .dev-section{scroll-margin-top:100px}
+.dev-section .response-legend:empty{display:none}
+.dev-section .response-plot{margin-top:.8rem}
+.dev-section .dev-kneel{max-width:470px;margin:auto}
+.dev-section .dev-key{font-size:.92em;color:#365271;margin:1em 0 .6em}
+.dev-grid{display:grid;grid-template-columns:1.2fr repeat(4,minmax(0,1fr));align-items:center;gap:.4rem;margin:.75rem 0 1rem;text-align:center;font-variant-numeric:tabular-nums}
+.dev-grid strong{font-size:.94em}
+.dev-grid button{font:inherit;font-weight:600;color:#174779;border:1px solid #c2d8f0;background:white;border-radius:10px;min-height:44px;padding:.4rem 0;cursor:pointer}
+.dev-grid button.dev-missing{background:#ecf1f7;color:#576883}
+.dev-grid button:hover{border-color:#4773bd}
+.dev-grid button[aria-pressed=true]{color:white;background:#2057ac;border-color:#2057ac}
+.dev-results .response-note{border-top:1px solid #cbdbee;padding-top:.8rem}
+@media(max-width:850px){.reading-article .dev-section{scroll-margin-top:150px}}
+@media(max-width:540px){
+ .dev-grid{gap:.2rem;font-size:.85rem}
+ .dev-grid strong{font-size:.8rem}
+ .dev-results .response-actions{display:grid;grid-template-columns:1fr 1fr}
+ .dev-section .math-display .katex-display{min-width:max-content}
+ .dev-section .math-display .katex-display>.katex{font-size:1.05em}
+}

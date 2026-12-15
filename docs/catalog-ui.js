@@ -156,7 +156,7 @@ function render() {
   main.replaceChildren();
   let rows = isRemote ? state.remote : state[state.view].filter(row => {
     const lesson = lessonIndex[state.view]?.[row.id || row.repo];
-    const haystack = [row.repo,row.title,row.description,row.summary,row.category,row.authors,row.kind,row.date,lesson?.titleZh].join(' ').toLowerCase();
+    const haystack = [row.id,row.repo,row.title,row.description,row.summary,row.category,row.authors,row.kind,row.date,lesson?.titleZh].join(' ').toLowerCase();
     const facet = state.view==='papers' ? row.date.slice(0,4) : row.kind;
     return (!category || row.category===category) && (!kind || facet===kind) && query.every(word=>haystack.includes(word));
   });

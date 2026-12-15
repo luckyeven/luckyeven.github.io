@@ -254,7 +254,7 @@ class GaitCommand(UniformVelocityCommand):
 
   lab(commands,'route');
   cards(commands,link,[['看 G1 平地覆盖了哪些默认值',files.settings],['看航向控制和站立清零的执行顺序',files.commands]]);
-  refs(commands,'2505.20619','2508.14098');
+  refs(commands,'2505.20619','2508.14098','2610.25701');
   const contact = part('contact',
     '一只脚通常经历离地、摆动、触地和承重。按物理子步记录接触力，按控制周期汇总是否接触及持续时长。给同一只脚设置进入和退出两个阈值能减少噪声反复触发。阈值需根据空载噪声与承重范围选取，先画原始力再定。',
     'G1 任务的 feet_air_time_positive_biped 判断当前是否恰有一只脚接触，在这种状态下取支撑时长与摆动时长较小者，再按阈值封顶。平地配置上限 0.4 s，平移命令幅值必须大于 0.1 m/s 才计分。它本身不会给纯原地转向提供这项奖励。');

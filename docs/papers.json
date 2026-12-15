@@ -22,6 +22,17 @@
     "source": "arXiv"
   },
   {
+    "title": "Validation of Human Motor Development Scales with Humanoid Robots",
+    "date": "2026-10-19",
+    "authors": "Fanxing Meng, Jing Xiao",
+    "id": "2610.25701",
+    "category": "行走与控制",
+    "summary": "从仰卧、翻身到半跪起身和行走。用 Isaac Lab 与 PPO 对比 AIMS、BSID、GMFM、PDMS 四种婴幼儿运动发育课程，检验奖励门控和支撑姿态。",
+    "repo": null,
+    "url": "https://arxiv.org/abs/2610.25701",
+    "source": "arXiv"
+  },
+  {
     "title": "ViLoMan: Learning Visual-Proprioceptive Whole-Body Loco-Manipulation Skills for Humanoid Robots",
     "date": "2026-09-16",
     "authors": "Zejie Tian, Ruibing Hou, Bingpeng Ma, Börje F. Karlsson",

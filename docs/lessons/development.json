@@ -1,0 +1,76 @@
+[
+  {
+    "id": "2610.25701",
+    "titleZh": "从仰卧到行走：用婴幼儿运动发育量表训练人形机器人",
+    "readingLevel": "fulltext",
+    "intro": "机器人躺在地上，离“向前走”还差几个动作？Meng 和 Xiao 把四套运动发育量表改写成奖励图，让同一套 PPO 训练流程去试。最有意思的对照发生在起身之前，研究者只给课程加了一种半跪姿势。",
+    "development": {
+      "video": "https://youtu.be/SR3LUVhohV4",
+      "thresholds": [50, 60, 70, 80],
+      "scales": [
+        {
+          "name": "AIMS",
+          "label": "阿尔伯塔婴儿运动量表",
+          "parents": "半跪、蹲姿、四肢支撑",
+          "contrast": "从一脚着地的跪姿到半跪，之后既能接站立，也能经过蹲姿或四肢支撑。",
+          "stand": [99, 99, 98, 90],
+          "speed": [0.87, 0.96, 0.92, 0.99],
+          "standEpisode": [19, 116, 28, 103],
+          "walkEpisode": [9, 109, 28, 100]
+        },
+        {
+          "name": "BSID",
+          "label": "贝利婴幼儿发展量表",
+          "parents": "半跪",
+          "contrast": "从跪姿或爬行进入半跪，站立只接在半跪之后。可以用这条较短的分支检查半跪是否真的被激活。",
+          "stand": [100, 99, 99, 93],
+          "speed": [0.95, 1.12, 1.34, 0.99],
+          "standEpisode": [18, 18, 400, 424],
+          "walkEpisode": [13, 12, 295, 375]
+        },
+        {
+          "name": "GMFM",
+          "label": "粗大运动功能评估量表",
+          "parents": "跪行、半跪",
+          "contrast": "高跪后可以向前跪行，也可以进入半跪。两条路线都能给站立提供前置条件。",
+          "stand": [99, 100, 100, 99],
+          "speed": [1.33, 1.44, 1.52, 1.02],
+          "standEpisode": [46, 44, 26, 166],
+          "walkEpisode": [12, 20, 17, 59]
+        },
+        {
+          "name": "PDMS",
+          "label": "皮博迪运动发育量表",
+          "parents": "坐姿、坐地挪动、爬行",
+          "contrast": "原图允许经坐姿或坐地挪动进入站立，缺少半跪和高跪。站立得到学习机会时，身体可能仍停在低位。",
+          "stand": [0, 99, 99, 0],
+          "speed": [null, 0.95, 0.45, null],
+          "standEpisode": [null, 1101, 354, null],
+          "walkEpisode": [null, 205, 381, null]
+        }
+      ]
+    },
+    "sources": [
+      {
+        "label": "Meng、Xiao · arXiv 2610.25701v1，2026 年 10 月 19 日",
+        "url": "https://arxiv.org/abs/2610.25701v1"
+      },
+      {
+        "label": "原文第 2–4 页 · 四张主图、姿势子图、式（1）与式（2）",
+        "url": "https://arxiv.org/pdf/2610.25701#page=2"
+      },
+      {
+        "label": "原文第 5–6 页 · 半跪补测与四组起身画面",
+        "url": "https://arxiv.org/pdf/2610.25701#page=5"
+      },
+      {
+        "label": "原文第 7–8 页 · 表 IV、V、VI 的评估与时间统计",
+        "url": "https://arxiv.org/pdf/2610.25701#page=7"
+      },
+      {
+        "label": "作者演示视频 · 运动发育课程",
+        "url": "https://youtu.be/SR3LUVhohV4"
+      }
+    ]
+  }
+]
