@@ -615,6 +615,28 @@
     "description": "使用可微世界模型进行人形全身运动跟踪训练。"
   },
   {
+    "repo": "SuperVisualMimic/SuperVisualMimic",
+    "category": "仿真训练",
+    "description": "G1 视觉跑酷训练，含 MuJoCo Warp 并行采集、地形探针、解析策略梯度、ONNX 导出和跨仿真逐帧核对。",
+    "snapshot": {
+      "stargazers_count": 190,
+      "forks_count": 10,
+      "open_issues_count": 0,
+      "pushed_at": "2026-12-16T14:42:11Z",
+      "archived": false,
+      "license": {
+        "key": "apache-2.0",
+        "name": "Apache License 2.0",
+        "spdx_id": "Apache-2.0",
+        "url": "https://api.github.com/licenses/apache-2.0",
+        "node_id": "MDc6TGljZW5zZTI="
+      },
+      "html_url": "https://github.com/SuperVisualMimic/SuperVisualMimic",
+      "full_name": "SuperVisualMimic/SuperVisualMimic"
+    },
+    "captured": "2026-12-16T17:26:37+00:00"
+  },
+  {
     "repo": "HybridRobotics/whole_body_tracking",
     "category": "行走与控制",
     "description": "BeyondMimic 的全身动作跟踪训练代码。"

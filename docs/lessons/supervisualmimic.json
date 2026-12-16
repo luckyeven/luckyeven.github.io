@@ -1,0 +1,148 @@
+[
+  {
+    "id": "2612.23596",
+    "titleZh": "SuperVisualMimic：机器人看见矮墙后，怎样学会翻过去？",
+    "readingLevel": "fulltext",
+    "visualMimic": "paper",
+    "intro": "给两台姿态相同的 G1 发出“向前跑”。一台面前是空地，另一台的手马上就要碰到矮墙。它们的下一步为什么不同？跟着这一拍，看看深度图、地形探针和参考动作各自解决什么问题。",
+    "sources": [
+      {
+        "label": "SuperVisualMimic 团队 · 项目页与演示",
+        "url": "https://supervisualmimic.github.io/"
+      },
+      {
+        "label": "团队论文 PDF · 方法 `3、实验 `4、附录 B 和 D",
+        "url": "https://supervisualmimic.github.io/SuperVisualMimic.pdf"
+      },
+      {
+        "label": "arXiv · 2612.23596",
+        "url": "https://arxiv.org/abs/2612.23596"
+      },
+      {
+        "label": "团队 GitHub 主页",
+        "url": "https://github.com/SuperVisualMimic"
+      },
+      {
+        "label": "训练仓库 · 本文对应版本 afcf7351",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/tree/afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "label": "数据集与划分 · DATA.md",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/docs/DATA.md"
+      }
+    ]
+  },
+  {
+    "repo": "SuperVisualMimic/SuperVisualMimic",
+    "titleZh": "SuperVisualMimic 源码：从深度图、世界模型到 ONNX 回放",
+    "visualMimic": "repo",
+    "intro": "从一帧深度图开始，沿着视觉编码、共享解码和世界模型更新读到导出接口。最后用同一段回放，分清图像偏差、动作偏差和物理仿真的偏差。",
+    "files": [
+      {
+        "path": "terrain/features.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/terrain/features.py#L147-L159",
+        "description": "TerrainProbe.forward 先扣碰撞半径，再把法向转进根坐标系。第 159 行决定了距离和法向在张量中的排列顺序。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "path": "terrain/boxes.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/terrain/boxes.py#L55-L112",
+        "description": "nearest_box 选择盒子时不求导。signed_distance 针对已选中的几何体计算距离和朝外的法向，还会与地面比较。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "path": "recipes.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/recipes.py#L67-L99",
+        "description": "从 _ours 进入 _model，追踪 tracker_share 如何分配 motion 和 vision 两组环境，再同 _no_tracker 对照。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "path": "tasks/env_cfgs.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/tasks/env_cfgs.py#L125-L141",
+        "description": "_sensor_actor_group 定义单帧本体观测。检查重力、角速度、相对关节位置、速度和上一拍动作的顺序。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "path": "tasks/sensing.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/tasks/sensing.py#L79-L87",
+        "description": "SensorFeed.read 为批中每一行抽取延迟。这里取出的是较早的身体状态，随后才生成图像。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "path": "tasks/task_spec.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/tasks/task_spec.py#L258-L290",
+        "description": "make_vision_task 把相机输出和当前方向编码接在一起，构造视觉分支的目标。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "path": "terrain/depth.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/terrain/depth.py#L304-L337",
+        "description": "DepthCamera.forward 在无梯度模式下渲染。比较环境和机器人自身的遮挡，再把射线长度投到光轴上。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "path": "models.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/models.py#L292-L350",
+        "description": "MultiEncoderAE 按批次分段编码，拼回后统一解码。_compute_aux_loss 在视觉样本所在的同一段上查询参照编码。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "path": "runners/runner.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/runners/runner.py#L916-L962",
+        "description": "run 决定何时训练。一次采集后可能不更新，触发时先更新世界模型，再更新策略。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "path": "learners/wm_learner.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/learners/wm_learner.py#L156-L191",
+        "description": "_rollout 从预测状态重新算地形特征。读循环上界时要区分状态帧数量与相邻帧之间的转移数量。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "path": "learners/policy_learner.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/learners/policy_learner.py#L97-L187",
+        "description": "先冻住动力学参数，再沿想象轨迹求策略梯度。基类和带价值网络的子类对末端价值的处理不同。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "path": "scripts/export_vision.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/scripts/export_vision.py#L74-L94",
+        "description": "VisionPolicy.forward 定义部署输入，向下看 export 函数中的输入名、维度、元数据和回放记录。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "path": "scripts/sim2sim.py",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/src/supervisualmimic/scripts/sim2sim.py#L600-L674",
+        "description": "check_trace 分开核对本体观测、干净深度、策略动作和关节目标。把动作和下一拍 ctrl 对齐。",
+        "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385"
+      }
+    ],
+    "sha": "afcf73515ada4d6ad75f3705a7739e13ace77385",
+    "sources": [
+      {
+        "label": "SuperVisualMimic 团队 · 项目页与演示",
+        "url": "https://supervisualmimic.github.io/"
+      },
+      {
+        "label": "团队论文 PDF · 方法 `3、实验 `4、附录 B 和 D",
+        "url": "https://supervisualmimic.github.io/SuperVisualMimic.pdf"
+      },
+      {
+        "label": "arXiv · 2612.23596",
+        "url": "https://arxiv.org/abs/2612.23596"
+      },
+      {
+        "label": "团队 GitHub 主页",
+        "url": "https://github.com/SuperVisualMimic"
+      },
+      {
+        "label": "训练仓库 · 本文对应版本 afcf7351",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/tree/afcf73515ada4d6ad75f3705a7739e13ace77385"
+      },
+      {
+        "label": "数据集与划分 · DATA.md",
+        "url": "https://github.com/SuperVisualMimic/SuperVisualMimic/blob/afcf73515ada4d6ad75f3705a7739e13ace77385/docs/DATA.md"
+      }
+    ]
+  }
+]

@@ -1,5 +1,16 @@
 [
   {
+    "title": "Super Visual Mimic: Learning Perceptive Humanoid Control in Hours",
+    "date": "2026-12-15",
+    "authors": "Yilang Liu, Haoxiang You, Xihang Yu, Eric Yang Yu, Yandong Ji, Songyuan Zhang, Chuchu Fan, Ian Abraham",
+    "id": "2612.23596",
+    "category": "仿真训练",
+    "summary": "视觉跑酷。用身体周围的 48 个探针训练地形感知世界模型，让视觉策略和动作跟踪器共享解码器。评估时，G1 靠深度图、方向指令和本体历史越障。",
+    "repo": "SuperVisualMimic/SuperVisualMimic",
+    "url": "https://arxiv.org/abs/2612.23596",
+    "source": "arXiv"
+  },
+  {
     "title": "Beyond Decoupled Control: Rethinking Whole-Body Navigation for Humanoid Robots",
     "date": "2026-11-27",
     "authors": "Haihong Hao, Hui Zhu, Tingda Zhuang, Wenwen Luo, Chen Liang, Lei Chen, Mingfei Han, Xiaojun Chang, Zhihui Li",

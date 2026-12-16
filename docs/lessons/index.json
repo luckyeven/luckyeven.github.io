@@ -1,5 +1,10 @@
 {
   "papers": {
+    "2612.23596": {
+      "file": "supervisualmimic.json",
+      "titleZh": "SuperVisualMimic：机器人看见矮墙后，怎样学会翻过去？",
+      "level": "fulltext"
+    },
     "2610.25701": {
       "file": "development.json",
       "titleZh": "从仰卧到行走：用婴幼儿运动发育量表训练人形机器人",
@@ -2195,6 +2200,11 @@
     "pollen-robotics/microduck": {
       "file": "microduck.json",
       "titleZh": "MicroDuck 实机 · 从 ONNX 输出到舵机目标",
+      "level": "source"
+    },
+    "SuperVisualMimic/SuperVisualMimic": {
+      "file": "supervisualmimic.json",
+      "titleZh": "SuperVisualMimic 源码：从深度图、世界模型到 ONNX 回放",
       "level": "source"
     }
   }

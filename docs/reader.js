@@ -23,12 +23,12 @@ function readProgress(){const total=document.documentElement.scrollHeight-innerH
 async function main(){if(!key)throw Error('没有指定论文或仓库，请从研究目录打开中文解读。');if(type==='course'&&key==='rsl-rl'){
   const {renderRslGuide}=await import('./rsl-guide.js?v=inline1');
   await renderRslGuide({section, link});
-  const {addPractice}=await import('./gait.js?v=inline1');
+  const {addPractice}=await import('./gait.js?v=svm1');
   addPractice(key,{section,link});
   showReader();
   return;
 }
-const index=await json('lessons/index.json?v=dev1');let lesson,row;
+const index=await json('lessons/index.json?v=svm1');let lesson,row,repoLesson;
 if(type==='course'&&key==='ppo-amp'){
   lesson=await json('amp-course.json?v=frameworks1');
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
@@ -42,9 +42,10 @@ if(type==='course'&&key==='ppo-amp'){
 }else{
   const entry=index[type==='paper'?'papers':'repos'][key];
   if(!entry)throw Error('这条内容尚未收录，请返回目录重新选择。');
-  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=inline1'),json(type==='paper'?'papers.json?v=inline1':'repos.json?v=bam1')]);
+  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=svm1'),json(type==='paper'?'papers.json?v=svm1':'repos.json?v=svm1')]);
   lesson=all.find(x=>(x.id||x.repo)===key);
   row=catalog.find(x=>(x.id||x.repo)===key);
+  if(lesson?.visualMimic==='paper')repoLesson=all.find(x=>x.repo===row?.repo);
 }
 if(!lesson||!row)throw Error('解读内容未找到，请返回目录重试。');document.title=lesson.titleZh+' · 具身智能笔记';$('back').href='./#'+(type==='course'?(key.startsWith('book-')?'book-shelf':key==='ppo-amp'?'roadmap':'training-chain'):type==='paper'?'papers':'repos');$('readerTitle').textContent=lesson.titleZh;$('originalTitle').textContent=row.title||row.repo||'';$('eyebrow').textContent=row.category;$('lead').textContent=lesson.intro;$('readingMeta').append(...(row.date?[el('span',row.date)]:[]));
 if(type==='course'&&['actuator-sysid','microduck-bam','humanoid-imu','mujoco'].includes(key)){
@@ -73,15 +74,19 @@ if(isAmpCourse){
 }
 const isGaitCourse=type==='course'&&key==='train-gait';
 const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type==='repo'&&['unitreerobotics/unitree_rl_lab','LeCAR-Lab/HumanoidVerse','leggedrobotics/rsl_rl','isaac-sim/IsaacLab','unitreerobotics/unitree_mujoco'].includes(key));
-const readings=isGaitCourse?await json('gait-papers.json?v=inline1'):type==='paper'?await json('gait-papers.json?v=inline1').catch(()=>null):null;
+const readings=isGaitCourse?await json('gait-papers.json?v=svm1'):type==='paper'?await json('gait-papers.json?v=svm1').catch(()=>null):null;
 const reading=type==='paper'?readings?.[key]:null;
-const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=inline1'):null;
+const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=svm1'):null;
 if(type==='course'&&key==='book-math'){
   const {renderMath}=await import('./math-course.js?v=mml1');
   renderMath({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&['first-order','bode'].includes(key)){
   const {renderResponse}=await import('./response-course.js?v=inline1');
   renderResponse(key,{section,link,el,meta:$('readingMeta')});
+} else if(lesson.visualMimic){
+  const {renderVisualMimic}=await import('./visual-mimic.js?v=svm1');
+  renderVisualMimic(lesson.visualMimic,{section,link,el,meta:$('readingMeta')});
+  renderCode(lesson,repoLesson,row.repo);
 } else if(lesson.development){
   const {renderDevelopment}=await import('./development.js?v=dev1');
   renderDevelopment(lesson.development,{section,link,meta:$('readingMeta')});
@@ -125,14 +130,14 @@ if(!isAmpCourse&&(lesson.equations?.length||reading)){
     if(lesson.study?.tag!=='supermimic')for(const demo of demos)simulation.append(createLab(demo));
   }
 }
-let repo=type==='repo'?key:row.repo,repoLesson;
+const repo=type==='repo'?key:row.repo;
 if(type==='paper'&&repo&&index.repos[repo]){try{const rs=await json('lessons/'+index.repos[repo].file+'?v=inline1');repoLesson=rs.find(x=>x.repo===repo);}catch{}}
 renderCode(lesson,repoLesson,repo);
 if (!$('article').querySelector('pre')) {
   const exercises = await json('lesson-exercises.json?v=inline1').catch(()=>[]);
   const example = exercises.find(item=>item.ids.includes(key));
   if (example) {
-    const {listing} = await import('./gait.js?v=inline1');
+    const {listing} = await import('./gait.js?v=svm1');
     const calculation = section('calculation',example.title);
     listing(calculation, 'Python 3 · 教学算例', example.sample);
     calculation.append(el('h3','运行结果'), el('samp',example.output,'example-result'));
@@ -150,7 +155,7 @@ if(isAmpCourse){
 }
 if(lesson.evidence||lesson.limitations){const evidence=section('evidence',lesson.evidence?'实验与局限':'局限');paragraph(evidence,lesson.evidence);if(lesson.evidence&&lesson.limitations)evidence.append(el('h3','局限'));paragraph(evidence,lesson.limitations,'callout source-note');}const practical=section('practical','工程实践');list(practical,lesson.practical,true);
 if(studyReader)studyReader.renderPractice(lesson.study,{section,link});
-if(type==='repo'){const papers=await json('papers.json?v=inline1');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
+if(type==='repo'){const papers=await json('papers.json?v=svm1');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
 if(type!=='paper')gait?.addPractice(key,{section,link});
 if(type==='course'&&['mujoco','actuator-sysid'].includes(key)){
   const links=el('div',undefined,'related-cards');
