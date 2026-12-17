@@ -653,7 +653,7 @@
   {
     "id": "humanoid-imu",
     "titleZh": "IMU：从台架校验到人形机器人状态估计",
-    "intro": "把 IMU 固定到躯干后，依次确认轴向、静态零偏和数据时序，再把角速度与重力投影接入策略。行走时若还需要机身线速度和位置，就要融合编码器、触地信息或外部定位。",
+    "intro": "从一帧四元数判断机身朝向，动手试试旋转顺序、重力投影和姿态插值。再用一秒陀螺仪数据，核对从 IMU 安装外参到策略观测的每一步。",
     "problem": "同一个数值在传感器坐标系、机体系和世界系里的含义不同。IMU 的陀螺仪测角速度，原始加速度计测比力。板载四元数是滤波器估计，使用前需确认它描述的是哪个坐标系相对哪个坐标系、采用 ENU 还是 NED，以及分量顺序。",
     "method": [
       {
@@ -662,7 +662,7 @@
       },
       {
         "title": "02 · 六面与正方向检查",
-        "text": "让传感器依次以 ±X、±Y、±Z 朝上静置；朝上的传感器轴应读到约 +g 的原始比力。六面配对可检查符号、偏置和主轴比例。再逐轴按右手定则做小幅转动，看映射后的陀螺对应分量是否同号。以机体 x 向前、y 向左、z 向上为例，绕 +y 转动会让机头朝下。 用同一轴朝上和朝下的稳态均值，计算零偏为两者之和的一半，比例为两者之差除以 2g。六面法可校验每轴零偏和比例，安装外参还要用机身基准单独核对。"
+        "text": "让传感器依次以 ±X、±Y、±Z 朝上静置；朝上的传感器轴应读到约 +g 的原始比力。六面配对可检查符号、偏置和主轴比例。再逐轴按右手定则做小幅转动，看映射后的陀螺对应分量是否同号。以机体 x 向前、y 向左、z 向上为例，绕 +y 转动会让机头朝下。用同一轴朝上和朝下的稳态均值，计算零偏为两者之和的一半，比例为两者之差除以 2g。六面法可校验每轴零偏和比例，安装外参还要用机身基准单独核对。"
       },
       {
         "title": "03 · 把数据接到 ROS 2 和策略",
@@ -818,6 +818,30 @@
       "用相同测试姿势比对仿真和真机：水平时单位重力 Z 为 −1，逐轴转动角速度符号一致，推理时间戳和反馈年龄能在同一张图中核对。"
     ],
     "sources": [
+      {
+        "label": "Solà · Quaternion kinematics for the error-state Kalman filter",
+        "url": "https://arxiv.org/abs/1711.02508"
+      },
+      {
+        "label": "ROS 2 · sensor_msgs/Imu 字段与协方差约定",
+        "url": "https://github.com/ros2/common_interfaces/blob/rolling/sensor_msgs/msg/Imu.msg"
+      },
+      {
+        "label": "ROS REP-103 · 单位和坐标系",
+        "url": "https://www.ros.org/reps/rep-0103.html"
+      },
+      {
+        "label": "SciPy · Rotation.from_quat 的分量顺序",
+        "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Rotation.from_quat.html"
+      },
+      {
+        "label": "SciPy · Slerp 球面线性插值",
+        "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Slerp.html"
+      },
+      {
+        "label": "Markley 等 · Quaternion Averaging",
+        "url": "https://ntrs.nasa.gov/api/citations/20070017872/downloads/20070017872.pdf"
+      },
       {
         "label": "ROS REP-145：IMU 消息约定",
         "url": "https://github.com/ros-infrastructure/rep/blob/master/rep-0145.rst"

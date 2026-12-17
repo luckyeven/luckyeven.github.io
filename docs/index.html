@@ -65,7 +65,7 @@
 <section class="route-phase"><h3>部署与验收</h3><div class="route-stages">
 <article class="route-card"><h4><a href="read.html?course=actuator-sysid">电机与关节参数辨识</a></h4><p>用已知负载标定力矩，用恒速和加减速日志拆出摩擦与惯量，再测延迟并回填仿真。</p></article>
 <article class="route-card"><h4><a href="read.html?course=microduck-bam">MicroDuck · BAM 执行器建模</a></h4><p>回放单摆换向过程，逐帧看延迟、供电限流和 M6 摩擦如何改变关节响应。</p><ul><li><a href="read.html?course=microduck-bam#replay">交互回放</a></li><li><a href="read.html?paper=2410.08650">论文精读</a></li><li><a href="read.html?repo=pollen-robotics%2Fmicroduck_rl">训练源码</a></li></ul></article>
-<article class="route-card"><h4><a href="read.html?course=humanoid-imu">IMU 与人形机器人状态估计</a></h4><p>从六面校验、安装外参和 ROS 2 日志，到姿态反馈、策略观测和接触融合。</p></article>
+<article class="route-card"><h4><a href="read.html?course=humanoid-imu">IMU 与人形机器人状态估计</a></h4><p>调节三维机身姿态，核对四元数、安装外参和重力投影。用陀螺仪回放对齐策略观测。</p><ul><li><a href="read.html?course=humanoid-imu#quaternion">四元数姿态台</a></li><li><a href="read.html?course=humanoid-imu#imu-rate">积分回放</a></li></ul></article>
 <article class="route-card"><h4><a href="read.html?course=real-runtime">真机运行时：通信、推理与状态机</a></h4><p>通信线程更新状态，推理线程读取快照，状态机决定何时发送目标角。上电先检查反馈，再切换站立和行走。</p></article>
 <article class="route-card"><h4><a href="read.html?course=acceptance">实机验收与仿真差距</a></h4><p>保存同一时钟下的指令、状态和动作。实机在哪一步失稳，就从那一段日志开始回放。</p></article>
 </div></section>

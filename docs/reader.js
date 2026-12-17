@@ -34,7 +34,7 @@ if(type==='course'&&key==='ppo-amp'){
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json?v=mml1':'deployment-course.json?v=bode2');
+  const courses=await json(isBook?'book-notes.json?v=mml1':'deployment-course.json?v=imuq1');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -99,6 +99,13 @@ if(type==='course'&&key==='book-math'){
   gait.renderGaitCourse(readings,{section,link});
 } else {
 const overview=lesson.problem?section('problem','研究问题'):null;if(overview)paragraph(overview,lesson.problem);if(overview&&lesson.readingLevel==='abstract')paragraph(overview,'方法概述据论文摘要整理。公式和实验为配套示例。','callout source-note');if(overview&&lesson.readingLevel==='unavailable')paragraph(overview,'原文待核对，此处列出背景资料。','callout source-note');
+if(type==='course'&&key==='humanoid-imu'){
+  const css=el('link');css.rel='stylesheet';css.href='imu.css?v=imuq1';
+  const ready=new Promise(resolve=>{css.onload=css.onerror=resolve;});
+  document.head.append(css);
+  const [{renderQuaternion}]=await Promise.all([import('./imu-course.js?v=imuq1'),ready]);
+  renderQuaternion({section,link,el,meta:$('readingMeta')});
+}
 const studyReader=lesson.study?await import('./paper-reading.js?v=inline1'):null;
 if(studyReader)studyReader.renderChapters(lesson,section);
 else {
