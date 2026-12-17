@@ -193,7 +193,8 @@ function localFiles(article) {
     const mount = target;
     const tag = article.querySelector('#practice-lab') && new URLSearchParams(location.search).get('paper');
     const focus = {'1707.06347':'ppo','2104.02180':'amp','2610.28480':'supermimic'}[tag];
-    const {figure} = fileView([{path,name}],'完整脚本',focus);
+    const source = path + target.search;
+    const {figure} = fileView([{path:source,name}],'完整脚本',focus);
     figure.id = 'source-'+name.replace('.py','');
     if (target.hasAttribute('download')) mount.replaceWith(figure);
     else mount.after(figure);

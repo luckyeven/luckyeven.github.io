@@ -293,3 +293,24 @@
 .file-view[id] { scroll-margin-top: 100px; }
 .lab-visual.pd-plot svg { min-width: 0; }
 .lab-visual.pd-plot:after { display: none; }
+.phase-demo .response-plot{display:grid;grid-template-columns:minmax(0,1fr) minmax(154px,29%);align-items:center;gap:.4rem;min-width:0}
+.phase-demo .response-plot>div:last-child{width:100%;max-width:215px;margin:auto}
+.phase-demo .study-controls{grid-template-columns:minmax(0,1fr)}
+.phase-demo .response-legend span:last-child::before{background:repeating-linear-gradient(90deg,var(--signal) 0 5px,transparent 5px 8px)}
+.sweep-demo .response-actions .response-actions{width:100%;padding-top:.6rem;border-top:1px solid #d1def0}
+.sweep-demo .response-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sweep-demo .response-stats dd{font-size:.98em;overflow-wrap:anywhere}
+.sweep-demo .study-range input[type=number]{width:100%;min-width:0;min-height:40px;box-sizing:border-box;font-size:16px;padding:.45rem .6rem;border:1px solid #b5cbed;border-radius:9px;background:white;color:#173456}
+.sweep-demo .study-range{min-width:0;align-content:end}
+.sweep-demo .response-plot:empty,.sweep-demo [hidden]{display:none}
+.sweep-demo .response-error{margin:.5em 0;color:#a3341b}
+.sweep-demo .response-note{font-variant-numeric:tabular-nums}
+.sweep-demo .response-actions:last-child{margin-top:1rem}
+.sweep-demo button:disabled{cursor:default;opacity:.5}
+.sweep-demo details{padding:.45rem 0;border-bottom:1px solid #d7e3f6;margin-top:.3rem}
+.sweep-demo details>button{background:#205ba7;color:white;border:none;border-radius:10px;font:inherit;padding:.45rem .8rem;margin:0 .5rem .5rem 0;cursor:pointer}
+.sweep-demo details .study-table{overflow-x:auto;max-width:100%}
+.sweep-demo details table{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sweep-demo details th:first-child,.sweep-demo details td:first-child{position:sticky;left:0;background:#f3f8ff;min-width:3rem}
+@media(max-width:780px){.sweep-demo .response-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.phase-demo .response-plot{grid-template-columns:minmax(0,1fr)}.phase-demo .response-plot>div:last-child{max-width:174px}}

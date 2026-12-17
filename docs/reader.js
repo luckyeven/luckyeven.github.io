@@ -1,4 +1,4 @@
-import {prepareCode} from './code-view.js?v=inline1';
+import {prepareCode} from './code-view.js?v=bode3';
 import {createLab} from './labs.js?v=inline1';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const type=params.has('course')?'course':params.has('paper')?'paper':'repo',key=params.get(type);
@@ -34,7 +34,7 @@ if(type==='course'&&key==='ppo-amp'){
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json?v=mml1':'deployment-course.json?v=imuq1');
+  const courses=await json(isBook?'book-notes.json?v=mml1':'deployment-course.json?v=bode3');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -81,7 +81,7 @@ if(type==='course'&&key==='book-math'){
   const {renderMath}=await import('./math-course.js?v=mml1');
   renderMath({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&['first-order','bode'].includes(key)){
-  const {renderResponse}=await import('./response-course.js?v=inline1');
+  const {renderResponse}=await import('./response-course.js?v=bode3');
   renderResponse(key,{section,link,el,meta:$('readingMeta')});
 } else if(lesson.visualMimic){
   const {renderVisualMimic}=await import('./visual-mimic.js?v=svm1');

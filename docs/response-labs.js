@@ -1,4 +1,4 @@
-import {tau,db,response,margins,estimate,synthetic} from './response-math.js';
+import {tau,db,response,margins,analyze,synthetic,frequencies,wrapPhase} from './response-math.js?v=bode3';
 import {table} from './gait.js?v=bam1';
 const num=(v,d=2)=>Number(v.toFixed(d)).toString();
 const colors=['#245ec0','#078270','#b65d1c','#7556bf'];
@@ -23,7 +23,7 @@ function grid(lo,hi,n=4){
 }
 let chartID=0;
 function plot(host,{name,xs,ys,lines,log=false,mark,guide,choose,points=false,unit='Hz',height=173}){
-  const w=Math.max(288,host.clientWidth||640),l=w<370?46:53,r=w-14,b=height-25,t=23;
+  const w=Math.max(288,host.clientWidth||640),l=Math.max(w<370?46:53,11+Math.max(...ys.map(v=>num(v,3).length))*7),r=w-14,b=height-25,t=23;
   const x0=xs[0],x1=xs.at(-1),y0=ys[0],y1=ys.at(-1);
   const X=v=>l+(r-l)*(log?Math.log(v/x0)/Math.log(x1/x0):(v-x0)/(x1-x0));
   const Y=v=>b-(v-y0)*(b-t)/(y1-y0);
@@ -46,10 +46,10 @@ function plot(host,{name,xs,ys,lines,log=false,mark,guide,choose,points=false,un
   const mask=svg('clipPath',{id:clip});
   mask.append(svg('rect',{x:l-1,y:t-2,width:r-l+2,height:b-t+4}));s.append(mask);
   const group=svg('g',{'clip-path':'url(#'+clip+')'});
-  lines.forEach(([line,color,dash])=>{
-    const d=line.map(([x,y],i)=>(i?'L':'M')+X(x).toFixed(2)+' '+Y(y).toFixed(2)).join(' ');
-    group.append(svg('path',{d,stroke:colors[color],fill:'none','stroke-width':2.1,'stroke-linejoin':'round','stroke-dasharray':dash?'5 4':'none'}));
-    if(points)for(const [x,y] of line)group.append(svg('circle',{cx:X(x),cy:Y(y),r:3.3,fill:colors[color]}));
+  lines.forEach(([line,color,dash,mode])=>{
+    let open=false;const d=line.map(([x,y])=>{if(!Number.isFinite(y)){open=false;return '';}const key=open?'L':'M';open=true;return key+X(x).toFixed(2)+' '+Y(y).toFixed(2);}).join(' ');
+    if(mode!=='dots')group.append(svg('path',{d,stroke:colors[color],fill:'none','stroke-width':2.1,'stroke-linejoin':'round','stroke-dasharray':dash?'5 4':'none'}));
+    if(points&&mode!=='line')for(const [x,y] of line)if(Number.isFinite(y))group.append(svg('circle',{cx:X(x),cy:Y(y),r:mode==='dots'?2.7:3.7,fill:colors[color]}));
   });
   s.append(group);
   if(mark){
@@ -136,7 +136,7 @@ export function bodeLab(area){
   const {actions,panel,range,paint,watch}=base(area,'一次只看一个频率');
   const f=range('输入频率',.1,100,.1,10,draw,' Hz');
   const c=range('一阶截止频率',2,30,1,10,draw,' Hz');
-  const d=range('纯延迟',0,20,.5,5,draw,' ms');
+  const d=range('纯延迟',0,60,.5,5,draw,' ms');
   const z=range('二阶阻尼比',.1,1.5,.05,.3,draw);
   let second=false;
   const model=el('select');model.setAttribute('aria-label','系统模型');
@@ -156,7 +156,7 @@ export function bodeLab(area){
     const t=sample(0,2,260),bound=Math.max(1.1,Math.ceil(1.05*h.gain*10)/10);
     paint([['输出 / 输入',num(h.gain,4)+' 倍'],['幅值',num(h.mag)+' dB'],['展开相位',num(h.phase,1)+'°']],
       [['输入',2],['稳态输出',0],['相位',1]],
-      '点击下方两条频率曲线选点。此时一个周期为 '+num(1000/hz,2)+' ms，纯延迟贡献 '+num(-.36*hz*d.get(),1)+'°。按展开相位折算，同频正弦滞后 '+num(-1000*h.phase/(360*hz),2)+' ms。');
+      '点击下方两条频率曲线选点。此时一个周期为 '+num(1000/hz,2)+' ms，纯延迟贡献 '+num(-.36*hz*d.get(),1)+'°。按已知模型的展开相位折算，相位延迟（波形峰值仅能读出模周期） '+num(-1000*h.phase/(360*hz),2)+' ms。');
     plot(panel,{name:'正弦响应 · 输入幅值 1',xs:[0,.5,1,1.5,2],unit:'周期',ys:[-bound,0,bound],lines:[
       [t.map(v=>[v,Math.sin(v*tau)]),2,true],[t.map(v=>[v,h.gain*Math.sin(v*tau+h.phase*tau/360)]),0]],height:140});
     const xs=[.1,.3,1,3,10,30,100];
@@ -170,10 +170,73 @@ export function bodeLab(area){
   watch(draw);
 }
 
+// The 40 Hz branch is fixed here so a single skipped turn is visible.
+export function phaseLab(area){
+  const {actions,panel,range,paint,watch,box}=base(area,'40 → 50 Hz，指针走了哪一边？');
+  box.classList.add('phase-demo');
+  let ms=60,dense=false;
+  const cursor=range('观察频率',40,50,.1,50,draw,' Hz');
+  const delays=[5,25,40,60];
+  const setEnd=()=>{cursor.set(50);draw();};
+  const modes=delays.map(d=>btn(d+' ms',()=>{ms=d;setEnd();}));
+  const coarse=btn('只测两端',()=>{dense=false;setEnd();});
+  const extra=btn('补测 45 Hz',()=>{dense=true;setEnd();});
+  actions.append(...modes,coarse,extra);
+  playback(actions,'慢放两条路径',4400,t=>{cursor.set(40+10*t);draw();});
+  function draw(){
+    modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(ms===delays[i])));
+    coarse.setAttribute('aria-pressed',String(!dense));extra.setAttribute('aria-pressed',String(dense));
+    const phase=f=>response(f,10,ms).phase;
+    const gridHz=dense?[40,45,50]:[40,50], start=phase(40);
+    const nearest=[[40,start]];
+    for(const x of gridHz.slice(1)){
+      const prev=nearest.at(-1)[1];
+      nearest.push([x,prev+wrapPhase(phase(x)-prev)]);
+    }
+    const f=cursor.get(), [a,u]=nearest[dense&&f>45?1:0], [b,v]=nearest[dense&&f>45?2:1];
+    const model=phase(f),guess=u+(v-u)*(f-a)/(b-a);
+    const end=phase(50), recovered=nearest.at(-1)[1];
+    const miss=Math.round((recovered-end)/360);
+    const segments=gridHz.slice(1).map((x,i)=>num(phase(x)-phase(gridHz[i]))+'°');
+    paint([['模型 · 50 Hz',num(end)+'°'],['最近邻 · 50 Hz',num(recovered)+'°'],['相差',Math.abs(miss*360)+'°']],
+      [['模型相位',0],['最近邻连线',2]],
+      '从已知的 40 Hz 相位 '+num(start)+'° 出发，模型每段转过 '+segments.join('、')+'。'+
+      (miss?'最近邻选了 +'+num(recovered-start)+'°，漏掉一个整圈。补测 45 Hz 再试。':
+       '本例每段相移都小于 180°，选中了正确分支。')+
+      ' 50 Hz 主值为 '+num(wrapPhase(end))+'°。两根指针在终点重合，单看终点分不出圈数。');
+    const graph=el('div'),dial=el('div');
+    panel.append(graph,dial);
+    const lo=Math.min(end,recovered,start),hi=Math.max(end,recovered,start);
+    const step=hi-lo>210?90:hi-lo>100?45:15;
+    const bottom=Math.floor((lo-2)/step)*step,top=Math.ceil((hi+2)/step)*step;
+    const curve=sample(40,50,120).map(x=>[x,phase(x)]);
+    plot(graph,{name:'展开相位 · °',xs:[40,42,44,46,48,50],height:212,
+      ys:grid(bottom,top,Math.round((top-bottom)/step)),mark:[f,model],
+      lines:[[curve,0],[nearest,2,true]],choose:x=>{cursor.set(x);draw();}});
+    const s=svg('svg',{viewBox:'0 0 198 212',role:'img','aria-label':num(f)+' Hz，模型 '+num(model)+'°，最近邻连线 '+num(guess)+'°'});
+    const label=(x,y,t)=>s.append(svg('text',{x,y,'text-anchor':'middle'},t));
+    const point=(deg,r)=>[99+r*Math.cos(deg*tau/360),95-r*Math.sin(deg*tau/360)];
+    s.append(svg('circle',{cx:99,cy:95,r:67,fill:'#f3f7fd',stroke:'#cfdeef'}));
+    for(let i=0;i<360;i+=30){
+      const [x1,y1]=point(i,60),[x2,y2]=point(i,67);
+      s.append(svg('line',{x1,y1,x2,y2,stroke:'#a4b9d0'}));
+    }
+    label(99,20,'+90°');label(179,99,'0°');label(19,99,'±180°');label(99,179,'−90°');
+    for(const [deg,r,color] of [[model,64,0],[guess,45,2]]){
+      const [x2,y2]=point(deg,r);
+      s.append(svg('line',{x1:99,y1:95,x2,y2,stroke:colors[color],'stroke-width':3}));
+      s.append(svg('circle',{cx:x2,cy:y2,r:4.5,fill:colors[color]}));
+    }
+    label(99,203,num(f,1)+' Hz · 主值 '+num(wrapPhase(model),1)+'°');
+    dial.append(s);
+  }
+  watch(draw);
+}
+
 export function strideLab(area){
   const {actions,panel,range,paint,watch}=base(area,'一条膝角指令里有两种频率');
   const cutoff=range('跟踪截止频率',2,30,.5,10,draw,' Hz');
-  const delay=range('附加输出延迟',0,20,.5,5,draw,' ms');
+  const delay=range('附加输出延迟',0,60,.5,5,draw,' ms');
   let selected='both';
   const modes=[['both','合成指令'],['slow','只看 2 Hz'],['fast','只看 10 Hz']];
   const buttons=modes.map(([key,label])=>btn(label,()=>{selected=key;draw();}));
@@ -213,13 +276,13 @@ export function marginLab(area){
   const {actions,panel,range,paint,watch}=base(area,'同一个回路，延迟最多还能加多少');
   const fg=range('增益交越频率',1,25,.5,10,draw,' Hz');
   const p=range('附加极点频率',5,40,1,10,draw,' Hz');
-  const delay=range('回路总延迟',0,25,.5,5,draw,' ms');
+  const delay=range('回路总延迟',0,60,.5,5,draw,' ms');
   let reading='pm';
   const selectReading=value=>{reading=value;draw();};
   const pmButton=btn('读相位裕度',()=>selectReading('pm'));
   const gmButton=btn('读增益裕度',()=>selectReading('gm'));
   actions.append(pmButton,gmButton);
-  for(const ms of [0,5,12.5,15])actions.append(btn(ms+' ms',()=>{delay.set(ms);draw();}));
+  for(const ms of [0,5,12.5,25,40,60])actions.append(btn(ms+' ms',()=>{delay.set(ms);draw();}));
   function draw(){
     const f=fg.get(),m=margins(f,p.get(),delay.get());
     pmButton.setAttribute('aria-pressed',String(reading==='pm'));
@@ -238,66 +301,183 @@ export function marginLab(area){
       text+' K = '+num(m.k)+' s⁻¹。'+(m.pm>1e-6?'额外增加约 '+num(m.pm/(.36*f),2)+' ms 纯延迟就到首个临界点。':m.pm< -1e-6?'本例已越过首个稳定边界。':'本例处于临界点。'));
     const g=freq.map(x=>[x,m.at(x).mag]),ph=freq.map(x=>[x,m.at(x).phase]);
     const point=Number.isFinite(hz)?m.at(hz):null;
-    const bottom=Math.min(-270,90*Math.floor((point?.phase??-180)/90));
+    const bottom=Math.min(-270,90*Math.floor(ph.at(-1)[1]/90));
     plot(panel,{name:'环路幅值 · dB',log:true,xs,ys:grid(Math.floor(g.at(-1)[1]/20)*20,Math.ceil(g[0][1]/20)*20),
       guide:0,lines:[[g,0]],mark:point?[hz,point.mag]:undefined});
-    plot(panel,{name:'环路相位 · °',log:true,xs,ys:grid(bottom,0,Math.round(-bottom/90)),
+    plot(panel,{name:'环路相位 · °',log:true,xs,ys:grid(bottom,0,5),
       guide:-180,lines:[[ph,1]],mark:point?[hz,point.phase,1]:undefined});
   }
   watch(draw);
 }
 
+const labels={
+  identified:'已辨识',not_requested:'未指定模型',insufficient_band:'有效频带过窄',
+  model_mismatch:'模型与数据不符',ambiguous_delay:'存在多组延迟',search_too_large:'搜索范围过大',
+  weak_delay_constraint:'延迟范围过宽',unknown_baseline:'未确认平台',quality_gap:'存在质量断点',
+  unbracketed:'未夹住交点',not_crossed:'频带内未过线',model_conditioned:'模型约束',
+  bounded:'上界约束',wrapped_only:'仅主值',unresolved:'未确定',ambiguous_branch:'多个圈数可行',
+  inconsistent_bound:'上界与数据矛盾',high_residual:'残差过大',nonstationary:'前后段不一致',
+  irregular_sampling:'间隔异常'
+};
+const statusLabel=key=>labels[key]||key;
+const fmt=(v,d=2)=>Number.isFinite(v)?num(v,d):'—';
 export function sweepLab(area){
-  const {actions,panel,paint,box,note}=base(area,'把一段 CSV 还原成两条曲线');
+  const {actions,panel,paint,box,note}=base(area,'关节扫频 · 在本机分析');
+  box.classList.add('sweep-demo');
   const read=el('input');read.type='file';read.accept='.csv,text/csv';read.hidden=true;
   const results=el('div'),err=el('p',undefined,'response-error');err.setAttribute('role','alert');
-  const download=el('a','下载示例 CSV');
-  const demo=synthetic();
-  download.href=URL.createObjectURL(new Blob([demo],{type:'text/csv'}));download.download='bode_input.csv';
-  const save=btn('导出幅相表',()=>{
-    const a=el('a');
-    const output=['f_hz,gain_db,phase_deg,residual_ratio',...rows.map(({f,mag,phase,residual})=>[f,mag,phase,residual].join(','))];
-    a.href=URL.createObjectURL(new Blob([output.join('\n')],{type:'text/csv'}));
-    a.download='frequency_response.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  const settings=el('div',undefined,'study-controls');
+  const generator=el('div',undefined,'study-controls');
+  function field(label,value,placeholder='未知',host=settings){
+    const wrap=el('label',undefined,'study-range'),n=el('input');
+    n.type='number';n.step='any';n.value=value;n.placeholder=placeholder;
+    n.setAttribute('aria-label',label);wrap.append(el('span',label),n);host.append(wrap);return n;
+  }
+  const command=field('指令源更新率 / Hz','1000'),feedback=field('反馈源更新率 / Hz','1000');
+  const corner=field('已验证参考一阶截止频率 / Hz','10','留空则不假设模型');
+  const group=field('总群延迟绝对上界 / ms','','须已知直流相位为 0');
+  const minDelay=field('搜索下限 / ms','0'),maxDelay=field('搜索上限 / ms','80');
+  const baseline=field('已确认闭环低频平台 / dB','0','留空则不估计带宽');
+  const amp=field('最小可测基波幅值','1e-10','按实际噪声选择');
+  const settle=field('额外最小稳态等待 / ms','0');
+  const tolerance=field('相位误差容差 / °','8');
+  const residualLimit=field('最大相对残差（比例）','0.1');
+  const demoFs=field('合成记录采样率 / Hz','1000','记录频率',generator);
+  const demoMax=field('合成最高频率 / Hz','50','1 到 50',generator);
+  const value=n=>n.value.trim()===''?null:Number(n.value);
+  const config=()=>({cornerHz:value(corner),minDelayMs:value(minDelay),maxDelayMs:value(maxDelay),
+    maxGroupDelayMs:value(group),commandRateHz:value(command),measurementRateHz:value(feedback),
+    dcGainDb:value(baseline),minAmplitude:value(amp),phaseToleranceDeg:value(tolerance),
+    residualLimit:value(residualLimit),settleMs:value(settle)});
+  let rows=[],report=null,raw='',label='',truth=null,job=0,dense=false;
+  const details=el('details');details.append(el('summary','逐频幅相与质量检查'),results);
+  const download=(name,body)=>{
+    const a=el('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain'}));
+    a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  };
+  const save=btn('导出结果 CSV',()=>{
+    if(!report)return;
+    const cols=['f','mag','wrappedPhase','phase','phaseStatus','residual','fs','samplesPerCycle','maxGapMs','jitter','splitMagDb','splitPhaseDeg','inputAmplitude','outputAmplitude','quality','flags'];
+    download('frequency_response.csv',[cols.join(','),...rows.map(r=>cols.map(k=>Array.isArray(r[k])?r[k].join('|'):(r[k]??'')).join(','))].join('\n'));
   });
-  let rows=[],label='',job=0;
-  const details=el('details');details.append(el('summary','展开每个频点的计算结果'),results);
-  actions.append(btn('选本地 CSV',()=>read.click()),btn('恢复示例',()=>{job++;load(demo,'合成数据');}),read,download,save);
-  box.append(err,details);
+  const saveJson=btn('导出诊断 JSON',()=>{if(report)download('frequency_diagnostics.json',JSON.stringify({source:label,...report},null,2));});
+  const saveInput=btn('导出当前输入 CSV',()=>{if(raw)download('bode_input.csv',raw);});
+  const recheck=btn('重新分析',run);
+  const delays=[5,25,40,60],sources=delays.map(ms=>btn(ms+' ms 合成',()=>demo(ms)));
+  const upload=btn('选本地 CSV',()=>read.click());
+  const presets=el('div',undefined,'response-actions'),output=el('div',undefined,'response-actions');
+  const method=(c,g)=>{corner.value=c;group.value=g;run();};
+  const model=btn('已知一阶 10 Hz',()=>method('10',''));
+  const principal=btn('仅主值',()=>method('',''));
+  const bound=btn('上界 76 ms',()=>method('','76'));
+  const densify=btn('加密到 5 Hz',()=>{dense=!dense;generate();});
+  const edit=el('details');edit.append(el('summary','分析参数与采样率'),
+    el('p','导入日志后请填写实际源更新率。参考截止频率和群延迟上界只选一项，留空则只报主值。只有明确测量闭环跟踪时才填低频平台。'),settings,recheck);
+  const generatorBox=el('details');generatorBox.append(el('summary','合成记录设置'),
+    el('p','按所选上限截取频点。生成后，指令和反馈更新率同步设为记录采样率。'),generator,
+    btn('重新生成',generate),btn('恢复 1 kHz 合成',()=>{demoFs.value=1000;demoMax.value=50;demo(truth??60);}));
+  presets.append(model,principal,bound,densify);
+  actions.append(...sources,upload,read,presets);
+  output.append(save,saveJson,saveInput);
+  box.append(err,edit,generatorBox,details,output);
+  function refreshButtons(){
+    sources.forEach((b,i)=>b.setAttribute('aria-pressed',String(truth===delays[i])));
+    upload.setAttribute('aria-pressed',String(truth===null));
+    generatorBox.hidden=presets.hidden=truth===null;
+    model.setAttribute('aria-pressed',String(value(corner)===10&&value(group)===null));
+    principal.setAttribute('aria-pressed',String(value(corner)===null&&value(group)===null));
+    bound.setAttribute('aria-pressed',String(value(group)===76&&value(corner)===null));
+    densify.setAttribute('aria-pressed',String(dense));
+    densify.textContent=dense?'还原原频点':'加密到 5 Hz';
+    for(const b of [model,principal,bound,recheck,saveInput])b.disabled=!raw;
+    save.disabled=saveJson.disabled=!report;
+  }
+  function clear(message,reason=''){
+    report=null;rows=[];err.textContent=reason;results.replaceChildren();
+    paint([['分析',reason?'未通过':'待更新']],[],message);refreshButtons();
+  }
+  settings.addEventListener('input',()=>clear('分析参数已修改，请点「重新分析」。'));
+  generator.addEventListener('input',()=>{
+    raw='';clear('合成设置已修改，请点「重新生成」。');
+  });
   function draw(){
     if(!rows.length)return;
     const first=rows[0].f,last=rows.at(-1).f;
-    const lo=rows.length>1?first:first/2,hi=rows.length>1?last:last*2;
-    const xs=sample(lo,hi,5,true);
-    const reference=rows.reduce((a,b)=>Math.abs(Math.log(b.f/10))<Math.abs(Math.log(a.f/10))?b:a);
-    const worst=Math.max(...rows.map(s=>s.residual));
-    paint([['读数频点',num(reference.f,4)+' Hz'],['幅值',num(reference.mag,3)+' dB'],['展开相位',num(reference.phase,2)+'°']],
-      [['基波幅值',0],['基波相位',1]],label+' · '+rows.length+' 个频点，显示最接近 10 Hz 的点。最大相对残差 '+num(worst*100,2)+'%。'+(worst>.1?'有频段残差超过本练习的 10% 提醒线，请核对瞬态、噪声和限幅。':'结合原波形检查是否存在偏差。'));
-    for(const [key,title,color] of [['mag','幅频 · dB',0],['phase','相频 · °',1]]){
-      const values=rows.map(v=>v[key]),min=Math.min(...values),max=Math.max(...values);
-      const step=key==='mag'?3:30;
-      const ys=grid(Math.floor(min/step-.1)*step,Math.ceil(max/step+.1)*step);
-      plot(panel,{name:title,xs,log:true,ys,points:true,lines:[[rows.map(s=>[s.f,s[key]]),color]],mark:[reference.f,reference[key],color]});
-    }
+    const xs=sample(rows.length>1?first:first/2,rows.length>1?last:last*2,5,true);
+    const r=rows.at(-1),d=report.delay,bw=report.bandwidth;
+    const bad=rows.filter(s=>s.quality!=='ok').length;
+    const delayText=d.status==='identified'?fmt(d.ms,3)+' ms':statusLabel(d.status);
+    const bwText=bw.status==='bracketed'?fmt(bw.hz,3)+' Hz':statusLabel(bw.status);
+    const summary=[label+' · '+rows.length+' 个频点，'+bad+' 点可疑。'];
+    if(truth!==null)summary.push('在 '+num(r.f)+' Hz，解析相位 '+fmt(response(r.f,10,truth).phase)+'°，旧最近邻 '+fmt(r.nearestPhase)+'°。');
+    if(d.status==='identified')summary.push('模型给出的延迟可行范围为 '+d.intervals[0].map(v=>fmt(v,3)).join('–')+' ms，取决于容差。');
+    else if(report.options.maxGroupDelayMs!==null){
+      const stop=rows.find(p=>p.phase===null);
+      summary.push(stop?'在 '+num(stop.f)+' Hz 停止展开。'+(stop.flags.length?stop.flags.map(statusLabel).join('、'):statusLabel(stop.phaseStatus))+'。':'按群延迟上界逐点展开，全部频点圈数唯一。');
+    }else if(d.status==='not_requested')summary.push('未设先验，只显示主值相位。');
+    else summary.push(statusLabel(d.status)+'，保留主值。');
+    if(bw.status==='bracketed')summary.push('跟踪带宽由 '+bw.bracket.join('–')+' Hz 之间的幅值估算。');
+    if(report.warnings.includes('source_rates_unknown'))summary.push('指令或反馈更新率未知，采样条件待确认。');
+    if(truth===null)summary.push('仅在本机处理。闭环跟踪曲线不能直接读出 PM、GM。');
+    paint([['最高频点',num(r.f)+' Hz'],['展开 / 主值',(r.phase===null?'—':fmt(r.phase)+'°')+' / '+fmt(r.wrappedPhase)+'°'],
+      ['等效延迟',delayText],['闭环跟踪带宽',bwText]],
+      [['幅值',0],['主值散点',2],['条件展开',1],...(truth!==null?[['解析相位',0],['旧最近邻',3]]:[])],summary.join(' '));
+    const mags=rows.map(s=>s.mag),phases=rows.flatMap(s=>[s.wrappedPhase,s.phase,...(truth!==null?[s.nearestPhase,response(s.f,10,truth).phase]:[])]).filter(Number.isFinite);
+    const ys=(arr,step)=>grid(Math.floor(Math.min(...arr)/step-.1)*step,Math.ceil(Math.max(...arr)/step+.1)*step,5);
+    plot(panel,{name:'幅频 · dB',xs,log:true,ys:ys(mags,3),points:true,lines:[[rows.map(s=>[s.f,s.quality==='ok'?s.mag:null]),0],[rows.map(s=>[s.f,s.quality==='suspect'?s.mag:null]),2,false,'dots']],guide:bw.threshold});
+    const lines=[];
+    if(truth!==null)lines.push([rows.map(s=>[s.f,response(s.f,10,truth).phase]),0,true,'line'],[rows.map(s=>[s.f,s.nearestPhase]),3,true,'line']);
+    lines.push([rows.map(s=>[s.f,s.phase]),1],[rows.map(s=>[s.f,s.wrappedPhase]),2,false,'dots']);
+    plot(panel,{name:'相频 · °',xs,log:true,ys:ys(phases,30),points:true,lines});
   }
-  function load(csv,name){
-    rows=estimate(csv);label=name;err.textContent='';
-    results.replaceChildren();
-    table(results,[['Hz','dB','相位 / °','相对残差'],...rows.map(s=>[num(s.f,5),num(s.mag,3),num(s.phase),num(100*s.residual)+'%'])]);
-    draw();
+  function run(){
+    try{
+      const opts=config();report={...analyze(raw,opts),options:opts};rows=report.rows;err.textContent='';
+      results.replaceChildren();
+      table(results,[['Hz','dB','主值 °','展开 °','分支状态','残差','记录 Hz','每周期记录数','最大间隔 ms','质量 / 原因'],...rows.map(s=>[
+        fmt(s.f,4),fmt(s.mag,3),fmt(s.wrappedPhase),fmt(s.phase),statusLabel(s.phaseStatus),fmt(100*s.residual)+'%',fmt(s.fs,1),fmt(s.samplesPerCycle,1),fmt(s.maxGapMs,3),s.flags.length?s.flags.map(statusLabel).join('、'):'通过'])]);
+      draw();refreshButtons();
+    }catch(e){clear('检查记录与参数后再试。',e.message);}
+  }
+  function generate(){
+    if(truth===null)return;
+    job++;
+    const fs=value(demoFs),hi=value(demoMax);
+    try{
+      if(!(hi>=1&&hi<=50))throw Error('合成频率上限须在 1 到 50 Hz 之间。');
+      const steps=frequencies.filter(f=>f<=hi);
+      const grid=[];
+      for(const f of steps){
+        while(dense&&grid.length&&f-grid.at(-1)>5)grid.push(grid.at(-1)+5);
+        grid.push(f);
+      }
+      if(!(fs>=10*grid.at(-1)))throw Error('合成记录在 '+grid.at(-1)+' Hz 需要至少 '+10*grid.at(-1)+' Hz 采样。请降低最高频率或提高采样率。');
+      raw=synthetic(truth,fs,grid);
+      command.value=feedback.value=fs;
+      label=truth+' ms 合成数据 · '+num(fs)+' Hz 采样';
+      run();
+    }catch(e){raw='';clear('请修改合成记录设置。',e.message);}
+  }
+  function demo(ms){
+    truth=ms;dense=false;
+    corner.value=10;group.value='';baseline.value=0;minDelay.value=0;maxDelay.value=80;settle.value=0;
+    tolerance.value=8;amp.value='1e-10';residualLimit.value=.1;
+    generate();
   }
   read.onchange=async()=>{
     const file=read.files[0];if(!file)return;
     const token=++job;
+    raw='';truth=null;dense=false;label=file.name;
+    command.value=feedback.value=corner.value=group.value=baseline.value='';
+    clear('正在读取本地记录…');
     try{
       if(file.size>8*1024*1024)throw Error('请选取 8 MB 以内的文件。');
       const csv=await file.text();
-      if(job===token)load(csv,'本地文件');
-    }catch(e){if(job===token)err.textContent=e.message+' 图中保留上次成功的结果。';}
+      if(job===token){raw=csv;edit.open=true;run();}
+    }catch(e){if(job===token){raw='';clear('请核对文件。',e.message);}}
     finally{read.value='';}
   };
-  note.setAttribute('role','status');
-  load(demo,'合成数据');
+  note.setAttribute('role','status');demo(5);
   let width;
   new ResizeObserver(()=>{if(width!==panel.clientWidth&&panel.clientWidth){width=panel.clientWidth;draw();}}).observe(panel);
 }
