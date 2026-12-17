@@ -34,7 +34,7 @@ if(type==='course'&&key==='ppo-amp'){
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json?v=mml1':'deployment-course.json?v=bode3');
+  const courses=await json(isBook?'book-notes.json?v=opt1':'deployment-course.json?v=bode3');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -63,7 +63,7 @@ const isAmpCourse=type==='course'&&key==='ppo-amp';
 if(isAmpCourse){
   const jump=el('a','按框架读源码');
   jump.href='#frameworks';
-  $('readingMeta').append(jump,link('先读 PPO','read.html?paper=1707.06347'));
+  $('readingMeta').append(jump,link('先读 PPO','read.html?paper=1707.06347'),link('策略优化器分组','read.html?course=book-math#optimizer-ppo'));
 }
 if(type==='course'&&['isaac-sim','isaac-lab','mujoco'].includes(key)){
   const {renderSimWorkshop}=await import('./sim-workshop.js?v=inline1');
@@ -78,7 +78,10 @@ const readings=isGaitCourse?await json('gait-papers.json?v=svm1'):type==='paper'
 const reading=type==='paper'?readings?.[key]:null;
 const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=svm1'):null;
 if(type==='course'&&key==='book-math'){
-  const {renderMath}=await import('./math-course.js?v=mml1');
+  const style=el('link');style.rel='stylesheet';style.href='optimizer.css?v=opt1';
+  const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
+  document.head.append(style);
+  const [{renderMath}]=await Promise.all([import('./math-course.js?v=opt1'),ready]);
   renderMath({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&['first-order','bode'].includes(key)){
   const {renderResponse}=await import('./response-course.js?v=bode3');
@@ -155,6 +158,8 @@ if(isAmpCourse){
   const practice=$('code');
   practice.append(el('h3','在 CPU 上跑一个单关节 PPO＋AMP'));
   paragraph(practice,'专家是一段正弦摆动，两帧的角度和角速度组成一个四维判别器输入。策略输出力矩，任务奖励衡量角度跟踪。练习采用独立优化器和最小二乘风格奖励，方便逐步加断点。');
+  paragraph(practice,'在 ppo_optimizer.step() 和 d_optimizer.step() 各停一次。前者更新 actor、critic 和 log_std，后者只更新风格判别器。这个例子只有一层隐藏单元。想比较 Muon，可以用下方链接里的两层隐藏网络，单独切换中间的权重矩阵。');
+  practice.append(link('用 23 维策略对比 Adam 和 Muon','read.html?course=book-math#optimizer-ppo'));
   const download=link('下载单关节练习 ppo_amp_joint.py','examples/ppo_amp_joint.py');
   download.download='ppo_amp_joint.py';
   practice.append(download,el('pre','python -m pip install torch\npython ppo_amp_joint.py --iterations 160 --seed 7\npython ppo_amp_joint.py --iterations 160 --seed 7 --style-weight 0','rsl-code'));

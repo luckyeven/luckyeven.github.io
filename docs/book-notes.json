@@ -5,7 +5,7 @@
     "book": "Mathematics for Machine Learning",
     "author": "Deisenroth、Faisal、Ong",
     "bookUrl": "https://mml-book.com",
-    "intro": "三帧膝关节数据，两种学习任务。先用示范算出回归权重，再遮住示范，只靠动作和奖励更新策略。一路手算到 PPO，并用 NumPy 和 PyTorch 复核每一步。",
+    "intro": "三帧膝关节数据，两种学习任务。先用示范算出回归权重，再遮住示范，只靠动作和奖励更新策略。算出梯度后，逐步比较 Adam、AdamW 和 Muon，再用 PyTorch 检查一次 PPO 更新。",
     "method": [
       {
         "title": "矩阵乘法先写清每个轴",
@@ -101,6 +101,58 @@
       {
         "label": "Kingma 与 Ba · Adam 优化器",
         "url": "https://arxiv.org/abs/1412.6980"
+      },
+      {
+        "label": "PyTorch · SGD 与 Nesterov 动量",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.optim.SGD.html"
+      },
+      {
+        "label": "PyTorch · AdaGrad",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.optim.Adagrad.html"
+      },
+      {
+        "label": "PyTorch · RMSprop",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.optim.RMSprop.html"
+      },
+      {
+        "label": "Loshchilov 与 Hutter · 解耦权重衰减",
+        "url": "https://arxiv.org/abs/1711.05101"
+      },
+      {
+        "label": "PyTorch · Adam 的矩估计",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.optim.Adam.html"
+      },
+      {
+        "label": "PyTorch · AdamW 的更新顺序",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.optim.AdamW.html"
+      },
+      {
+        "label": "PyTorch · 零梯度与 None 的差异",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.optim.Optimizer.zero_grad.html"
+      },
+      {
+        "label": "Jordan 等 · Muon 的原理与五次迭代",
+        "url": "https://kellerjordan.github.io/posts/muon/"
+      },
+      {
+        "label": "Bernstein · 从谱范数约束推导 Muon",
+        "url": "https://jeremybernste.in/writing/deriving-muon"
+      },
+      {
+        "label": "Liu 等 · Muon 的尺度匹配与权重衰减",
+        "url": "https://arxiv.org/abs/2502.16982"
+      },
+      {
+        "label": "PyTorch · Muon 的参数与分组",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.optim.Muon.html"
+      },
+      {
+        "label": "PyTorch 2.15 · Muon 动量与矩阵迭代源码",
+        "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/optim/_muon.py"
+      },
+      {
+        "label": "PyTorch · 梯度范数裁剪",
+        "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.utils.clip_grad_norm_.html"
       },
       {
         "label": "Spinning Up · 策略梯度与基线推导",
