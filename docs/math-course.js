@@ -1,4 +1,4 @@
-import {optimizerChapters, optimizerPolicy} from './optimizer-course.js?v=opt1';
+import {optimizerChapters, optimizerPolicy} from './optimizer-course.js?v=obs1';
 import {table, listing, cards} from './gait.js?v=bam1';
 import {selfTest} from './response-labs.js?v=mml1';
 import {matrixLab, projectionLab, neuronLab, descentLab, advantageLab, policyLab} from './math-labs.js?v=mml1';

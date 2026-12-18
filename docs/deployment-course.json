@@ -204,6 +204,33 @@
     ]
   },
   {
+    "id": "policy-io",
+    "titleZh": "从速度命令到关节目标，一拍策略怎样算完",
+    "intro": "给机器人一个前进速度，左膝应该弯多少？跟踪一组 IMU 和关节读数，拆开 96 维观测、8 帧历史、768 维模型输入和 29 个动作，再看下一拍收到什么。",
+    "sources": [
+      {
+        "label": "Isaac Lab 2.3.2 · 观测管理器与历史展开",
+        "url": "https://github.com/isaac-sim/IsaacLab/blob/v2.3.2/source/isaaclab/isaaclab/managers/observation_manager.py"
+      },
+      {
+        "label": "Isaac Lab 2.3.2 · 速度任务观测字段示例",
+        "url": "https://github.com/isaac-sim/IsaacLab/blob/v2.3.2/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/velocity_env_cfg.py"
+      },
+      {
+        "label": "Isaac Lab 2.3.2 · 关节动作处理",
+        "url": "https://github.com/isaac-sim/IsaacLab/blob/v2.3.2/source/isaaclab/isaaclab/envs/mdp/actions/joint_actions.py"
+      },
+      {
+        "label": "RSL-RL 3.1.2 · ActorCritic",
+        "url": "https://github.com/leggedrobotics/rsl_rl/blob/v3.1.2/rsl_rl/modules/actor_critic.py"
+      },
+      {
+        "label": "RSL-RL 3.1.2 · 策略采样和更新",
+        "url": "https://github.com/leggedrobotics/rsl_rl/blob/v3.1.2/rsl_rl/runners/on_policy_runner.py"
+      }
+    ]
+  },
+  {
     "id": "train-gait",
     "titleZh": "训练站立与全向步态",
     "intro": "从 G1 平地 PPO 开始，检查命令和双脚接触，训练倒退、转向与停步。加入 AMP 后，用相同指令对比摆臂、滑脚和恢复能力。最后把一段回放拆成可以复算的步态指标。",

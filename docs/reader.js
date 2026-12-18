@@ -23,6 +23,7 @@ function readProgress(){const total=document.documentElement.scrollHeight-innerH
 async function main(){if(!key)throw Error('没有指定论文或仓库，请从研究目录打开中文解读。');if(type==='course'&&key==='rsl-rl'){
   const {renderRslGuide}=await import('./rsl-guide.js?v=inline1');
   await renderRslGuide({section, link});
+  $('readingMeta').append(link('从观测到关节动作','read.html?course=policy-io#flow'));
   const {addPractice}=await import('./gait.js?v=svm1');
   addPractice(key,{section,link});
   showReader();
@@ -34,7 +35,7 @@ if(type==='course'&&key==='ppo-amp'){
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json?v=opt1':'deployment-course.json?v=bode3');
+  const courses=await json(isBook?'book-notes.json?v=opt1':'deployment-course.json?v=obs1');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -59,6 +60,9 @@ if(type==='paper')$('readingMeta').append(link('论文原文',row.url));else if(
 if((type==='repo'&&key==='leggedrobotics/rsl_rl')||(type==='course'&&['isaac-lab','train-gait'].includes(key))){
   $('readingMeta').append(link('RSL-RL 分版本训练教程','read.html?course=rsl-rl'));
 }
+if(type==='course'&&['book-math','ppo-amp','train-gait','isaac-lab','export-policy','humanoid-imu','real-runtime','mujoco'].includes(key)){
+  $('readingMeta').append(link('观测 → 策略 → 关节动画','read.html?course=policy-io#flow'));
+}
 const isAmpCourse=type==='course'&&key==='ppo-amp';
 if(isAmpCourse){
   const jump=el('a','按框架读源码');
@@ -77,11 +81,17 @@ const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type
 const readings=isGaitCourse?await json('gait-papers.json?v=svm1'):type==='paper'?await json('gait-papers.json?v=svm1').catch(()=>null):null;
 const reading=type==='paper'?readings?.[key]:null;
 const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=svm1'):null;
-if(type==='course'&&key==='book-math'){
+if(type==='course'&&key==='policy-io'){
+  const style=el('link');style.rel='stylesheet';style.href='policy.css?v=obs1';
+  const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
+  document.head.append(style);
+  const [{renderPolicy}]=await Promise.all([import('./policy-course.js?v=obs1'),ready]);
+  renderPolicy({section,link,el,meta:$('readingMeta')});
+} else if(type==='course'&&key==='book-math'){
   const style=el('link');style.rel='stylesheet';style.href='optimizer.css?v=opt1';
   const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
   document.head.append(style);
-  const [{renderMath}]=await Promise.all([import('./math-course.js?v=opt1'),ready]);
+  const [{renderMath}]=await Promise.all([import('./math-course.js?v=obs1'),ready]);
   renderMath({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&['first-order','bode'].includes(key)){
   const {renderResponse}=await import('./response-course.js?v=bode3');

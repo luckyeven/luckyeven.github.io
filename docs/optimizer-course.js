@@ -87,7 +87,9 @@ for method in (torch.optim.Adam, torch.optim.AdamW):
 
 export function optimizerPolicy({chapter,p,h,eq,link,exercise}){
   const area=chapter('optimizer-ppo','给 23 维行走策略选优化器','上机实验 · 固定同一批动作，只切换一层');
-  p('五帧观测，每帧 76 项，拼成 380 维向量。策略用两个 tanh 隐藏层输出 23 个动作均值，另外学习 23 个对数标准差。先让整个策略用 Adam，再把中间一个隐藏矩阵切给 Muon。这样可以定位更新幅度的变化来自哪一层。');
+  p('这里用 5 × 76 = 380 个合成特征做优化器对照。想了解命令、IMU 和关节读数怎样进网络，可以先看 29 关节的逐列实验。两节课的输入定义不同。');
+  cards(area,link,[['拆开 96 维观测与 8 帧历史','read.html?course=policy-io#tensor']]);
+  p('策略用两个 tanh 隐藏层输出 23 个动作均值，另外学习 23 个对数标准差。先让整个策略用 Adam，再把中间一个隐藏矩阵切给 Muon。这样可以定位更新幅度的变化来自哪一层。');
   table(area,[['策略参数','形状','混合组的分配理由'],
     ['输入投影权重','128 × 380','AdamW，保留观测入口的基线处理'],
     ['隐藏层权重','64 × 128','Muon，显式选择 actor[2].weight'],
