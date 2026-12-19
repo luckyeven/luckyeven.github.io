@@ -1,0 +1,37 @@
+[
+  {
+    "id": "closing-the-loop",
+    "titleZh": "G1 推杆踝的 MuJoCo 闭环建模",
+    "intro": "技术文章精读 · 从脚板的真实活动范围，到力矩分配、刚度变化与初始状态装配。先操作机构图，再沿原文实验核对假设，最后用独立的小模型复算。",
+    "sources": [
+      {
+        "label": "Kevin Zakka、Qiayuan Liao · Closing the loop",
+        "url": "https://kzakka.com/closing-the-loop/"
+      },
+      {
+        "label": "Sendell · 左踝站点、限位和模型来源",
+        "url": "https://github.com/sendell-corp/pushrod-ankle-jolt/blob/cbdb4b3a7a2f41784ee40ce58c4d8834ce2410f5/docs/SOURCES.md"
+      },
+      {
+        "label": "MuJoCo · tendon 长度等式",
+        "url": "https://mujoco.readthedocs.io/en/stable/XMLreference.html#equality-tendon"
+      },
+      {
+        "label": "MuJoCo · connect 约束",
+        "url": "https://mujoco.readthedocs.io/en/stable/XMLreference.html#equality-connect"
+      },
+      {
+        "label": "Lutz 等 · 非线性差动传动模型",
+        "url": "https://arxiv.org/abs/2503.22459v2"
+      },
+      {
+        "label": "Unitree SDK2 · G1 官方示例",
+        "url": "https://github.com/unitreerobotics/unitree_sdk2/blob/b7fec6020eb93d4c059a6edf19905e12a75a8d3d/example/g1/low_level/g1_ankle_swing_example.cpp"
+      },
+      {
+        "label": "LimX · 踝与腰的并联关节映射",
+        "url": "https://github.com/limxdynamics/humanoid-rl-deploy-python/blob/a04f1d22fc2619303f3db23a434643e5b14dbd0c/doc/parallel_joint_mapping_cn.md"
+      }
+    ]
+  }
+]

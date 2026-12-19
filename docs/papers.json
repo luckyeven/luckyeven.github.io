@@ -22,6 +22,17 @@
     "source": "arXiv"
   },
   {
+    "title": "Closing the loop: How to model the Unitree G1's push-rod ankle in MuJoCo",
+    "date": "2026-11-16",
+    "authors": "Kevin Zakka, Qiayuan Liao",
+    "id": "closing-the-loop",
+    "category": "实机部署",
+    "summary": "并联踝与双推杆。实测 G1 脚板的耦合止挡，比较串联、空间腱与实体杆模型。交互演示正逆解、电机力矩分配和 MuJoCo 闭环复位。",
+    "repo": null,
+    "url": "https://kzakka.com/closing-the-loop/",
+    "source": "技术文章"
+  },
+  {
     "title": "SuperMimic: Scaling Humanoid Whole-Body Control with One Differentiable World Model",
     "date": "2026-10-20",
     "authors": "Qiayuan Liao, Yiyang Shao, Junfeng Long, Kevin Zakka, Roberto Horowitz, Pieter Abbeel, Koushil Sreenath",

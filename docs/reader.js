@@ -29,13 +29,13 @@ async function main(){if(!key)throw Error('没有指定论文或仓库，请从�
   showReader();
   return;
 }
-const index=await json('lessons/index.json?v=svm1');let lesson,row,repoLesson;
+const index=await json('lessons/index.json?v=ank1');let lesson,row,repoLesson;
 if(type==='course'&&key==='ppo-amp'){
   lesson=await json('amp-course.json?v=frameworks1');
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json?v=opt1':'deployment-course.json?v=obs1');
+  const courses=await json(isBook?'book-notes.json?v=opt1':'deployment-course.json?v=ank1');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -43,7 +43,7 @@ if(type==='course'&&key==='ppo-amp'){
 }else{
   const entry=index[type==='paper'?'papers':'repos'][key];
   if(!entry)throw Error('这条内容尚未收录，请返回目录重新选择。');
-  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=svm1'),json(type==='paper'?'papers.json?v=svm1':'repos.json?v=svm1')]);
+  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=ank1'),json(type==='paper'?'papers.json?v=ank1':'repos.json?v=svm1')]);
   lesson=all.find(x=>(x.id||x.repo)===key);
   row=catalog.find(x=>(x.id||x.repo)===key);
   if(lesson?.visualMimic==='paper')repoLesson=all.find(x=>x.repo===row?.repo);
@@ -54,9 +54,12 @@ if(type==='course'&&['actuator-sysid','microduck-bam','humanoid-imu','mujoco'].i
   $('readingMeta').append(link(imu?'低通滤波实验':'关节阶跃分析','read.html?course=first-order#'+(imu?'filter':'identify')),
     link('伯德图与扫频','read.html?course=bode'));
 }
+if(type==='course'&&['mujoco','train-gait','policy-io','actuator-sysid','export-policy','real-runtime','robot-model'].includes(key)){
+  $('readingMeta').append(link('并联踝部署','read.html?course=parallel-ankle#deploy'));
+}
 if(lesson.bookUrl)$('readingMeta').append(link('在线原书',lesson.bookUrl));
 if(type==='paper'&&row.authors)$('originalTitle').after(el('p',row.authors,'paper-authors'));
-if(type==='paper')$('readingMeta').append(link('论文原文',row.url));else if(type==='repo') $('readingMeta').append(link('GitHub 仓库','https://github.com/'+key));
+if(type==='paper')$('readingMeta').append(link(row.source==='技术文章'?'作者原文':'论文原文',row.url));else if(type==='repo') $('readingMeta').append(link('GitHub 仓库','https://github.com/'+key));
 if((type==='repo'&&key==='leggedrobotics/rsl_rl')||(type==='course'&&['isaac-lab','train-gait'].includes(key))){
   $('readingMeta').append(link('RSL-RL 分版本训练教程','read.html?course=rsl-rl'));
 }
@@ -81,7 +84,13 @@ const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type
 const readings=isGaitCourse?await json('gait-papers.json?v=svm1'):type==='paper'?await json('gait-papers.json?v=svm1').catch(()=>null):null;
 const reading=type==='paper'?readings?.[key]:null;
 const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=svm1'):null;
-if(type==='course'&&key==='policy-io'){
+if((type==='course'&&key==='parallel-ankle')||(type==='paper'&&key==='closing-the-loop')){
+  const style=el('link');style.rel='stylesheet';style.href='ankle.css?v=ank1';
+  const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
+  document.head.append(style);
+  const [{renderAnkle},records]=await Promise.all([import('./ankle-course.js?v=ank1'),json('ankle-replay.json?v=ank1').catch(()=>null),ready]);
+  renderAnkle({section,link,el,meta:$('readingMeta'),records,paper:type==='paper'});
+} else if(type==='course'&&key==='policy-io'){
   const style=el('link');style.rel='stylesheet';style.href='policy.css?v=obs1';
   const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
   document.head.append(style);

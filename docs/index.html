@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="reader.css">
 <link rel="stylesheet" href="danmaku.css?v=reading2">
 <link rel="stylesheet" href="roadmap.css?v=book-notes">
-<script type="module" src="roadmap.js?v=obs1"></script>
+<script type="module" src="roadmap.js?v=ank1"></script>
 <script type="module" src="catalog-ui.js?v=inline1"></script>
 <script type="module" src="danmaku.js?v=reading2"></script>
 </head>
@@ -25,7 +25,7 @@
 <section class="intro" aria-labelledby="title">
 <div><h1 id="title">具身智能笔记</h1><p>人形机器人控制、强化学习与实机部署。</p></div>
 <div class="counts" aria-label="目录收录数量">
-<button data-nav="papers"><strong id="paperCount">—</strong><span>篇论文</span></button>
+<button data-nav="papers"><strong id="paperCount">—</strong><span>篇研究资料</span></button>
 <button data-nav="repos"><strong id="repoCount">—</strong><span>个仓库</span></button>
 <button data-nav="communities"><strong id="communityCount">—</strong><span>个社区入口</span></button>
 </div>
@@ -58,6 +58,7 @@
 <article class="route-card"><h4><a href="read.html?course=train-gait">训练站立与全向步态</a></h4><p>从 G1 平地 PPO 练到原地转向、急停、摆臂和台阶。<a href="read.html?course=train-gait#gait-papers">按问题查论文</a>，或<a href="read.html?course=train-gait#evaluation">复算步态日志</a>。</p></article>
 <article class="route-card"><h4><a href="read.html?course=export-policy">策略导出：PyTorch 与 ONNX 对齐</a></h4><p>导出 ONNX 时一并保存观测顺序、归一化参数和动作缩放。用同一帧观测比较 PyTorch 与 ONNX 的输出。</p></article>
 <article class="route-card"><h4><a href="read.html?course=mujoco">MuJoCo：从 MJCF 到策略闭环</a></h4><p>从 URDF 编译 MJCF，用三个版本的实测阶跃检查关节和控制时钟，再加载同一 Actor 做闭环对照。</p></article>
+<article class="route-card"><h4><a href="read.html?course=parallel-ankle">并联踝部署 · 从脚板到双推杆</a></h4><p>拖动 G1 左踝，看俯仰和横滚怎样变成两台电机的角度。核对 PR 与 AB 接口，复现电机超限和复位弹跳。</p><ul><li><a href="read.html?course=parallel-ankle#mechanism">双推杆动画</a></li><li><a href="read.html?course=parallel-ankle#deploy">八步接入</a></li><li><a href="read.html?course=parallel-ankle#torque">力矩分配</a></li><li><a href="read.html?course=parallel-ankle#reset">复位对照</a></li><li><a href="read.html?paper=closing-the-loop#study">Closing the loop 精读</a></li></ul></article>
 </div></section>
 <section class="route-phase" id="control-response"><h3>控制基础与关节响应</h3><div class="route-stages">
 <article class="route-card"><h4><a href="read.html?course=first-order">一阶响应与低通滤波</a></h4><p>从一次膝关节阶跃读出时间常数，分辨延迟和惯性。再给 IMU 滤波，观察降噪的代价。</p><ul><li><a href="read.html?course=first-order#step">阶跃读数</a></li><li><a href="read.html?course=first-order#filter">低通实验</a></li></ul></article>
@@ -111,7 +112,7 @@
 </section>
 </div>
 <section id="sources" class="sources glass"><h2>数据来源</h2>
-<p>论文收录自 arXiv。在线检索使用 <a href="https://api.crossref.org/">Crossref</a> 和 <a href="https://github.com/search">GitHub</a>。仓库数据来自 <a href="https://docs.github.com/en/rest/repos/repos#get-a-repository">GitHub API</a>，开放事项包含未关闭的 PR。</p>
+<p>研究目录收录 arXiv 论文和标明出处的技术文章。在线检索使用 <a href="https://api.crossref.org/">Crossref</a> 和 <a href="https://github.com/search">GitHub</a>。仓库数据来自 <a href="https://docs.github.com/en/rest/repos/repos#get-a-repository">GitHub API</a>，开放事项包含未关闭的 PR。</p>
 </section>
 </main><footer class="wrap">具身智能笔记 · <a href="./#sources">数据来源</a></footer>
 </body>

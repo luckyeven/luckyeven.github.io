@@ -1,5 +1,10 @@
 {
   "papers": {
+    "closing-the-loop": {
+      "file": "closing-the-loop.json",
+      "titleZh": "G1 推杆踝的 MuJoCo 闭环建模",
+      "level": "fulltext"
+    },
     "2612.23596": {
       "file": "supervisualmimic.json",
       "titleZh": "SuperVisualMimic：机器人看见矮墙后，怎样学会翻过去？",
