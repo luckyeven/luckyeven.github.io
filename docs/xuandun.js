@@ -1,4 +1,4 @@
-import {loadGeometry} from './b93-buffers.js';
+import {loadGeometry} from './b93-buffers.js?v=3';
 import {RAD,loadModel,loadMovement,poseFromFrame,sample} from './b93-model.js';
 import {jointLabel} from './b93-names.js';
 
@@ -17,7 +17,7 @@ function make(tag,label){
   const node=document.createElement(tag);node.textContent=label;return node;
 }
 async function main(){
-  const viewReady=Promise.all([import('./b93-stage.js?v=2'),loadGeometry()]);
+  const viewReady=Promise.all([import('./b93-stage.js?v=3'),loadGeometry()]);
   viewReady.catch(()=>{});
   const model=await loadModel();
   const {links,joints}=model;
@@ -147,6 +147,8 @@ async function main(){
     $('stage').classList.remove('is-ready');$('locator').hidden=true;
     $('hint').textContent='静态预览 · 可查看模型参数';
     $('tip').textContent='三维视图暂不可用。可切换关节查看参数，或下载模型。';
+    const reload=make('button','重试加载');
+    reload.onclick=()=>location.reload();$('tip').append(' ',reload);
     document.querySelectorAll('[data-mode],[data-camera],.view-actions button').forEach(b=>b.disabled=true);
   }
   try{

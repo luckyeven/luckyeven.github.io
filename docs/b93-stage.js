@@ -1,5 +1,5 @@
 import * as T from './vendor/three/core.js';
-import {loadGeometry} from './b93-buffers.js';
+import {loadGeometry} from './b93-buffers.js?v=3';
 
 async function readGeometry(count) {
   const records=await loadGeometry();

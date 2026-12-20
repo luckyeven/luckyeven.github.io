@@ -1,4 +1,4 @@
-import {loadGeometry} from './b93-buffers.js';
+import {loadGeometry} from './b93-buffers.js?v=3';
 import {loadModel,loadMovement,poseFromFrame,sample} from './b93-model.js';
 const host=document.querySelector('#stage'), hint=document.querySelector('#hint');
 const buttons=[...document.querySelectorAll('[data-pose]')];
@@ -32,13 +32,17 @@ function fallback(){
   cancelAnimationFrame(clock);
   host.classList.remove('is-ready');
   hint.textContent='静态预览';
+  const reload=document.createElement('button');
+  reload.type='button';reload.textContent='重试';
+  reload.onclick=()=>location.reload();
+  hint.append(' ',reload);
   for(const b of buttons)b.disabled=true;
 }
 async function init(){
   if(live)return;
   live=true;
   try{
-    const [renderer,asset]=await Promise.all([import('./b93-stage.js?v=2'),loadModel(),loadGeometry()]);
+    const [renderer,asset]=await Promise.all([import('./b93-stage.js?v=3'),loadModel(),loadGeometry()]);
     model=asset;
     engine=await renderer.mount(host,model,{small:true,onLost:fallback});
     engine.pose(poseFromFrame()); host.classList.add('is-ready');play();

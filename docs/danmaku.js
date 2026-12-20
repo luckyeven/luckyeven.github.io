@@ -36,12 +36,17 @@ root.innerHTML = `
     <header><div><strong>本页留言</strong><p>留言位置随阅读进度保存。</p></div><button class="danmaku-close" type="button" aria-label="关闭共创面板">×</button></header>
     <label class="danmaku-switch"><input type="checkbox" checked><span>阅读时显示弹幕</span></label>
     <div class="danmaku-status" role="status" aria-live="polite"></div>
+    <button class="dm-connect" type="button" hidden>重试连接</button>
     <form class="danmaku-form">
       <label class="danmaku-nickname-label">昵称（选填）<input class="danmaku-nickname" maxlength="16" autocomplete="nickname" placeholder="访客"></label>
       <label class="danmaku-message-label" for="danmaku-message">留言</label>
       <textarea id="danmaku-message" maxlength="100" rows="3" required></textarea>
       <div class="danmaku-form-footer"><small class="danmaku-char-count">0 / 100</small><button class="danmaku-submit" type="submit">发送留言</button></div>
     </form>
+    <div class="dm-local"><button type="button" class="dm-save">存为本机笔记</button>
+      <small>仅保存在此浏览器，不会公开发送。</small>
+      <details hidden><summary>本页笔记</summary><ol></ol></details>
+    </div>
     <details class="danmaku-history" hidden><summary>查看留言</summary><ul></ul></details>
     <details class="danmaku-easter-eggs" hidden><summary>本页摘录</summary><ul></ul></details>
   </section>`;
@@ -53,6 +58,46 @@ const launch = $(".danmaku-launch", root);
 const form = $(".danmaku-form", root);
 const message = $("#danmaku-message", root);
 const status = $(".danmaku-status", root);
+const reconnect = $(".dm-connect", root);
+const submit = $(".danmaku-submit", root);
+const noteKey = storageKey + ":note:" + pageKey;
+const localList = $(".dm-local details",root);
+function getNotes(){
+  try {
+    const list=JSON.parse(localStorage.getItem(noteKey)||"[]");
+    if(Array.isArray(list))return list.filter(item=>typeof item==="string");
+  } catch {}
+  return [];
+}
+function displayNotes(){
+  const notes=getNotes();
+  localList.hidden=!notes.length;
+  $("ol",localList).replaceChildren(...notes.map((body,index)=>{
+    const li=document.createElement("li"),remove=document.createElement("button");
+    li.textContent=body+" ";
+    remove.type="button";remove.textContent="删除";remove.setAttribute("aria-label","删除笔记 "+(index+1));
+    remove.onclick=()=>{
+      const next=getNotes();
+      if(next[index]!==body){displayNotes();return;}
+      next.splice(index,1);
+      try { localStorage.setItem(noteKey,JSON.stringify(next));displayNotes(); }
+      catch { status.textContent="无法更新本机笔记。"; }
+    };
+    li.append(remove);return li;
+  }));
+}
+$(".dm-save",root).onclick=()=>{
+  const body=message.value.trim();
+  if(!body){message.focus();return;}
+  try {
+    localStorage.setItem(noteKey,JSON.stringify([body,...getNotes()]));
+    message.value="";
+    $(".danmaku-char-count",root).textContent="0 / 100";
+    displayNotes();localList.open=true;
+    status.textContent="已保存到本机，未发送。";
+  } catch { status.textContent="浏览器未允许保存，请复制留存。"; }
+};
+displayNotes();
 const count = $(".danmaku-count", root);
 const switcher = $(".danmaku-switch input", root);
 const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -144,19 +189,36 @@ function mergeComments(items) {
   $("ul", history).replaceChildren(...rows);
 }
 
-let requestNumber = 0;
+let requestNumber = 0, offline=false, sending=false;
+const pauseKey=storageKey+":retry";
+function availability(ok){
+  offline=!ok;
+  reconnect.hidden=ok;submit.disabled=!ok||sending;
+  try {
+    if(ok)sessionStorage.removeItem(pauseKey);
+    else if(!(Number(sessionStorage.getItem(pauseKey))>Date.now()))sessionStorage.setItem(pauseKey,String(Date.now()+300000));
+  } catch {}
+  if(!ok)status.textContent="公开留言暂时离线。可以保留输入或另存为本机笔记。";
+}
+reconnect.onclick=()=>refresh();
+
 async function refresh() {
+  if(sending||reconnect.disabled)return;
+  reconnect.disabled=true;
   const revision = ++requestNumber;
   try {
-    const response = await fetch(`${apiEndpoint}?page=${encodeURIComponent(pageKey)}`, { cache: "no-store" });
+    const response = await fetch(`${apiEndpoint}?page=${encodeURIComponent(pageKey)}`, { cache: "no-store", signal:AbortSignal.timeout(12000) });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "连接失败");
     if (revision !== requestNumber) return;
+    availability(true);
     mergeComments(result.items || []);
     status.textContent = "";
   } catch (error) {
     if (revision !== requestNumber) return;
-    status.textContent = error.message === "Failed to fetch" ? "本页留言暂时离线，稍后会自动重连" : error.message;
+    availability(false);
+  } finally {
+    reconnect.disabled=false;
   }
 }
 
@@ -166,6 +228,8 @@ launch.addEventListener("click", () => {
   launch.setAttribute("aria-expanded", String(open));
   if (open) {
     stage.replaceChildren();
+    displayNotes();
+    if(!switcher.checked && !offline)refresh();
     message.focus();
   }
 });
@@ -185,12 +249,13 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
   const body = message.value.trim();
   if (!body) return;
-  const submit = $(".danmaku-submit", root);
-  submit.disabled = true;
+  if(offline||sending)return;
+  sending=true;++requestNumber;
+  message.readOnly=true;$(".dm-save",root).disabled=true;submit.disabled=true;
   status.textContent = "正在发送…";
   try {
     const response = await fetch(apiEndpoint, {
-      method: "POST",
+      method: "POST", signal:AbortSignal.timeout(15000),
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ pageKey, body, nickname: $(".danmaku-nickname", root).value, anchorRatio: progress(), clientId }),
     });
@@ -202,9 +267,12 @@ form.addEventListener("submit", async event => {
     if (result.item) mergeComments([...comments.filter(item => item.id !== result.item.id), result.item]);
     status.textContent = "已发送";
   } catch (error) {
-    status.textContent = error.message;
+    if(error instanceof TypeError||error instanceof SyntaxError||error.name==="TimeoutError"){
+      availability(false);status.textContent="未能确认发送结果，输入已保留。请重连后先查看留言。";
+    } else status.textContent = error.message;
   } finally {
-    submit.disabled = false;
+    sending=false;message.readOnly=false;$(".dm-save",root).disabled=false;
+    submit.disabled=offline;
   }
 });
 
@@ -220,6 +288,12 @@ addEventListener("scroll", () => {
   });
 }, { passive: true });
 addEventListener("pageshow", () => { lastScrollY = scrollY; });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
-refresh();
-setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+function update(){
+  if(!document.hidden && !offline && (switcher.checked||!panel.hidden))refresh();
+}
+try{if(Number(sessionStorage.getItem(pauseKey))>Date.now())availability(false);}catch{}
+switcher.addEventListener("change",update);
+document.addEventListener("visibilitychange",update);
+window.addEventListener("online",()=>{if(offline)refresh();});
+update();
+setInterval(update,60000);

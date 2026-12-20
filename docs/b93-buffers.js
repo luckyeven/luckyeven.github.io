@@ -29,20 +29,45 @@ export function decodeChunk(buffer){
   return elements;
 }
 let pending;
-export function loadGeometry(){
-  if(!pending){
-    let done=0;
-    const load=async i=>{
-      const url=new URL('./model/preview-'+i+'.bin',import.meta.url);
-      const response=await fetch(url);
+const slices=new Map();
+async function fetchChunk(i){
+  const url=new URL('./model/preview-'+i+'.bin',import.meta.url);
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const response=await fetch(url,{signal:AbortSignal.timeout(120000)});
       if(!response.ok)throw Error('外形载入失败 '+response.status);
       const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
-      const records=decodeChunk(await new Response(stream).arrayBuffer());
+      return decodeChunk(await new Response(stream).arrayBuffer());
+    }catch(e){
+      if(attempt===2)throw e;
+      await new Promise(resolve=>setTimeout(resolve,800*(attempt+1)));
+    }
+  }
+}
+async function build(){
+  // Bound the number of open transfers on slow or multiplexed connections.
+  let next=0, done=0;
+  const records=[];
+  async function worker(){
+    while(next<chunks){
+      const i=next++;
+      if(!slices.has(i)){
+        const job=fetchChunk(i);
+        slices.set(i,job);
+        job.catch(()=>slices.delete(i));
+      }
+      records[i]=await slices.get(i);
+      done++;
       const hint=document.querySelector('#hint');
-      if(hint)hint.textContent='三维模型 '+(++done)+' / '+chunks;
-      return records;
-    };
-    pending=Promise.all(Array.from({length:chunks},(_,i)=>load(i))).then(groups=>groups.flat());
+      if(hint)hint.textContent='三维模型 '+done+' / '+chunks;
+    }
+  }
+  await Promise.all(Array.from({length:3},worker));
+  return records.flat();
+}
+export function loadGeometry(){
+  if(!pending){
+    pending=build();
     pending.catch(()=>{pending=undefined;});
   }
   return pending;
