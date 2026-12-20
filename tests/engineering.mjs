@@ -8,13 +8,15 @@ import {paperDemo} from '../docs/paper-labs.js';
 const rows=indexRows([...experiments,...tools,...topics,...problems]);
 test('教学入口均有站内目标，交互实验无重复',()=>{
   assert.equal(courses.length,14);
-  assert.equal(experiments.length,28);
+  assert.equal(experiments.length,32);
   assert.equal(new Set(courses.map(x=>x.id)).size,courses.length);
   assert.equal(new Set(experiments.map(x=>x.href)).size,experiments.length);
   for(const course of courses.filter(c=>c.anchor==='lab'))assert.ok(experiments.some(x=>x.href===course.href),course.id);
   assert.equal(problems.length,7);
   assert.equal(experiments.filter(x=>x.href==='xuandun.html').length,1);
-  for(const row of [...courses,...rows].filter(r=>r.href!=='xuandun.html'))assert.match(row.href,/^read\.html\?course=[a-z0-9-]+#[a-z0-9-]+$/);
+  const standalone=['engineering.html','engineering.html#parallel','physics.html','physics.html?mode=contact','xuandun.html'];
+  assert.deepEqual(experiments.map(x=>x.href).filter(x=>!x.startsWith('read.html')).sort(),standalone);
+  for(const row of [...courses,...rows].filter(r=>!standalone.includes(r.href)))assert.match(row.href,/^read\.html\?course=[a-z0-9-]+#[a-z0-9-]+$/);
 });
 test('BeyondMimic 增益课可从实验室、工具箱与玄盾控制练习进入',()=>{
   const path='read.html?course=beyondmimic-pd';

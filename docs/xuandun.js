@@ -1,5 +1,7 @@
 import {RAD,loadModel,poseFromFrame,createSampler} from './b93-model.js?v=6';
 import {jointLabel} from './b93-names.js';
+import {regionGuide} from './anatomy.js?v=atlas1';
+import {toePaths} from './anatomy-motion.js?v=atlas1';
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
@@ -17,7 +19,41 @@ function buttons(data,active){
 function make(tag,label){
   const node=document.createElement(tag);node.textContent=label;return node;
 }
+function updateGuide(joint){
+  const guide=regionGuide(joint.name);
+  $('part-label').textContent=guide.label+' · 课程';
+  $('part-spec').href=guide.engineering;
+  $('part-sim').href=guide.physics;
+  const cards=guide.lessons.map(({title,href,desc})=>{
+    const a=make('a',title);a.title=desc;a.href=href;return a;
+  });
+  $('part-courses').replaceChildren(...cards);
+}
+
+function screenControls(){
+  const machine=$('machine'),button=$('fullscreen');
+  function active(on){
+    machine.classList.toggle('focused',on);
+    button.setAttribute('aria-pressed',String(on));
+    button.title=on?'退出全屏':'全屏查看';
+    button.setAttribute('aria-label',button.title);
+  }
+  document.addEventListener('fullscreenchange',()=>active(document.fullscreenElement===machine));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&machine.classList.contains('focused')&&!document.fullscreenElement)active(false);
+  });
+  button.onclick=async()=>{
+    if(document.fullscreenElement===machine){await document.exitFullscreen();return;}
+    if(machine.classList.contains('focused')){active(false);return;}
+    try{
+      if(!document.fullscreenEnabled)throw Error('fullscreen fallback');
+      await machine.requestFullscreen();
+    }catch{active(true);}
+  };
+}
+
 async function main(){
+  screenControls();
   // Keep the very first tap, even while the model module is in flight.
   let first=params.get('pose');
   const tabs=[...document.querySelectorAll('[data-pose]')];
@@ -26,7 +62,7 @@ async function main(){
     buttons('pose',first);
     $('hint').textContent=first==='stand'?'正在准备模型':'模型就绪后自动播放';
   };
-  const viewReady=import('./b93-stage.js?v=6');
+  const viewReady=import('./b93-stage.js?v=atlas1');
   viewReady.catch(()=>{});
   const model=await loadModel();
   const {links,joints,motion}=model;
@@ -35,6 +71,56 @@ async function main(){
   let kind='stand',active=false,phase=0,raf=0,last=0,request=0;
   const evaluate=createSampler();
   let lastReadout=-Infinity;
+  const layerButtons=[...document.querySelectorAll('[data-layer]')];
+  const initialLayers=new Set((params.get('layers')||'').split(','));
+  const layers=Object.fromEntries(layerButtons.map(({dataset:{layer}})=>[layer,initialLayers.has(layer)]));
+  if(layers.gravity)layers.support=false;
+  const traces={};
+  let reference=params.get('reference')==='run'?'run':'walk';
+  const fixed=(x,digits)=>Math.abs(x)<.5*10**-digits?(0).toFixed(digits):x.toFixed(digits);
+  const xyz=(v,digits)=>v.map(x=>fixed(x,digits)).join(' / ');
+  function put(id,value){const el=$(id+'-note');if(el.textContent!==value)el.textContent=value;}
+  let readTime=-Infinity;
+  function readout({pivot,mass,torque,support,toes}){
+    const now=performance.now();
+    if(active&&now-readTime<80)return;
+    readTime=now;
+    if(layers.axis&&pivot)put('axis','世界轴 '+xyz(pivot.axis,3)+'　原点 '+xyz(pivot.p,3)+' m');
+    if(layers.com)put('com','质心 XYZ　'+xyz(mass,3)+' m　虚线为垂直投影');
+    if(layers.trail&&toes){
+      const label=kind==='run'?'慢跑':kind==='walk'?'行走':kind==='custom'&&reference==='run'?'慢跑参考':'行走参考';
+      put('trail',label+' · 前掌高度　左蓝 '+fixed(toes[0][2]*1000,1)+' / 右紫 '+fixed(toes[1][2]*1000,1)+' mm');
+    }
+    if(layers.gravity&&Number.isFinite(torque)){
+      put('gravity','固定基座、双脚悬空　'+jointLabel(joints[selected].name)+'重力补偿 '+fixed(torque,3)+' N·m');
+    }
+    if(layers.support)put('support',support?
+      '双脚静力估算　左 '+support[0].force.toFixed(1)+' / 右 '+support[1].force.toFixed(1)+' N　按当前姿态静止计算':
+      '需双脚平贴地面、质心投影在可分配区域内。选「零位」可查看示例。');
+  }
+  function syncLayers(){
+    const use=kind==='stand'?'walk':reference;
+    const settings={...layers,readout,onError(){
+      $('layer-error').hidden=false;$('layer-error').textContent='图层加载失败，请重新开启图层。';
+    }};
+    if(layers.trail)settings.trajectory=traces[use]??=toePaths(model,motion[use]);
+    readTime=-Infinity;
+    $('metrics').hidden=!Object.values(layers).some(Boolean);
+    $('layer-error').hidden=true;
+    for(const b of layerButtons){
+      const key=b.dataset.layer;
+      b.setAttribute('aria-pressed',String(layers[key]));$(key+'-note').hidden=!layers[key];
+    }
+    engine?.layers(settings);
+  }
+  for(const b of layerButtons)b.onclick=()=>{
+    const key=b.dataset.layer;
+    layers[key]=!layers[key];
+    // Ground-supported and suspended statics have different boundary conditions.
+    if(layers[key]&&key==='support'){layers.gravity=false;pause();}
+    if(layers[key]&&key==='gravity'){layers.support=false;pause();}
+    syncLayers();
+  };
   function controls(){
     for(const {input,output,i} of rows){
       const label=labelAngle(state.q[i]);
@@ -63,7 +149,7 @@ async function main(){
     $('time').value=0;$('elapsed').textContent='手动姿态';
     buttons('pose','');
     const j=joints[i];state.q[i]=Math.min(j.upper,Math.max(j.lower,angle*RAD));
-    select(i);refresh();
+    select(i);refresh();if(layers.trail)syncLayers();
   }
   function pickGroup(index){
     group=index;rows=[];
@@ -99,6 +185,8 @@ async function main(){
       ['力矩上限',+j.effort.toFixed(2)+' N·m'],['速度上限',+j.velocity.toFixed(2)+' rad/s'],
       ['父连杆',j.parent],['子连杆',j.child]
     ].map(([label,v])=>{const row=make('div','');row.append(make('dt',label),make('dd',v));return row;}));
+    readTime=-Infinity;
+    updateGuide(j);
     engine?.focus(i,mode);
   }
   groups.forEach(([title,re])=>{
@@ -118,17 +206,18 @@ async function main(){
   function play(){
     if(!motion?.[kind])return;
     cancelAnimationFrame(raf);
+    layers.support=false;layers.gravity=false;syncLayers();
     active=true;last=null;$('play').textContent='暂停';raf=requestAnimationFrame(tick);
   }
   function preset(name){
     request++;
     if(name==='stand'){
-      pause();kind=name;phase=0;buttons('pose',name);
+      pause();kind=name;reference='walk';phase=0;buttons('pose',name);
       $('play').disabled=$('time').disabled=true;
       $('time').value=0;$('elapsed').textContent='零位';
-      state=poseFromFrame();refresh();return;
+      state=poseFromFrame();syncLayers();refresh();return;
     }
-    kind=name;phase=0;lastReadout=-Infinity;buttons('pose',name);
+    kind=reference=name;phase=0;lastReadout=-Infinity;buttons('pose',name);
     $('play').disabled=$('time').disabled=false;play();
   }
   $('play').onclick=()=>active?pause():play();
@@ -139,6 +228,7 @@ async function main(){
   for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
     mode=b.dataset.mode;buttons('mode',mode);engine?.focus(selected,mode);
     $('tip').textContent=mode==='collision'?'简化碰撞盒仅展示覆盖范围，不执行实时碰撞检测。':
+      mode==='xray'?'透视线连接父子连杆坐标原点，表示 URDF 运动链，不代表电机外形。':
       mode==='axes'?'蓝点标记关节原点，橙点标记当前关节。点选关节可切换到对应分组。':'点选机身或拖动滑块，查看单个关节的运动。';
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
@@ -146,6 +236,9 @@ async function main(){
   $('share').onclick=async()=>{
     const u=new URL('xuandun.html',location.href);
     u.searchParams.set('joint',joints[selected].name);u.searchParams.set('mode',mode);
+    const visible=Object.keys(layers).filter(name=>layers[name]);
+    if(visible.length)u.searchParams.set('layers',visible.join(','));
+    if(layers.trail&&kind!=='stand'&&reference==='run')u.searchParams.set('reference','run');
     if(kind!=='stand'){
       const snapshot=[...state.q,...state.move,...state.rot].map(x=>+x.toFixed(6));
       u.hash='frame='+snapshot.join(',');
@@ -156,7 +249,7 @@ async function main(){
   };
   const requested=joints.findIndex(j=>j.name===params.get('joint'));
   select(requested<0?3:requested);
-  if(['axes','collision'].includes(params.get('mode')))document.querySelector('[data-mode="'+params.get('mode')+'"]').click();
+  if(['axes','collision','xray'].includes(params.get('mode')))document.querySelector('[data-mode="'+params.get('mode')+'"]').click();
   if(params.has('frame')){
     const a=params.get('frame').split(',').map(Number);
     if(a.length===37&&a.every(Number.isFinite)&&a.slice(31,34).every(x=>Math.abs(x)<=.5)&&a.slice(34).every(x=>Math.abs(x)<=Math.PI+.00001)){
@@ -172,12 +265,16 @@ async function main(){
     $('tip').textContent='三维视图暂不可用。可切换关节查看参数，或下载模型。';
     const reload=make('button','重试加载');
     reload.onclick=()=>location.reload();$('tip').append(' ',reload);
-    document.querySelectorAll('[data-mode],[data-camera],.view-actions button').forEach(b=>b.disabled=true);
+    for(const key in layers)layers[key]=false;
+    syncLayers();
+    const overlay=$('stage').querySelector('.anatomy-overlay');
+    if(overlay)overlay.style.display='none';
+    document.querySelectorAll('[data-mode],[data-camera],[data-layer],[data-pose]:not([data-pose="stand"]),#play,#rate,#time,.view-actions button:not(#fullscreen)').forEach(b=>b.disabled=true);
   }
   try{
     const {mount}=await viewReady;
     engine=await mount($('stage'),model,{onPick:select,onLost:unavailable});
-    engine.focus(selected,mode);refresh();$('stage').classList.add('is-ready');
+    engine.focus(selected,mode);syncLayers();refresh();$('stage').classList.add('is-ready');
     $('locator').hidden=false;$('hint').textContent='拖动旋转 · 点选关节';
     if(!request && ['walk','run'].includes(first))preset(first);
   }catch(e){console.warn('三维模型未载入',e);unavailable();}

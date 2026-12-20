@@ -6,7 +6,15 @@
 
 首页和学习路线在 `docs/index.html`、`docs/roadmap.js`。论文与开源项目笔记在 `docs/lessons/`，教材和部署课程在 `docs/book-notes.json` 和 `docs/deployment-course.json`。交互实验在 `docs/labs.js`。
 
-弹幕播放和书摘在 `docs/danmaku.js`。读者留言由两页 HTML 的 `data-danmaku-api` 指向的服务保存。
+课程进度由当前浏览器保存。阅读页和首页不再连接留言后台。
+
+## 三维选课和实验
+
+- 首页按八个身体区域选课。[整机 3D](https://luckyeven.github.io/xuandun.html?joint=left_knee_pitch&mode=axes)支持透视、关节轴、质心投影和足端轨迹。重力补偿与足底静力分配采用页面列出的假设。行走、慢跑为步态回放。
+- [学习路线](https://luckyeven.github.io/#roadmap)用 `study-path.js` 管理 10 个阶段的 37 门课。阅读、练习和阶段自查分别保存在当前浏览器。公式索引支持跳转，关节增益、反馈、现代机器人学、动力学、模型和电机选型六门课的重点符号可打开独立的玄盾算例。代码定位按同名标识符匹配。
+- [物理实验室](https://luckyeven.github.io/physics.html)在浏览器工作线程运行 MuJoCo 4.2.0，可比较 31 个关节的单轴响应及双足接触。求解器保留训练模型的碰撞体，去掉显示网格。背景、边界条件和 CSV 列含义见实验页。引擎来源与复现方法见 [运行库说明](docs/vendor/mujoco/README.md)。
+- [工程中心](https://luckyeven.github.io/engineering.html#parallel)提供关节编号、驱动表、四组连杆几何、两版模型记录和 [MJCF 模型包](https://luckyeven.github.io/model/xuandun_b93_mjcf.zip)。分解视图按运动树展开 32 个刚体。并联计算采用零位分支，单独核对杆长和雅可比，训练模型仍使用等效输出坐标。仿真记录无法证明实物能完成相同动作。
+- `python scripts/pack-engineering.py` 从仓库文件核对运动树并重打 MJCF 包。更新项目数据时追加 B93 原始导出目录参数，脚本只选取公开的工程字段。执行 `node --test tests/*.mjs` 检查模型、课程和计算。静态缓存仅收录 `docs/atlas-cache.js` 中按地址和 SHA-256 核对的模型与引擎资源。更新这些分片时用提交版本的字节重算摘要。缓存写入失败时浏览器仍能直接加载资源。
 
 ## BeyondMimic 关节增益
 

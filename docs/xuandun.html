@@ -10,11 +10,12 @@
 <link rel="stylesheet" href="glass.css?v=inline1">
 <link rel="stylesheet" href="experience.css?v=eng1">
 <link rel="stylesheet" href="studio.css?v=b93">
-<link rel="stylesheet" href="xuandun.css">
-<script src="theme.js?v=eng1"></script>
+<link rel="stylesheet" href="xuandun.css?v=atlas1">
+<link rel="stylesheet" href="anatomy-view.css?v=atlas1">
+<script src="theme.js?v=atlas1"></script>
 <link rel="modulepreload" href="b93-data.js?v=5">
 <link rel="modulepreload" href="vendor/three/core.js">
-<script type="module" src="xuandun.js?v=6"></script>
+<script type="module" src="xuandun.js?v=atlas1"></script>
 </head>
 <body class="lab-page">
 <header class="wrap lab-header">
@@ -24,14 +25,40 @@
 <main class="wrap">
 <div class="lab-intro"><h1>玄盾 <span>B93</span></h1><div id="meta">三维关节实验</div></div>
 <div class="workstation">
-<section class="lab-machine" aria-label="三维预览与步态控制">
+<section class="lab-machine" id="machine" aria-label="三维预览与步态控制">
+<div id="guide" class="guide">
+  <div class="guide-title"><span id="part-label">关节课程</span><a id="part-spec" href="engineering.html">工程参数 ↗</a><a id="part-sim" href="physics.html">物理实验 ↗</a></div>
+  <div id="part-courses" aria-label="当前部位的课程"></div>
+</div>
 <div class="stage-box">
 <div id="stage" class="b-stage"><img class="standin" src="b93.webp" alt="玄盾 B93 整机预览"></div>
-<div class="mode pose-tabs" aria-label="显示内容"><button data-mode="body" aria-pressed="true">实体</button><button data-mode="axes" aria-pressed="false">关节</button><button data-mode="collision" aria-pressed="false">碰撞体</button></div>
-<div class="view-actions"><button id="zoomIn" aria-label="放大视图">＋</button><button id="zoomOut" aria-label="缩小视图">−</button></div>
+<div class="mode pose-tabs" aria-label="显示内容"><button data-mode="body" aria-pressed="true">实体</button><button data-mode="axes" aria-pressed="false">关节</button><button data-mode="xray" aria-pressed="false">透视</button><button data-mode="collision" aria-pressed="false">碰撞体</button></div>
+<div class="view-actions">
+<button id="fullscreen" aria-label="全屏查看" aria-pressed="false" title="全屏查看">
+<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+<path d="M3 8V3H8M12 3H17V8M17 12V17H12M3 12V17H8"/>
+<path d="M8 3V8H3M12 3V8H17M8 17V12H3M12 17V12H17"/>
+</svg></button><button id="zoomIn" aria-label="放大视图">＋</button><button id="zoomOut" aria-label="缩小视图">−</button></div>
 <div class="locator" id="locator" hidden></div>
 <div class="cam pose-tabs" aria-label="固定相机"><button data-camera="angle">前侧</button><button data-camera="front">正面</button><button data-camera="left">左侧</button><button data-camera="back">背面</button></div>
 <span id="hint" role="status">正在载入三维模型…</span>
+</div>
+<div class="analysis-tools">
+  <div id="layers" role="group" aria-label="三维教学图层">
+    <button data-layer="axis" aria-pressed="false">转轴</button>
+    <button data-layer="com" aria-pressed="false">质心</button>
+    <button data-layer="trail" aria-pressed="false">足迹</button>
+    <button data-layer="gravity" aria-pressed="false">重力补偿</button>
+    <button data-layer="support" aria-pressed="false">静态足底力</button>
+  </div>
+  <div id="metrics" hidden>
+    <div id="axis-note" hidden></div>
+    <div id="com-note" hidden></div>
+    <div id="trail-note" hidden></div>
+    <div id="gravity-note" hidden></div>
+    <div id="support-note" hidden></div>
+    <div id="layer-error" hidden role="status"></div>
+  </div>
 </div>
 <div class="transport">
 <div class="lab-line">
@@ -55,11 +82,18 @@
 </section>
 </div>
 <div class="about-model">
-<section><h2>模型说明</h2>
+<section><h2>模型与图层</h2>
 <p>蓝色表示所选关节的子连杆，橙点表示转轴原点。左右以机器人自身为准。「碰撞体」显示仿真使用的简化几何。</p>
 <p>关节位置取自 URDF，角度按各轴正方向显示。步态为运动学演示。并联机构用等效输出轴表示，单轴范围无法排除组合自碰撞。模型质量、力矩与速度参数仅供仿真学习。</p>
+<details class="basis"><summary>图层的坐标与计算依据</summary>
+<p>世界坐标以米为单位。X 向前、Y 向左、Z 向上。橙色箭头指向所选转轴正方向。质心由 32 个连杆的质心按质量加权，虚线向下投影到 z = 0。</p>
+<p>蓝、紫轨迹分别连接左、右前掌碰撞垫底面中心在一个周期的采样点。圆点随当前姿态变化。原地步态使用脚相对世界的轨迹，未累加前进距离。</p>
+<p>重力补偿按当前姿态冻结各轴，假设基座固定、双脚悬空。对选中轴下游各刚体求重力矩，再取其轴向分量的相反数。结果对应 URDF 刚体树，不含并联传动、惯性力和地面反力。</p>
+<p>静态足底力采用独立假设。双脚共四块接触垫贴地，各脚压力中心取在前后垫中心连线上，前后坐标与整机质心相同。两脚竖直力之和等于体重，左右分配满足横向力矩平衡。此解不唯一，仅在该假设成立时显示。</p>
+</details>
 </section>
 <section><h2>继续实验</h2>
+<a href="physics.html?mode=contact">地面摩擦与推力实验 <span>→</span></a>
 <a href="./#xuandun">全部玄盾联动课程 <span>→</span></a>
 <a href="read.html?course=toolkit#model">核对 31 轴参数 <span>→</span></a>
 <a href="read.html?course=mujoco#workshop">在 MuJoCo 里复现屈膝 <span>→</span></a>

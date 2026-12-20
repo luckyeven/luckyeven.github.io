@@ -46,6 +46,10 @@ export const problems=[
  ['ankle','并联踝运动方向反了','核对装配分支、符号和槽位','AB PR 脚踝']
 ].map(([key,...rest])=>item(['faults#'+key,...rest]));
 export const experiments=[
+ {title:'MuJoCo · 关节响应',href:'physics.html',desc:'比较驱动增益、延迟和附载对同一关节的影响。',tags:'物理仿真 玄盾 PD MuJoCo WASM',category:'建模与控制'},
+ {title:'MuJoCo · 双足接触',href:'physics.html?mode=contact',desc:'改变外力与地面摩擦，观察足底滑移和接触反力。',tags:'推力 打滑 倾覆',category:'建模与控制'},
+ {title:'玄盾工程中心',href:'engineering.html',desc:'31 轴驱动表、连杆分解与版本记录。',tags:'B93 爆炸图 电机 MJCF IMU',category:'建模与控制'},
+ {title:'玄盾并联机构',href:'engineering.html#parallel',desc:'按实际几何计算左右踝、腰部与头颈的两路电机角。',tags:'玄盾 并联踝 摇臂 雅可比',category:'建模与控制'},
  {title:'玄盾 B93 · 三维关节实验',href:'xuandun.html',desc:'转动 31 个关节，回放步态，查看碰撞体与关节限位。',tags:'玄盾 玄盾机器人 xuandun b93 URDF 3D 三维 模型 下载 mesh 关节 机器人 步行 慢跑',category:'建模与控制'},
  ...courses.filter(c=>c.anchor==='lab').map(c=>({...item([c.id+'#lab',c.titleZh,c.question,c.keywords]),category:c.category})),
  ...[

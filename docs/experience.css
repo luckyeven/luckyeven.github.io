@@ -133,7 +133,6 @@ body:not(.reader-page) main{padding:8px 0 18px}
  .reader-page .reading-article .math-display{font-size:.92rem}.reader-page .brand-title{font-size:.85rem}
  .reader-page .reading-article .study-table{overflow:auto;max-width:100%}
  .reader-page .reading-article pre{font-size:.8rem}
- .danmaku-launch{min-height:39px;right:12px;bottom:12px;font-size:.8rem;padding-inline:10px}
 }
 @media(max-width:490px){.reader-page .brand-title{display:none}.reader-page .reader-tools .theme-toggle{font-size:19px;width:33px}.reader-page .head nav a{padding-inline:4px}.portal-tile{align-items:start}.portal-tile small{line-height:1.36}}
 @media(max-width:385px){.portal-tile{flex-direction:column}.intro.glass{padding:14px}.counts span{font-size:.73rem}}
@@ -146,7 +145,7 @@ html[data-theme=dark] #sketch path[stroke="#e3edf7"]{stroke:#789ec6;opacity:.23}
 html[data-theme=dark] #home .intro input{background:transparent}
 html[data-theme=dark] input::placeholder{color:var(--muted)}
 html[data-theme=dark] :is(.head nav a:hover,.topic-grid button[aria-pressed=true],.topic-grid button:hover,.tabs,.github-panel,.outline:hover,.reader-tools button[aria-pressed=true],.reading-toc a[aria-current=true],.reading-toc a:hover,.reading-meta a,.reading-meta span){background:var(--tab);color:var(--blue);border-color:var(--edge)}
-html[data-theme=dark] :is(.route-card,.card,.card:hover,.deployment-table,.tabs [aria-pressed=true],.lesson-link,.reader-tools button,.reading-toc,.topic-grid button:hover,.load-panel,.outline,.danmaku-launch){background-color:var(--surface);border-color:var(--edge);color:var(--ink)}
+html[data-theme=dark] :is(.route-card,.card,.card:hover,.deployment-table,.tabs [aria-pressed=true],.lesson-link,.reader-tools button,.reading-toc,.topic-grid button:hover,.load-panel,.outline){background-color:var(--surface);border-color:var(--edge);color:var(--ink)}
 html[data-theme=dark] .deployment-table thead{background:var(--tab)}
 html[data-theme=dark] :is(.toolbar input,.toolbar select){background-color:var(--surface)}
 html[data-theme=dark] .counts button{background:none}
@@ -156,8 +155,6 @@ html[data-theme=dark] .reading-article :is(.source-list a,.related-cards a,.call
 html[data-theme=dark] .reading-article :is(.source-list small,.related-cards a,.response-quiz legend,.response-score,.response-quiz div,.formula-details summary,.file-view figcaption a){color:var(--blue)}
 html[data-theme=dark] .reading-article :is(.response-quiz button[aria-pressed=true],.related-cards a:hover){background:#154e4c;color:#baf7eb}
 html[data-theme=dark] .reading-article .response-quiz button.wrong{background:#562e3e;color:#ffdce3}
-html[data-theme=dark] .danmaku-root{--dm-ink:#e9f1ff;--dm-glass:#17263af7;--dm-blue:#96baff}
-html[data-theme=dark] .danmaku-launch{background:var(--surface);color:var(--ink);border-color:var(--edge)}
 /* Preserve the axes, trace and canvas color keys on the original whiteboard-style diagrams. */
 html[data-theme=dark] .reading-article :is(.lab,.amp-lab,.math-lab,.opt-lab,.iq-card,.response-lab,.study-lab,.gait-lab,.bam-lab,.pt-widget,.pt-shell,.ak-lab,.rsl-controls,.dev-results,.ak-more,.response-actions,.iq-section details){
  color-scheme:light;--blue:#204fbc;--muted:#495a7a;--ink:#132345;--surface:#fff;--edge:#d2dff1;--line:#8197c335;--soft:#eff4ff;color:#193456;background-color:#eff5ff;border-radius:15px

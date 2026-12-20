@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf0ff">
+<title>玄盾 B93 · MuJoCo 物理实验室｜具身智能笔记</title>
+<meta name="description" content="在浏览器内用 MuJoCo 求解玄盾 B93 的关节响应与双足接触。调节增益、控制延迟、负载、推力与摩擦系数，对比两次求解并下载数据。">
+<link rel="icon" href="shifeng.jpg" type="image/jpeg">
+<link rel="stylesheet" href="glass.css?v=inline1">
+<link rel="stylesheet" href="experience.css?v=eng1">
+<link rel="stylesheet" href="studio.css?v=learn6">
+<link rel="stylesheet" href="physics.css?v=lab1">
+<script src="theme.js?v=atlas1"></script>
+<script type="module" src="physics.js?v=lab1"></script>
+</head>
+<body class="physics">
+<header class="phys-wrap phys-head">
+  <a class="phys-brand" href="./">具身智能笔记</a>
+  <nav aria-label="主要导航"><a id="modelLink" href="xuandun.html">整机 3D</a><a href="engineering.html">工程中心</a></nav>
+  <button class="theme-toggle" aria-label="切换深色模式">◐</button>
+</header>
+<main class="phys-wrap">
+  <div class="lab-top">
+    <div><h1>物理实验室 <small>玄盾 B93</small></h1><p id="brief">模型与引擎在本机运行，不连接硬件。</p></div>
+    <div class="lab-tabs" role="group" aria-label="实验类型">
+      <button data-mode="joint" aria-pressed="true">单轴控制</button><button data-mode="contact" aria-pressed="false">双足接触</button>
+    </div>
+  </div>
+  <div class="rig">
+    <section class="phys-view" aria-label="物理求解结果">
+      <div class="phys-stage">
+        <div id="scene"><img src="b93.webp" alt="玄盾 B93 零位预览"></div>
+        <div class="phys-stat" id="stat" role="status">正在启动 MuJoCo</div>
+        <button id="expand" aria-label="展开实验视图" title="展开实验视图"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M3 15V21H9"/></svg></button>
+        <div id="error" role="alert" hidden><p></p><button id="retry">重新加载</button></div>
+        <div class="camera" role="group" aria-label="观察角度">
+          <button data-camera="detail" aria-pressed="true">局部</button>
+          <button data-camera="angle">前侧</button><button data-camera="front">正面</button><button data-camera="left">侧面</button>
+          <button id="boxes" aria-pressed="false">碰撞体</button>
+        </div>
+      </div>
+      <div class="phys-transport">
+        <div class="phys-tools">
+          <button id="play" class="accent-btn" disabled>播放</button><button id="restart" disabled>重放</button>
+          <select id="rate" aria-label="回放速度"><option value=".25">¼ 倍速</option><option value=".5" selected>½ 倍速</option><option value="1">1 倍速</option></select>
+          <output id="time">0.000 s</output>
+        </div>
+        <input id="timeline" type="range" min="0" max="400" value="0" aria-label="回放进度" disabled>
+        <div id="readings"></div>
+      </div>
+    </section>
+    <section class="phys-settings">
+      <div class="phys-heading"><h2>实验参数</h2><button id="reset">恢复默认</button></div>
+      <div id="modes"></div><div id="inputs"></div><div id="comparison"></div>
+      <p id="model-note"></p>
+    </section>
+    <section class="phys-trace">
+      <div class="phys-heading">
+        <h2>响应对照</h2>
+        <select id="metric" aria-label="曲线指标"></select>
+        <button id="csv" disabled>导出 CSV</button>
+      </div>
+      <div class="key"><span id="main-key">本次</span><span id="ref-key">对照</span><span id="mark-key">目标</span></div>
+      <div id="chart"></div>
+      <div id="comparison-note">曲线由本机求解生成。</div>
+    </section>
+  </div>
+  <div class="phys-info">
+    <section>
+      <h2 id="note-title">实验条件</h2><div id="notes"></div>
+      <div class="study-links" id="steps"></div>
+    </section>
+    <section>
+      <h2>模型与数据</h2>
+      <p>求解使用玄盾 B93 的 MJCF，三维视图读取同版 URDF。保留连杆质量、惯量、关节轴、驱动惯量和电机力矩范围。步长由原文件的 2.5 ms 调为 1 ms，采用 implicitfast 积分，每 5 ms 记录一帧。</p>
+      <p>踝、腰和颈部按等效输出轴处理。模型未验证硬件安全、自碰撞和闭链运动范围。角度限位由求解器软约束处理，轨迹按计算值显示；速度上限仅作对照。</p>
+      <details><summary>复现实验</summary>
+        <p>浏览器在后台线程计算两条 2 秒轨迹。图中蓝线驱动左侧模型，虚线为另一组独立求解。曲线和 CSV 使用同一批采样值。状态与载荷采用对应物理步的步初值。</p>
+        <div id="source-info"></div>
+        <p><a href="physics-core.js">实验模型与求解代码</a> · <a href="vendor/mujoco/README.md">引擎版本与许可</a></p>
+      </details>
+      <div class="study-links"><a href="model/xuandun_b93.xml" download>源 MJCF</a><a href="engineering.html">网格与工程数据</a><a href="read.html?course=mujoco">MuJoCo 课程</a></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

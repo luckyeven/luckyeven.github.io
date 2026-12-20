@@ -1,0 +1,61 @@
+// Only these published, content-checked resources are served cache-first.
+// Editing the manifest creates a new cache. Pages, user data and queries bypass it.
+const assets = {
+  "b93-data.js?v=5": "2bad8333d9feed6cbb27940978b04adb732976a277bf8a871346795d5df8a936",
+  "model/preview-0.bin": "2cffeeb06d55c6de6bd1febea3bdb7c61f8d54ce1fd1e7cb44688db97fd75526",
+  "model/preview-1.bin": "3dd47885480f834225367f393d68212de2602ac09abbfad4372ec64ed144fefb",
+  "model/preview-2.bin": "4a0f46d88d6611936c6a124511bc0ea2f1414ec1a9c9a8b66cf928fc58ce1c55",
+  "model/preview-3.bin": "a8f2bd797c8b81c21ec8d02e697c25b16b0250dec9691cd6e496020137818665",
+  "model/preview-4.bin": "262ffaf2a0e2167fc78e54ffa7ecaf439acf445f21d425bec9dfbd8b2d3aac5b",
+  "model/preview-5.bin": "cb2b926388d1abfba8055615fbf6f9d42b1580ebfbab5ce4f216e60072414ca4",
+  "model/preview-6.bin": "551fde0ad5b6268c10c8f0df573c008452c4d34a82f3883b4bcc0a107807b571",
+  "vendor/mujoco/core-4.2.0-0.bin": "bfc3465979a116ce699c1337c3cc0aab9d2895ac3956345ed63627686653a72d",
+  "vendor/mujoco/core-4.2.0-1.bin": "d0b4529f049b446a4dad8768d116bcb643816f56e81c82b9202a728af918af5a",
+  "vendor/mujoco/core-4.2.0-2.bin": "c708bb967da8b311cfc7d6c43b682aae5aa088a7a630d4593007b03432c722aa",
+  "vendor/mujoco/core-4.2.0-3.bin": "92b93a54135aa4482a5a6556c53e7a4345db642e698fb211536905142505e3c5",
+  "vendor/mujoco/core-4.2.0-4.bin": "17971557bc9fbd28008992b97a0782ce05c5510dbd6e10cf783252850cb447bd",
+  "vendor/mujoco/core-4.2.0-5.bin": "0072a30dfa4ba97a042918a248ba508bc91041752b468043209803ab89c2e304",
+  "vendor/mujoco/mujoco.js": "88af15faefc8ea1d6c985383c91d99a894a55d0766d53e7619ae80343edbae3b",
+  "vendor/three/core.js": "462d64d1279264f13f18e9326d87c10df629be83f7bcd2acf18c461aaaa12968"
+};
+const base = self.registration.scope;
+const prefix = 'atlas-b93-' + new URL(base).pathname + '-';
+async function sha(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');
+}
+const bucket = sha(new TextEncoder().encode(JSON.stringify(assets))).then(h=>prefix+h);
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  try {
+    const current=await bucket;
+    const old=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==current);
+    await Promise.all(old.map(k=>caches.delete(k)));
+  } catch {}
+  await self.clients.claim();
+})()));
+
+async function load(request,key) {
+  let cache;
+  try {
+    cache=await caches.open(await bucket);
+    if(!['reload','no-store','no-cache'].includes(request.cache)){
+      const hit=await cache.match(request);
+      if(hit)return hit;
+    }
+  } catch {}
+  const response=await fetch(request);
+  if(cache&&response.status===200&&!response.redirected&&request.cache!=='no-store'){
+    try {
+      const bytes=await response.clone().arrayBuffer();
+      if(await sha(bytes)===assets[key])await cache.put(request,response.clone());
+    } catch {} // Storage failure never blocks a successful load.
+  }
+  return response;
+}
+self.addEventListener('fetch',event=>{
+  const req=event.request;
+  if(req.method!=='GET'||!req.url.startsWith(base)||req.headers.has('range'))return;
+  const key=req.url.slice(base.length);
+  if(Object.hasOwn(assets,key))event.respondWith(load(req,key));
+});

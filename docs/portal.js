@@ -1,5 +1,5 @@
 import {pathsB93,lessonsB93} from './b93-path.js?v=edit1';
-import {courses,topics,tools,experiments,problems,courseURL,indexRows,lookup} from './engineering.js?v=edit1';
+import {courses,topics,tools,experiments,problems,courseURL,indexRows,lookup} from './engineering.js?v=atlas1';
 import {recent,saveReturn} from './study-state.js?v=eng2';
 
 const $=id=>document.getElementById(id);
@@ -30,7 +30,7 @@ function badge(i){
  svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');p.setAttribute('d',symbols[i]);svg.append(p);box.append(svg);return box;
 }
 for(const [i,[title,desc,href]] of [
- ['玄盾 3D','模型与关节限位','xuandun.html'],['训练到真机','环境、策略与部署','#training-chain'],['交互实验室','调参并观察响应','#labs'],
+ ['工程中心','机构分解与模型下载','engineering.html'],['训练到真机','环境、策略与部署','#training-chain'],['物理实验','关节响应与接触力','physics.html'],
  ['工程工具箱','检查模型与日志','#tools'],['故障排查','七组故障日志','#cases'],['教材与笔记','公式推导与原书','#book-shelf']
 ].entries()){
  const a=link(href,undefined,'portal-tile');
@@ -84,13 +84,14 @@ let role='入门学习';
 try{role=localStorage.getItem('notes-path')||role;}catch{}
 function choose(label){
  role=Object.hasOwn(paths,label)?label:'入门学习';
- for(const [side,list] of [['chooseRole','suggestions'],['routeRole','rolePath']]){
+ {
+   const side='chooseRole',list='suggestions';
    switches($(side),Object.keys(paths),role,choice=>{choose(choice);try{localStorage.setItem('notes-path',choice);}catch{}});
    $(list).replaceChildren(...paths[role].map(([txt,route],i)=>{
      const a=link(courseURL(...route.split('#')),undefined);a.append(el('span',String(i+1).padStart(2,'0')),el('strong',txt),el('span','→'));return a;
    }));
  }
- $('routeTitle').textContent=role==='入门学习'?'从零学习人形机器人':role+' · 建议顺序';
+
 }
 choose(role);
 function resume(){
@@ -195,6 +196,7 @@ const panes=['home','xuandun','labs','tools','cases','search','library',...route
 const aliases={'gait-stage':'roadmap','control-response':'training-chain','walking-papers':'book-shelf','deploy-options':'training-chain',index:'library',repos:'library',papers:'library',communities:'library',sources:'library'};
 function route(){
  const target=location.hash.slice(1);
+ if(target==='roadmap')document.dispatchEvent(new Event('study-roadmap'));
  const tab=Object.hasOwn(aliases,target)?aliases[target]:panes.includes(target)?target:'home';
  for(const id of panes)$(id).hidden=id!==tab;
  $('course-nav').hidden=!routeIds.includes(tab);

@@ -1,3 +1,4 @@
+import {lineTools, decoratePrograms} from './study-lines.js?v=atlas1';
 import {copyButton, loadLines} from './sim-listings.js?v=inline1';
 
 function node(tag, text, className) {
@@ -49,6 +50,7 @@ function fileView(files, heading, initialLine) {
   const code = node('code');
   pre.append(code);
   const copy = copyButton(code);
+  const linePanel=lineTools(pre,code);
   const wrap = toggle('换行','不换行', pre, 'soft-wrap');
   const expand = toggle('展开','收起', figure, 'expanded');
   const source = node('a');
@@ -64,8 +66,7 @@ function fileView(files, heading, initialLine) {
   function goTo(index) {
     const row = code.children[index];
     if (!row) return;
-    code.querySelector('.picked-line')?.classList.remove('picked-line');
-    if (index) row.classList.add('picked-line');
+    linePanel.selectLine(index ? row : null);
     pre.scrollLeft = 0;
     pre.scrollTop = index ? row.offsetTop - 24 : 0;
   }
@@ -91,6 +92,7 @@ function fileView(files, heading, initialLine) {
     status.textContent = lines.length+' 行';
     copy.disabled = false;
     if (!pre.isConnected) footer.before(pre);
+    linePanel.refresh();
     pre.hidden = wrap.hidden = false;
     expand.hidden = lines.length <= 15;
     if (index) requestAnimationFrame(() => { if (select.value === file.path) goTo(index); });
@@ -116,6 +118,7 @@ function fileView(files, heading, initialLine) {
     status.textContent = '正在读取 '+file.name;
     copy.textContent = '复制代码';
     copy.disabled = true;
+    linePanel.clear();
     code.replaceChildren();
     jump.hidden = retry.hidden = wrap.hidden = expand.hidden = true;
     pre.hidden = true;
@@ -249,4 +252,5 @@ export function prepareCode(article, key) {
     header.classList.add('copy-bar');
     header.append(copyButton(pre));
   }
+  decoratePrograms(article);
 }

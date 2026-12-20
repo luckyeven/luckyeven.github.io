@@ -1,0 +1,827 @@
+{
+  "revision": "B93",
+  "axes": {
+    "left_hip_pitch": {
+      "motors": [
+        "MTR07"
+      ],
+      "model": "PA100-20-18",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 5.300847452993468
+    },
+    "left_hip_roll": {
+      "motors": [
+        "MTR08"
+      ],
+      "model": "PA100-20-18",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 3.7645114589110475
+    },
+    "left_hip_yaw": {
+      "motors": [
+        "MTR09"
+      ],
+      "model": "PA85-17-18",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.05892862924898794
+    },
+    "left_knee_pitch": {
+      "motors": [
+        "MTR10"
+      ],
+      "model": "PA100-20-18",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.9593066054615942
+    },
+    "left_ankle_pitch": {
+      "motors": [
+        "MTR05",
+        "MTR04"
+      ],
+      "model": "PA76-15-25-ZHK",
+      "transmission": "L_ankle",
+      "armature": 0.000819722632184083,
+      "locked": 0.006902182023670828
+    },
+    "left_ankle_roll": {
+      "motors": [
+        "MTR05",
+        "MTR04"
+      ],
+      "model": "PA76-15-25-ZHK",
+      "transmission": "L_ankle",
+      "armature": 0.00025896215475197226,
+      "locked": 0.003266967483977483
+    },
+    "right_hip_pitch": {
+      "motors": [
+        "MTR22"
+      ],
+      "model": "PA100-20-18",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 5.304143852840482
+    },
+    "right_hip_roll": {
+      "motors": [
+        "MTR23"
+      ],
+      "model": "PA100-20-18",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 3.7665188485169736
+    },
+    "right_hip_yaw": {
+      "motors": [
+        "MTR24"
+      ],
+      "model": "PA85-17-18",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.059029998016570884
+    },
+    "right_knee_pitch": {
+      "motors": [
+        "MTR25"
+      ],
+      "model": "PA100-20-18",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.9597112395833302
+    },
+    "right_ankle_pitch": {
+      "motors": [
+        "MTR20",
+        "MTR19"
+      ],
+      "model": "PA76-15-25-ZHK",
+      "transmission": "R_ankle",
+      "armature": 0.0008194915622346758,
+      "locked": 0.006902323885549997
+    },
+    "right_ankle_roll": {
+      "motors": [
+        "MTR20",
+        "MTR19"
+      ],
+      "model": "PA76-15-25-ZHK",
+      "transmission": "R_ankle",
+      "armature": 0.0002588894231800088,
+      "locked": 0.0032670013626465277
+    },
+    "waist_yaw": {
+      "motors": [
+        "MTR03"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 1.5697673643593006
+    },
+    "waist_roll": {
+      "motors": [
+        "MTR01",
+        "MTR02"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "waist",
+      "armature": 0.000483030887498348,
+      "locked": 3.1040855445246454
+    },
+    "waist_pitch": {
+      "motors": [
+        "MTR01",
+        "MTR02"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "waist",
+      "armature": 0.0003720294809634872,
+      "locked": 1.7927860703398224
+    },
+    "left_shoulder_pitch": {
+      "motors": [
+        "MTR11"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 1.0186174409713653
+    },
+    "left_shoulder_roll": {
+      "motors": [
+        "MTR12"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 1.0216104006197138
+    },
+    "left_shoulder_yaw": {
+      "motors": [
+        "MTR13"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.019147906885046907
+    },
+    "left_elbow_yaw": {
+      "motors": [
+        "MTR06"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.2135564133314582
+    },
+    "left_wrist_roll": {
+      "motors": [
+        "MTR15"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.007053645182097585
+    },
+    "left_wrist_pitch": {
+      "motors": [
+        "MTR14"
+      ],
+      "model": "PA43-10-25",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.040659954070838875
+    },
+    "left_wrist_yaw": {
+      "motors": [
+        "MTR16"
+      ],
+      "model": "PA43-10-25",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.017156068648347653
+    },
+    "right_shoulder_pitch": {
+      "motors": [
+        "MTR26"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 1.020346726275313
+    },
+    "right_shoulder_roll": {
+      "motors": [
+        "MTR27"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 1.0234537976009952
+    },
+    "right_shoulder_yaw": {
+      "motors": [
+        "MTR28"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.019068612165957587
+    },
+    "right_elbow_yaw": {
+      "motors": [
+        "MTR21"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.21387453475836493
+    },
+    "right_wrist_roll": {
+      "motors": [
+        "MTR30"
+      ],
+      "model": "PA60-10-39",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.0070299534545472135
+    },
+    "right_wrist_pitch": {
+      "motors": [
+        "MTR29"
+      ],
+      "model": "PA43-10-25",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.04064260090194364
+    },
+    "right_wrist_yaw": {
+      "motors": [
+        "MTR31"
+      ],
+      "model": "PA43-10-25",
+      "transmission": "direct",
+      "armature": 0.0,
+      "locked": 0.017156063350386837
+    },
+    "neck_yaw": {
+      "motors": [
+        "MTR17",
+        "MTR18"
+      ],
+      "model": "PA43-10-25",
+      "transmission": "neck",
+      "armature": 7.672188676562455e-05,
+      "locked": 0.012722678069560643
+    },
+    "neck_pitch": {
+      "motors": [
+        "MTR17",
+        "MTR18"
+      ],
+      "model": "PA43-10-25",
+      "transmission": "neck",
+      "armature": 2.3876709687070327e-05,
+      "locked": 0.013661597561652169
+    }
+  },
+  "drives": {
+    "PA60-10-39": {
+      "modules": [
+        "MTR01",
+        "MTR02",
+        "MTR03",
+        "MTR06",
+        "MTR11",
+        "MTR12",
+        "MTR13",
+        "MTR15",
+        "MTR21",
+        "MTR26",
+        "MTR27",
+        "MTR28",
+        "MTR30"
+      ],
+      "source": "https://www.motorevo.cn/product/pa60-10-39.html",
+      "ratio": 39.0,
+      "s2": 25.0,
+      "peak": 76.0,
+      "rpm": 80.0
+    },
+    "PA76-15-25-ZHK": {
+      "modules": [
+        "MTR04",
+        "MTR05",
+        "MTR19",
+        "MTR20"
+      ],
+      "source": "https://www.motorevo.cn/product/pa76-15-25-zhk.html",
+      "ratio": 25.0,
+      "s2": 30.0,
+      "peak": 90.0,
+      "rpm": 50.0
+    },
+    "PA100-20-18": {
+      "modules": [
+        "MTR07",
+        "MTR08",
+        "MTR10",
+        "MTR22",
+        "MTR23",
+        "MTR25"
+      ],
+      "source": "https://www.motorevo.cn/product/pa100-20-18.html",
+      "ratio": 18.0,
+      "s2": 60.0,
+      "peak": 300.0,
+      "rpm": 60.0
+    },
+    "PA85-17-18": {
+      "modules": [
+        "MTR09",
+        "MTR24"
+      ],
+      "source": "https://www.motorevo.cn/product/pa85-17-18.html",
+      "ratio": 18.0,
+      "s2": 33.0,
+      "peak": 110.0,
+      "rpm": 100.0
+    },
+    "PA43-10-25": {
+      "modules": [
+        "MTR14",
+        "MTR16",
+        "MTR17",
+        "MTR18",
+        "MTR29",
+        "MTR31"
+      ],
+      "source": "https://www.motorevo.cn/product/pa43-10-25.html",
+      "ratio": 25.0,
+      "s2": 6.0,
+      "peak": 18.0,
+      "rpm": 100.0
+    }
+  },
+  "parallel": {
+    "L_ankle": {
+      "joint_names": [
+        "left_ankle_pitch",
+        "left_ankle_roll"
+      ],
+      "motors": [
+        "MTR05",
+        "MTR04"
+      ],
+      "output_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "motor_axes": [
+        [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        [
+          -1.0,
+          -0.0,
+          -0.0
+        ]
+      ],
+      "pivot_mm": [
+        -3.325498401096638e-07,
+        122.97973897598885,
+        68.5773193836211
+      ],
+      "motor_mm": [
+        [
+          -3.3254984188602066e-07,
+          122.97973897598888,
+          347.07731938362105
+        ],
+        [
+          -3.325498436623775e-07,
+          122.97973897598882,
+          253.07731938362105
+        ]
+      ],
+      "crank_ball_mm": [
+        [
+          -37.00000146503809,
+          88.44873454887244,
+          352.7895286679267
+        ],
+        [
+          -29.000001034777753,
+          157.572223058124,
+          258.40284675359715
+        ]
+      ],
+      "platform_ball_mm": [
+        [
+          -39.50000145708421,
+          100.72943292034506,
+          72.07752019166935
+        ],
+        [
+          -39.500001982393584,
+          145.22973416835364,
+          72.07685522735107
+        ]
+      ],
+      "rod_mm": [
+        280.99163200213934,
+        187.02930831859683
+      ],
+      "branch": [
+        1.0,
+        -1.0
+      ],
+      "q_min": [
+        -0.5912302841130791,
+        -0.12566370614359174
+      ],
+      "q_max": [
+        0.2617993877991494,
+        0.12566370614359174
+      ],
+      "shaft_min": [
+        -1.55,
+        -1.55
+      ],
+      "shaft_max": [
+        1.55,
+        1.55
+      ],
+      "J0": [
+        [
+          1.1531476089190273,
+          -0.6445876890131976
+        ],
+        [
+          -1.159390836099328,
+          -0.6430597299425833
+        ]
+      ]
+    },
+    "R_ankle": {
+      "joint_names": [
+        "right_ankle_pitch",
+        "right_ankle_roll"
+      ],
+      "motors": [
+        "MTR20",
+        "MTR19"
+      ],
+      "output_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "motor_axes": [
+        [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        [
+          -1.0,
+          -0.0,
+          -0.0
+        ]
+      ],
+      "pivot_mm": [
+        -1.1000021849912276,
+        -122.97973926803797,
+        68.5773193836211
+      ],
+      "motor_mm": [
+        [
+          -1.1000021849912258,
+          -122.97973926803797,
+          347.07731938362105
+        ],
+        [
+          -1.1000021849912267,
+          -122.97973926803797,
+          253.07731938362105
+        ]
+      ],
+      "crank_ball_mm": [
+        [
+          -38.10000331747948,
+          -88.44873484092156,
+          352.7895286679267
+        ],
+        [
+          -30.100001960998448,
+          -157.57222315547367,
+          258.40284675359715
+        ]
+      ],
+      "platform_ball_mm": [
+        [
+          -40.60000330952561,
+          -100.72943292034503,
+          72.07752019166935
+        ],
+        [
+          -40.60000383483497,
+          -145.2297340887045,
+          72.07685522735107
+        ]
+      ],
+      "rod_mm": [
+        280.9916319893754,
+        187.0293083822763
+      ],
+      "branch": [
+        -1.0,
+        1.0
+      ],
+      "q_min": [
+        -0.5912302841130791,
+        -0.12566370614359174
+      ],
+      "q_max": [
+        0.2617993877991494,
+        0.12566370614359174
+      ],
+      "shaft_min": [
+        -1.55,
+        -1.55
+      ],
+      "shaft_max": [
+        1.55,
+        1.55
+      ],
+      "J0": [
+        [
+          -1.1531476087191213,
+          -0.6445876975269259
+        ],
+        [
+          1.1593908433714144,
+          -0.6430597227414127
+        ]
+      ]
+    },
+    "waist": {
+      "joint_names": [
+        "waist_roll",
+        "waist_pitch"
+      ],
+      "motors": [
+        "MTR01",
+        "MTR02"
+      ],
+      "output_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "motor_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "pivot_mm": [
+        24.0,
+        0.0,
+        1287.050054
+      ],
+      "motor_mm": [
+        [
+          84.0,
+          68.0,
+          1254.050054
+        ],
+        [
+          84.0,
+          -68.0,
+          1254.050054
+        ]
+      ],
+      "crank_ball_mm": [
+        [
+          84.0,
+          30.0,
+          1254.050054
+        ],
+        [
+          84.0,
+          -30.0,
+          1254.050054
+        ]
+      ],
+      "platform_ball_mm": [
+        [
+          49.0,
+          48.0,
+          1313.050054
+        ],
+        [
+          49.0,
+          -48.0,
+          1313.050054
+        ]
+      ],
+      "rod_mm": [
+        70.92249290598858,
+        70.92249290598858
+      ],
+      "branch": [
+        1.0,
+        -1.0
+      ],
+      "q_min": [
+        -0.13962634015954636,
+        -0.13962634015954636
+      ],
+      "q_max": [
+        0.13962634015954636,
+        0.13962634015954636
+      ],
+      "shaft_min": null,
+      "shaft_max": null,
+      "J0": [
+        [
+          -1.0544157002676182,
+          1.0637823371989295
+        ],
+        [
+          -1.0544157002676182,
+          -1.0637823371989295
+        ]
+      ]
+    },
+    "neck": {
+      "joint_names": [
+        "neck_yaw",
+        "neck_pitch"
+      ],
+      "motors": [
+        "MTR17",
+        "MTR18"
+      ],
+      "output_axes": [
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "motor_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "pivot_mm": [
+        10.3,
+        0.0,
+        1589.050054
+      ],
+      "motor_mm": [
+        [
+          42.0,
+          44.0,
+          1473.0
+        ],
+        [
+          42.0,
+          -44.0,
+          1473.0
+        ]
+      ],
+      "crank_ball_mm": [
+        [
+          42.0,
+          29.027795681472284,
+          1484.6975680311875
+        ],
+        [
+          42.0,
+          -29.027795681472284,
+          1484.6975680311875
+        ]
+      ],
+      "platform_ball_mm": [
+        [
+          15.4,
+          32.0,
+          1600.850054
+        ],
+        [
+          15.4,
+          -32.0,
+          1600.850054
+        ]
+      ],
+      "rod_mm": [
+        119.19645126951663,
+        119.19645126951663
+      ],
+      "branch": [
+        1.0,
+        -1.0
+      ],
+      "q_min": [
+        -0.2792526803190927,
+        -0.13962634015954636
+      ],
+      "q_max": [
+        0.2792526803190927,
+        0.13962634015954636
+      ],
+      "shaft_min": null,
+      "shaft_max": null,
+      "J0": [
+        [
+          -0.4884121038600712,
+          0.5109055329494652
+        ],
+        [
+          -0.4884121038600712,
+          -0.5109055329494652
+        ]
+      ]
+    }
+  },
+  "simulation": {
+    "version": "3.3.3",
+    "steps": 2400,
+    "dt": 0.0025,
+    "max_abs_q": 0.004480516303776604,
+    "max_tau_ratio": 0.3645184554719029,
+    "mass_kg": 73.4910252428172,
+    "finite": true
+  },
+  "contacts": {
+    "B92": {
+      "shoulder": 204,
+      "shank": 12
+    },
+    "B93": {
+      "shoulder": 0,
+      "shank": 12
+    },
+    "B93_reopen": {
+      "shoulder": 0,
+      "shank": 12
+    }
+  },
+  "changeG": {
+    "B51_S_L_HOUSING": -5.000915779897241,
+    "B51_S_R_HOUSING": -5.033413792193187,
+    "S67_L_RAIN_RETURN": -78.6698502894624,
+    "S67_R_RAIN_RETURN": -78.67102890507135,
+    "SY55_L_BROW": 2.685512858680454,
+    "SY55_R_BROW": 2.685013497484988
+  }
+}

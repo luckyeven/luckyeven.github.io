@@ -1,0 +1,255 @@
+import {stages,lessons,activity,record,browserStore,activityKey,lessonFor,stageHref,courseHref} from './study-path.js?v=atlas1';
+
+const node=(tag,label,cls)=>{
+  const n=document.createElement(tag);
+  if(label!==undefined)n.textContent=label;
+  if(cls)n.className=cls;
+  return n;
+};
+const anchor=(title,url,cls)=>{
+  const a=node('a',title,cls);a.href=url;return a;
+};
+const num=index=>String(index).padStart(2,'0');
+
+function courseOverview(lesson,hero){
+  const i=lessons.indexOf(lesson),previous=lessons[i-1],next=lessons[i+1];
+  const stage=stages[lesson.stage-1],store=browserStore();
+  const label=anchor('阶段 '+num(stage.number)+' · '+stage.title,stageHref(stage.number));
+  const line=node('div',undefined,'study-trail');
+  line.id='eyebrow';
+  line.append(label,node('span','约 '+lesson.minutes+' 分钟'));
+  let requirement=previous;
+  // Some advanced courses can be read directly after a foundational one.
+  const bases={
+    'robot-model':'book-math','dynamics':'book-modern-robotics','book-feedback':'dynamics',
+    'book-rl':'book-math','retarget':'book-modern-robotics','humanoid-imu':'robot-model',
+    'realtime':'policy-io','wbc':'balance','world-model':'train-gait','export-policy':'policy-io',
+    'beyondmimic-pd':'book-feedback','actuator-sysid':'motor-sizing','balance':'dynamics',
+    'book-estimation':'book-math','train-gait':'isaac-lab','microduck-bam':'actuator-sysid',
+    'parallel-ankle':'book-modern-robotics','isaac-lab':'book-rl','mujoco':'robot-model',
+    'bode':'first-order','rsl-rl':'book-rl','ppo-amp':'retarget','toolkit':'robot-model',
+    'real-runtime':'realtime','acceptance':'export-policy','faults':'acceptance'
+  };
+  if(bases[lesson.id])requirement=lessonFor(bases[lesson.id]);
+  if(requirement)line.append(anchor('前置 · '+requirement.title,courseHref(requirement.id)));
+  else line.append(node('span','预备知识 · Python 与基础代数'));
+  hero.querySelector('.reading-eyebrow').replaceWith(line);
+  const practice=node('details',undefined,'study-practice');
+  const summary=node('summary');
+  const name=node('strong','本课练习'),done=node('span');
+  summary.append(name,done);
+  practice.append(summary);
+  for(const [title,text] of [['任务',lesson.exercise],['自查',lesson.goal]]){
+    const p=node('p');p.append(node('b',title),node('span',text));practice.append(p);
+  }
+  const flag=node('input');flag.type='checkbox';
+  const confirm=node('label');
+  confirm.append(flag,'已完成本课练习');
+  const feedback=node('small','仅记录在此浏览器，独立于「已读」。');
+  practice.append(confirm,feedback);hero.append(practice);
+  const update=()=>{
+    const {marked}=activity(store);
+    flag.checked=marked.has(lesson.id);
+    done.textContent=(flag.checked?'已完成':'待完成')+'　·　阶段练习 '+stage.lessons.filter(l=>marked.has(l.id)).length+' / '+stage.lessons.length;
+    practice.classList.toggle('done',flag.checked);
+  };
+  update();
+  flag.onchange=()=>{
+    if(!record(store,lesson.id,flag.checked))feedback.textContent='此浏览器未允许保存，请检查本地存储。';
+    update();
+  };
+  window.addEventListener('storage',e=>{if(!e.key||e.key===activityKey)update();});
+  window.addEventListener('pageshow',update);
+  const nav=node('nav',undefined,'study-next');
+  nav.setAttribute('aria-label','按学习路线导航');
+  if(previous)nav.append(anchor('← '+previous.title,courseHref(previous.id)));
+  nav.append(anchor('全部阶段',stageHref(lesson.stage)));
+  if(next)nav.append(anchor(next.title+' →',courseHref(next.id)));
+  const previousNav=document.getElementById('lessons');
+  if(previousNav)previousNav.replaceChildren(node('h2','课程导航'),nav);
+  else hero.closest('#reader').append(nav);
+}
+
+const formulaTargets=new Set(['beyondmimic-pd','book-feedback','book-modern-robotics','dynamics','robot-model','motor-sizing']);
+function preset(key,tex){
+  if(['beyondmimic-pd','book-feedback'].includes(key)&&/(K_[pd]|\\tau_[PD]|\\omega_n|\\zeta)/.test(tex))return 'pd';
+  if(key==='dynamics'&&/q|\\tau|\\theta/.test(tex))return 'dynamics';
+  if(['robot-model','book-modern-robotics'].includes(key)&&/q/.test(tex))return 'pose';
+  if(key==='motor-sizing'&&/(J_L|J_m|\\omega_o|\\tau_o|J_\\{\\rm ref)/.test(tex))return 'inertia';
+  return '';
+}
+function formulaTitle(f){
+  const card=f.closest('.equation-card');
+  if(card)return card.querySelector('h3')?.textContent;
+  const s=f.closest('section');
+  if(!s)return '';
+  const titles=[...s.querySelectorAll('h2,h3')].filter(h=>h.compareDocumentPosition(f)&4);
+  return titles.at(-1)?.textContent||'公式';
+}
+function indexMath(key,article,rail){
+  const formulas=[...article.querySelectorAll('[data-tex]')].filter(n=>n.dataset.tex?.trim());
+  if(!formulas.length)return;
+  const toc=document.getElementById('toc');
+  const details=node('details',undefined,'study-index');
+  const heading=node('summary','公式索引 · '+formulas.length);
+  details.append(heading);
+  const list=node('nav');list.setAttribute('aria-label','定位公式');
+  details.append(list);
+  rail.hidden=false;
+  rail.append(details);
+  const layout=article.closest('.reading-layout');
+  layout.classList.add('with-index');
+  let variablePanel;
+  const activators=[];
+  const anchors=new Map();
+  const narrow=()=>!window.matchMedia('(min-width: 1260px)').matches;
+  const active=target=>{
+    for(const [f,a] of anchors)a.setAttribute('aria-current',String(f===target));
+  };
+  const jump=(target)=>{
+    for(let n=target.parentElement;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
+    if(narrow())details.open=false;
+    active(target);
+    requestAnimationFrame(()=>target.scrollIntoView({block:'center'}));
+  };
+  // One live comparison per page. The model module is loaded only on demand.
+  let activation=0;
+  async function reveal(f,mode,name='',manual=true){
+    const ticket=++activation;
+    if(narrow()&&!manual)return;
+    if(!variablePanel){
+      if(!manual)return;
+      const host=node('div',undefined,'study-axis');
+      try{
+        const {makePanel}=await import('./study-formula.js?v=atlas1');
+        if(ticket!==activation)return;
+        variablePanel=makePanel(host,mode);
+      }catch(e){
+        f.after(node('p','模型对照暂时不可用。刷新页面后可重试。','callout'));
+        console.warn(e);return;
+      }
+    }
+    const {host}=variablePanel;
+    if(narrow()){
+      const row=f.nextElementSibling;
+      if(row?.classList.contains('study-symbols'))row.after(host);
+      else f.after(host);
+    }else if(host.parentElement!==rail)rail.prepend(host);
+    host.hidden=false;
+    variablePanel.select(name);
+    active(f);
+    for(const button of activators)button.setAttribute('aria-pressed',String(button.dataset.symbol===name));
+    if(manual&&narrow())host.scrollIntoView({block:'nearest'});
+  }
+  const byMode={
+    pd:[['Kp','位置增益'],['Kd','速度增益'],['τ','合力矩']],
+    dynamics:[['q₁','左髋角'],['q₂','左膝角'],['G','重力矩']],
+    pose:[['q','左膝角'],['Δx','足端位移']],
+    inertia:[['J','膝下惯量'],['n','减速比']]
+  };
+  const relevant=[];
+  formulas.forEach((f,i)=>{
+    const mode=formulaTargets.has(key)&&preset(key,f.dataset.tex);
+    if(!f.id)f.id='study-eq-'+(i+1);
+    const a=anchor('', '#'+f.id);
+    const title=formulaTitle(f);
+    const badge=node('span',num(i+1));
+    a.append(badge,node('span',title));
+    a.title=f.dataset.tex;
+    a.onclick=e=>{
+      if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
+      e.preventDefault();history.replaceState(null,'','#'+f.id);jump(f);
+    };
+    anchors.set(f,a);list.append(a);
+    if(!mode)return;
+    const symbols=byMode[mode];
+    relevant.push({mode,f,symbols});
+    // A single keyboard-accessible control row per article. Subsequent formulas
+    // can reuse the panel via matching symbols, without another toolbar.
+    if(activators.length||f.closest('section')?.id==='inertia')return;
+    const picks=node('div',undefined,'study-symbols');
+    picks.append(node('span','玄盾对照'));
+    for(const [id,title] of symbols){
+      const b=node('button',id);
+      b.type='button';b.title=title;b.setAttribute('aria-label',id+' · '+title);
+      b.dataset.symbol=id;
+      b.setAttribute('aria-pressed','false');
+      b.onclick=()=>reveal(f,mode,id);
+      picks.append(b);activators.push(b);
+    }
+    f.after(picks);
+  });
+  function wireMath(){
+    for(const [f,a] of anchors){
+      const preview=f.querySelector('.katex-html')?.cloneNode(true);
+      if(!preview)continue;
+      // Reuse the exact typesetting. Keep the preview out of the article
+      // selector used by copy and code tools.
+      const math=node('span',undefined,'study-formula-preview katex');
+      math.append(preview);a.append(math);
+    }
+    for(const {mode,f,symbols} of relevant){
+      const all=f.querySelectorAll('.katex-html .mathnormal');
+      for(const token of all){
+        const index=token.textContent;
+        const term=token.parentElement.textContent.replace(/[^a-zA-Z0-9τ]/g,'');
+        let found;
+        if(mode==='pd'){
+          if(index==='K'&&/^K[pd]$/.test(term))found=symbols[term==='Kd'?1:0];
+          if(index==='τ'&&/^τ[PD]$/.test(term))found=symbols[term==='τD'?1:0];
+        }else if(mode==='dynamics'){
+          if(index==='q'&&/^q[12]$/.test(term))found=symbols[term==='q2'?1:0];
+          if(index==='G')found=symbols[2];
+        }else if(mode==='inertia'){
+          if(index==='J'&&term.startsWith('JL'))found=symbols[0];
+          if(index==='n')found=symbols[1];
+        }else if(index==='q'&&term==='qi')found=symbols[0];
+        else if(index==='x'&&token.previousElementSibling?.textContent==='Δ')found=symbols[1];
+        if(!found)continue;
+        token.classList.add('study-term');
+        token.title='玄盾对照 · '+found[1];
+        token.onclick=()=>reveal(f,mode,found[0]);
+        token.onmouseenter=()=>{if(!narrow())reveal(f,mode,found[0],true);};
+      }
+    }
+  }
+  wireMath();
+  if(!window.katex)window.addEventListener('load',wireMath,{once:true});
+  const showList=()=>{
+    const small=narrow();
+    details.open=!small;
+    if(small){
+      if(rail.parentElement===layout)toc.closest('.reading-toc').before(rail);
+    }else{
+      if(rail.parentElement!==layout||rail.nextElementSibling)article.after(rail);
+      if(variablePanel&&variablePanel.host.parentElement!==rail)rail.prepend(variablePanel.host);
+    }
+  };
+  showList();
+  const media=window.matchMedia('(min-width: 1260px)');media.addEventListener('change',showList);
+  const requested=location.hash.slice(1);
+  const target=formulas.find(f=>f.id===requested);
+  if(target)jump(target);
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+      const first=entries.find(entry=>entry.isIntersecting);
+      if(first)active(first.target);
+    },{rootMargin:'-25% 0px -50%'});
+    for(const f of formulas)observer.observe(f);
+  }
+}
+
+export function studyReader(type,key,article,rail){
+  const lesson=type==='course'&&lessonFor(key);
+  const hero=document.querySelector('.reading-hero');
+  if(lesson)courseOverview(lesson,hero);
+  const meta=document.getElementById('readingMeta');
+  if(meta.childElementCount>5){
+    const extra=node('details',undefined,'study-links');
+    const toggle=node('summary','更多关联 · '+(meta.childElementCount-4));
+    const rest=node('div');
+    rest.append(...[...meta.children].slice(4));
+    extra.append(toggle,rest);meta.append(extra);
+  }
+  indexMath(type==='course'?key:'',article,rail);
+}

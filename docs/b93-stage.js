@@ -34,6 +34,21 @@ function ground(scene) {
     scene.add(ring);
   }
 }
+// Offsets separate complete child links in their joint frames for inspection.
+// They never change the URDF transform, joint angle, or any exported pose.
+function spacing(name){
+  const side=name.startsWith('right_')?-1:1;
+  const group=name.replace(/^(left|right)_/,'');
+  const gap={
+    hip_pitch:[0,.10,-.08], hip_roll:[.04,.06,-.08], hip_yaw:[0,.02,-.09],
+    knee_pitch:[0,.03,-.13], ankle_pitch:[0,.02,-.10], ankle_roll:[.05,.01,-.08],
+    waist_yaw:[0,0,.09],waist_roll:[0,0,.07],waist_pitch:[0,0,.06],
+    shoulder_pitch:[0,.13,0],shoulder_roll:[0,.09,-.03],shoulder_yaw:[0,.08,-.04],
+    elbow_yaw:[0,.09,-.08],wrist_roll:[0,.05,-.04],wrist_pitch:[0,.05,-.04],wrist_yaw:[0,.05,-.04],
+    neck_yaw:[0,0,.11],neck_pitch:[0,0,.11]
+  }[group]||[0,0,0];
+  return new T.Vector3(gap[0],side*gap[1],gap[2]);
+}
 export async function mount(container,model,{small=false,onPick,onLost,lesson=false}={}) {
   const canvas=document.createElement('canvas');
   const flags={alpha:true,antialias:true,powerPreference:'high-performance'};
@@ -56,7 +71,8 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
     const light=new T.DirectionalLight(col,power);
     light.position.set(x,y,z); scene.add(light);
   }
-  ground(scene);
+  const floor=new T.Group();ground(floor);scene.add(floor);
+  let explosion=0,overlay=null,loading=null,options={},state;
   let next=0, current=-1, mode='body';
   for (const l of model.links) {
     const group=new T.Group();
@@ -78,7 +94,7 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
     const pivot=new T.Group();
     locate(pivot,j);links.get(j.parent).add(pivot);
     const body=links.get(j.child); pivot.add(body);
-    joints.push({body,axis:new T.Vector3(...j.axis).normalize()});
+    joints.push({body,pivot,axis:new T.Vector3(...j.axis).normalize(),offset:spacing(j.name)});
     const dot=new T.Mesh(dotGeo,new T.MeshBasicMaterial({color:0x33c9fb,depthTest:false,transparent:true,depthWrite:false}));
     dot.renderOrder=5; dot.userData={owner:i};pivot.add(dot);dots.push(dot);
   });
@@ -91,9 +107,42 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
   // Controller events coalesce into one draw. Playback is already in RAF:
   // render the current pose in that callback instead of scheduling a second one.
   let queued=0,playing=false;
+  function needsOverlay(){
+    return explosion>0||mode==='xray'||options.axis||options.com||options.trail||
+      options.gravity||options.support||options.forces?.length;
+  }
+  function prepareOverlay(){
+    if(overlay||loading||!needsOverlay())return;
+    loading=import('./anatomy-overlay.js?v=atlas1').then(m=>{
+      overlay=m.makeOverlay(container,model,joints,links);draw();
+    }).catch(e=>{
+      loading=null;
+      options.onError?.(e);
+      console.warn('教学图层未能加载',e);
+    });
+  }
+  function layers(next){
+    Object.assign(options,next);
+    prepareOverlay();draw();
+  }
+  const updated=new Event('b93-draw');
+  const projected=new T.Vector3();
+  function project(index){
+    if(!width||!height||!joints[index])return null;
+    const {body}=joints[index];
+    body.updateWorldMatrix(true,false);camera.updateMatrixWorld();
+    const p=projected.setFromMatrixPosition(body.matrixWorld).project(camera);
+    return {x:width*(1+p.x)/2,y:height*(1-p.y)/2,
+      visible:Math.abs(p.x)<=1&&Math.abs(p.y)<=1&&Math.abs(p.z)<=1};
+  }
+  function render(){
+    gl.render(scene,camera);
+    if(overlay)overlay.paint({width,height,camera,state,current,options,mode,explosion,enabled:!!needsOverlay()});
+    canvas.dispatchEvent(updated);
+  }
   function draw(){
     if(queued || playing)return;
-    queued=requestAnimationFrame(()=>{queued=0;gl.render(scene,camera);});
+    queued=requestAnimationFrame(()=>{queued=0;render();});
   }
   const debug=context.getExtension('WEBGL_debug_renderer_info');
   const software=!!debug && /SwiftShader|llvmpipe|software|WARP/i.test(context.getParameter(debug.UNMASKED_RENDERER_WEBGL));
@@ -151,11 +200,11 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
       debt=Math.max(0,debt+(dt>24?1:-1));
       if(debt>=4){slow=true;resolution();}
     }
-    previous=now;adapt();gl.render(scene,camera);
+    previous=now;adapt();render();
   }
   orbit.addEventListener('change',draw);
   let distance=4;
-  function view(name='angle',focus,radius=distance) {
+  function view(name='angle',focus,radius=distance*(1+.67*explosion)) {
     const angles={angle:.52,front:0,left:Math.PI/2,back:Math.PI};
     const a=angles[name]??angles.angle, h=name==='angle'?.112:.012;
     orbit.target.fromArray(focus||[.02,0,.865]);
@@ -171,24 +220,37 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
     camera.position.sub(orbit.target).multiplyScalar(d/distance).add(orbit.target);
     distance=d;orbit.update();draw();
   }
+  function explode(value){
+    if(!Number.isFinite(value))throw RangeError('分解幅度无效');
+    const f=Math.max(0,Math.min(1,value)),ratio=(1+.67*f)/(1+.67*explosion);
+    camera.position.sub(orbit.target).multiplyScalar(ratio).add(orbit.target);
+    explosion=f;
+    floor.visible=f===0;
+    for(const {body,offset} of joints)body.position.copy(offset).multiplyScalar(f);
+    orbit.update();prepareOverlay();draw();
+  }
   function focus(i=current,m=mode) {
     current=i;mode=m;
+    const ghost=mode==='axes'||mode==='xray';
+    prepareOverlay();
     for(const mesh of display){
       const mat=mesh.material, chosen=mesh.userData.owner===i && i>=0;
       mesh.visible=mode!=='collision';
-      mat.transparent=mode==='axes'; mat.opacity=mode==='axes'?(chosen?.72:.2):1;
-      mat.depthWrite=mode!=='axes';
+      if(mat.transparent!==ghost)mat.needsUpdate=true;
+      mat.transparent=ghost; mat.opacity=ghost?(chosen?.80:mode==='xray'?.115:.24):1;
+      mat.depthWrite=!ghost;
       mat.emissive.copy(mesh.userData.base);
       if(chosen)mat.emissive.add(new T.Color(0x104f93));
     }
     boxes.forEach(b=>{b.visible=mode==='collision';b.material.color.set(b.userData.owner===i?0xf58435:0x50759b);});
     dots.forEach((d,n)=>{
-      d.visible=mode==='axes'||i===n;d.scale.setScalar(n===i?2:1);
+      d.visible=ghost||i===n;d.scale.setScalar(n===i?2:1);
       d.material.color.set(n===i?0xff872f:0x1789cc);d.renderOrder=i===n?6:5;
     });
     draw();
   }
   function pose({q,move=[0,0,0],rot=[0,0,0]},time) {
+    state={q,move,rot};
     rig.position.set(.03+move[0],move[1],1.055+move[2]);
     rig.rotation.set(...rot,'ZYX');
     joints.forEach(({body,axis},i)=>body.quaternion.setFromAxisAngle(axis,q[i]));
@@ -196,20 +258,29 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
   }
   if(onPick){
     let from;
-    canvas.addEventListener('pointerdown',e=>{from=[e.clientX,e.clientY];});
+    canvas.addEventListener('pointerdown',e=>{
+      from=e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;
+    });
+    canvas.addEventListener('pointercancel',()=>{from=null;});
     canvas.addEventListener('pointerup',e=>{
       if(!from || Math.hypot(e.clientX-from[0],e.clientY-from[1])>5)return;
+      from=null;
       const r=canvas.getBoundingClientRect(), ray=new T.Raycaster();
       ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera);
       const hit=ray.intersectObjects(mode==='collision'?boxes:display,false)[0];
-      const pick=mode==='axes'?ray.intersectObjects(dots,false)[0]||hit:hit;
-      if(pick && pick.object.userData.owner>=0)onPick(pick.object.userData.owner);
+      const pick=(mode==='axes'||mode==='xray')?ray.intersectObjects(dots,false)[0]||hit:hit;
+      if(!pick)return;
+      // The pelvis is the tree root. Navigate to its waist interface without
+      // inventing a root joint.
+      const primary=pick.object.userData.owner;
+      const i=primary<0?model.joints.findIndex(j=>j.name==='waist_yaw'):primary;
+      if(i>=0)onPick(i);
     });
   }
   const observer=new ResizeObserver(resize);
   resize();view();focus();observer.observe(container);
   if(!lesson)refine();
-  return {pose,focus,view,canvas,setPlaying,zoom(factor){
+  return {pose,focus,view,canvas,setPlaying,project,layers,explode,zoom(factor){
     const offset=camera.position.clone().sub(orbit.target);
     camera.position.copy(offset.multiplyScalar(factor)).add(orbit.target); orbit.update();
   }};

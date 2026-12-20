@@ -90,6 +90,13 @@ async function main(){
 
   const pages=new Map();
   for(const {href} of [...courses,...experiments,...tools,...problems,...topics]){
+    if(/^(engineering|physics)\.html/.test(href)){
+      const target=new URL(href,'https://luckyeven.github.io/');
+      const demo=install(target.pathname.slice(1),target.search);
+      if(target.hash)assert.ok(byId(target.hash.slice(1)),href);
+      assert.ok(document.querySelector('main'),href);
+      demo.close();continue;
+    }
     if(href==='xuandun.html'){
       const lab=install(href);
       for(const id of ['stage','regions','reset','sliders','time','play'])assert.ok(byId(id));

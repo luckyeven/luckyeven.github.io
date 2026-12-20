@@ -28,3 +28,54 @@
 .deployment-table tbody tr + tr { border-top: 1px solid #dbe5f7; }
 
 #book-shelf .book-author { color: var(--muted); font-size: .88rem; }
+
+/* Full route and reading progress share the same practice records. */
+/* Keep the sibling course tabs visible when following a stage link. */
+#roadmap,#gait-stage{scroll-margin-top:76px}
+#routeStages{display:grid;grid-template-columns:minmax(225px,27%) minmax(0,1fr);gap:0 clamp(18px,3vw,42px);scroll-margin-top:8px}
+.path-overview,.path-note,.path-status{grid-column:1/-1}
+.path-overview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:3px}
+.path-overview progress{flex:1 1 130px;height:9px;accent-color:var(--key);border-radius:10px;overflow:hidden}
+.path-overview progress::-webkit-progress-bar{background:var(--tab)}
+.path-overview progress::-webkit-progress-value{background:var(--key);border-radius:10px}
+.path-next,.path-stepnav a{font-weight:650;font-size:.91rem;text-decoration:none;color:var(--blue)}
+.path-note,.path-status,.path-heading small,.path-row small,.path-check,.path-count{font-size:.82rem;color:var(--muted)}
+.path-note{margin:7px 0 22px}
+.path-status:not(:empty){margin-bottom:14px;color:var(--blue)}
+.path-track{display:grid;align-self:start;gap:6px;position:sticky;top:105px;max-height:calc(100dvh - 135px);overflow:auto;scrollbar-width:thin}
+.path-tab{display:grid;align-items:center;grid-template-columns:1.7rem 1fr auto;gap:4px;min-height:47px;padding:7px 11px;font-size:.91rem;color:var(--ink);border-radius:11px;text-decoration:none}
+.path-tab:hover,.path-tab[aria-current=step]{color:var(--blue);background:var(--tab)}
+.path-no,.path-count{font-variant-numeric:tabular-nums;white-space:nowrap}
+.path-no{font-size:.81rem;opacity:.75}
+.path-tab.done .path-count,.path-panel.done .path-heading .path-check,.path-exercise.done .path-check{color:var(--accent)}
+.path-heading,.path-row,.path-stepnav{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.path-panel{scroll-margin-top:6px}
+.path-panel h3,.path-row h4{margin:0}
+.path-panel h3{font-size:1.35rem}
+.path-task{margin:8px 0 18px;color:var(--muted)}
+.path-check{display:flex;align-items:center;gap:7px;cursor:pointer;margin-left:auto;white-space:nowrap;min-height:30px}
+.path-check input{width:16px;height:16px;margin:0;accent-color:var(--key);cursor:pointer}
+.path-exercise{border:1px solid var(--edge);border-radius:15px;padding:15px 18px;margin-bottom:12px;background:var(--surface)}
+.path-exercise.done{border-color:color-mix(in srgb,var(--accent) 45%,var(--edge))}
+.path-row a{color:var(--blue);text-decoration:none;font-size:1.02rem}
+.path-row a:after{content:" ↗";font-size:.85em}
+.path-row a:hover,.path-next:hover,.path-stepnav a:hover{text-decoration:underline;text-underline-offset:3px}
+.path-exercise p{display:flex;align-items:baseline;gap:10px;margin:7px 0 1px;font-size:.93rem;line-height:1.68}
+.path-exercise p strong{font-size:.82rem;color:var(--muted);flex-shrink:0}
+.path-more summary{cursor:pointer;color:var(--muted);padding:5px 0;font-size:.91rem}
+.path-more div{display:flex;gap:7px 14px;flex-wrap:wrap;margin-top:8px;font-size:.9rem}
+.path-stepnav{justify-content:space-between;margin-top:16px;border-top:1px solid var(--edge);padding-top:15px}
+@media(max-width:800px){
+  #routeStages{grid-template-columns:minmax(0,1fr)}
+  .path-track{position:relative;top:0;display:flex;overflow:auto;max-height:none;padding-bottom:6px;margin:0 0 13px;gap:5px;scrollbar-width:thin}
+  .path-tab{white-space:nowrap;display:flex;align-items:center;gap:7px;min-height:37px;border:1px solid var(--edge);font-size:.86rem}
+  .path-tab .path-count{display:none}
+  .path-next{flex-basis:100%}
+  .path-note{margin-bottom:14px}
+  .path-exercise{padding:12px}
+  .path-exercise p{gap:7px;font-size:.9rem}
+  .path-row{gap:4px}
+  .path-row h4{width:100%}
+  .path-heading .path-check{margin-left:0}
+  .path-heading{justify-content:space-between}
+}

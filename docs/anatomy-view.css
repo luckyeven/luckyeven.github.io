@@ -1,0 +1,105 @@
+/* Context follows the selected joint. The viewport remains large enough for direct picking. */
+.guide{padding:14px 18px 12px;border-bottom:1px solid var(--edge);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px 16px}
+.guide-title,#part-courses{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.guide-title{flex:1 0 100%}
+.guide-title span{margin-right:auto;font-weight:700;line-height:1.5}
+.guide a{color:var(--blue);font-weight:600;text-decoration:none;font-size:.83rem}
+.guide a:hover{text-decoration:underline}
+#part-courses{gap:6px}
+#part-courses a{background:var(--tab);border-radius:8px;line-height:1.3;padding:6px 10px;font-weight:550;font-size:.81rem}
+#part-courses a:hover{background:var(--key);color:white;text-decoration:none}
+.lab-machine .stage-box{min-height:clamp(418px,calc(100svh - 373px),800px)}
+.lab-machine .stage-box .b-stage{inset:15px 0 32px}
+.view-actions{top:36%}
+.view-actions button{display:grid;place-items:center}
+#fullscreen[aria-pressed=true] path:first-of-type,#fullscreen[aria-pressed=false] path:last-of-type{display:none}
+.lab-machine button:focus-visible,.lab-machine a:focus-visible{outline-offset:2px;outline:2px solid var(--blue)}
+.analysis-tools{background:var(--surface);padding:10px 16px;border-block:1px solid var(--edge)}
+#layers{display:flex;flex-wrap:wrap;gap:4px}
+#layers button{display:flex;align-items:center;gap:6px;justify-content:center;flex:1 0 auto;background:transparent;border:1px solid transparent;color:var(--muted);min-height:32px;font-size:.83rem;border-radius:9px;padding:3px 6px}
+#layers button:before{content:'';width:7px;height:7px;border:1px solid currentColor;border-radius:50%}
+#layers button:hover{border-color:var(--edge)}
+#layers button[aria-pressed=true]{color:var(--blue);font-weight:620;background:var(--tab)}
+#layers button[aria-pressed=true]:before{background:currentColor}
+#metrics{padding:9px 4px 1px;color:var(--muted);font-size:.8rem;line-height:1.7;font-variant-numeric:tabular-nums}
+#metrics [hidden]{display:none}
+#metrics div{display:flex;align-items:baseline;gap:6px}
+#metrics div:before{content:'';width:7px;height:7px;flex:none;background:#e77716;border-radius:50%}
+#metrics #com-note:before{background:#009d83}
+#metrics :is(#trail-note,#support-note):before{background:linear-gradient(to right,#386cea 50%,#8b56d3 50%)}
+#metrics #layer-error:before{background:#de312d}
+.basis summary{cursor:pointer;color:var(--blue);font-weight:600;margin-top:.75em;font-size:.91rem}
+#machine.focused{position:fixed;inset:0;width:100%;height:100dvh;z-index:50;border:0;border-radius:0;background:var(--surface);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-y:auto}
+html:has(#machine.focused){overflow:hidden}
+#machine.focused .stage-box{flex:1 0 auto;min-height:min(300px,48svh);height:auto}
+#machine.focused .guide{display:none}
+#machine.focused #layers{max-width:840px;margin:auto}
+#machine.focused #metrics,#machine.focused .transport{width:min(100%,860px);margin:auto}
+#machine.focused .stage-box .b-stage{inset:13px 0 33px}
+@media(min-width:901px){
+ .lab-header{padding-block:11px}
+ .lab-intro{margin-block:8px 12px}
+ .workstation{align-items:stretch}
+ #machine:not(.focused){height:clamp(622px,calc(100svh - 140px),936px)}
+ #machine:not(.focused) .stage-box{flex:1 1 auto;min-height:296px}
+ .inspector{padding:18px 20px;min-height:0}
+ .channel{padding-block:6px}
+ .regions{margin-block:11px 9px}
+ #values{row-gap:7px}
+ .transport{padding-block:10px 12px}
+ .scrub{margin-top:6px}
+ .analysis-tools{padding-block:7px}
+ #metrics{padding-top:6px}
+}
+@media(min-width:1190px){
+ .guide{padding:12px 16px;gap:9px}
+ .guide-title{display:contents}
+ #part-label{margin-right:4px;font-size:.94rem}
+ #part-spec{margin-left:auto;order:1}
+ #part-sim{order:2}
+}
+@media(max-width:900px){
+  .lab-machine .stage-box{min-height:0;height:clamp(322px,48svh,615px)}
+  .lab-machine .stage-box .b-stage,#machine.focused .stage-box .b-stage{inset:33px 0}
+}
+@media(max-width:665px){
+ .guide{padding:11px 10px 10px;gap:7px}
+ .guide-title{gap:8px}
+ .guide-title span{font-size:.91rem}
+ #machine:not(.focused) #hint{font-size:.67rem}
+ .guide a{font-size:.75rem}
+ #part-courses{gap:4px}
+ #part-courses a{font-size:.73rem;padding:5px 7px}
+ .analysis-tools{padding:5px 7px}
+ #layers{gap:1px}
+ #layers button{gap:4px;padding:3px;font-size:.74rem}
+ #layers button:before{width:5px;height:5px}
+ #metrics{padding:6px;font-size:.73rem}
+ #locator{line-height:1.4}
+ .view-actions{top:34%}
+ .view-actions button{border-radius:10px}
+ #hint{max-width:31%}
+ .cam,.mode{padding:2px}
+}
+@media(max-width:380px){
+ #layers button{font-size:.713rem;padding:3px 1px}
+ #part-courses a{padding:5px;font-size:.71rem}
+ .guide-title{gap:7px}
+ .guide a{font-size:.72rem}
+}
+@media(max-height:535px) and (orientation:landscape){
+ #machine.focused{display:grid;grid-template-columns:minmax(0,1fr) minmax(248px,36vw);grid-template-rows:minmax(0,1fr) auto}
+ #machine.focused .stage-box{grid-row:1/3;height:100%;min-height:0}
+ #machine.focused .stage-box .b-stage{inset:28px 0}
+ #machine.focused .analysis-tools{grid-row:1;grid-column:2;overflow:auto;border:0;padding:15px 8px}
+ #machine.focused .transport{padding:8px}
+ #machine.focused .lab-line{flex-wrap:wrap;gap:7px}
+ #machine.focused .cam,#machine.focused .mode{left:10px}
+ #machine.focused .mode{top:8px}
+ #machine.focused .cam{bottom:8px}
+ #machine.focused #hint{display:none}
+ #machine.focused #locator{top:16px;right:8px}
+ #machine.focused .pose-tabs button{padding:5px 8px}
+ #machine.focused .view-actions{top:30%;right:9px}
+ #machine.focused .view-actions button{width:33px;height:33px}
+}

@@ -153,13 +153,6 @@ body{line-height:1.6}
 .reader-page svg[hidden],.reader-page .transfer-body[hidden],.reader-page .transfer-note[hidden]{display:none!important}
 [data-theme=dark] .reader-page .transfer-body{background:radial-gradient(ellipse,#435976,#15253c)}
 
-.dm-connect,.dm-local button{background:none;color:var(--dm-blue);border:1px solid currentColor;border-radius:9px;font-size:.83rem;padding:5px 10px}
-.dm-local{padding-top:10px;margin:12px 0;border-top:1px solid #839abc55;overflow-wrap:anywhere;color:var(--dm-ink)}
-.dm-local small{display:block;color:inherit;font-size:.78rem;margin:4px 0 8px}
-.dm-local ol{padding-left:1.5em;line-height:1.7;font-size:.9rem}
-.dm-local li button{border:0;font-size:.78rem}
-.dm-local summary{cursor:pointer}
-.danmaku-root .danmaku-submit:disabled{opacity:.5;cursor:not-allowed}
 
 .b93-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:16px 24px;border:1px solid var(--edge);border-radius:16px;background:linear-gradient(110deg,var(--tab),var(--surface));text-decoration:none;color:var(--ink)}
 .b93-entry:hover{border-color:var(--blue)}

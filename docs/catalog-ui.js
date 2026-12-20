@@ -1,4 +1,4 @@
-import {courses,topics,experiments,tools,problems,normalize,indexRows,lookup} from './engineering.js?v=edit1';
+import {courses,topics,experiments,tools,problems,normalize,indexRows,lookup} from './engineering.js?v=atlas1';
 import {isRead} from './study-state.js?v=eng1';
 const $ = id => document.getElementById(id);
 let lessonIndex = {papers:{},repos:{}};

@@ -1,7 +1,8 @@
-import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=edit1';
+import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=atlas1';
 import {readerState,courseKey,isRead} from './study-state.js?v=eng2';
 import {paperDemo} from './paper-labs.js?v=eng1';
-import {prepareCode} from './code-view.js?v=b93';
+import {prepareCode} from './code-view.js?v=atlas1';
+import {studyReader as attachStudy} from './study-reader.js?v=atlas1';
 import {contractLab,gaitLab} from './b93-exercises.js?v=edit1';
 import {createLab} from './labs.js?v=edit1';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
@@ -15,7 +16,7 @@ function styles(name){
  document.head.append(css);return ready;
 }
 async function renderEngineering(){
- const p=engineering.indexOf(special),meta=$('readingMeta');
+ const meta=$('readingMeta');
  document.title=special.titleZh+' · 具身智能笔记';
  $('readerTitle').textContent=special.titleZh;
  $('originalTitle').textContent=special.question;
@@ -48,8 +49,7 @@ async function renderEngineering(){
    const [m]=await Promise.all([import('./advanced.js?v=edit1'),styles('advanced')]);
    await m.renderAdvanced(key,ctx);
  }
- const nav=section('engine-next','继续学习'),bar=el('div',undefined,'related-cards');
- for(const c of [engineering[p-1],engineering[p+1]])if(c)bar.append(link(c.titleZh,c.href));
+ const nav=section('engine-next','更多实验'),bar=el('div',undefined,'related-cards');
  bar.append(link('交互实验室','./#labs'),link('工程工具箱','./#tools'),link('故障排查','./#cases'));
  nav.append(bar);showReader();
 }
@@ -379,5 +379,7 @@ function showReader(){
       panel.id==='upstream' ? '仓库源码' : panel.querySelector('.file-bar span')?.textContent;
     if (label) $('readingMeta').append(link(label, '#'+panel.id));
   }
-  $('loading').hidden=true;$('reader').hidden=false;markState();mathRender();if(!window.katex)window.addEventListener('load',mathRender,{once:true});readProgress();window.addEventListener('scroll',readProgress,{passive:true});window.addEventListener('resize',readProgress);if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());}
+  $('loading').hidden=true;$('reader').hidden=false;markState();mathRender();if(!window.katex)window.addEventListener('load',mathRender,{once:true});
+  attachStudy(type,key,$('article'),$('formulaRail'));
+  readProgress();window.addEventListener('scroll',readProgress,{passive:true});window.addEventListener('resize',readProgress);if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());}
 main().catch(error=>{const p=el('p',error.message),a=link('返回研究目录','./');$('loading').replaceChildren(el('h2','暂时无法打开解读'),p,a);});

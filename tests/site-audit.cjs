@@ -19,7 +19,8 @@ function scan(){
     const u=new URL(a.href,location.href);
     if(url.origin!==u.origin)continue;
     const hash=decodeURIComponent(u.hash.slice(1));
-    if(!['/','/index.html','/read.html'].includes(u.pathname)){
+    if(['/engineering.html','/physics.html'].includes(u.pathname))links.push([u.pathname,hash]);
+    else if(!['/','/index.html','/read.html'].includes(u.pathname)){
       if(!existsSync(path.join(root,decodeURIComponent(u.pathname))))notes.push('file '+u.pathname);
     }else if(u.pathname==='/read.html')links.push([pageKey(u),hash]);
     else if(hash)links.push(['/index.html',hash]);
@@ -78,7 +79,9 @@ async function audit(){
   const results=[scan()];w.close();
   // The catalog's tabs are hash routes with dynamic contents, not DOM IDs.
   results[0].ids.push('papers','repos','communities');
-  const viewer=install('xuandun.html');results.push(scan());viewer.close();
+  for(const page of ['xuandun.html','engineering.html','physics.html']){
+    const view=install(page);results.push(scan());view.close();
+  }
   for(let i=0;i<keys.length;i+=45){
     const child=spawnSync(process.execPath,[__filename,...keys.slice(i,i+45)],{encoding:'utf8',maxBuffer:16e6});
     if(child.status!==0)throw new Error(child.stderr.slice(-1400));
