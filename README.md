@@ -1,4 +1,4 @@
-# 具身智能笔记
+# 人形机器人笔记
 
 [阅读笔记](https://luckyeven.github.io/) · [学习路线](https://luckyeven.github.io/#roadmap)
 

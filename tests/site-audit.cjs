@@ -15,6 +15,13 @@ function scan(){
   const url=new URL(location.href),ids=all('[id]').map(n=>n.id);
   const notes=[];
   const links=[];
+  const siteName='人形机器人笔记';
+  if(!document.title.includes(siteName))notes.push('page title missing site name');
+  const home=document.querySelector('header a[href="./"]');
+  if(!home?.textContent.includes(siteName))notes.push('home link missing site name');
+  for(const footer of all('footer.wrap')){
+    if(!footer.textContent.includes(siteName))notes.push('footer missing site name');
+  }
   for(const a of all('a[href]')){
     const u=new URL(a.href,location.href);
     if(url.origin!==u.origin)continue;

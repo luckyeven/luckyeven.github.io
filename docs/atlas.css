@@ -70,6 +70,9 @@ body:has(.front) .head nav a{font-size:.875rem;padding:8px 10px;white-space:nowr
  #partLessons a{font-size:.85rem;padding:6px 0}
 }
 @media(max-width:370px){
+ body:has(.front) .head.glass{column-gap:6px}
+ .header .brand-title{white-space:nowrap}
+ .header .brand{gap:6px}
  #home .intro-copy>*{margin-inline:14px}
  #home .model-bar{inset-inline:10px}
  #home .model-hint{font-size:.65rem}

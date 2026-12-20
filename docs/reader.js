@@ -17,7 +17,7 @@ function styles(name){
 }
 async function renderEngineering(){
  const meta=$('readingMeta');
- document.title=special.titleZh+' · 具身智能笔记';
+ document.title=special.titleZh+' · 人形机器人笔记';
  $('readerTitle').textContent=special.titleZh;
  $('originalTitle').textContent=special.question;
  $('eyebrow').textContent=special.category;
@@ -146,7 +146,7 @@ function readProgress(){const total=document.documentElement.scrollHeight-innerH
 }
 async function main(){if(!key)throw Error('没有指定论文或仓库，请从研究目录打开中文解读。');if(special)return renderEngineering();
 if(type==='course'&&key==='rsl-rl'){
-  const {renderRslGuide}=await import('./rsl-guide.js?v=edit1');
+  const {renderRslGuide}=await import('./rsl-guide.js?v=humanoid1');
   await renderRslGuide({section, link});
   gaitLab(section('b93-window','玄盾 · 采样窗口与膝角变化'),'rsl');
   $('readingMeta').append(link('从观测到关节动作','read.html?course=policy-io#flow'));
@@ -174,7 +174,7 @@ if(type==='course'&&key==='ppo-amp'){
   row=catalog.find(x=>(x.id||x.repo)===key);
   if(lesson?.visualMimic==='paper')repoLesson=all.find(x=>x.repo===row?.repo);
 }
-if(!lesson||!row)throw Error('解读内容未找到，请返回目录重试。');document.title=lesson.titleZh+' · 具身智能笔记';$('back').href='./#'+(type==='course'?(key.startsWith('book-')?'book-shelf':key==='ppo-amp'?'roadmap':'training-chain'):type==='paper'?'papers':'repos');$('readerTitle').textContent=lesson.titleZh;$('originalTitle').textContent=row.title||row.repo||'';$('eyebrow').textContent=row.category;$('lead').textContent=lesson.intro;$('readingMeta').append(...(row.date?[el('span',row.date)]:[]));
+if(!lesson||!row)throw Error('解读内容未找到，请返回目录重试。');document.title=lesson.titleZh+' · 人形机器人笔记';$('back').href='./#'+(type==='course'?(key.startsWith('book-')?'book-shelf':key==='ppo-amp'?'roadmap':'training-chain'):type==='paper'?'papers':'repos');$('readerTitle').textContent=lesson.titleZh;$('originalTitle').textContent=row.title||row.repo||'';$('eyebrow').textContent=row.category;$('lead').textContent=lesson.intro;$('readingMeta').append(...(row.date?[el('span',row.date)]:[]));
 if(type==='course'&&['actuator-sysid','microduck-bam','humanoid-imu','mujoco'].includes(key)){
   const imu=key==='humanoid-imu';
   $('readingMeta').append(link(imu?'低通滤波实验':'关节阶跃分析','read.html?course=first-order#'+(imu?'filter':'identify')),
