@@ -1,4 +1,4 @@
-// Store navigation, section and explicitly adjusted numerical sliders only.
+// Store navigation, section and explicitly adjusted numerical controls only.
 // Never read local file names, text boxes, model bytes, telemetry, or comments.
 const lastKey='notes-recent-v2', routeKey='notes-return-v1';
 export const courseKey=(type,id)=>type==='paper'&&id==='closing-the-loop'?'course:parallel-ankle':type+':'+id;
@@ -33,7 +33,7 @@ export function readerState({type,key,back,article,title}){
   const sliderIds=new Map();
   if(type==='course'&&!['toolkit','faults','acceptance','twin'].includes(key)){
     for(const s of article.children){
-      [...s.querySelectorAll('input[type=range]')].forEach((r,i)=>{
+      [...s.querySelectorAll('input[type=range],input[type=number][data-study-number]')].forEach((r,i)=>{
         if(r.closest('.file-view,.tk-panel')||r.disabled)return;
         const label=r.getAttribute('aria-label')||r.id;
         if(!label||/回放|时刻|进度|时间轴|帧号|播放位置/.test(label))return;
@@ -53,17 +53,29 @@ export function readerState({type,key,back,article,title}){
     }
   }
   article.addEventListener('input',e=>{
-    if(!e.isTrusted||!sliderIds.has(e.target))return;
+    if(!sliderIds.has(e.target)||(!e.isTrusted&&!e.target.hasAttribute('data-study-number')))return;
+    if(!Number.isFinite(e.target.valueAsNumber)||!e.target.validity.valid)return;
     prefs[sliderIds.get(e.target)]=e.target.valueAsNumber;
     try{localStorage.setItem(sliderKey,JSON.stringify(prefs));}catch{}
   });
-  let timer=0,last='',next;
-  function commit(){
+  let timer=0,last='',next,settled;
+  function commit(leaving=false){
     clearTimeout(timer);
-    if(next)try{localStorage.setItem(lastKey,JSON.stringify(next));}catch{}
+    if(!next)return;
+    // A sticky header may move the viewport during navigation. Keep the last
+    // settled section if it remains in view during this final, short scroll.
+    let chosen=next;
+    if(leaving&&settled&&settled!==next){
+      const id=settled.href.split('#')[1];
+      const r=id&&document.getElementById(id)?.getBoundingClientRect();
+      if(r&&r.bottom>120&&r.top<innerHeight*.72)chosen=settled;
+    }
+    if(!leaving)settled=next;
+    try{localStorage.setItem(lastKey,JSON.stringify(chosen));}catch{}
   }
-  addEventListener('pagehide',commit);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)commit();});
+  const leave=()=>commit(true);
+  addEventListener('pagehide',leave);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();});
   return active=>{
     const section=active&&document.getElementById(active);
     const hash=section&&article.contains(section)?'#'+active:'';

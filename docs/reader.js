@@ -1,5 +1,5 @@
 import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=eng1';
-import {readerState,courseKey,isRead} from './study-state.js?v=eng1';
+import {readerState,courseKey,isRead} from './study-state.js?v=eng2';
 import {paperDemo} from './paper-labs.js?v=eng1';
 import {prepareCode} from './code-view.js?v=bode3';
 import {createLab} from './labs.js?v=inline1';
@@ -37,7 +37,7 @@ async function renderEngineering(){
    const [m]=await Promise.all([import('./diagnose.js?v=eng1'),styles('diagnose')]);
    await m.renderFaults(ctx);
  }else if(['motor-sizing','dynamics','balance','wbc'].includes(key)){
-   const [m]=await Promise.all([import('./mechanics.js?v=eng1'),styles('mechanics')]);
+   const [m]=await Promise.all([import('./mechanics.js?v=eng2'),styles('mechanics')]);
    await m.renderMechanics(key,ctx);
  }else{
    const [m]=await Promise.all([import('./advanced.js?v=eng1'),styles('advanced')]);
@@ -100,7 +100,14 @@ function renderCode(lesson,repoLesson,repo){const d=lesson.study?lesson:(repoLes
 if(d.files?.length){const map=el('div',undefined,'code-map');for(const f of d.files){const box=el('div',undefined,'code-file');box.append(link(f.path,f.url));if(type!=='repo'||!d.method?.some(step=>step.text===f.description))paragraph(box,f.description);if(f.functions?.length)paragraph(box,'函数与符号：'+f.functions.join('、'));if(f.sha)box.append(el('small','版本 '+f.sha.slice(0,12)));map.append(box);}s.append(map);}else if(lesson.codeNotes){paragraph(s,lesson.codeNotes);}
 }
 function mathRender(){if(!window.katex)return;for(const e of document.querySelectorAll('[data-tex]'))try{katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:false,strict:'ignore',trust:false});}catch{}for(const e of document.querySelectorAll('[data-inline-math]')){const t=e.dataset.inlineMath;if(/\\|_|\^|\{|=/.test(t))try{katex.render(t,e,{throwOnError:false,strict:'ignore',trust:false});}catch{}}}
-function readProgress(){const total=document.documentElement.scrollHeight-innerHeight;const pct=total>0?Math.max(0,Math.min(100,scrollY/total*100)):100;$('progress').style.width=pct+'%';$('readingPosition').textContent='阅读进度 '+Math.round(pct)+'%';let active;for(const s of $('article').children)if(s.getBoundingClientRect().top<190)active=s.id;savePosition(active);
+function readProgress(){const total=document.documentElement.scrollHeight-innerHeight;const pct=total>0?Math.max(0,Math.min(100,scrollY/total*100)):100;$('progress').style.width=pct+'%';$('readingPosition').textContent='阅读进度 '+Math.round(pct)+'%';
+ const requested=location.hash.slice(1);
+ let active;
+ for(const s of $('article').children){
+   const top=s.getBoundingClientRect().top;
+   if(top<190||s.id===requested&&top<Math.min(310,innerHeight*.45))active=s.id;
+ }
+ savePosition(active);
  for(const a of $('toc').children){
    const selected=a.hash==='#'+active;
    if(a.getAttribute('aria-current')===String(selected))continue;

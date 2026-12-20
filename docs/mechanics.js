@@ -1,6 +1,6 @@
 import {table,listing,cards} from './gait.js?v=svm1';
 import {selfTest} from './response-labs.js?v=mml1';
-import {mechanicsLab,inertiaLab} from './mechanics-lab.js?v=eng1';
+import {mechanicsLab,inertiaLab} from './mechanics-lab.js?v=eng2';
 
 const tex=String.raw;
 const mr='https://modernrobotics.northwestern.edu/nu-gm-book-resource/';

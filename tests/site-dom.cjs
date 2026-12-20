@@ -54,6 +54,12 @@ async function main(){
   await import('../docs/catalog-ui.js');
   await until(()=>byId('sketch').querySelector('svg'));
   unique();
+  const stored={href:'read.html?course=motor-sizing#inertia',id:'course:motor-sizing',title:'选型',section:'惯量'};
+  localStorage.setItem('notes-recent-v2',JSON.stringify(stored));
+  w.dispatchEvent(new w.StorageEvent('storage',{key:'notes-recent-v2'}));
+  const resume=byId('lastStudy').querySelector('a');
+  assert.equal(resume.target,'');
+  assert.ok(resume.href.endsWith('read.html?course=motor-sizing&resume=1#inertia'));
   assert.ok(+byId('paperCount').textContent>=386);
   assert.ok(!byId('home').hidden);
   const route=(url)=>{history.replaceState(null,'',url); w.dispatchEvent(new Event('popstate'));};
@@ -96,6 +102,17 @@ async function main(){
     if(query==='course=motor-sizing'){
       all('#inertia button').at(-1).click();
       assert.equal(all('#inertia b')[0].textContent,'0.187272');
+      const prefs=JSON.parse(localStorage.getItem('notes-sliders-v1:course:motor-sizing'));
+      assert.deepEqual(Object.values(prefs),[51]);
+      byId('lab').getBoundingClientRect=()=>({top:-500,bottom:112});
+      byId('inertia').getBoundingClientRect=()=>({top:112,bottom:851});
+      for(const section of [...byId('article').children].slice(2))section.getBoundingClientRect=()=>({top:900,bottom:1300});
+      reader.dispatchEvent(new Event('scroll'));
+      await wait(320);
+      byId('inertia').getBoundingClientRect=()=>({top:440,bottom:1051});
+      reader.dispatchEvent(new Event('scroll'));
+      reader.dispatchEvent(new Event('pagehide'));
+      assert.equal(JSON.parse(localStorage.getItem('notes-recent-v2')).href,stored.href);
       const ratio=all('#inertia input')[0];
       ratio.value=0;ratio.dispatchEvent(new Event('input'));
       assert.equal(all('#inertia b')[0].textContent,'—');

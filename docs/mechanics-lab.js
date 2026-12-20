@@ -310,6 +310,7 @@ export function inertiaLab(area){
   ].map(([name,value,min,max])=>{
     const label=element('label',name,'mx-field'),input=element('input');
     Object.assign(input,{type:'number',value,min,max,step:'any'});
+    input.dataset.studyNumber='';
     input.setAttribute('aria-label',name);
     input.oninput=compute;label.append(input);inputs.append(label);return input;
   });
@@ -319,7 +320,7 @@ export function inertiaLab(area){
   });
   for(const ratio of [6,24,51]){
     const pick=element('button',ratio+' ∶ 1');
-    pick.type='button';pick.onclick=()=>{fields[0].value=ratio;compute();};actions.append(pick);
+    pick.type='button';pick.onclick=()=>{fields[0].value=ratio;fields[0].dispatchEvent(new Event('input',{bubbles:true}));};actions.append(pick);
   }
   function compute(){
     const invalid=fields.find(input=>!Number.isFinite(input.valueAsNumber)||!input.validity.valid);

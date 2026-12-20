@@ -1,11 +1,11 @@
 import {courses,topics,tools,experiments,problems,courseURL,indexRows,lookup} from './engineering.js?v=eng1';
-import {recent,saveReturn} from './study-state.js?v=eng1';
+import {recent,saveReturn} from './study-state.js?v=eng2';
 
 const $=id=>document.getElementById(id);
 function el(tag,txt,cls){const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x;}
 function link(href,label,cls){
   const a=el('a',label,cls);a.href=href;
-  if(href.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer';}
+  if(a.protocol==='https:'&&a.origin!==location.origin){a.target='_blank';a.rel='noopener noreferrer';}
   return a;
 }
 function switches(root,options,active,apply){
@@ -181,6 +181,9 @@ for(const b of document.querySelectorAll('.counts [data-nav]'))b.onclick=()=>go(
 addEventListener('hashchange',route);
 addEventListener('popstate',route);
 addEventListener('pageshow',e=>{if(e.persisted)resume();});
+addEventListener('storage',e=>{
+ if(!$('home').hidden&&(!e.key||e.key==='notes-recent-v2'))resume();
+});
 route();
 
 // One second in trajectory time, shown over four seconds. No inference runs here.
