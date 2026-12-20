@@ -1,5 +1,5 @@
-import {pathsB93,lessonsB93} from './b93-path.js';
-import {courses,topics,tools,experiments,problems,courseURL,indexRows,lookup} from './engineering.js?v=b93';
+import {pathsB93,lessonsB93} from './b93-path.js?v=pd1';
+import {courses,topics,tools,experiments,problems,courseURL,indexRows,lookup} from './engineering.js?v=pd1';
 import {recent,saveReturn} from './study-state.js?v=eng2';
 
 const $=id=>document.getElementById(id);
@@ -74,9 +74,9 @@ function laboratory(filter){
  cards('labList',experiments.filter(e=>selected==='全部'||e.category===selected));
 }
 cards('toolList',tools);cards('caseList',problems);
-cards('newCourses',courses.slice(0,11).map(c=>({...c,title:c.titleZh,desc:c.question,href:courseURL(c.id)})));
+cards('newCourses',courses.filter(c=>c.anchor==='lab').map(c=>({...c,title:c.titleZh,desc:c.question,href:courseURL(c.id)})));
 const paths={
- '入门学习':[['建立坐标系','book-modern-robotics'],['读四元数','humanoid-imu#quaternion'],['算一次逆动力学','dynamics#lab'],['练习平衡','balance#lab'],['看一拍策略','policy-io#flow']],
+ '入门学习':[['建立坐标系','book-modern-robotics'],['读四元数','humanoid-imu#quaternion'],['算一次逆动力学','dynamics#lab'],['计算 Kp 和 Kd','beyondmimic-pd'],['练习平衡','balance#lab'],['看一拍策略','policy-io#flow']],
  '强化学习':[['读观测张量','policy-io#tensor'],['训练第一条策略','rsl-rl'],['诊断 PPO','training-debug#lab'],['重定向动作','retarget#lab'],['复查 AMP','faults#amp'],['多步预测','world-model#lab']],
  '实机部署':[['核对模型','toolkit#model'],['对齐 ONNX','export-policy#code'],['确认并联映射','parallel-ankle#deploy'],['量化通信延迟','realtime#lab'],['比较两份日志','acceptance#simulation']]
 };

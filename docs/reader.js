@@ -1,4 +1,4 @@
-import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=b93';
+import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=pd1';
 import {readerState,courseKey,isRead} from './study-state.js?v=eng2';
 import {paperDemo} from './paper-labs.js?v=eng1';
 import {prepareCode} from './code-view.js?v=b93';
@@ -25,7 +25,10 @@ async function renderEngineering(){
  $('back').href='./#'+panel;
  const ctx={section,link,el,meta};
  if(['twin','toolkit','dynamics','retarget'].includes(key))meta.append(link('打开玄盾 3D','xuandun.html'));
- if(key==='twin'){
+ if(key==='beyondmimic-pd'){
+   const [m]=await Promise.all([import('./pd-course.js?v=pd1'),styles('pd-course'),styles('pd-transfer')]);
+   m.renderPD(ctx);
+ }else if(key==='twin'){
    const [m]=await Promise.all([import('./twin.js?v=b936'),styles('twin')]);
    await m.renderTwin(ctx);
  }else if(key==='toolkit'){
@@ -358,6 +361,10 @@ const sources=section('sources','来源'),ul=el('ul',undefined,'source-list');fo
  navigation.append(links);
 }showReader();}
 function showReader(){
+  if((type==='paper'&&key==='2508.08241')||(type==='repo'&&key==='HybridRobotics/whole_body_tracking')||
+     (type==='course'&&['book-feedback','policy-io','motor-sizing','dynamics','actuator-sysid'].includes(key))){
+    $('readingMeta').append(link('BeyondMimic · 推导 Kp 和 Kd','read.html?course=beyondmimic-pd'));
+  }
   const sample=$('article').querySelector('.b93-lesson,.transfer-body,.iq-scene');
   if(sample){
     const quick=sample.matches('.transfer-body')?sample.parentElement:sample;

@@ -8,6 +8,10 @@
 
 弹幕播放和书摘在 `docs/danmaku.js`。读者留言由两页 HTML 的 `data-danmaku-api` 指向的服务保存。
 
+## BeyondMimic 关节增益
+
+[独立课程与动画](https://luckyeven.github.io/read.html?course=beyondmimic-pd)对应 `docs/pd-course.js`。官方 G1 分组、反射惯量、动作尺度和解析阶跃在 `pd-math.js`，交互演示在 `pd-labs.js`。玄盾 B93 带载对照在 `pd-transfer.js`，URDF 提供连杆惯量，驱动惯量为单独的教学假设。测试见 `tests/pd-*.mjs`。
+
 ## 玄盾 B93
 
 [三维关节实验](https://luckyeven.github.io/xuandun.html) · [URDF 与 STL](https://luckyeven.github.io/model/xuandun_b93.zip) · [本地参数检查](https://luckyeven.github.io/read.html?course=toolkit#model)

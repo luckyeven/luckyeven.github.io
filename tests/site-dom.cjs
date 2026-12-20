@@ -64,7 +64,7 @@ async function main(){
   assert.ok(+byId('paperCount').textContent>=386);
   assert.ok(!byId('home').hidden);
   const route=(url)=>{history.replaceState(null,'',url); w.dispatchEvent(new Event('popstate'));};
-  for(const [q,href] of [['玄盾 URDF','xuandun.html'],['Muon','book-math#muon'],['伯德图','bode#bode-lab'],['四元素','humanoid-imu#quaternion'],['ONNX','toolkit#onnx'],['2402.18380','paper=2402.18380']]){
+  for(const [q,href] of [['玄盾 URDF','xuandun.html'],['Kp/Kd','beyondmimic-pd#lab'],['BeyondMimic','course=beyondmimic-pd'],['Muon','book-math#muon'],['伯德图','bode#bode-lab'],['四元素','humanoid-imu#quaternion'],['ONNX','toolkit#onnx'],['2402.18380','paper=2402.18380']]){
     byId('quickQuery').value=q;
     byId('quickForm').requestSubmit();
     assert.equal(location.hash,'#search');
@@ -78,6 +78,10 @@ async function main(){
   all('#b93Groups button')[1].click();
   assert.ok(all('#b93Cards .portal-card').length<lessonsB93.length);
   route('/#papers');assert.ok(!byId('library').hidden);
+  for(const [view,id] of [['papers','2508.08241'],['repos','HybridRobotics/whole_body_tracking']]){
+    route('/?view='+view+'&q=BeyondMimic&focus='+encodeURIComponent(id)+'#index');
+    assert.ok(document.querySelector('#results [data-result="'+id+'"] a[href="read.html?course=beyondmimic-pd"]'),view);
+  }
   route('/?view=papers&q=2402.18380#index');
   assert.equal(byId('query').value,'2402.18380');
   assert.ok(document.querySelector('#results [data-result="2402.18380"] .lesson-link'));

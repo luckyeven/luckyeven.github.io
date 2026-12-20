@@ -20,6 +20,7 @@ export const pathsB93=[
   ['estimation','状态估计','对照积分、滤波和参考轨迹'],
   ['book-estimation','卡尔曼增益','用膝角观察预测和测量的权重'],
   ['book-feedback','反馈控制','在膝关节回放 PD 阶跃'],
+  ['beyondmimic-pd','BeyondMimic 的 Kp 和 Kd','调节自然频率与阻尼比，观察玄盾关节响应'],
   ['first-order','一阶响应','比较目标膝角和反馈的滞后'],
   ['bode','伯德图与扫频','观察膝关节的幅值与相位差'],
   ['identification','执行器辨识','在肩轴观察回差'],

@@ -3,6 +3,7 @@ export const courseURL=(id,anchor='')=>'read.html?course='+encodeURIComponent(id
 export const courses=[
  ['twin','虚拟人形机器人','从一拍速度命令到关节反馈','切换 23 或 29 个关节，追踪观测、动作、PD 和延迟。固定骨盆、手设权重、简化惯量和足底接触的离线教学模型，不连接硬件。','闭环实验','仿真 数字孪生 物理步 时序 50Hz 200Hz'],
  ['motor-sizing','电机与减速器选型','选一个能跑完全程的减速比','改减速比，比较峰值力矩、转速、热负荷与反射惯量，找出限制选型的那一项。','建模与控制','谐波 行星 扭矩 电流 RMS'],
+ ['beyondmimic-pd','BeyondMimic 如何计算 Kp 和 Kd？','用惯量、自然频率和阻尼比推导关节增益','保持惯量和阻尼比不变，把自然频率调到两倍，为什么 Kp 变成四倍，Kd 只变成两倍？从关节力矩方程推导，再对照 BeyondMimic 的 G1 配置和玄盾的关节动画。','建模与控制','PD 增益 Kp、Kd KpKd 刚度 阻尼比 反射惯量 自然频率 固有频率 阶跃 armature stiffness damping whole_body_tracking'],
  ['dynamics','机器人动力学','一条腿的两个关节为什么会互相影响','从平面双连杆出发，用动能和势能推导质量矩阵。比较给定动作求力矩与给定力矩求加速度。','建模与控制','拉格朗日 RNEA ABA 正动力学 逆动力学'],
  ['balance','接触与平衡','推一下，脚能留在原地吗？','改变质心、扰动与摩擦，分别检查支撑区域、摩擦锥和捕获点。','建模与控制','CoP ZMP capture point LIPM 摩擦锥 推力'],
  ['wbc','全身控制 WBC','脚站稳时，手还能往哪儿伸？','用缩小的双支撑任务理解雅可比、零空间、优先级与约束优化。','建模与控制','QP 接触约束 雅可比 零空间 whole body'],
@@ -23,6 +24,7 @@ const item=([target,title,desc,tags=''])=>{
 export const tools=[
  ['motor-sizing#lab','电机选型','减速比、峰值与热负荷','惯量'],
  ['motor-sizing#inertia','反射惯量换算','检查转子惯量和负载折算','减速器'],
+ ['beyondmimic-pd#lab','Kp、Kd 计算器','按 BeyondMimic 的方法计算关节增益，观察阶跃响应','PD 阻尼比'],
  ['humanoid-imu#quaternion','旋转表示转换','四元数、欧拉角与旋转矩阵','IMU 坐标系'],
  ['toolkit#can','CAN / CAN-FD 负载','报文长度、速率与周期','DLC 带宽'],
  ['twin#lab','PD 与关节响应','增益、延迟与力矩限幅','刚度 阻尼'],
@@ -45,7 +47,7 @@ export const problems=[
 ].map(([key,...rest])=>item(['faults#'+key,...rest]));
 export const experiments=[
  {title:'玄盾 B93 · 三维关节实验',href:'xuandun.html',desc:'转动 31 个关节，回放步态，查看碰撞体与关节限位。',tags:'玄盾 玄盾机器人 xuandun b93 URDF 3D 三维 模型 下载 mesh 关节 机器人 步行 慢跑',category:'建模与控制'},
- ...courses.slice(0,11).map(c=>({...item([c.id+'#lab',c.titleZh,c.question,c.keywords]),category:c.category})),
+ ...courses.filter(c=>c.anchor==='lab').map(c=>({...item([c.id+'#lab',c.titleZh,c.question,c.keywords]),category:c.category})),
  ...[
  ['policy-io#flow','观测到动作','跟完 8 帧历史与 29 个输出','观测编码 command 768','策略训练'],
  ['book-math#optimizers','Adam 与 AdamW','比较动量、梯度和权重衰减','优化器','策略训练'],

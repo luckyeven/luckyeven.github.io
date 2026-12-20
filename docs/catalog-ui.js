@@ -1,4 +1,4 @@
-import {courses,topics,experiments,tools,problems,normalize,indexRows,lookup} from './engineering.js?v=eng1';
+import {courses,topics,experiments,tools,problems,normalize,indexRows,lookup} from './engineering.js?v=pd1';
 import {isRead} from './study-state.js?v=eng1';
 const $ = id => document.getElementById(id);
 let lessonIndex = {papers:{},repos:{}};
@@ -64,6 +64,11 @@ function lessonAction(row, type) {
   a.href='read.html?'+type+'='+encodeURIComponent(key);
   let read=false;try{read=isRead(JSON.parse(localStorage.getItem('humanoid-radar-read-v1') || '{}'),type,key);}catch{}
   box.append(a);
+  if(key==='2508.08241'||key==='HybridRobotics/whole_body_tracking'){
+    const pd=node('a','Kp、Kd 推导与动画','lesson-link');
+    pd.href='read.html?course=beyondmimic-pd';
+    box.append(pd);
+  }
   if (read) box.append(node('span','已读','lesson-status lesson-read'));
   else if (entry.level==='abstract') box.append(node('span','摘要导读','lesson-status'));
   else if (entry.level==='unavailable') box.append(node('span','来源待核验','lesson-status'));

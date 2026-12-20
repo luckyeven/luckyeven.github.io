@@ -1,16 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {courses,experiments,tools,problems,topics,indexRows,lookup} from '../docs/engineering.js';
+import {lessonsB93} from '../docs/b93-path.js';
 import {isRead,courseKey} from '../docs/study-state.js';
 import {paperDemo} from '../docs/paper-labs.js';
 
 const rows=indexRows([...experiments,...tools,...topics,...problems]);
 test('教学入口均有站内目标，交互实验无重复',()=>{
-  assert.equal(new Set(courses.map(x=>x.id)).size,13);
-  assert.equal(new Set(experiments.map(x=>x.href)).size,27);
+  assert.equal(courses.length,14);
+  assert.equal(experiments.length,28);
+  assert.equal(new Set(courses.map(x=>x.id)).size,courses.length);
+  assert.equal(new Set(experiments.map(x=>x.href)).size,experiments.length);
+  for(const course of courses.filter(c=>c.anchor==='lab'))assert.ok(experiments.some(x=>x.href===course.href),course.id);
   assert.equal(problems.length,7);
   assert.equal(experiments.filter(x=>x.href==='xuandun.html').length,1);
   for(const row of [...courses,...rows].filter(r=>r.href!=='xuandun.html'))assert.match(row.href,/^read\.html\?course=[a-z0-9-]+#[a-z0-9-]+$/);
+});
+test('BeyondMimic 增益课可从实验室、工具箱与玄盾控制练习进入',()=>{
+  const path='read.html?course=beyondmimic-pd';
+  assert.ok(courses.some(c=>c.id==='beyondmimic-pd'&&c.titleZh.includes('BeyondMimic')));
+  for(const list of [experiments,tools])assert.ok(list.some(x=>x.href===path+'#lab'));
+  assert.ok(lessonsB93.some(c=>c.href===path+'#b93-live'&&c.category==='感知与控制'));
+  for(const q of ['BeyondMimic','kp/kd','Kp、Kd','kpkd','Beyond Mimic PD','armature'])assert.ok(lookup(rows,q).some(x=>x.href===path+'#lab'),q);
 });
 test('检索兼容别名、大小写、多个检索词并保留同一入口的不同用法',()=>{
   for(const [q,path] of [
