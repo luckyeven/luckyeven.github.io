@@ -145,6 +145,7 @@ function route(){
  if(target==='roadmap')document.dispatchEvent(new Event('study-roadmap'));
  const tab=Object.hasOwn(aliases,target)?aliases[target]:panes.includes(target)?target:'home';
  for(const id of panes)$(id).hidden=id!==tab;
+ document.documentElement.classList.remove('route-pending');
  $('course-nav').hidden=!routeIds.includes(tab);
  const nav=tab==='cases'?'tools':tab==='xuandun'?'labs':routeIds.includes(tab)?'roadmap':tab==='library'?'index':tab;
  for(const a of document.querySelectorAll('.head nav a,#course-nav a')){
@@ -158,7 +159,10 @@ function route(){
    selected.parentNode.scrollLeft=selected.offsetLeft-selected.parentNode.offsetLeft-20;
  }
  if(tab==='labs')laboratory(p.get('lab'));
- if(tab==='search')showSearch(p);
+ if(tab==='search'){
+   showSearch(p);
+   document.dispatchEvent(new Event('notes-search'));
+ }
  if(tab==='library')document.dispatchEvent(new Event('notes-library'));
  if(target&&target!==tab&&$(target)&&!['index','repos','papers','communities'].includes(target))$(target).scrollIntoView();
  else window.scrollTo(0,0);

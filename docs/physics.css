@@ -40,13 +40,14 @@ body.physics{--green:#00786d;--amber:#ad4f10;--curve:#215edf;--subtle:#eef4fb;fo
 .phys-stage{position:relative;isolation:isolate;flex:1;min-height:370px;background:radial-gradient(ellipse at center,#f7faff,#e6effd)}
 [data-theme=dark] .phys-stage{background:radial-gradient(ellipse at center,#435977,#162844)}
 .phys-stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#527cab0a 1px,transparent 1px),linear-gradient(90deg,#527cab0a 1px,transparent 1px);background-size:36px 36px}
-#scene{position:absolute;inset:36px 2px 44px;overflow:hidden}
+#scene{position:absolute;inset:36px 2px 50px;overflow:hidden}
 #scene :is(canvas,img),#scene>svg{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #scene canvas{cursor:grab;touch-action:none}
 #scene canvas:active{cursor:grabbing}
 .phys-stat,#expand,.camera,#error{position:absolute}
 .phys-stat{left:14px;top:14px;display:flex;align-items:center;gap:8px;color:var(--ink);width:fit-content;max-width:calc(100% - 78px);border-radius:9px;padding:6px 10px;background:var(--surface);font-size:.81rem;font-weight:600}
 .phys-stat:before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.phys-stat{text-wrap:balance}
 .phys-stat[data-ok=true]:before{background:var(--green)}
 #expand{right:14px;top:12px;display:grid;place-items:center}
 .camera{left:0;bottom:12px;width:100%;gap:5px;justify-content:center}
@@ -56,7 +57,7 @@ body.physics{--green:#00786d;--amber:#ad4f10;--curve:#215edf;--subtle:#eef4fb;fo
 .phys-view.expanded{position:fixed;inset:0;z-index:200;border-radius:0;height:100dvh}
 .phys-view.expanded .phys-stage{min-height:0}
 .phys-view.expanded .phys-transport{padding-bottom:max(14px,env(safe-area-inset-bottom))}
-.phys-view.expanded #scene{inset:30px 2px 42px}
+.phys-view.expanded #scene{inset:42px 2px 52px}
 body:has(.expanded){overflow:hidden}
 .phys-transport{padding:16px 18px}
 .phys-tools output{margin-left:auto;font-weight:650}
@@ -119,19 +120,27 @@ body:has(.expanded){overflow:hidden}
  .phys-stage{min-height:clamp(305px,47svh,510px)}
  .phys-brand{font-size:.9rem;gap:4px}
  .phys-head nav a{font-size:.8rem}
- .lab-top{margin:13px 0}
+ .lab-top{margin:10px 0}
+ .lab-top p{text-wrap:balance}
  .lab-top h1{font-size:1.42rem}
  .lab-tabs{width:100%}
  .lab-tabs button{flex:1}
- .phys-stat{font-size:.76rem;top:10px;left:10px}
+ .phys-stat{font-size:.76rem;top:10px;left:10px;max-width:calc(100% - 66px);padding:6px 8px;gap:6px}
+ #expand{top:9px;right:9px;min-width:40px}
+ #scene{inset:42px 12px 52px}
  #inputs,#modes{column-gap:12px}
- #readings b{font-size:.96rem}
+ .physics input[type=range]{min-height:40px;touch-action:pan-y}
+ .phys-transport input[type=range]{display:block;margin:1px 0}
+ #readings{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #readings b{font-size:clamp(.82rem,3.8vw,.96rem);line-height:1.3;overflow-wrap:anywhere}
+ #readings span{align-content:start;padding:8px 6px}
  #readings span,.key{font-size:.75rem}
  #chart{min-height:100px}
  #chart text{font-size:15px}
  #metric{max-width:43%}
- .physics button,.physics select{font-size:.81rem;padding:7px 8px}
- .camera button{min-height:32px;font-size:.76rem}
+ .physics main button,.physics select,.study-links a{min-height:40px;font-size:.81rem;padding:7px 8px}
+ .camera{bottom:9px}
+ .camera button{min-width:44px}
  .phys-heading h2{font-size:1rem}
 }
 @media(max-width:380px){
@@ -142,6 +151,15 @@ body:has(.expanded){overflow:hidden}
  .phys-tools,.phys-heading{gap:5px}
  .physics .accent-btn{min-width:48px}
  .phys-settings label{font-size:.78rem}
- #readings b{font-size:.84rem}
- .camera button{padding-inline:6px}
+ #readings b{min-height:2.6em}
+ #chart text{font-size:18px}
+}
+@media(max-height:535px) and (orientation:landscape){
+ .phys-view.expanded{display:grid;grid-template-columns:minmax(0,1fr) clamp(246px,35vw,340px)}
+ .phys-view.expanded .phys-transport{overflow:auto;align-content:center;padding:12px}
+ .expanded .phys-tools{flex-wrap:wrap;justify-content:space-between;gap:5px}
+ .expanded .phys-tools output{margin-inline:auto}
+ .expanded #readings{grid-template-columns:1fr;gap:5px}
+ .expanded #readings span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .expanded #readings b{font-size:.91rem}
 }

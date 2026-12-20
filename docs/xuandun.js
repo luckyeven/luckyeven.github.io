@@ -62,7 +62,7 @@ async function main(){
     buttons('pose',first);
     $('hint').textContent=first==='stand'?'正在准备模型':'模型就绪后自动播放';
   };
-  const viewReady=import('./b93-stage.js?v=atlas1');
+  const viewReady=import('./b93-stage.js?v=frost1');
   viewReady.catch(()=>{});
   const model=await loadModel();
   const {links,joints,motion}=model;
@@ -273,7 +273,7 @@ async function main(){
   }
   try{
     const {mount}=await viewReady;
-    engine=await mount($('stage'),model,{onPick:select,onLost:unavailable});
+    engine=await mount($('stage'),model,{onPick:select,onLost:unavailable,quality:$('meshDetail')});
     engine.focus(selected,mode);syncLayers();refresh();$('stage').classList.add('is-ready');
     $('locator').hidden=false;$('hint').textContent='拖动旋转 · 点选关节';
     if(!request && ['walk','run'].includes(first))preset(first);

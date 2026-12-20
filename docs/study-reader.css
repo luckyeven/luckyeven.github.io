@@ -1,4 +1,5 @@
 /* Study route, article outline and optional equation inspector. */
+.read-progress i{width:100%;transform-origin:left;transform:scaleX(0);background:var(--key);transition:none}
 .reader-page .reading-hero{display:flex;flex-direction:column;gap:10px;padding:clamp(20px,3vw,34px);margin-bottom:16px}
 .reader-page .reading-hero :is(h1,.lead,.reading-eyebrow,.original-title){margin:0}
 .reader-page .reading-hero .original-title{color:var(--muted)}
@@ -72,16 +73,60 @@
   .study-axis{border:1px solid var(--edge);border-radius:12px;background:var(--surface);padding:12px 14px;scroll-margin-top:48px}
   .study-axis .b93-lesson{display:grid;grid-template-columns:minmax(170px,39%) minmax(0,1fr)}
 }
+/* On phones the formula picker travels with the chapter strip. Its list
+   overlays the article so opening it never pushes the reading position down. */
+@media(max-width:850px){
+  .reader-page .reading-layout{gap:10px}
+  .reader-page .reading-toc{display:flex;align-items:center;gap:5px;top:74px;padding:5px;min-width:0}
+  .reader-page .reading-toc #toc{
+    min-width:0;flex:1;scrollbar-width:none;overscroll-behavior-x:contain;
+    mask-image:linear-gradient(to right,#000 calc(100% - 12px),transparent)
+  }
+  #toc::-webkit-scrollbar{display:none}
+  #toc a{display:flex;align-items:center;min-height:42px;flex:none;white-space:nowrap;padding:6px 11px}
+  .reading-toc .study-side{overflow:visible;max-height:none;padding:0;border-radius:0;flex:none}
+  .reading-toc .study-index summary{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;color:var(--blue);padding:6px 11px;font-size:.83rem;border-left:1px solid var(--edge)}
+  .study-index summary::-webkit-details-marker{display:none}
+  .reading-toc .study-index summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+  .reading-toc .study-index[open] summary:after{transform:translateY(2px) rotate(225deg)}
+  .reader-page .reading-toc .study-index nav{
+    display:grid;position:absolute;inset:calc(100% + 5px) 0 auto;margin:0;max-height:52dvh;
+    overflow:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--edge);
+    border-radius:15px;box-shadow:0 12px 30px #10275020;padding:6px
+  }
+  .reading-toc .study-index a{display:grid;white-space:normal;min-height:44px;align-content:center}
+  .reading-toc .study-index .study-formula-preview{font-weight:400}
+  .reader-page .reading-article .math-display{overscroll-behavior-x:contain;scrollbar-width:thin}
+  .math-display .katex-display{min-width:max-content}
+  .study-symbols button,.study-axis-title button{min-width:40px;min-height:40px}
+  .reading-article .study-line-tools :is(input,button){min-height:38px}
+  .reader-page .reading-article .study-line-tools input{font-size:16px}
+}
+@media(max-width:600px){
+  .reader-page .reading-toc{top:65px}
+}
 @media(max-width:620px){
   .study-axis .b93-lesson{display:block}
   .reader-page .reader-wrap{width:calc(100% - 22px)}
-  .reader-page .reading-hero{padding:17px 15px;gap:9px;border-radius:17px}
-  .reader-page .reading-hero h1{font-size:1.44rem;line-height:1.45;text-wrap:pretty}
+  .reader-page .reading-hero{padding:15px 15px 9px;gap:7px;margin-bottom:10px;border-radius:17px;overflow-wrap:anywhere}
+  .reader-page .reading-hero #readerTitle{font-size:clamp(1.35rem,6.15vw,1.65rem);line-height:1.4;text-wrap:balance}
+  .reader-page .reading-hero :empty:is(.original-title,.lead,.reading-meta){display:none}
+  .reader-page .reading-hero .paper-authors{margin:0;font-size:.85rem}
+  .reader-page .reading-hero #eyebrow{margin-bottom:0}
+  .reader-page .reading-hero .reading-meta a,.study-links summary{line-height:1.55;padding:8px 9px}
   .reader-page .reading-hero :is(.lead,.original-title){font-size:.92rem;overflow-wrap:anywhere}
-  .reader-page .reading-article{padding:6px 14px 20px;border-radius:16px;font-size:.96rem;line-height:1.82}
+  .reader-page .reading-article{padding:0 15px 20px;border-radius:16px;font-size:1rem;line-height:1.85}
+  .reader-page .reading-article>section{padding-block:14px;scroll-margin-top:34px}
   .reader-page.reader-large .reading-article{font-size:1.1rem}
-  .reader-page .reading-article h2{font-size:1.22em}
-  .study-trail,.study-next{font-size:.81rem}
+  .reader-page.reader-large .reading-hero .lead{font-size:1.05rem}
+  .reader-page.reader-large .reading-article .math-display{font-size:1rem}
+  .reader-page .reading-article h2{font-size:1.22em;margin-bottom:12px;text-wrap:pretty}
+  .reader-page .reading-article :is(.callout,.equation-card,.code-file){padding:12px;border-radius:13px}
+  .study-trail,.study-next{font-size:.83rem}
+  .study-trail{gap:4px 10px}
+  .study-practice{padding-top:3px;margin-top:3px}
+  .study-practice summary{padding-block:8px}
+  .study-practice label{min-height:42px}
   .study-practice summary span{font-size:.77rem;margin-left:6px}
   .study-practice small{display:block;margin:5px 0}
   .study-next{display:grid;grid-template-columns:1fr;gap:9px}

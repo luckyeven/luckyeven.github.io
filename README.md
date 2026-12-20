@@ -10,6 +10,24 @@
 - 课程进度和 20 道阶段自测的作答记录保存在当前浏览器。分享阶段或自测链接不会传递个人进度。
 - 更新课程标题、小节或公式后运行 `node scripts/pack-search.cjs`，提交生成的 `docs/search-index.json`。用 `node scripts/pack-search.cjs --check` 检查索引是否与正文一致。`node --test tests/search.mjs tests/study-stages.mjs` 覆盖搜索与学习路线，安装 jsdom 后用 `node tests/catalog-filters.cjs` 检查资料库。
 
+## 手机布局和加载
+
+- `docs/frost.css` 管理毛玻璃和移动端控件，`docs/study-reader.css` 管理章节、公式列表与正文。浏览器选择减少透明度时，浮层使用实色背景。
+- 首页、普通课程和学习路线无需预取整份论文目录。搜索和资料库在首次打开时共用一次目录请求。资料量改变时同步更新 `docs/index.html` 中的三项数量，运行 `node tests/site-dom.cjs` 核对。
+- 手机的整机 3D 和工程中心先加载轻量显示模型，点「高清」再载入七个细节文件。显示精度切换不修改关节、姿态或控制参数。播放时，低性能设备可临时使用轻量网格。
+
+用 Node 22 和 esbuild 0.25.11 生成发布资源。修改原始样式或入口脚本后，随源码提交生成的四个 `.min.*` 文件和对应 HTML。共享毛玻璃样式还用在物理实验室中。
+
+```sh
+node scripts/pack-notes.cjs
+node scripts/pack-lab.cjs
+node scripts/pack-notes.cjs --check
+node scripts/pack-lab.cjs --check
+node --test tests/*.mjs
+```
+
+安装 playwright-core 和 Edge 后，运行 `node scripts/bench-notes.cjs 3` 复测首页、学习路线第六阶段和关节增益课。第二个参数可指定旧版 docs 目录。浏览器模拟 390 × 844 触屏、4 Mbps 下行、1 Mbps 上行和 100 ms 延迟。每次开新页面，禁用缓存和服务工作线程，统计压缩后响应体总量、首个内容绘制时间及最大内容绘制时间。结果用于同机比较，公网速度会受线路影响。
+
 ## 三维选课和实验
 
 - 首页按八个身体区域选课。[整机 3D](https://luckyeven.github.io/xuandun.html?joint=left_knee_pitch&mode=axes)支持透视、关节轴、质心投影和足端轨迹。重力补偿与足底静力分配采用页面列出的假设。行走、慢跑为步态回放。

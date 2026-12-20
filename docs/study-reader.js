@@ -108,9 +108,16 @@ function indexMath(key,article,rail){
   let variablePanel;
   const activators=[];
   const anchors=new Map();
-  const narrow=()=>!window.matchMedia('(min-width: 1260px)').matches;
+  const desktop=window.matchMedia('(min-width: 1260px)');
+  const mobile=window.matchMedia('(max-width: 850px)');
+  const narrow=()=>!desktop.matches;
+  let current;
   const active=target=>{
-    for(const [f,a] of anchors)a.setAttribute('aria-current',String(f===target));
+    const next=anchors.get(target);
+    if(next===current)return;
+    current?.removeAttribute('aria-current');
+    current=next;
+    current?.setAttribute('aria-current','true');
   };
   const jump=(target)=>{
     for(let n=target.parentElement;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
@@ -185,7 +192,11 @@ function indexMath(key,article,rail){
     }
     f.after(picks);
   });
-  function wireMath(){
+  // Keep the hash targets available, but only duplicate KaTeX when the list opens.
+  let previewsReady=false;
+  function fillPreviews(){
+    if(previewsReady||!details.open||!window.katex)return;
+    previewsReady=true;
     for(const [f,a] of anchors){
       const preview=f.querySelector('.katex-html')?.cloneNode(true);
       if(!preview)continue;
@@ -194,6 +205,9 @@ function indexMath(key,article,rail){
       const math=node('span',undefined,'study-formula-preview katex');
       math.append(preview);a.append(math);
     }
+  }
+  function wireMath(){
+    fillPreviews();
     for(const {mode,f,symbols} of relevant){
       const all=f.querySelectorAll('.katex-html .mathnormal');
       for(const token of all){
@@ -219,28 +233,53 @@ function indexMath(key,article,rail){
       }
     }
   }
-  wireMath();
-  if(!window.katex)window.addEventListener('load',wireMath,{once:true});
+  const outline=toc.closest('.reading-toc');
+  heading.setAttribute('aria-label',heading.textContent);
   const showList=()=>{
-    const small=narrow();
-    details.open=!small;
-    if(small){
-      if(rail.parentElement===layout)toc.closest('.reading-toc').before(rail);
+    details.open=desktop.matches;
+    heading.textContent=(mobile.matches?'公式 · ':'公式索引 · ')+formulas.length;
+    rail.classList.toggle('glass',!mobile.matches);
+    if(narrow()){
+      if(variablePanel?.host.parentElement===rail)variablePanel.host.remove();
+      if(mobile.matches)outline.append(rail);
+      else outline.before(rail);
     }else{
-      if(rail.parentElement!==layout||rail.nextElementSibling)article.after(rail);
+      article.after(rail);
       if(variablePanel&&variablePanel.host.parentElement!==rail)rail.prepend(variablePanel.host);
     }
   };
   showList();
-  const media=window.matchMedia('(min-width: 1260px)');media.addEventListener('change',showList);
+  wireMath();
+  if(!window.katex)window.addEventListener('load',wireMath,{once:true});
+  desktop.addEventListener('change',showList);
+  mobile.addEventListener('change',showList);
+  details.addEventListener('toggle',()=>{
+    fillPreviews();
+    if(!mobile.matches||!details.open)return;
+    if(current)list.scrollTop=current.offsetTop;
+    if(list.getBoundingClientRect().bottom>innerHeight)outline.scrollIntoView({block:'start'});
+  });
+  document.addEventListener('click',event=>{
+    if(mobile.matches&&details.open&&!details.contains(event.target))details.open=false;
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&mobile.matches&&details.open){
+      details.open=false;
+      heading.focus({preventScroll:true});
+    }
+  });
   const requested=location.hash.slice(1);
   const target=formulas.find(f=>f.id===requested);
   if(target)jump(target);
   if('IntersectionObserver' in window){
     const observer=new IntersectionObserver(entries=>{
-      const first=entries.find(entry=>entry.isIntersecting);
-      if(first)active(first.target);
-    },{rootMargin:'-25% 0px -50%'});
+      // A long jump can bring several equations into view at once.
+      const visible=entries.filter(entry=>entry.isIntersecting);
+      const requested=visible.find(entry=>'#'+entry.target.id===location.hash);
+      const distance=({boundingClientRect:r})=>Math.abs(r.top+r.height/2-innerHeight/2);
+      const near=requested||visible.sort((a,b)=>distance(a)-distance(b))[0];
+      if(near)active(near.target);
+    },{rootMargin:'-25% 0px -30%'});
     for(const f of formulas)observer.observe(f);
   }
 }

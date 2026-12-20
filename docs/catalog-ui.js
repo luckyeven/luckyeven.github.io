@@ -46,9 +46,6 @@ function coverage(){
 function metricsHeader() {
   const values = state.repos.map(row=>state.metrics.get(row.repo)).filter(fresh);
   const threshold = Date.now() - 30 * DAY;
-  $('paperCount').textContent = state.papers.length;
-  $('repoCount').textContent = state.repos.length;
-  $('communityCount').textContent = state.communities.length;
   $('activeCount').textContent = values.length ? values.filter(record=>!record.data.archived && Date.parse(record.data.pushed_at) >= threshold).length + ' / ' + values.length : '—';
   $('metricState').textContent = state.status;
   $('metricTime').textContent=coverage();
@@ -287,7 +284,7 @@ function render() {
 
   if(!isRemote&&q){
     const seen=new Set();
-    const hits=lookup(localGuides,q).filter(hit=>{
+    const hits=lookup(guideIndex(),q).filter(hit=>{
       const course=hit.href.split('#')[0];
       if(seen.has(course))return false;
       seen.add(course);
@@ -446,10 +443,13 @@ $('discovery').addEventListener('submit',async event=>{
     render();
   }
 });
-const localGuides=indexRows([...experiments,...tools,...problems,...topics,
-  ...courses.map(c=>({href:c.href,title:c.titleZh,desc:c.intro,tags:c.keywords})),
-  ...Array.from(document.querySelectorAll('#training-chain h4 a')).map(a=>({title:a.textContent,desc:a.closest('article').querySelector('p')?.textContent,href:a.getAttribute('href')}))
-]);
+let localGuides;
+function guideIndex(){
+  return localGuides??=indexRows([...experiments,...tools,...problems,...topics,
+    ...courses.map(c=>({href:c.href,title:c.titleZh,desc:c.intro,tags:c.keywords})),
+    ...Array.from(document.querySelectorAll('#training-chain h4 a')).map(a=>({title:a.textContent,desc:a.closest('article').querySelector('p')?.textContent,href:a.getAttribute('href')}))
+  ]);
+}
 
 let ready=false;
 function remember(push=false){
@@ -497,8 +497,6 @@ function restoreCatalog(){
  if(p.get('focus'))requestAnimationFrame(()=>focusCard(p.get('focus')));
  if(tab==='repos'&&!p.get('focus'))refresh();
 }
-document.addEventListener('notes-library',restoreCatalog);
-restoreCatalog();
 for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click',()=>{
  if(state.view===button.dataset.view)return;
  switchView(button.dataset.view);
@@ -515,28 +513,41 @@ async function loadCatalog(name) {
   if (!res.ok) throw Error('HTTP '+res.status);
   return res.json();
 }
-// Keep input typed into a cold page while catalog files are still arriving.
-const catalogs = await Promise.allSettled(['repos','papers','communities','lessons/index'].map(loadCatalog));
-if(catalogs[3].status==='fulfilled') lessonIndex=catalogs[3].value;
-
-const [repos,papers,communities] = catalogs;
-if (communities.status==='fulfilled') state.communities=communities.value;
-if (repos.status==='fulfilled') state.repos=repos.value;
-if (papers.status==='fulfilled') state.papers=papers.value;
-const cached = cacheRead();
-for (const row of state.repos) {
-  const candidate = cached[row.repo];
-  if (candidate?.data && Date.parse(candidate.captured)>(Date.parse(row.captured) || 0)) state.metrics.set(row.repo,candidate);
-  else if (row.snapshot) state.metrics.set(row.repo,{data:row.snapshot,captured:row.captured});
-}
-state.status = state.metrics.size ? '已载入采集数据' : '暂无可用指标';
-ready=true;
-metricsHeader();restoreCatalog();
-document.dispatchEvent(new CustomEvent('notes-catalog',{detail:{papers:state.papers,repos:state.repos,communities:state.communities,lessons:lessonIndex}}));
-if (catalogs.some(item=>item.status==='rejected')) $('status').textContent='部分目录加载失败，请重新打开页面。';
 function refreshVisible(){if(!document.hidden&&!$('library').hidden&&state.view==='repos')refresh();}
-setInterval(refreshVisible,REFRESH);
-document.addEventListener('visibilitychange',refreshVisible);
+async function loadCatalogs(){
+  const catalogs=await Promise.allSettled([...localViews,'lessons/index'].map(loadCatalog));
+  const lessons=catalogs[localViews.length];
+  if(lessons.status==='fulfilled')lessonIndex=lessons.value;
+  for(const [i,view] of localViews.entries()){
+    if(catalogs[i].status!=='fulfilled')continue;
+    state[view]=catalogs[i].value;
+    document.querySelector('.counts [data-nav="'+view+'"] strong').textContent=state[view].length;
+  }
+  const cached=cacheRead();
+  for(const row of state.repos){
+    const candidate=cached[row.repo];
+    if(candidate?.data && Date.parse(candidate.captured)>(Date.parse(row.captured)||0))state.metrics.set(row.repo,candidate);
+    else if(row.snapshot)state.metrics.set(row.repo,{data:row.snapshot,captured:row.captured});
+  }
+  state.status=state.metrics.size?'已载入采集数据':'暂无可用指标';
+  ready=true;
+  metricsHeader();
+  // The user may have typed or navigated while the files were arriving.
+  restoreCatalog();
+  document.dispatchEvent(new CustomEvent('notes-catalog',{detail:{papers:state.papers,repos:state.repos,communities:state.communities,lessons:lessonIndex}}));
+  if(catalogs.some(item=>item.status==='rejected'))$('status').textContent='部分目录加载失败，请重新打开页面。';
+  setInterval(refreshVisible,REFRESH);
+  document.addEventListener('visibilitychange',refreshVisible);
+}
+let loading;
+function openCatalog(){
+  restoreCatalog();
+  return loading??=loadCatalogs();
+}
+document.addEventListener('notes-library',openCatalog);
+document.addEventListener('notes-search',openCatalog);
+// The portal may already have routed a direct link before this module runs.
+if(!$('library').hidden||!$('search').hidden)await openCatalog();
 
 function updateReadStatus(){
   if($('library').hidden||!['papers','repos'].includes(state.view))return;

@@ -49,7 +49,7 @@ function spacing(name){
   }[group]||[0,0,0];
   return new T.Vector3(gap[0],side*gap[1],gap[2]);
 }
-export async function mount(container,model,{small=false,onPick,onLost,lesson=false}={}) {
+export async function mount(container,model,{small=false,onPick,onLost,lesson=false,quality=null}={}) {
   const canvas=document.createElement('canvas');
   const flags={alpha:true,antialias:true,powerPreference:'high-performance'};
   // Check capability on this canvas. Some browsers expose the interface
@@ -57,11 +57,11 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
   const context=canvas.getContext('webgl2',flags);
   if(!context)throw Error('当前浏览器不支持 WebGL 2');
   const gl=new T.WebGLRenderer({canvas,context,...flags});
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault(); onLost?.();});
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(quality)quality.hidden=true;onLost?.();});
   const count=model.links.reduce((n,l)=>n+l.visuals.length,0);
   const preview=model.preview??(await import('./b93-data.js?v=5')).preview;
   const lightweight=buildGeometry(await decodePreview(preview),count);
-  let meshes=null;
+  let meshes=null,preferFull=true;
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(29,1,.05,24);
   camera.up.set(0,0,1);
   const rig=new T.Group(), links=new Map(), joints=[], display=[], boxes=[], dots=[];
@@ -158,7 +158,7 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
       gl.setDrawingBufferSize(width,height,scale);
   }
   function adapt(){
-    const low=!meshes || (playing && slow);
+    const low=!meshes || !preferFull || (playing && slow);
     if(detail===low)return;
     detail=low;
     const chosen=low?lightweight:meshes;
@@ -183,6 +183,34 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
     }catch(error){
       console.warn('高清细节暂不可用，继续使用轻量模型',error);
     }
+  }
+  // This changes only the displayed triangles. The 31-axis model, joint
+  // state, picked link, overlays and animation clock stay in place.
+  function enableQualityChoice(){
+    quality.hidden=false;
+    quality.onclick=async()=>{
+      if(!meshes){
+        quality.disabled=true;
+        quality.textContent='…';
+        quality.setAttribute('aria-busy','true');
+        await refine();
+        quality.removeAttribute('aria-busy');
+        quality.disabled=false;
+        if(!meshes){
+          quality.textContent='重试';
+          quality.title='高清模型载入失败，点按重试';
+          quality.setAttribute('aria-label',quality.title);
+          return;
+        }
+      }else{
+        preferFull=!preferFull;
+        adapt();draw();
+      }
+      quality.textContent='高清';
+      quality.setAttribute('aria-label','高清模型');
+      quality.setAttribute('aria-pressed',String(preferFull));
+      quality.title=preferFull?'切换轻量显示':'切换高清显示';
+    };
   }
   function setPlaying(on){
     if(playing===on)return;
@@ -279,7 +307,9 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
   }
   const observer=new ResizeObserver(resize);
   resize();view();focus();observer.observe(container);
-  if(!lesson)refine();
+  if(quality&&(navigator.connection?.saveData||matchMedia('(max-width:825px), (pointer:coarse)').matches)){
+    enableQualityChoice();
+  }else if(!lesson)refine();
   return {pose,focus,view,canvas,setPlaying,project,layers,explode,zoom(factor){
     const offset=camera.position.clone().sub(orbit.target);
     camera.position.copy(offset.multiplyScalar(factor)).add(orbit.target); orbit.update();

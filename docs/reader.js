@@ -2,7 +2,7 @@ import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=a
 import {readerState,courseKey,isRead} from './study-state.js?v=eng2';
 import {paperDemo} from './paper-labs.js?v=eng1';
 import {prepareCode} from './code-view.js?v=atlas1';
-import {studyReader as attachStudy} from './study-reader.js?v=guide2';
+import {studyReader as attachStudy} from './study-reader.js?v=mobile1';
 import {contractLab,gaitLab} from './b93-exercises.js?v=edit1';
 import {createLab} from './labs.js?v=edit1';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
@@ -65,6 +65,7 @@ addEventListener('pageshow',e=>{if(e.persisted)markState();});
 addEventListener('storage',e=>{if(!e.key||e.key==='humanoid-radar-read-v1')markState();});
 $('markRead').addEventListener('click',()=>{const s=readState();if(storeKey==='course:parallel-ankle'&&s['paper:closing-the-loop']){s[storeKey]=s['paper:closing-the-loop'];delete s['paper:closing-the-loop'];}if(s[storeKey])delete s[storeKey];else s[storeKey]=new Date().toISOString();try{localStorage.setItem('humanoid-radar-read-v1',JSON.stringify(s));}catch{}markState();});
 try{if(localStorage.getItem('humanoid-radar-large')==='true')document.body.classList.add('reader-large');}catch{}
+$('font').setAttribute('aria-pressed',String(document.body.classList.contains('reader-large')));
 $('font').addEventListener('click',()=>{document.body.classList.toggle('reader-large');try{localStorage.setItem('humanoid-radar-large',document.body.classList.contains('reader-large'));}catch{}$('font').setAttribute('aria-pressed',String(document.body.classList.contains('reader-large')));});
 // A formula-specific check keeps older #simulation links useful even without a matching animation.
 function symbolCheck(equations){
@@ -120,21 +121,33 @@ function trackControl(event){
  if(section?.id){usingSection=section;readProgress();}
 }
 for(const name of ['click','change','input'])$('article').addEventListener(name,trackControl,true);
-function readProgress(){const total=document.documentElement.scrollHeight-innerHeight;const pct=total>0?Math.max(0,Math.min(100,scrollY/total*100)):100;$('progress').style.width=pct+'%';$('readingPosition').textContent='阅读进度 '+Math.round(pct)+'%';
+let lastPercent=-1,lastSection=null;
+function readProgress(){
+ const total=document.documentElement.scrollHeight-innerHeight;
+ const pct=total>0?Math.max(0,Math.min(100,scrollY/total*100)):100;
  const requested=location.hash.slice(1);
  let active;
  for(const s of $('article').children){
    const top=s.getBoundingClientRect().top;
    if(top<190||s.id===requested&&top<Math.min(310,innerHeight*.45))active=s.id;
+   if(top>310)break;
  }
  if(usingSection){
    const r=usingSection.getBoundingClientRect();
    if(r.bottom>100&&r.top<innerHeight)active=usingSection.id;
    else followScroll();
  }
+ $('progress').style.transform='scaleX('+pct/100+')';
+ if(lastPercent!==Math.round(pct)){
+   lastPercent=Math.round(pct);
+   $('readingPosition').textContent='阅读进度 '+lastPercent+'%';
+ }
+ const section=active||$('article').firstElementChild?.id;
+ if(active===lastSection)return;
+ lastSection=active;
  savePosition(active);
  for(const a of $('toc').children){
-   const selected=a.hash==='#'+active;
+   const selected=a.hash==='#'+section;
    if(a.getAttribute('aria-current')===String(selected))continue;
    a.setAttribute('aria-current',String(selected));
    if(selected){
@@ -381,5 +394,11 @@ function showReader(){
   }
   $('loading').hidden=true;$('reader').hidden=false;markState();mathRender();if(!window.katex)window.addEventListener('load',mathRender,{once:true});
   attachStudy(type,key,$('article'),$('formulaRail'));
-  readProgress();window.addEventListener('scroll',readProgress,{passive:true});window.addEventListener('resize',readProgress);if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());}
+  readProgress();
+  window.addEventListener('scroll',readProgress,{passive:true});
+  window.addEventListener('resize',()=>{lastSection=null;readProgress();});
+  const target=location.hash&&document.getElementById(location.hash.slice(1));
+  // The formula index already opens any closed details and centers the target.
+  if(target&&!target.matches('[data-tex]'))requestAnimationFrame(()=>target.scrollIntoView());
+}
 main().catch(error=>{const p=el('p',error.message),a=link('返回研究目录','./');$('loading').replaceChildren(el('h2','暂时无法打开解读'),p,a);});

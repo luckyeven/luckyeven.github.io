@@ -10,13 +10,14 @@
 <link rel="stylesheet" href="glass.css?v=inline1">
 <link rel="stylesheet" href="experience.css?v=eng1">
 <link rel="stylesheet" href="studio.css?v=b93">
-<link rel="stylesheet" href="xuandun.css?v=atlas1">
+<link rel="stylesheet" href="xuandun.css?v=frost1">
 <link rel="stylesheet" href="anatomy-view.css?v=atlas1">
-<script src="theme.js?v=guide2"></script>
+<script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<script defer src="theme.js?v=guide2"></script>
 <link rel="modulepreload" href="b93-data.js?v=5">
 <link rel="modulepreload" href="vendor/three/core.js">
-<script type="module" src="xuandun.js?v=atlas1"></script>
-<link rel="stylesheet" href="identity.css?v=guide2">
+<script type="module" src="xuandun.js?v=frost1"></script>
+<link rel="stylesheet" href="surface.min.css?v=84828e0eed">
 </head>
 <body class="lab-page">
 <header class="wrap lab-header">
@@ -39,7 +40,7 @@
 <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
 <path d="M3 8V3H8M12 3H17V8M17 12V17H12M3 12V17H8"/>
 <path d="M8 3V8H3M12 3V8H17M8 17V12H3M12 17V12H17"/>
-</svg></button><button id="zoomIn" aria-label="放大视图">＋</button><button id="zoomOut" aria-label="缩小视图">−</button></div>
+</svg></button><button id="zoomIn" aria-label="放大视图">＋</button><button id="zoomOut" aria-label="缩小视图">−</button><button type="button" id="meshDetail" hidden aria-label="高清模型" aria-pressed="false" title="载入高清模型，约 1.7 MB">高清</button></div>
 <div class="locator" id="locator" hidden></div>
 <div class="cam pose-tabs" aria-label="固定相机"><button data-camera="angle">前侧</button><button data-camera="front">正面</button><button data-camera="left">左侧</button><button data-camera="back">背面</button></div>
 <span id="hint" role="status">正在载入三维模型…</span>

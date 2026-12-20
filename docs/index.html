@@ -7,22 +7,25 @@
 <meta name="theme-color" content="#eaf0ff">
 <title>人形机器人笔记 · 课程与交互实验</title>
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
-<link rel="stylesheet" href="glass.css?v=inline1">
-<link rel="stylesheet" href="reader.css">
-<link rel="stylesheet" href="roadmap.css?v=guide2">
-<script type="module" src="roadmap.js?v=guide2"></script>
-<script type="module" src="portal.js?v=guide3"></script>
-<script type="module" src="catalog-ui.js?v=guide2"></script>
-<link rel="stylesheet" href="experience.css?v=atlas1">
-<link rel="stylesheet" href="studio.css?v=atlas1">
-<script type="module" src="showcase.js?v=guide2"></script>
-<script src="theme.js?v=guide2"></script>
-<link rel="stylesheet" href="atlas.css?v=guide2">
-<link rel="stylesheet" href="search-ui.css?v=guide2">
-<link rel="stylesheet" href="library-ui.css?v=guide2">
-<link rel="modulepreload" href="b93-data.js?v=5">
-<link rel="modulepreload" href="vendor/three/core.js">
-<link rel="stylesheet" href="identity.css?v=guide2">
+<script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<script>
+if(location.hash&&location.hash!=='#home'){
+  document.documentElement.classList.add('route-pending');
+}else{
+  const poster=document.createElement('link');
+  poster.rel='preload';poster.as='image';poster.href='b93.webp';poster.fetchPriority='high';document.head.append(poster);
+}
+if(!document.documentElement.classList.contains('route-pending')&&!navigator.connection?.saveData){
+  for(const href of ['b93-data.js?v=5','vendor/three/core.js','b93-stage.js?v=frost1']){
+    const l=document.createElement('link');
+    l.rel='modulepreload';l.href=href;l.fetchPriority='low';document.head.append(l);
+  }
+}
+</script>
+<link rel="stylesheet" href="notebook.min.css?v=b248d35a47">
+<link rel="stylesheet" href="surface.min.css?v=84828e0eed">
+<script defer src="theme.js?v=guide2"></script>
+<script type="module" src="notebook.min.js?v=64b3aa83b2"></script>
 </head>
 <body class="portal">
 <header class="header"><div class="wrap head glass">
@@ -56,7 +59,7 @@
 <button id="resetView" type="button" title="重置视角" aria-label="重置视角" disabled><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1.8 6M4 5v6h6"/></svg></button>
 <a class="open-lab" href="xuandun.html" aria-label="展开玄盾三维实验" title="展开三维实验"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></a>
 </div>
-<div class="b-stage" id="stage"><img class="standin" src="b93.webp" alt="玄盾 B93 人形机器人" fetchpriority="high"><span hidden id="partPin" aria-hidden="true"><b></b></span></div>
+<div class="b-stage" id="stage"><img class="standin" src="b93.webp" loading="lazy" decoding="async" alt="玄盾 B93 人形机器人" fetchpriority="high"><span hidden id="partPin" aria-hidden="true"><b></b></span></div>
 <div class="model-bar">
 <div class="pose-tabs" aria-label="演示姿态"><button data-pose="stand" aria-pressed="true">站立</button><button data-pose="walk" aria-pressed="false">行走</button><button data-pose="run" aria-pressed="false">慢跑</button></div>
 <span class="model-hint" id="hint" role="status">三维模型载入中</span>
@@ -64,9 +67,9 @@
 </div>
 
 <div class="start-grid" aria-label="学习入口">
-<a href="#roadmap" class="start-card"><span><strong>学习路线</strong><small>10 个阶段 · 37 门课程</small></span><img src="path-art.svg" width="110" height="84" alt=""></a>
-<a href="#labs" class="start-card"><span><strong>交互实验</strong><small>从单轴控制到全身运动</small></span><img src="signal-art.svg" width="110" height="84" alt=""></a>
-<a href="#xuandun" class="start-card"><span><strong>玄盾联动课程</strong><small>对照三维模型读公式</small></span><img src="joint-art.svg" width="110" height="84" alt=""></a>
+<a href="#roadmap" class="start-card"><span><strong>学习路线</strong><small>10 个阶段 · 37 门课程</small></span><img src="path-art.svg" width="110" height="84" loading="lazy" decoding="async" alt=""></a>
+<a href="#labs" class="start-card"><span><strong>交互实验</strong><small>从单轴控制到全身运动</small></span><img src="signal-art.svg" width="110" height="84" loading="lazy" decoding="async" alt=""></a>
+<a href="#xuandun" class="start-card"><span><strong>玄盾联动课程</strong><small>对照三维模型读公式</small></span><img src="joint-art.svg" width="110" height="84" loading="lazy" decoding="async" alt=""></a>
 </div>
 <div class="home-title"><h2>常用工具与资料</h2><a href="#index">浏览资料库 →</a></div>
 <div class="gateways" id="gateways"></div>
@@ -88,9 +91,9 @@
 <li><time>12.19</time><a href="read.html?paper=closing-the-loop#study">Closing the loop · G1 推杆踝精读</a></li>
 </ul></section></div>
 <div class="counts" aria-label="目录收录数量">
-<button data-nav="papers"><strong id="paperCount">—</strong><span>篇研究资料</span></button>
-<button data-nav="repos"><strong id="repoCount">—</strong><span>个仓库</span></button>
-<button data-nav="communities"><strong id="communityCount">—</strong><span>个社区入口</span></button>
+<button data-nav="papers"><strong id="paperCount">386</strong><span>篇研究资料</span></button>
+<button data-nav="repos"><strong id="repoCount">56</strong><span>个仓库</span></button>
+<button data-nav="communities"><strong id="communityCount">16</strong><span>个社区入口</span></button>
 </div>
 <details class="quick-knee glass"><summary>左膝轨迹对照 · 延迟 40 ms</summary><aside class="bench" aria-label="左膝跟踪演示"><div id="sketch"></div><div class="bench-info">
 <div class="eyeline">左膝 · 轨迹预览</div><strong id="kneeAngle">—</strong>
@@ -106,11 +109,11 @@
 </div></div>
 <div class="switch-row" id="b93Groups"></div><div id="b93Cards"></div></section>
 <section class="route glass" id="labs"  hidden><div class="route-head"><div><h2>交互实验</h2><p>按主题挑选练习，或直接打开 <a href="physics.html">MuJoCo 物理实验室</a> 和 <a href="#xuandun">玄盾联动课程</a>。</p></div></div><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
-<section class="route glass" id="tools" hidden><div class="route-head"><div><h2>机器人工具箱</h2><p class="quick-model"><a href="#cases">故障排查</a> · <a href="engineering.html">工程中心</a> · <a href="physics.html">物理实验</a> · <a href="model/xuandun_b93.zip" download>下载玄盾 URDF 与网格</a></p><p>文件在浏览器内解析，不上传到服务器。</p></div></div><div id="toolList" class="gates"></div></section>
+<section class="route glass" id="tools" hidden><div class="route-head"><div><h2>机器人工具箱</h2><p class="quick-model"><a href="#cases">故障排查</a> <a href="engineering.html">工程中心</a> <a href="physics.html">物理实验</a> <a href="model/xuandun_b93.zip" download>下载玄盾 URDF 与网格</a></p><p>文件在浏览器内解析，不上传到服务器。</p></div></div><div id="toolList" class="gates"></div></section>
 <section class="route glass" id="cases" hidden><div class="route-head"><div><h2>工程故障排查</h2><a href="#tools">← 返回工具箱</a><p>按故障现象查找案例。对照实验使用合成日志。</p></div></div><div class="gates" id="caseList"></div></section>
 
-<section id="roadmap" class="route glass" aria-labelledby="routeTitle"><div class="route-head"><div><h2 id="routeTitle">人形机器人学习路线</h2></div><output id="routeProgress" aria-live="polite"></output></div><div id="routeStages"></div></section>
-<section id="book-shelf" class="route glass" aria-labelledby="book-title"><div class="route-head"><div><h2 id="book-title">在线教材与中文笔记</h2></div></div>
+<section id="roadmap" hidden class="route glass" aria-labelledby="routeTitle"><div class="route-head"><div><h2 id="routeTitle">人形机器人学习路线</h2></div><output id="routeProgress" aria-live="polite"></output></div><div id="routeStages"></div></section>
+<section id="book-shelf" hidden class="route glass" aria-labelledby="book-title"><div class="route-head"><div><h2 id="book-title">在线教材与中文笔记</h2></div></div>
 <section class="route-phase"><h3>数学与机器人建模</h3><div class="route-stages">
 <article class="route-card"><h4>Mathematics for Machine Learning</h4><p class="book-author">Deisenroth、Faisal、Ong</p><p>用三帧膝关节数据演示反向传播，对比 Adam、AdamW 和 Muon，并复算 23 维策略的一次 PPO 更新。</p><ul><li><a href="read.html?course=book-math">中文笔记</a></li><li><a href="read.html?course=book-math#descent">梯度下降动画</a></li><li><a href="read.html?course=book-math#optimizers">Adam 与 AdamW</a></li><li><a href="read.html?course=book-math#muon">Muon 矩阵实验</a></li><li><a href="https://mml-book.com" target="_blank" rel="noopener noreferrer">在线原书</a></li></ul></article>
 <article class="route-card"><h4>Modern Robotics</h4><p class="book-author">Kevin M. Lynch、Frank C. Park</p><p>第 3 章读刚体运动，第 4–6 章读运动学，第 8 章读动力学，再看第 11 章的机器人控制。先用二维腿练习，再回到全身模型。</p><ul><li><a href="read.html?course=book-modern-robotics">中文笔记</a></li><li><a href="https://hades.mech.northwestern.edu/index.php/Modern_Robotics" target="_blank" rel="noopener noreferrer">在线原书</a></li></ul></article>
@@ -125,7 +128,7 @@
 <article class="route-card" id="walking-papers"><h4>人形步态控制 · 五篇论文精读</h4><p>五篇论文分别讨论策略更新、起身训练、动作风格、可微跟踪和视觉越障。</p><ul><li><a href="read.html?paper=1707.06347">PPO · 手算三步优势</a></li><li><a href="read.html?paper=2610.25701">运动发育 · 从仰卧学到行走</a></li><li><a href="read.html?paper=2104.02180">AMP · 从动作片段算风格分</a></li><li><a href="read.html?paper=2610.28480">SuperMimic · 对两步运动求导</a></li><li><a href="read.html?paper=2612.23596">SuperVisualMimic · 基于视觉的越障控制</a></li></ul></article>
 </div></section>
 </section>
-<section id="training-chain" class="route glass" aria-labelledby="chain-title"><div class="route-head"><div><h2 id="chain-title">训练到真机</h2><p>准备模型，用 Isaac Lab 训练，在 MuJoCo 验证，再接入真机运行时。</p></div></div>
+<section id="training-chain" hidden class="route glass" aria-labelledby="chain-title"><div class="route-head"><div><h2 id="chain-title">训练到真机</h2><p>准备模型，用 Isaac Lab 训练，在 MuJoCo 验证，再接入真机运行时。</p></div></div>
 <section class="route-phase"><h3>工程进阶课</h3><div class="gates" id="newCourses"></div></section>
 <section class="route-phase"><h3>模型与仿真</h3><div class="route-stages">
 <article class="route-card"><h4><a href="read.html?course=robot-model">机器人模型与关节映射</a></h4><p>把 URDF、USD、MJCF 和电机反馈中的关节逐个对应起来，在表里写明轴向、零位和单位。</p></article>
@@ -157,7 +160,7 @@
 <tr><th scope="row"><a href="https://github.com/BoosterRobotics/booster_deploy">Booster Deploy</a></th><td>Booster 机型的真机部署与 MuJoCo Sim2Sim</td><td>按 README 核对机型、策略格式和配套 SDK</td></tr>
 <tr><th scope="row"><a href="https://control.ros.org/humble/doc/ros2_control/controller_manager/doc/userdoc.html">ROS 2 Control</a></th><td>硬件读写与控制器生命周期，适合自研运行时集成</td><td>自接策略、CAN 或 EtherCAT 硬件接口和超时策略</td></tr>
 </tbody></table></div></section></section>
-<section id="sim2real" class="route glass sim-guide" aria-labelledby="simTitle">
+<section id="sim2real" hidden class="route glass sim-guide" aria-labelledby="simTitle">
 <div class="route-head"><div><h2 id="simTitle">Sim2Real</h2><p>用同一份策略权重对照训练环境、MuJoCo 和真机。先逐帧核对输入输出，再比较闭环响应。</p></div></div>
 <div class="route-stages">
 <article class="route-card"><h3>对齐策略接口</h3><p>保存同一帧原始状态、最终观测张量和网络输出。逐项比较关节顺序、角度单位、重力投影、历史帧及归一化。假设物理步长为 5 ms、decimation 为 4，策略周期就是 20 ms。</p><a href="read.html?repo=unitreerobotics%2Funitree_rl_gym">MuJoCo 部署源码</a></article>

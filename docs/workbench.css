@@ -84,7 +84,8 @@
  .eng-machine .stage-box{min-height:clamp(330px,52svh,460px)}
  .eng-tabs{font-size:.91rem;gap:17px}
  .eng-header nav{gap:14px}
- .eng-machine .b-stage{inset:36px 0 16px}
+ .eng-machine .b-stage{inset:44px 12px 18px}
+ .eng input[type=range]{min-height:40px;touch-action:pan-y;margin:0}
  #machineInfo{font-size:.72rem;bottom:4px}
  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  .metrics b{font-size:.99rem}
@@ -98,19 +99,31 @@
  .eng-header nav button{padding:5px}
  .eng .eng-title h1{font-size:1.34rem}
  .eng-title a{font-size:.8rem;padding:7px 9px}
- #status{font-size:.76rem;line-height:1.5}
+ #status{font-size:.76rem;line-height:1.5;margin:8px 0;text-wrap:balance}
+ #modes,#fit{top:9px}
+ #modes{left:9px}
+ #fit{right:9px}
  #explodeControl{padding:10px 12px;font-size:.81rem}
  .eng-panel,.eng-drawing{padding:15px}
  .eng table,.eng dl div,.eng .eng-panel p,.eng-note,.eng .eng-panel ol{font-size:.83rem}
  .filters{flex-wrap:wrap;gap:8px}
- .filters #filter{flex-basis:100%}
+ .filters #filter{flex-basis:100%;font-size:1rem}
+ #filter::placeholder{font-size:.84rem}
  .eng-legend{font-size:.76rem;gap:8px 12px}
  .eng #pairs button,.eng .pose-tabs button{padding:5px 8px}
  .eng select,.eng dd{max-width:100%;overflow-wrap:anywhere}
  .eng dl dt{flex-shrink:0}
- .eng-tabs{margin-bottom:12px}
- #trace text{font-size:21px}
+ .eng-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:.84rem;gap:3px;margin-bottom:12px;padding:4px;border:1px solid var(--edge);border-radius:15px;background:var(--surface)}
+ .eng-tabs a{display:grid;place-items:center;border:0;min-height:40px;padding:4px;border-radius:10px}
+ .eng-tabs a[aria-current=true]{background:var(--tab);color:var(--blue)}
+ .eng-tabs a:focus-visible{outline-offset:-3px}
+ .eng #axes button{min-height:40px}
+ .eng #axes td{padding-block:4px}
+ .metrics div{padding:11px;align-content:space-between;font-size:.8rem}
+ #trace{overflow:visible}
+ #trace text{font-size:24px}
  .io-flow{font-size:.85rem}
  .io-flow span,.bus span{font-size:.8rem}
- .eng-links{font-size:.83rem}
+ .eng-links{font-size:.83rem;gap:4px 14px}
+ .eng-links a{display:inline-flex;align-items:center;min-height:40px}
 }

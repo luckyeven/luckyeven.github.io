@@ -50,6 +50,13 @@ async function main(){
   const {courses,experiments,tools,problems,topics}=await import('../docs/engineering.js');
   const {lessonsB93}=await import('../docs/b93-path.js');
   const w=install('index.html');
+  const catalogFiles=['communities.json','lessons/index.json','papers.json','repos.json'];
+  const requests=[],read=globalThis.fetch;
+  globalThis.fetch=(url,options)=>{
+    const file=new URL(url,location).pathname.slice(1);
+    if(catalogFiles.includes(file))requests.push(file);
+    return read(url,options);
+  };
   await import('../docs/roadmap.js');
   await import('../docs/portal.js');
   await import('../docs/catalog-ui.js');
@@ -61,14 +68,18 @@ async function main(){
   const resume=byId('lastStudy').querySelector('a');
   assert.equal(resume.target,'');
   assert.ok(resume.href.endsWith('read.html?course=motor-sizing&resume=1#inertia'));
-  assert.ok(+byId('paperCount').textContent>=386);
+  for(const [id,file] of [['paperCount','papers'],['repoCount','repos'],['communityCount','communities']]){
+    assert.equal(+byId(id).textContent,require('../docs/'+file+'.json').length,id);
+  }
   assert.ok(!byId('home').hidden);
   const route=(url)=>{history.replaceState(null,'',url); w.dispatchEvent(new Event('popstate'));};
+  for(const page of ['roadmap','tools','labs','home'])route('/#'+page);
+  assert.deepEqual(requests,[]);
   for(const [q,href] of [['玄盾 URDF','xuandun.html'],['Kp/Kd','beyondmimic-pd#lab'],['BeyondMimic','course=beyondmimic-pd'],['Muon','book-math#muon'],['伯德图','bode#bode-lab'],['四元素','humanoid-imu#quaternion'],['ONNX','toolkit#onnx'],['2402.18380','paper=2402.18380']]){
     byId('quickQuery').value=q;
     byId('quickForm').requestSubmit();
     assert.equal(location.hash,'#search');
-    assert.ok(all('#searchItems a').some(a=>a.href.endsWith(href)),q);
+    await until(()=>all('#searchItems a').some(a=>a.href.endsWith(href)));
   }
   for(const [hash,id,items] of [['labs','labList',experiments],['cases','caseList',problems],['tools','toolList',tools]]){
     route('/#'+hash);assert.ok(!byId(hash).hidden);assert.equal(byId(id).children.length,items.length);
@@ -85,6 +96,7 @@ async function main(){
   route('/?view=papers&q=2402.18380#index');
   assert.equal(byId('query').value,'2402.18380');
   assert.ok(document.querySelector('#results [data-result="2402.18380"] .lesson-link'));
+  assert.deepEqual(requests.sort(),catalogFiles);
   console.log('PASS · 首页、搜索、旧链接和研究目录');
   w.close();
 

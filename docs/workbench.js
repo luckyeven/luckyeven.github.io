@@ -213,11 +213,11 @@ async function boot(){
    $('explodeBtn').disabled=$('explode').disabled=true;
   }
   try{
-    const {mount}=await import('./b93-stage.js?v=atlas1');
-    stage=await mount($('stage'),model,{onPick:i=>choose(rows[i],true),onLost:offline,lesson:!!navigator.connection?.saveData});
+    const {mount}=await import('./b93-stage.js?v=frost1');
+    stage=await mount($('stage'),model,{onPick:i=>choose(rows[i],true),onLost:offline,quality:$('meshDetail')});
     stage.pose(poseFromFrame());stage.focus(current.index,mode);
     $('stage').classList.add('is-ready');
-    $('machineInfo').textContent='拖动旋转 · 滚轮缩放 · 点选连杆';
+    $('machineInfo').textContent=matchMedia('(pointer:coarse)').matches?'横拖旋转 · 点选连杆':'拖动旋转 · 滚轮缩放 · 点选连杆';
     $('explodeBtn').disabled=$('explode').disabled=false;
   }catch(e){console.warn(e);offline();}
  }

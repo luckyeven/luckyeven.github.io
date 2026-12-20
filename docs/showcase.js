@@ -93,7 +93,7 @@ async function init(){
   if(started)return;
   started=true;
   try{
-    const [renderer,asset]=await Promise.all([import('./b93-stage.js?v=atlas1'),loadModel()]);
+    const [renderer,asset]=await Promise.all([import('./b93-stage.js?v=frost1'),loadModel()]);
     model=asset;
     const lite=navigator.connection?.saveData||/2g|3g/.test(navigator.connection?.effectiveType)||matchMedia('(max-width:760px)').matches;
     engine=await renderer.mount(host,model,{small:true,lesson:lite,onLost:fallback,onPick:i=>{

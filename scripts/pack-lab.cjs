@@ -48,7 +48,7 @@ async function main(){
     trace.samples=trace.samples.filter((s,i)=>i%4===0).map(({left,right,normal,contacts,...s})=>s);
   }
   write('model/physics-contact.bin',gzipSync(JSON.stringify(pair),{level:9}));
-  const css=esbuild.transformSync(text('physics.css'),{loader:'css',minify:true,charset:'utf8'}).code;
+  const css=esbuild.transformSync(text('physics.css')+'\n'+text('frost.css'),{loader:'css',minify:true,charset:'utf8'}).code;
   const js=pack('physics.js');
   assert.ok(js.length<89000&&!/<\/script/i.test(js),'unintended embedded model or script termination');
   const html=text('../scripts/physics-page.html').replace('/*LAB_CSS*/',()=>css).replace('/*LAB_JS*/',()=>js);
