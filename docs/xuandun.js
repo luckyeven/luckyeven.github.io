@@ -1,3 +1,4 @@
+import {loadGeometry} from './b93-buffers.js';
 import {RAD,loadModel,loadMovement,poseFromFrame,sample} from './b93-model.js';
 import {jointLabel} from './b93-names.js';
 
@@ -16,6 +17,8 @@ function make(tag,label){
   const node=document.createElement(tag);node.textContent=label;return node;
 }
 async function main(){
+  const viewReady=Promise.all([import('./b93-stage.js?v=2'),loadGeometry()]);
+  viewReady.catch(()=>{});
   const model=await loadModel();
   const {links,joints}=model;
   $('meta').textContent=joints.length+' 关节 · '+links.length+' 连杆 · '+model.mass.toFixed(2)+' kg（模型）';
@@ -147,7 +150,7 @@ async function main(){
     document.querySelectorAll('[data-mode],[data-camera],.view-actions button').forEach(b=>b.disabled=true);
   }
   try{
-    const {mount}=await import('./b93-stage.js');
+    const [{mount}]=await viewReady;
     engine=await mount($('stage'),model,{onPick:select,onLost:unavailable});
     engine.focus(selected,mode);refresh();$('stage').classList.add('is-ready');
     $('locator').hidden=false;$('hint').textContent='拖动旋转 · 点选关节';

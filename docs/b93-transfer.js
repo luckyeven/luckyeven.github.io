@@ -50,7 +50,7 @@ export function comparison(svg,flip,legend){
     if(stage){switchView(!show);return;}
     toggle.disabled=true;toggle.textContent='载入中…';
     try{
-      const [renderer,data]=await Promise.all([import('./b93-stage.js'),loadModel()]);
+      const [renderer,data]=await Promise.all([import('./b93-stage.js?v=2'),loadModel()]);
       model=data;
       preview.hidden=false;
       stage=await renderer.mount(preview,model,{small:true,onLost:()=>switchView(false)});

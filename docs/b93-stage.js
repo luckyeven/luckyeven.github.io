@@ -1,24 +1,16 @@
 import * as T from './vendor/three/core.js';
-import {get} from './b93-model.js';
+import {loadGeometry} from './b93-buffers.js';
 
-// B93M stores visual records in XML order. Positions stay in their link frames.
-// Separate vertices on creases keep the original silhouette and the designed hard edges.
 async function readGeometry(count) {
-  const response = await get('meshes.bin');
-  const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
-  const bytes=await new Response(stream).arrayBuffer(), view = new DataView(bytes);
-  if (view.getUint32(0)!==0x4239334d || view.getUint32(4,true)!==count) throw Error('外形数据版本不同');
-  let pos=8;
-  const meshes=Array.from({length:count},()=>{
-    const nv=view.getUint32(pos,true), nf=view.getUint32(pos+4,true); pos+=8;
+  const records=await loadGeometry();
+  if(records.length!==count)throw Error('显示模型和关节表的版本不同');
+  return records.map(({vertices,indices})=>{
     const geo=new T.BufferGeometry();
-    geo.setAttribute('position', new T.BufferAttribute(new Float32Array(bytes,pos,nv*3),3)); pos+=nv*12;
-    geo.setIndex(new T.BufferAttribute(new Uint16Array(bytes,pos,nf*3),1)); pos=(pos+nf*6+3)&~3;
+    geo.setAttribute('position', new T.BufferAttribute(vertices,3));
+    geo.setIndex(new T.BufferAttribute(indices,1));
     geo.computeVertexNormals();
     return geo;
   });
-  if(pos!==bytes.byteLength) throw Error('外形数据不完整');
-  return meshes;
 }
 function locate(obj,{xyz,rpy}) {
   obj.position.fromArray(xyz); obj.rotation.set(...rpy,'ZYX');

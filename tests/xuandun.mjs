@@ -1,3 +1,4 @@
+import {chunks,decodeChunk} from '../docs/b93-buffers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -11,20 +12,24 @@ const joints=[...xml.matchAll(/<joint name="([^"]+)"[\s\S]*?<limit lower="([^"]+
 const motion=JSON.parse(file('motion.json'));
 test('B93 web buffers have matching STL triangle counts and valid indices',()=>{
  const paths=[...xml.matchAll(/<mesh filename="([^"]+)"/g)].map(m=>m[1]);
- const bin=gunzipSync(file('model/meshes.bin'));
- assert.equal(bin.toString('ascii',0,4),'B93M');
+ const data=Array.from({length:chunks},(_,i)=>{
+   const bytes=gunzipSync(file('model/preview-'+i+'.bin'));
+   return decodeChunk(Uint8Array.from(bytes).buffer);
+ }).flat();
  assert.equal(paths.length,89);
- assert.equal(bin.readUInt32LE(4),paths.length);
- let p=8;
- for(const path of paths){
+ assert.equal(data.length,paths.length);
+ for(const [i,path] of paths.entries()){
    assert.match(path,/^meshes\/[A-Za-z0-9_]+\.stl$/);
-   const stl=file('model/'+path),nv=bin.readUInt32LE(p),nf=bin.readUInt32LE(p+4);
-   assert.equal(nf,stl.readUInt32LE(80));assert.equal(stl.length,84+50*nf);
-   p+=8+nv*12;
-   for(let i=0;i<nf*3;i++)assert.ok(bin.readUInt16LE(p+2*i)<nv);
-   p=(p+6*nf+3)&~3;
+   const stl=file('model/'+path),{indices,vertices}=data[i];
+   const nf=stl.readUInt32LE(80);
+   assert.equal(indices.length,nf*3);assert.equal(stl.length,84+50*nf);
+   for(let f=0;f<nf;f++){
+     for(let j=0;j<9;j++){
+       const a=vertices[indices[3*f+Math.floor(j/3)]*3+j%3];
+       assert.ok(a===stl.readFloatLE(96+50*f+j*4));
+     }
+   }
  }
- assert.equal(p,bin.length);
 });
 test('B93 sampled actions are finite on both sides of the animation loop and within declared scalar ranges',()=>{
  assert.equal(joints.length,31);
