@@ -1,6 +1,6 @@
-import {table,listing,cards} from './gait.js?v=svm1';
-import {selfTest} from './response-labs.js?v=mml1';
-import {mechanismLab,torqueLab,replayLab} from './ankle-labs.js?v=ank1';
+import {table,listing,cards} from './gait.js?v=b936';
+import {selfTest} from './response-labs.js?v=b936';
+import {mechanismLab,torqueLab,replayLab} from './ankle-labs.js?v=b936';
 
 const tex=String.raw;
 const article='https://kzakka.com/closing-the-loop/';
@@ -26,6 +26,7 @@ export function renderAnkle({section,link,el,meta,records,paper}){
 
   chapter('mechanism','脚板转两个角，两台电机各转多少？');
   p('策略给左踝一个目标，俯仰 −20°、横滚 +8°。如果驱动器收的是两台电机的角度，直接把这两个数写进去，脚板会到哪儿？先看橙色短杆 A 和青色长杆 B。每根杆的一头跟着曲柄，另一头固定在脚板上。');
+  p('双推杆实验采用公开转录的 Unitree G1 左踝几何。下方的玄盾 B93 只接收脚板俯仰和横滚两个等效输出角。试着把横滚从 8° 往回调，观察玄盾的限位提示在哪儿消失。');
   const current=mechanismLab(area);
   p('正确逆解是 [A,B] ≈ [+34.73°,−21.50°]。若把 [−20°,8°] 当成 [A,B]，按同一套几何反求，脚板会转到约 [+9.78°,−6.11°]。若把原始两数依次填进按 [B,A] 排列的槽位，结果又变成 [−10.20°,−7.09°]。这三种情况都假定零位与符号已对齐。');
   p('先点「播放两轴运动」，再把观察角转到侧面。曲柄小表盘以灰色虚线为零位。两个电机同向还是反向，要结合装配方向看。当前这套左踝在中立位附近做纯俯仰时，A 和 B 反向转。做纯横滚时，两者同向转。');

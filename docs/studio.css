@@ -160,3 +160,20 @@ body{line-height:1.6}
 .dm-local li button{border:0;font-size:.78rem}
 .dm-local summary{cursor:pointer}
 .danmaku-root .danmaku-submit:disabled{opacity:.5;cursor:not-allowed}
+
+.b93-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:16px 24px;border:1px solid var(--edge);border-radius:16px;background:linear-gradient(110deg,var(--tab),var(--surface));text-decoration:none;color:var(--ink)}
+.b93-entry:hover{border-color:var(--blue)}
+.b93-entry span{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.b93-entry small{font-size:.87rem;color:var(--muted)}
+.b93-entry b,.b93-direct a{font-size:.9rem;color:var(--blue)}
+.b93-entry b{white-space:nowrap}
+.b93-direct{display:flex;gap:8px 18px;flex-wrap:wrap;margin-block:12px}
+.b93-direct a{text-decoration:none;font-weight:600}
+.b93-direct a:hover{text-decoration:underline}
+#b93Cards h3{margin-block:24px 11px}
+@media(max-width:600px){
+ .b93-entry{padding:13px;align-items:center}
+ .b93-entry span{gap:3px;display:grid}
+ .b93-entry small{font-size:.75rem}
+ .b93-entry b{font-size:.79rem}
+}

@@ -1,4 +1,5 @@
-import {el, lab, topics} from './gait-labs.js';
+import {gaitLab} from './b93-exercises.js';
+import {el, lab, topics} from './gait-labs.js?v=b936';
 
 const main = 'read.html?course=train-gait';
 const source = 'https://github.com/isaac-sim/IsaacLab/blob/v2.3.2/';
@@ -149,6 +150,8 @@ export function renderGaitCourse(papers, {section, link}) {
     '机器人能向前走，但一给原地转向就僵住。先把命令、实际速度和支撑脚画在同一条时间轴。若发出的偏航指令已经归零，查命令生成。若指令正常而目标角贴着默认站姿，查奖励。若目标角变化正常、实测跟不上，先查执行与接触。',
     '下面以 Isaac Lab v2.3.2、Isaac Sim 5.1 和 RSL-RL 的 G1 平地速度任务为起点。官方默认值、课程里的改动和算例分开标明。有自己的机器时，先沿着相同的数据流跑一遍，再换资产。只有 CPU 也可从最后的评估脚本反推需要记录什么。');
   cards(start,link,[['先跑官方任务','#baseline'],['复算步态日志','#evaluation'],['按训练问题找论文','#gait-papers']]);
+  const practice=sectionWith(section,'b93-phase','玄盾 · 对照行走与慢跑','拖动相位，观察屈膝、脚底几何高度与全身质心的同步变化。这里用玄盾的 31 轴示范动作。后面的 G1 实验保留原训练配置，两套关节顺序不能直接互换。');
+  gaitLab(practice);
   const model = part('model',
     '先在固定基座或支撑好的仿真模型上，一次只改变一个关节。把 URDF 轴、仿真张量列号、策略动作列号和执行器顺序写在一张表里。比较髋向前、膝弯曲、踝背屈三个动作的足端位移。左右腿外展的物理方向与原生坐标符号要分别核对。',
     '对位置策略，网络输出先做尺度变换，再加默认关节角。假设膝默认角 0.45 rad、缩放 0.25 rad、动作为 −0.4，目标是 0.35 rad。反馈 0.40 rad、角速度 0.2 rad/s，若 Kp=80、Kd=2，外部 PD 就会产生 −4.4 N·m。限幅、延迟和重力都会改变下一帧的响应。这组算例参数只用于检查符号。');

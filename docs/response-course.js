@@ -1,5 +1,5 @@
-import {table,cards,listing} from './gait.js?v=bam1';
-import {stepLab,filterLab,bodeLab,phaseLab,marginLab,sweepLab,strideLab,selfTest} from './response-labs.js?v=eng1';
+import {table,cards,listing} from './gait.js?v=b936';
+import {stepLab,filterLab,bodeLab,phaseLab,marginLab,sweepLab,strideLab,selfTest} from './response-labs.js?v=b936';
 const math=String.raw;
 const step='read.html?course=first-order';
 const bode='read.html?course=bode';
@@ -21,7 +21,7 @@ export function renderResponse(key,{section,link,el,meta}){
     meta.append(link('阶跃实验','#step'),link('滤波实验','#filter'),link('随堂练习','#check'));
     const a=part('step','先看一次关节阶跃',
       '仿真里，膝关节原本停在 0.20 rad。时刻 0，目标角跳到 0.30 rad 并保持。这样的输入叫阶跃。目标跳了 0.10 rad，反馈角需要一段时间才能跟上。',
-      '先保持默认参数，依次点 1τ、2τ、3τ。看第一段走了多少，第二段又走了多少。图中 τ 读作 tau，表示时间常数。');
+      '先保持默认参数，依次点 1τ、2τ、3τ。看第一段走了多少，第二段又走了多少。图中 τ 读作 tau，表示时间常数。玄盾 B93 的右膝显示目标，左膝显示曲线上游标处的反馈。');
     stepLab(a);
     p(a,'默认先等 5 ms，随后每过 16 ms，剩余误差约乘 0.368。第一段走了 0.0632 rad，第二段只再走约 0.0233 rad。它每次消掉的误差比例相同，越接近终点就越慢。',
       '把稳态增益调到 0.8。尽管目标是 0.30 rad，输出最终只能到 0.28 rad。判断速度时，把 0.20 到 0.28 这段实际变化当成 100%。归一化时用最终读数直接乘 63.2%，就会漏掉初始偏置。');
@@ -137,6 +137,7 @@ print(list(lowpass([(0,0), (.005,1), (.010,1)], 10)))`);
   const lab=part('bode-lab','把频率从 1 Hz 拖到 50 Hz',
     '下图计算连续时间模型，可以直接观察 50 Hz。实际日志能否用到这个频率，要分别核查指令、反馈和记录的更新率。点「自动扫频」先看一遍。再选 1 Hz，比较橙色输入与蓝色输出。再选 10 Hz，读上下两张图的圆点。最后选 50 Hz，看增益和相位一起怎样变化。最上方波形始终画两个周期，时间长度随频率改变。');
   bodeLab(lab);
+  p(lab,'点「播放两个周期」，看玄盾的两膝何时弯到最大。也可以把波形游标停在 0.25 周期，此时输入刚好到峰值。只增加纯延迟，观察反馈的峰值位置怎样移动。');
   p(lab,'默认的一阶模型有 10 Hz 截止频率和 5 ms 延迟。10 Hz 输入下，幅值剩下 0.7071，幅频图约 −3.010 dB。惯性滞后 45°，额外等待 5 ms 又落后 18°，因此下图是 −63°。把延迟归零，幅频曲线完全重合，相频曲线向上移。',
     '输入 10 Hz 时，−63° 可换算成约 17.5 ms 的同频峰值滞后。其中只有 5 ms 是设定的纯延迟。增益和相位都会随频率变，单凭这一点不能断言通信延迟是 17.5 ms。');
   const read=part('read','横轴为什么用对数，幅值为什么用 dB',

@@ -18,6 +18,14 @@
 - `motion.json` 为玄盾动作周期采样，依次为 31 项关节角（度）、根部位移（毫米）与 XYZ 欧拉角（度），每步原地重放。不要把这些预览帧直接发到电机。
 - 更新模型需同步刷新显示缓存、ZIP 与动作数据。浏览器启动时使用 `b93-data.js` 内置的 URDF、步态和轻量外形，随后在后台细化。点击行走或慢跑无需再请求动作文件。修改 `docs/model/motion.bin`、`docs/model/xuandun_b93.urdf` 或 `docs/motion.json` 后先运行 `node scripts/pack-b93.mjs` 重新打包，再复跑 `node --test tests/xuandun.mjs`。MuJoCo 离线复查见 [练习说明](docs/examples/sim_workshop/README.md)。
 
+## 玄盾联动课程
+
+[联动课程目录](https://luckyeven.github.io/#xuandun)由 `docs/b93-path.js` 维护，站内搜索和课程卡片从同一份清单生成。进入课程后可跳到 `#b93-live`，展开当前姿态时参数保存在网址片段里。双日志只传递所选帧姿态，不传源文件或整段记录。涉及 G1、MicroDuck、23 轴及 29 轴策略的案例保留案例本身的模型和假设。
+
+- `b93-fk.js` 根据 URDF 的父子变换、局部轴、各连杆的质量及惯性原点计算世界姿态、质心和碰撞盒顶点。坐标为米和弧度。左膝弯曲 30° 的脚部位移对应 MuJoCo 练习中的固定基座对照。
+- `b93-lesson.js` 接收课程的一帧状态，加载视口内的轻量模型。显示限幅不回写教学数据。WebGL 不可用时按同一组坐标投影运动链。碰撞盒高度、理想接触时序和实测足底力是不同量。
+- `b93-exercises.js` 和 `b93-practice.js` 提供关节表、按实际旋转轴求解的左腿 IK、动作采样和跨课程练习。动力学实验的假设及计算见 `mechanics-b93.js`。教学模型不能直接下发给实机。
+
 ## 工程实验与维护
 
 - [虚拟机器人](https://luckyeven.github.io/read.html?course=twin#lab)采用固定骨盆、简化惯量和手设策略。关节日志可导入[双日志对照](https://luckyeven.github.io/read.html?course=acceptance#simulation)。内置的 25 / 60 ms 左膝例子在阈值 0.0001 rad 时，首次位置差异出现在 0.03 s。所有内置故障数据均为合成数据。
@@ -36,6 +44,7 @@ python3 tests/test_policy_trace.py
 python3 tests/test_verify_actor.py
 npm install --prefix /tmp/notes-dom jsdom@26.1.0
 NODE_PATH=/tmp/notes-dom/node_modules node tests/site-dom.cjs
+NODE_PATH=/tmp/notes-dom/node_modules node tests/b93-signals.cjs
 ```
 
 按 `docs/examples/verify_actor.py` 文件开头的说明安装 PyTorch 和 ONNX 相关依赖后，用 `VERIFY_ACTOR_EXPORT=1 python3 tests/test_verify_actor.py` 验证 64 帧合成观测的导出结果。`tests/imu-scipy.py` 需要 SciPy，`tests/test_ankle_loop.py` 与 `tests/ankle-cross.py` 需要 MuJoCo。所有测试均可离线运行，无需连接机器人。

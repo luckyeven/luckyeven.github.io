@@ -1,3 +1,4 @@
+import {paperPreview} from './b93-practice.js';
 const math = String.raw;
 const fmt = (x, digits = 3) => Number(x.toFixed(digits)).toString();
 const pct = x => fmt(100 * x, 1) + '%';
@@ -201,9 +202,11 @@ export function lab(area, key) {
     controls.append(label);
     return input;
   });
+  let feed;
   function update() {
     const values = inputs.map(input => input.valueAsNumber);
     result.textContent = data.result(...values);
+    feed?.(values);
     if (key === 'phase') graph.replaceChildren(contactTrace(...values));
     if (key === 'clock') graph.replaceChildren(contactTrace(values[2], values[1]));
   }
@@ -211,4 +214,9 @@ export function lab(area, key) {
   update();
   box.append(heading, el('small', '教学算例 · 参数可调'), formula, el('p', data.read), controls, graph, result, el('p', data.exercise));
   area.append(box);
+  const query=new URLSearchParams(location.search);
+  if(query.has('paper')||query.has('repo')){
+    feed=paperPreview(area,key);
+    feed?.(inputs.map(i=>i.valueAsNumber));
+  }
 }

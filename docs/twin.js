@@ -1,4 +1,4 @@
-import {comparison} from './b93-transfer.js';
+import {comparison} from './b93-transfer.js?v=6';
 import {DEG,pose,transmission} from './ankle-math.js?v=ank1';
 import {poseFigure} from './policy-figure.js?v=obs1';
 import {cards} from './gait.js?v=svm1';

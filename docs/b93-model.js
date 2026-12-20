@@ -14,6 +14,9 @@ export function parse(xml) {
   if (doc.querySelector('parsererror') || doc.documentElement.getAttribute('name') !== 'xuandun_b93') throw Error('无效的玄盾模型');
   const links = Array.from(doc.querySelectorAll('link'), l => ({
     name: l.getAttribute('name'), mass: Number(l.querySelector('mass').getAttribute('value')),
+    com:vector(l.querySelector('inertial origin'),'xyz'),
+    inertialRPY:vector(l.querySelector('inertial origin'),'rpy'),
+    inertia:Object.fromEntries(['ixx','ixy','ixz','iyy','iyz','izz'].map(k=>[k,Number(l.querySelector('inertia').getAttribute(k))])),
     visuals: Array.from(l.querySelectorAll('visual'), v => {
       const mesh = v.querySelector('mesh');
       return {...placement(v), path: mesh.getAttribute('filename'), scale:vector(mesh,'scale','1 1 1'),

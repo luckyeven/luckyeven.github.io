@@ -1,6 +1,6 @@
 import {table,listing,cards} from './gait.js?v=svm1';
 import {selfTest} from './response-labs.js?v=mml1';
-import {mountPolicy} from './policy-lab.js?v=b93';
+import {mountPolicy} from './policy-lab.js?v=6';
 const tex=String.raw;
 
 export function renderPolicy({section,link,el,meta}){

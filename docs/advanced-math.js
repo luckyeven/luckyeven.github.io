@@ -1,4 +1,5 @@
 // Deterministic, dimensioned teaching models. Inputs are bounded by the corresponding lab controls.
+import {forward,boxCorners} from './b93-fk.js';
 const {sin,cos,PI,sqrt,abs,sign,atan2,acos,hypot,log}=Math;
 const tau=2*PI;
 const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i));
@@ -24,17 +25,27 @@ export function velocity({bias,slip,noise,guard}){
   });
 }
 
+// Recent displacement relative to the reference trajectory, in a co-moving frame.
+export function positionError(rows,i,key){
+  let dx=0;
+  for(let k=Math.max(1,i-49);k<=i;k++){
+    const a=rows[k-1],b=rows[k];
+    dx+=(b.t-a.t)*((a[key]-a.truth)+(b[key]-b.truth))/2;
+  }
+  return dx;
+}
+
 // 1-D unscented measurement update. Cubic compliance is illustrative, not an identified gearbox.
+export const twist=u=>2*u+.02*u**3; // mrad
 export function ukf({prior,sigma,noise,trueTorque}){
   const x=[prior-sqrt(3)*sigma,prior,prior+sqrt(3)*sigma],w=[1/6,2/3,1/6];
-  const h=u=>2*u+.02*u**3; // mrad
-  const y=x.map(h),mean=dot(w,y);
+  const y=x.map(twist),mean=dot(w,y);
   const S=noise**2+dot(w,y.map(v=>(v-mean)**2));
   const C=dot(w,x.map((v,i)=>(v-prior)*(y[i]-mean)));
-  const gain=C/S,obs=h(trueTorque);
+  const gain=C/S,obs=twist(trueTorque);
   const H=2+.06*prior**2;
   return {x,y,obs,mean,S,C,gain,post:prior+gain*(obs-mean),sd:sqrt(Math.max(0,sigma**2-gain*C)),
-    ekf:prior+sigma**2*H/(H**2*sigma**2+noise**2)*(obs-h(prior))};
+    ekf:prior+sigma**2*H/(H**2*sigma**2+noise**2)*(obs-twist(prior))};
 }
 export function ukfSeries(p){
   return seq(101,i=>{
@@ -76,6 +87,45 @@ export function stride({length,scale,lock}){
   });
 }
 
+// The planar angle a points forward from -Z. B93 hip pitch is +Y on the
+// left and -Y on the right. Both knees and ankles turn mainly about +Y.
+export function strideAngles({legs}){
+  const angles={};
+  for(const [i,side] of ['left','right'].entries()){
+    const {a,k}=legs[i].robot;
+    angles[side+'_hip_pitch']=i?a:-a;
+    angles[side+'_knee_pitch']=k;
+    angles[side+'_ankle_pitch']=a-k;
+  }
+  return angles;
+}
+
+// Compare the same support ankle between consecutive frames, even on the
+// handover frame. A base translation can lock its X coordinate, not its 3-D pose.
+export function b93Stride(model,rows){
+  const feet=['L_FOOT','R_FOOT'].map(name=>model.links.find(l=>l.name===name));
+  const centre=(rows[0].legs[0].robot.hip[0]+rows.at(-1).legs[0].robot.hip[0])/2;
+  let last=null,travel=0,correctedTravel=0,correction=0;
+  return rows.map(row=>{
+    const angles=strideAngles(row),bounded={};
+    for(const {name,lower,upper} of model.joints){
+      if(name in angles)bounded[name]=clip(angles[name],lower,upper);
+    }
+    const x=row.legs[0].robot.hip[0]-centre;
+    const {links}=forward(model,bounded,undefined,[x,0,0]);
+    const ankle=feet.map(l=>links[l.name].p[0]);
+    const floor=Math.min(...feet.flatMap(l=>l.boxes.flatMap(b=>boxCorners(links[l.name],b).map(v=>v[2]))));
+    if(last){
+      const dx=ankle[last.id]-last.x;
+      travel+=abs(dx);
+      correction-=dx;
+      correctedTravel+=abs(ankle[last.id]+correction-last.corrected);
+    }
+    last={id:row.id,x:ankle[row.id],corrected:ankle[row.id]+correction};
+    return {angles,x,z:-floor,travel,correctedTravel,correction,joint:(row.id?'right':'left')+'_ankle_pitch'};
+  });
+}
+
 // One FIFO per transport. The parameter is the entire reserved service time for one sample.
 export function timing({can,ec,spike,drop}){
   function path(cost){
@@ -97,6 +147,13 @@ export function timing({can,ec,spike,drop}){
   }
   const a=path(can),b=path(ec);
   return a.map((A,i)=>({t:A.tick,A,B:b[i],can:A.age,ec:b[i].age}));
+}
+
+// Illustrative constant-speed encoder, sampled at integral milliseconds.
+// At startup there is no angle to render until the first packet arrives.
+export function encoderSample(row,channel){
+  const ms=channel?row[channel].latest:row.t;
+  return ms<0?null:{angle:.005*ms,error:.005*(row.t-ms)};
 }
 
 function solve(M,r){

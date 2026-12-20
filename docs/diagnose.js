@@ -1,5 +1,6 @@
-import {trace,scenarios,compare,readLog,exampleLogs,gaitFields,jointFields,maxBytes} from './diagnose-math.js?v=eng1';
-import {cards,listing,table} from './gait.js?v=svm1';
+import {trace,scenarios,compare,readLog,exampleLogs,gaitFields,jointFields,maxBytes,faultPose,logAxis} from './diagnose-math.js?v=6';
+import {cards,listing,table} from './gait.js?v=b936';
+import {bindB93} from './b93-lesson.js';
 
 const create=(type,text,cls)=>{
   const e=document.createElement(type);
@@ -47,7 +48,7 @@ function pathData(rows,j,X,Y,step){
 }
 
 // plot rows are [time, signal A, signal B, optional command]; position is always an original sample.
-function player(root,label){
+function player(root,label,onFrame){
   const graph=svg('svg',{viewBox:'0 0 600 220',role:'img',class:'dg-plot','aria-label':label});
   const bar=box('dg-bar'),cursor=svg('g',{}),stats=box('dg-stats'),note=box('dg-note');
   const range=create('input',undefined,'dg-scrub');
@@ -81,6 +82,7 @@ function player(root,label){
       if(j)cursor.append(svg('circle',{cx:x,cy:Y(row[j]),r:j===3?3:4,class:'dg-dot dg-s'+j}));
     });
     note.textContent=info(index);
+    onFrame?.(row,index);
     range.setAttribute('aria-valuetext',show(row[0],6)+' '+columns[0][0]);
     back.disabled=index===0;next.disabled=index===rows.length-1;
   }
@@ -125,6 +127,7 @@ function player(root,label){
 const cases={
   mismatch:{
     title:'换到 MuJoCo 后，左膝跟着右膝摆',
+    preview:'比较双膝目标。原设置依次写入右、左两个槽，对照组按名称还原左右膝。',
     symptom:'同一帧喂给两端，网络输出可以完全相同。若动作解码阶段把 [右膝, 左膝] 按 [左膝, 右膝] 写入，站直时几乎看不出差异，迈步才突然反相。',
     probe:'用左右不同的确定性动作绕开网络。固定默认角 0.42 rad，左右分别加减一条正弦。红线照抄槽 0，蓝线按名称取槽 1。把同样的检查沿观测、原始动作、解码目标、实际关节逐层做，找第一个不相同的张量。',
     limit:'把轴名、正方向和单位一起核对。这里仅比较目标角。若目标一致而反馈分叉，再查增益、传动、碰撞、步长和延迟。',
@@ -139,6 +142,7 @@ assert aligned == [0.56, 0.28]`
   },
   vibration:{
     title:'膝关节静止时反复振荡',
+    preview:'把左膝的 0.42 rad 屈曲位定为偏移零点。切换两组增益，观察相对该位置的振荡。',
     symptom:'把命令固定，观察一次微小偏移能否自己衰减。此处每 5 ms 根据角度和角速度算一次反馈力矩，先限幅到 ±12 N·m，再等队列延迟后施加。延迟可能让原本用于刹车的力矩在关节反向后继续做正功。',
     probe:'实验给惯量 0.12 kg·m² 的单轴一个 0.02 rad 初始偏移，目标为零，队列初值为零。红线用 Kp=120、Kd=5，蓝线用 12 和 1.4。依次选 5、25、40、60 ms。看末段是否衰减，再看实际力矩有没有碰到上限。',
     limit:'这里延迟的是整个反馈力矩。若只延迟上层位置命令而本地 PD 使用即时反馈，结论会不同。该模型没有机械止挡、结构柔性或接触，超大位移只能解释为模型失稳。两组参数仅用于离线辨别原因。',
@@ -155,6 +159,7 @@ print(trial(120, 5, 25), trial(12, 1.4, 25))`
   },
   start:{
     title:'从站立切到行走，第一拍就往前冲',
+    preview:'假设这一路目标控制零位附近的左髋俯仰。模型只显示历史残留带来的额外目标角。',
     symptom:'先分清起步瞬间的目标突跳和持续失衡。这个实验只保留上一回合的四帧关节偏差，新读数都为零。一个取五帧平均的线性策略示例把旧状态传到了新回合。',
     probe:'当前帧加四帧历史，间隔 20 ms。红线保留旧缓冲，蓝线按本例复位约定用当前帧填满。输出取五帧偏差均值乘 1 rad⁻¹，再按 0.25 rad 缩放。把残留调成 0.4 rad，第一拍会多出 0.08 rad，80 ms 后偏差消失。',
     limit:'真实策略要按训练时的历史、上次动作、隐藏状态及延迟队列方式复位。若差异持续数秒，还须查重心、支撑脚、动作交接和命令斜坡。这里没有模拟跌倒。',
@@ -168,6 +173,7 @@ for initial in (0.4, 0.0):
   },
   yaw:{
     title:'直行正常，却不肯原地转向',
+    preview:'将偏航速度命令按 20 ms 梯形积分，显示期望朝向。两组惩罚开关共用同一条命令，实验没有预测实际转向。',
     symptom:'给定平移为零、偏航非零的命令。若站立约束只检查平移速率，转弯时也会惩罚迈步。让同一帧命令同时经过两种判定，观察开关重叠的区间。',
     probe:'红线只检查平移小于 0.06 m/s，蓝线再要求偏航绝对值小于 0.12 rad/s。1 代表站立惩罚生效。把峰值改到 0.1 rad/s，两个开关又会完全重叠，可以看到阈值如何吞掉小转向。',
     limit:'本实验只显示掩码。还应分桶统计转向样本、检查命令坐标系、航向控制器覆盖及奖惩贡献，并用相同种子做训练消融。',
@@ -181,6 +187,7 @@ assert not standing(0.1, 0, 0)`
   },
   amp:{
     title:'AMP 判别准确率很高，步态仍不自然',
+    preview:'假设第 1、2 列依次表示左膝、左髋俯仰。原设置把髋读数放到了膝上。三维只比较这一对输入，分类准确率仍用原始读数计算。',
     symptom:'先做最容易被忽略的空白对照。把完全相同的动作送进专家和策略两条预处理管线，检查能否仅凭数据格式把两边分开。',
     probe:'每个样本是一对相同的膝、髋读数，两轴在同一扰动上加不同的偏置。专家首列为膝，红线的策略首列误用髋，蓝线换回膝。用“首列大于零就判为专家”这一条规则累计正确率。默认间距下，100 对样本中这条规则的最终准确率为 97%，对齐后为 50%。',
     limit:'两边样本完全相同时，确定性二分类器在配对平衡集上只能命中一半。真实训练没有固定的理想准确率。继续核对刚体名、局部坐标、四元数、帧间隔与归一化，使用保留动作集复测。',
@@ -210,6 +217,7 @@ print(single / 1000, split / 1000)  # ms`
   },
   ankle:{
     title:'并联踝目标正确，脚板却反向转动',
+    preview:'用 G1 算例正解得到的俯仰和横滚驱动玄盾左踝。两台电机的 A、B 角仅用于 G1 计算，玄盾按自身等效轴与限位显示。',
     symptom:'两台电机都有角度解，单轴限位也通过了，脚板却往反方向走。只看张量维数发现不了电机名字写反。',
     probe:'按并联踝课的 G1 左踝几何，脚板从中立位走到负俯仰和正横滚再返回。先做逆解得到 A、B。红线把两轴互换后求正解，蓝线按名称还原。默认峰值处，期望俯仰 −20°，互换后约为 +19.13°。',
     limit:'假定零点与方向已标定。这里检查单一装配分支的静态运动学，不含驱动闭环或碰撞。目标还需逐步验证工作区、速度、力矩和足底接触，右踝另做标定。',
@@ -224,7 +232,61 @@ assert readback == motor`
   }
 };
 
-function faultPlot(id,area){
+function choices(host,names,onChange){
+  const bar=box('dg-bar');
+  const buttons=names.map((name,i)=>button(name,()=>{select(i);onChange(i);}));
+  function select(i){
+    buttons.forEach((b,k)=>{
+      b.classList.toggle('dg-primary',k===i);
+      b.setAttribute('aria-pressed',String(k===i));
+    });
+  }
+  bar.append(...buttons);host.append(bar);select(0);
+  return bar;
+}
+
+// Keep a single stage on the case page. Moving it preserves the camera and
+// avoids opening an independent WebGL context for each playback.
+function faultViewer(){
+  const host=box('dg-region'),note=box('dg-note');
+  const names=['原设置','对照组'];
+  let active,aligned=false;
+  const bar=choices(host,names,i=>{aligned=!!i;draw();});
+  host.append(note);
+  const update=bindB93(host,{title:'故障帧回放',note:'未给出角度的关节保持零位。限位只影响画面，图表保留原始值。'});
+  function draw(){
+    const {id,row}=active;
+    if(!row)return;
+    const pose=faultPose(id,row,aligned);
+    const detail=id==='yaw'?'命令积分 '+show(pose.rot[2])+' rad，站立开关 '+row[1]+' / '+row[2]:
+      names[+aligned]+' · '+(id==='amp'?'样本 '+row[0]:row[0]+' ms')+' · '+show(pose.angles[pose.joint])+' rad';
+    update({...pose,detail});
+  }
+  const start=location.hash.slice(1);
+  return (id,root,toolbar)=>{
+    const item={id};
+    function activate(){
+      if(active===item)return;
+      active?.toggle.setAttribute('aria-pressed','false');
+      active?.toggle.classList.remove('dg-primary');
+      active=item;
+      item.toggle.setAttribute('aria-pressed','true');
+      item.toggle.classList.add('dg-primary');
+      note.textContent=cases[id].preview;
+      bar.style.display=id==='yaw'?'none':'';
+      root.append(host);
+      draw();
+    }
+    item.toggle=button('玄盾三维对照',()=>{activate();host.scrollIntoView({block:'nearest'});});
+    item.toggle.setAttribute('aria-pressed','false');
+    toolbar.append(item.toggle);
+    if(id===(cases[start]?.preview?start:'mismatch'))activate();
+    window.addEventListener('hashchange',()=>{if(location.hash==='#'+id)activate();});
+    return row=>{item.row=row;if(item===active)draw();};
+  };
+}
+
+function faultPlot(id,area,viewer){
   const s=scenarios[id],root=box('dg-lab'),head=box('dg-bar'),knob=create('label',undefined,'dg-knob');
   const [name,unit,min,max,step,initial]=s.knob,control=create('input'),output=create('output');
   Object.assign(control,{type:'range',min,max,step,value:initial});
@@ -232,7 +294,8 @@ function faultPlot(id,area){
   knob.append(create('span',name),output,control);
   head.append(knob,button('还原参数',()=>{control.value=initial;refresh();}));
   root.append(head,create('strong',s.value+' · 合成对照'));
-  const chart=player(root,s.value);
+  const slot=box('dg-region');
+  const chart=player(root,s.value,cases[id].preview?viewer(id,slot,head):undefined);
   let data;
   const names=[s.x,'原设置','对照组',...s.extra];
   const labels=[[s.x==='ms'?'时刻':'索引',s.x],['原设置',s.unit],['对照组',s.unit]];
@@ -255,7 +318,7 @@ function faultPlot(id,area){
     },peak,s.step);
   }
   control.oninput=refresh;
-  root.append(detail);
+  root.append(slot,detail);
   area.append(root);
   refresh();
   document.addEventListener('visibilitychange',()=>{if(document.hidden)chart.stop();});
@@ -266,10 +329,11 @@ export function renderFaults({section,link,meta}){
   intro.append(p('先在离线记录中找第一次分叉。命令一致吗？观测从哪一列开始不同？网络动作相同，目标和力矩也相同吗？如果分叉前已有丢帧，先解决时序问题。'),
     p('下面七组数据都是可调的教学构造，每组只检验一种假设。红色虚线为原设置，蓝色实线为对照。点「最大差异」定位两条曲线相距最远的第一帧。对照结果不能直接认定为真实故障原因或上机参数。'));
   cards(intro,link,Object.entries(cases).map(([id,c],i)=>[(i+1)+' · '+c.title,'#'+id]));
+  const viewer=faultViewer();
   for(const [id,c] of Object.entries(cases)){
     const area=section(id,c.title);
     area.append(p(c.symptom),p(c.probe));
-    faultPlot(id,area);
+    faultPlot(id,area,viewer);
     area.append(h('复算与排除其他原因'),p(c.limit));
     listing(area,'Python 3 · 离线核对关键一步',c.code);
     cards(area,link,[[c.link[0],'read.html?course='+c.link[1]],['返回问题索引','#symptoms']]);
@@ -313,6 +377,42 @@ function summaryTable(area,result){
   }
   table(area,rows);
 }
+
+function logViewer(root){
+  const host=box('dg-region'),info=box('dg-note');
+  const names=['B 反馈','A 反馈','B 命令','A 命令'];
+  let model,mode=0,pair,mapping;
+  choices(host,names,i=>{mode=i;draw();});
+  const update=bindB93(host,{
+    title:'同一关节沿两条记录回放',
+    note:'名称与玄盾 URDF 一致时直接读取弧度。虚拟台架导出的轴名按主轴方向映射。其余关节保持零位，配对和误差始终使用原始日志。',
+    setup(value){model=value;resolve();draw();}
+  });
+  root.append(info,host);
+  function draw(){
+    if(!pair||!mapping)return;
+    const {joint,sign}=mapping;
+    const sample=mode%2?pair.a:pair.b;
+    const value=mode<2?sample.value:sample.cmd;
+    update({joint,angles:{[joint]:sign*value},
+      detail:names[mode]+' · 序号 '+sample.seq+' · 原值 '+show(value,6)+' rad'+(sign<0?'，映射时反号':'')+
+        ' · 反馈差 B − A '+show(pair.delta,6)+' rad'});
+  }
+  function resolve(){
+    const axis=pair?.a.axis;
+    mapping=axis&&model?logAxis(model.joints,axis):null;
+    host.hidden=!axis||!!model&&!mapping;
+    info.textContent=!axis?'步态日志只有速度和接触信息。选择「关节示例」或「虚拟左膝 25 / 60 ms」可对照玄盾姿态。':
+      model&&!mapping?'未识别关节 '+axis+'。请使用玄盾 URDF 轴名或虚拟台架导出的轴名。':'';
+    info.hidden=!info.textContent;
+  }
+  return next=>{
+    const changed=pair?.a.axis!==next.a.axis;
+    pair=next;
+    if(changed)resolve();
+    draw();
+  };
+}
 export function renderCompare(area){
   const root=box('dg-lab'),toolbar=box('dg-bar'),fileGrid=box('dg-form'),controls=box('dg-form');
   area.append(h('让两份日志停在同一刻'),
@@ -325,9 +425,11 @@ export function renderCompare(area){
   const status=box('dg-notice'),hints=box('dg-note'),region=box('dg-region'),stats=box('dg-summary'),plot=box('dg-play'),tables=box('dg-data');
   status.setAttribute('role','status');
   root.append(toolbar,fileGrid,controls,hints,status,region);
-  region.append(stats,plot,tables);
-  const chart=player(plot,'双日志回放');
+  region.append(stats,plot);
+  const viewer=logViewer(region);
+  region.append(tables);
   let data=null,generation=0,gap;
+  const chart=player(plot,'双日志回放',(_,i)=>viewer(data.pairs[i]));
   const first=button('首次分叉',()=>chart.go(data.first)),skip=button('越过缺口',()=>chart.go(gap));
   chart.bar.append(first,button('最大差异',()=>chart.go(data.peak)),skip);
   let logs=[],source='',mode='',exampleCSV;
@@ -425,5 +527,5 @@ export function renderCompare(area){
   controls.append(button('重新配对',update,'dg-primary'));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)chart.stop();});
   help(root);
-  example('gait');
+  example('joint');
 }

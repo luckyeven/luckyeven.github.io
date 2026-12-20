@@ -1,6 +1,6 @@
-import {attitudeLab,orderLab,interpLab,pairLab} from './imu-labs.js';
+import {attitudeLab,orderLab,interpLab,pairLab} from './imu-labs.js?v=b936';
 import {streamLab} from './imu-stream.js';
-import {table,listing} from './gait.js?v=svm1';
+import {table,listing} from './gait.js?v=b936';
 
 const tex=String.raw;
 export function renderQuaternion({section,link,el,meta}){
@@ -20,7 +20,8 @@ export function renderQuaternion({section,link,el,meta}){
   meta.prepend(link('四元数姿态台','#quaternion'),link('姿态插值','#imu-slerp'),link('陀螺仪回放','#imu-rate'),link('安装与校验','#method'));
   const lab=chapter('quaternion','四元数与机身姿态');
   p(lab,'机身向下俯 30°，板子报告 [0, 0.2588, 0, 0.9659]。这个数该放进策略的哪一项？先看字段顺序。若消息按 ROS 的 x、y、z、w 排列，驱动给出传感器到世界的旋转，且板子与机身对齐，绕 +Y 转过的角度就是 2 × atan2(0.2588, 0.9659) ≈ 30°。');
-  p(lab,'下图使用右手系，机身 B 的 X 指前、Y 指左、Z 指上。世界系 W 的 Z 向上。q_WB 把用 B 描述的向量转成 W 中的分量。下标从右往左读，向量按列写。拖动姿态，观察三根机身轴和始终朝下的金色箭头。');
+  p(lab,'下图把右手坐标系 B 固定在玄盾 B93 的骨盆上，X 指前、Y 指左、Z 指上。世界系 W 的 Z 向上。q_WB 把用 B 描述的向量转成 W 中的分量。下标从右往左读，向量按列写。');
+  p(lab,'拖动滑块，观察三根机身轴和始终朝下的金色箭头。这里把玄盾 URDF 的所有关节固定在零位，让整机围绕骨盆转动，只演示姿态变换，不计算落脚和平衡。');
   attitudeLab(lab);
   h(lab,'为什么转了 30°，公式里却写 15°');
   p(lab,'把四元数拆成一个实数 w 和一个三维向量 v。先取长度为 1 的旋转轴 u，再把角度 θ 的一半放进正弦和余弦。这样得到的四个数平方和正好等于 1。');

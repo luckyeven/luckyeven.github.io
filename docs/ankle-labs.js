@@ -1,5 +1,6 @@
 import {DEG as d,clamp,pose,project,polygon,rods,forward,transmission,margins} from './ankle-math.js?v=ank1';
 import {ankleFigure} from './ankle-figure.js?v=ank1';
+import {bindB93} from './b93-lesson.js';
 
 const ink='#294970',blue='#225db4',teal='#00796f',orange='#b94a10',red='#bb3546';
 const fmt=(n,k=2)=>Number(n.toFixed(k)).toString().replace('-','−');
@@ -98,6 +99,11 @@ export function mechanismLab(area){
   nav.append(play,btn('站姿',()=>set(-.363/d,0)),btn('止挡切角',()=>set(20,11)),btn('电机越界',()=>set(30,0)),btn('无几何解',()=>set(25,12)),projection,btn('复位',()=>{yaw=0;set(-20,8);}));
   controls.append(pitch.root,roll.root,orbit.root);
   root.append(nav,pairBox,controls,fields,numbers.root,note);area.append(root);
+  let pitchAxis;
+  const ankle=bindB93(root,{title:'把脚板姿态放到玄盾左踝上',joint:'left_ankle_roll',camera:'angle',
+    focus:[0,.09,.135],distance:1.35,
+    setup(model){pitchAxis=model.joints.find(j=>j.name==='left_ankle_pitch');draw();},
+    note:'只把上图实线脚板的 p、r 传给玄盾 URDF，按玄盾各轴限位显示。两款机器的转轴和行程有差别。A/B 电机角、推杆长度和耦合止挡只适用于上面的 G1 算例。'});
   function set(x,y){stop();p=x;r=y;draw();}
   function draw(){
     pitch.set(p);roll.set(r);orbit.set(yaw);
@@ -107,7 +113,11 @@ export function mechanismLab(area){
     const shown=a.valid?a:b.valid?b:pose(0,0);
     projection.disabled=a.stop||!b.valid;
     fig.draw({...shown,yaw:yaw*d,elevation:.18,ghost:a.valid?null:[a.p,a.r]});
-    badge.textContent=(a.valid?'左踝':b.valid?'左踝 · 投影预览':'左踝 · 中立位参考')+'　'+degrees(shown.p)+' / '+degrees(shown.r);
+    const source=a.valid?'请求点':b.valid?'投影预览':'中立位参考';
+    badge.textContent='G1 左踝 · '+source+'　'+degrees(shown.p)+' / '+degrees(shown.r);
+    const pitchReading=pitchAxis?'左踝俯仰 '+degrees(clamp(shown.p,pitchAxis.lower,pitchAxis.upper))+'\n':'';
+    ankle({angles:{left_ankle_pitch:shown.p,left_ankle_roll:shown.r},
+      detail:pitchReading+'G1 '+source+' · 俯仰 '+degrees(shown.p)+' · 横滚 '+degrees(shown.r)});
     foot.textContent='A 短杆 '+fmt(shown.links[0].length*1000,2)+' mm　B 长杆 '+fmt(shown.links[1].length*1000,2)+' mm';
     left.dataset.state=a.valid?'ok':'warn';
     fields.replaceChildren(...[['两杆闭合',a.reachable],['机械止挡',a.stop],['电机行程',a.reachable?a.motor:null],['局部可逆',a.reachable?!!a.G&&a.sMin>1e-7&&a.sMax<1e5:null]].map(([s,ok])=>{

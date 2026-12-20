@@ -1,5 +1,6 @@
 import {tau,db,response,margins,analyze,synthetic,frequencies,wrapPhase} from './response-math.js?v=eng1';
-import {table} from './gait.js?v=bam1';
+import {table} from './gait.js?v=b936';
+import {bindB93} from './b93-lesson.js';
 const num=(v,d=2)=>Number(v.toFixed(d)).toString();
 const colors=['#245ec0','#078270','#b65d1c','#7556bf'];
 function el(tag,text,cls){
@@ -52,10 +53,18 @@ function plot(host,{name,xs,ys,lines,log=false,mark,guide,choose,points=false,un
     if(points&&mode!=='line')for(const [x,y] of line)if(Number.isFinite(y))group.append(svg('circle',{cx:X(x),cy:Y(y),r:mode==='dots'?2.7:3.7,fill:colors[color]}));
   });
   s.append(group);
+  let moveMark;
   if(mark){
     const [x,y,c=0]=mark;
-    rule(X(x),t,X(x),b,'#567397','3 3');
-    if(y!==undefined)s.append(svg('circle',{cx:X(x),cy:Y(y),r:4.7,fill:colors[c],stroke:'white','stroke-width':1.5}));
+    const cursor=svg('line',{y1:t,y2:b,stroke:'#567397','stroke-dasharray':'3 3'});
+    const dot=y===undefined?null:svg('circle',{r:4.7,fill:colors[c],stroke:'white','stroke-width':1.5});
+    s.append(cursor);if(dot)s.append(dot);
+    moveMark=(u,v)=>{
+      const px=X(u);
+      cursor.setAttribute('x1',px);cursor.setAttribute('x2',px);
+      if(dot){dot.setAttribute('cx',px);dot.setAttribute('cy',Y(v));}
+    };
+    moveMark(x,y);
   }
   if(choose){
     s.classList.add('response-pick');
@@ -66,6 +75,7 @@ function plot(host,{name,xs,ys,lines,log=false,mark,guide,choose,points=false,un
     };
   }
   host.append(s);
+  return moveMark;
 }
 
 function playback(actions,title,duration,animate){
@@ -132,21 +142,39 @@ function base(area,title){
   return {actions,panel,box,paint,range,watch,note};
 }
 
+// Use the two knees to compare the command and the output at the same instant.
+function kneePair(host,title,note){
+  const update=bindB93(host,{title,note,camera:'angle',joint:'left_knee_pitch',focus:[-.06,0,.46],distance:2.16});
+  return (target,feedback,time)=>update({
+    angles:{right_knee_pitch:target,left_knee_pitch:feedback},
+    detail:time+' · 右膝目标 '+num(target,4)+' rad · 左膝反馈 '+num(feedback,4)+' rad'
+  });
+}
+
 export function bodeLab(area){
-  const {actions,panel,range,paint,watch}=base(area,'一次只看一个频率');
+  const {actions,panel,range,paint,watch,box}=base(area,'一次只看一个频率');
   const f=range('输入频率',.1,100,.1,10,draw,' Hz');
   const c=range('一阶截止频率',2,30,1,10,draw,' Hz');
   const d=range('纯延迟',0,60,.5,5,draw,' ms');
   const z=range('二阶阻尼比',.1,1.5,.05,.3,draw);
+  let readWave;
+  const cursor=range('波形游标',0,2,.001,.25,()=>readWave(),' 周期');
   let second=false;
   const model=el('select');model.setAttribute('aria-label','系统模型');
   model.add(new Option('一阶低通','one'));model.add(new Option('二阶关节','two'));
   model.onchange=()=>{second=model.value==='two';draw();};
   const setF=v=>{f.set(v);draw();};
   actions.append(model,...[1,10,50].map(v=>btn(v+' Hz',()=>setF(v))),btn('复位',()=>{
-    second=false;model.value='one';f.set(10);c.set(10);d.set(5);z.set(.3);draw();
+    second=false;model.value='one';f.set(10);c.set(10);d.set(5);z.set(.3);cursor.set(.25);draw();
   }));
   playback(actions,'自动扫频',9000,t=>setF(.1*1000**t));
+  const waveActions=el('div',undefined,'response-actions');
+  box.append(waveActions);
+  function seek(v){cursor.set(v);readWave();}
+  playback(waveActions,'播放两个周期',6000,t=>seek(2*t));
+  waveActions.append(btn('输入峰值',()=>seek(.25)));
+  const knees=kneePair(box,'两膝相差多少相位？',
+    '右膝跟随橙色输入，左膝跟随蓝色输出。两膝都围绕 0.30 rad 摆动，图中 1 个单位对应 0.10 rad。播放时每周期用 3 秒，频率响应来自所选数学模型，未经玄盾实测。');
   function draw(){
     z.wrap.hidden=!second;
     const caption=second?'固有频率':'一阶截止频率';
@@ -154,11 +182,20 @@ export function bodeLab(area){
     const hz=f.get(),evalH=v=>response(v,c.get(),d.get(),second?z.get():null);
     const h=evalH(hz),intervals=sample(.1,100,360,true),ht=intervals.map(evalH);
     const t=sample(0,2,260),bound=Math.max(1.1,Math.ceil(1.05*h.gain*10)/10);
+    const input=v=>Math.sin(v*tau),output=v=>h.gain*Math.sin(v*tau+h.phase*tau/360);
+    const u=cursor.get();
     paint([['输出 / 输入',num(h.gain,4)+' 倍'],['幅值',num(h.mag)+' dB'],['展开相位',num(h.phase,1)+'°']],
       [['输入',2],['稳态输出',0],['相位',1]],
       '点击下方两条频率曲线选点。此时一个周期为 '+num(1000/hz,2)+' ms，纯延迟贡献 '+num(-.36*hz*d.get(),1)+'°。按已知模型的展开相位折算，相位延迟（波形峰值仅能读出模周期） '+num(-1000*h.phase/(360*hz),2)+' ms。');
-    plot(panel,{name:'正弦响应 · 输入幅值 1',xs:[0,.5,1,1.5,2],unit:'周期',ys:[-bound,0,bound],lines:[
-      [t.map(v=>[v,Math.sin(v*tau)]),2,true],[t.map(v=>[v,h.gain*Math.sin(v*tau+h.phase*tau/360)]),0]],height:140});
+    const mark=plot(panel,{name:'正弦响应 · 输入幅值 1',xs:[0,.5,1,1.5,2],unit:'周期',ys:[-bound,0,bound],lines:[
+      [t.map(v=>[v,input(v)]),2,true],[t.map(v=>[v,output(v)]),0]],height:140,mark:[u,output(u)],choose:seek});
+    // The frequency curves stay fixed while the time cursor traverses the waveform.
+    readWave=()=>{
+      const v=cursor.get(),y=output(v);
+      mark(v,y);
+      knees(.3+.1*input(v),.3+.1*y,num(1000*v/hz,2)+' ms · 相位 '+num(h.phase,1)+'°');
+    };
+    readWave();
     const xs=[.1,.3,1,3,10,30,100];
     const common={xs,choose:setF,log:true};
     plot(panel,{...common,name:'幅频 · dB',ys:second?[-70,-50,-30,-10,0,16]:[-36,-24,-12,0,6],
@@ -503,7 +540,7 @@ export function selfTest(area,questions){
 
 
 export function stepLab(area){
-  const {actions,panel,range,paint,watch}=base(area,'阶跃到达后，读数走了多远');
+  const {actions,panel,range,paint,watch,box}=base(area,'阶跃到达后，读数走了多远');
   const tc=range('时间常数 τ',5,80,.5,16,draw,' ms');
   const delay=range('纯延迟',0,40,1,5,draw,' ms');
   const gain=range('稳态增益',.5,1.25,.05,1,draw);
@@ -512,10 +549,13 @@ export function stepLab(area){
   actions.append(...[1,2,3,5].map(n=>btn(n+'τ 后',()=>seek(delay.get()+n*tc.get()))),
     btn('复位',()=>{tc.set(16);delay.set(5);gain.set(1);seek(21);}));
   playback(actions,'慢放一次',5000,t=>seek(t*(delay.get()+5*tc.get())));
+  const knees=kneePair(box,'左膝还差多少才能追上右膝？',
+    '右膝保持目标角 0.30 rad。把游标移到 0 ms，再慢放，观察左膝何时开始弯曲。延迟、时间常数和增益都是教学设定，未经玄盾实测。');
   function draw(){
     const time=tc.get(),d=delay.get(),k=gain.get(),t=at.get();
     const pct=u=>1-Math.exp(-Math.max(0,u-d)/time);
     const angle=u=>.2+.1*k*pct(u);
+    knees(.3,angle(t),num(t,1)+' ms');
     const end=Math.ceil(Math.max(d+5*time,t)/20)*20;
     const v=sample(0,end,300);
     paint([['反馈角',num(angle(t),5)+' rad'],['完成变化量',num(100*pct(t),2)+'%'],['一阶截止频率',num(1000/(tau*time))+' Hz']],

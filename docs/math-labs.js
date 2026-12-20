@@ -1,3 +1,4 @@
+import {bindB93} from './b93-lesson.js';
 import {base, btn, el, num, plot, sample, svg} from './response-labs.js?v=mml1';
 
 const X = [[2, -1], [1, 1], [0, 1]];
@@ -247,6 +248,8 @@ export function advantageLab(section) {
 
 export function policyLab(section) {
   const lab=lessonLab(section,'同一个动作，新旧策略各打多少分');
+  const preview=bindB93(section,{title:'区分策略均值与已采样动作',joint:'left_knee_pitch',camera:'left',
+    note:'用教学映射 q = 0.45 + 0.25a 把标量动作放到左膝。模型显示均值对应的目标角，旧样本 a = 0.4 在整个实验中保持不变。'});
   const step=timeline(lab,'新策略均值 μ',120,65,draw,n=>String((n-40)/100),50);
   const advantage=lab.range('优势 A',-1,1,.1,.5,draw);
   const epsilon=lab.range('裁剪宽度 ε',.05,.4,.05,.2,draw);
@@ -261,6 +264,7 @@ export function policyLab(section) {
     const old=density(action,0), next=density(action,mu), ratio=next/old;
     const clipped=r=>Math.min(r*adv,Math.min(1+eps,Math.max(1-eps,r))*adv);
     const limited=clipped(ratio)<ratio*adv-1e-10;
+    preview({angles:{left_knee_pitch:.45+.25*mu},detail:'均值目标 '+fmt(.45+.25*mu)+' rad　固定样本目标 0.55 rad。'+(limited?'裁剪的是代理目标，原动作没有改变。':'当前采用未裁剪的目标值。')});
     lab.paint([['新均值 μ',fmt(mu)],['密度比 r',fmt(ratio)],['单样本目标',fmt(clipped(ratio))]],
       [['新策略',0],['旧策略与未裁剪目标',2],['裁剪后目标',1]],
       '固定 a = 0.4。新密度 '+fmt(next)+' ÷ 旧密度 '+fmt(old)+'，未裁剪目标为 '+fmt(adv*ratio)+'。'+

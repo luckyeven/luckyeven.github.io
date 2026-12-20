@@ -1,3 +1,4 @@
+import {pathsB93,lessonsB93} from './b93-path.js';
 import {courses,topics,tools,experiments,problems,courseURL,indexRows,lookup} from './engineering.js?v=b93';
 import {recent,saveReturn} from './study-state.js?v=eng2';
 
@@ -41,6 +42,26 @@ function cards(id,rows){
    const head=el('div');head.append(el('span',item.kind||item.category||String(i+1).padStart(2,'0')),el('span','↗'));
    a.append(head,el('strong',item.title),el('span',item.desc));return a;
  }));
+}
+function b93Courses(group='全部'){
+ const groups=['全部',...pathsB93.map(([name])=>name)];
+ if(!groups.includes(group))group='全部';
+ switches($('b93Groups'),groups,group,value=>{
+   const u=new URL(location.href);
+   if(value==='全部')u.searchParams.delete('subject');else u.searchParams.set('subject',value);
+   history.replaceState(null,'',u);b93Courses(value);
+ });
+ const list=$('b93Cards');list.replaceChildren();
+ for(const [name,items] of pathsB93){
+   if(group!=='全部' && group!==name)continue;
+   const title=el('h3',name),grid=el('div',undefined,'gates');
+   for(const [i,[key,title,desc]] of items.entries()){
+     const a=link('read.html?course='+key+'#b93-live',undefined,'portal-card');
+     const head=el('div');head.append(el('span','练习 '+String(i+1).padStart(2,'0')),el('span','↗'));
+     a.append(head,el('strong',title),el('span',desc));grid.append(a);
+   }
+   list.append(title,grid);
+ }
 }
 const filters=['全部',...new Set(experiments.map(e=>e.category))];
 function laboratory(filter){
@@ -90,7 +111,7 @@ const groups=[['实验',experiments],['工具',tools],['故障',problems]];
 const guides=Array.from(document.querySelectorAll('#training-chain a,#book-shelf a,#routeStages a'))
   .filter(a=>a.getAttribute('href').startsWith('read.html?course='))
   .map(a=>({title:a.textContent,href:a.getAttribute('href'),desc:a.closest('article')?.querySelector('h4')?.textContent||''}));
-const entries=[...groups.flatMap(([kind,rows])=>rows.map(r=>({...r,kind}))),
+const entries=[...lessonsB93,...groups.flatMap(([kind,rows])=>rows.map(r=>({...r,kind}))),
   ...courses.map(c=>({title:c.titleZh,desc:c.intro,tags:c.keywords,href:courseURL(c.id),kind:'课程'})),
   ...[...topics,...guides].map(x=>({...x,kind:'课程'}))];
 let searchRows=[],count=14,facet='全部',catalogReady=false;
@@ -170,19 +191,20 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true'){showNav(false);toggle.focus();}
 });
 const routeIds=['roadmap','training-chain','book-shelf','sim2real'];
-const panes=['home','labs','tools','cases','search','library',...routeIds];
+const panes=['home','xuandun','labs','tools','cases','search','library',...routeIds];
 const aliases={'gait-stage':'roadmap','control-response':'training-chain','walking-papers':'book-shelf','deploy-options':'training-chain',index:'library',repos:'library',papers:'library',communities:'library',sources:'library'};
 function route(){
  const target=location.hash.slice(1);
  const tab=Object.hasOwn(aliases,target)?aliases[target]:panes.includes(target)?target:'home';
  for(const id of panes)$(id).hidden=id!==tab;
  $('course-nav').hidden=!routeIds.includes(tab);
- const nav=routeIds.includes(tab)?'roadmap':tab==='library'?'index':tab;
+ const nav=tab==='xuandun'?'labs':routeIds.includes(tab)?'roadmap':tab==='library'?'index':tab;
  for(const a of document.querySelectorAll('.head nav a,#course-nav a')){
    a.setAttribute('aria-current',String(a.hash==='#'+(a.closest('nav')?nav:tab)));
  }
  const p=new URLSearchParams(location.search);
  if(tab==='home')resume();
+ if(tab==='xuandun')b93Courses(p.get('subject'));
  const selected=document.querySelector('.head nav [aria-current=true]');
  if(selected && selected.parentNode.scrollWidth>selected.parentNode.clientWidth){
    selected.parentNode.scrollLeft=selected.offsetLeft-selected.parentNode.offsetLeft-20;

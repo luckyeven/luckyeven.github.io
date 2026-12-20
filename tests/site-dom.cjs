@@ -48,6 +48,7 @@ function unique(){
 }
 async function main(){
   const {courses,experiments,tools,problems,topics}=await import('../docs/engineering.js');
+  const {lessonsB93}=await import('../docs/b93-path.js');
   const w=install('index.html');
   await import('../docs/roadmap.js');
   await import('../docs/portal.js');
@@ -72,6 +73,10 @@ async function main(){
   for(const [hash,id,items] of [['labs','labList',experiments],['cases','caseList',problems],['tools','toolList',tools]]){
     route('/#'+hash);assert.ok(!byId(hash).hidden);assert.equal(byId(id).children.length,items.length);
   }
+  route('/#xuandun');
+  assert.equal(all('#b93Cards .portal-card').length,lessonsB93.length);
+  all('#b93Groups button')[1].click();
+  assert.ok(all('#b93Cards .portal-card').length<lessonsB93.length);
   route('/#papers');assert.ok(!byId('library').hidden);
   route('/?view=papers&q=2402.18380#index');
   assert.equal(byId('query').value,'2402.18380');
@@ -90,6 +95,11 @@ async function main(){
     const [key,hash]=href.split('?')[1].split('#');
     if(!pages.has(key))pages.set(key,new Set());
     pages.get(key).add(hash);
+  }
+  for(const {key} of lessonsB93){
+    const name='course='+key;
+    if(!pages.has(name))pages.set(name,new Set());
+    pages.get(name).add('b93-live');
   }
   pages.set('paper=2402.18380',['simulation']);
   pages.set('paper=2612.06297',['equations','simulation']);

@@ -1,4 +1,6 @@
 import {reflectInertia,drive,driveDefaults,bars,swing,push,stance,g} from './mechanics-math.js?v=eng1';
+import {bindB93,lessonModel} from './b93-lesson.js';
+import {mechanicsRobot} from './mechanics-b93.js?v=b936';
 
 const {abs,min,max,sin,cos,PI}=Math;
 const fmt=(x,n=2)=>Number(x.toFixed(n)).toString().replace('-','−');
@@ -58,19 +60,21 @@ function axes(canvas,x0,x1,y0,y1,xlabel,ylabel,nx=4){
   text(10,18,ylabel,ink,'start');text(366,292,xlabel,ink,'end');
   return {X,Y,at:([x,y])=>[X(x),Y(y)]};
 }
-function lab(area,definition){
+function lab(area,key,definition){
   const {defaults,presets,plot,render,controls,playLabel,animate,extra=[],duration=7200}=definition;
   const s={...defaults},frame=div('mx-lab'),nav=div('mx-actions'),pair=div('mx-pair'),stats=div('mx-stats');
   const fields=div('mx-fields'),extraFields=div('mx-fields'),note=div('mx-note'),details=element('details');
   const plates=plot.map(t=>chart(pair,...t)),sliders=[];
   let token=0,start;
-  const button=(name,click)=>{const n=element('button',name);n.type='button';n.onclick=click;nav.append(n);return n;};
-  const play=button(playLabel,()=>{
+  const tools=div('b93-tools');
+  const button=(name,click,parent=nav)=>{const n=element('button',name);n.type='button';n.onclick=click;parent.append(n);return n;};
+  function toggle(){
     if(token){stop();return;}
-    start=performance.now();play.textContent='停止';token=requestAnimationFrame(step);
-  });
+    start=performance.now();play.textContent=replay.textContent='停止';token=requestAnimationFrame(step);
+  }
+  const play=button(playLabel,toggle),replay=button(playLabel,toggle,tools);
   play.className='mx-primary';
-  function stop(){cancelAnimationFrame(token);token=0;play.textContent=playLabel;}
+  function stop(){cancelAnimationFrame(token);token=0;play.textContent=replay.textContent=playLabel;}
   function step(time){
     const t=max(0,min(1,(time-start)/duration));
     animate(s,t);draw();
@@ -80,13 +84,15 @@ function lab(area,definition){
   function set(data){stop();Object.assign(s,defaults,data);draw();}
   for(const [name,data] of presets)button(name,()=>set(data));
   button('恢复初值',()=>set({}));
-  function addControls(node,config){
+  function addControls(node,config,duplicate=false){
     for(const [key,name,low,high,step,unit='',factor=1] of config){
-      const label=element('label',null,'mx-field'),input=element('input'),out=element('output');
+      const label=element('label',null,duplicate?'b93-range':'mx-field'),input=element('input'),out=element('output');
       Object.assign(input,{type:'range',min:low,max:high,step});
-      input.setAttribute('aria-label',name);
+      input.setAttribute('aria-label',duplicate?'玄盾回放 · '+name:name);
       input.oninput=()=>{stop();s[key]=input.valueAsNumber/factor;draw();};
-      label.append(element('span',name),out,input);node.append(label);
+      if(duplicate)label.append(element('span',name),input,out);
+      else label.append(element('span',name),out,input);
+      node.append(label);
       sliders.push(()=>{const value=s[key]*factor;input.value=value;out.value=fmt(value,3)+unit;});
     }
   }
@@ -94,6 +100,22 @@ function lab(area,definition){
   frame.append(nav,pair,stats,fields);
   if(extra.length){details.open=true;addControls(extraFields,extra);details.append(element('summary','展开电机、驱动与减速器参数'),extraFields);frame.append(details);}
   frame.append(note);area.append(frame);
+  addControls(tools,[controls[0]],true);
+  let robot;
+  const update=bindB93(area,{...definition.viewer,setup(model){
+    robot=mechanicsRobot(model);
+    if(key==='balance'){
+      const apply=button('带入玄盾零位（取整）',()=>{
+        stop();
+        const {mass,height,toe}=robot.reference;
+        Object.assign(s,{mass:Math.round(mass),height:Math.round(height*100)/100,toe:Math.round(toe*100)/100});
+        draw();
+      },tools);
+      replay.after(apply);
+    }
+    draw();
+  }});
+  area.append(tools);
   function draw(){
     sliders.forEach(f=>f());
     const result=render(s,...plates);
@@ -101,11 +123,14 @@ function lab(area,definition){
       const cell=div();cell.append(element('small',name),element('b',value));return cell;
     }));
     note.textContent=result.note;note.dataset.level=result.warn?'warn':'ok';
+    if(robot)update(robot[key](s,result.model));
   }
   draw();
 }
 
 const motor={
+  viewer:{title:'转子转一圈，左膝能转多少？',joint:'left_knee_pitch',camera:'left',
+    note:'拖动减速比，观察转子转一圈时膝关节的行程。模型只给出关节仿真限值，电机、减速器和工况沿用教学参数。'},
   defaults:driveDefaults,
   playLabel:'扫描减速比',animate:(s,t)=>s.ratio=Math.round(3+87*t),
   presets:[['小速比',{ratio:6}],['大速比',{ratio:51}],['电压不足',{ratio:72}],['持续发热',{duty:.95}]],
@@ -142,16 +167,18 @@ const motor={
     });
     b.shape(options.map((m,i)=>scan.at([i+3,m.inertia])),blue,2.5);
     b.dot(scan.X(s.ratio),scan.Y(m.inertia),6,blue);b.flush();
-    return {metrics:[['需求电流',fmt(m.current)+' A'],['有效电流',fmt(m.rms)+' A'],['需求电压',fmt(m.requiredVoltage)+' V'],
+    return {model:m,metrics:[['需求电流',fmt(m.current)+' A'],['有效电流',fmt(m.rms)+' A'],['需求电压',fmt(m.requiredVoltage)+' V'],
       ['可用峰值',fmt(m.available)+' N·m'],['反射惯量',fmt(m.inertia,5)+' kg·m²'],['平均铜耗',fmt(m.loss)+' W']],
       warn:m.limits.length,note:(m.limits.length?'超出上限 · '+m.limits.join('、'):'当前通过四项初筛')+'。转子 '+fmt(m.omega)+' rad/s，反电动势 '+fmt(m.emf)+' V。3 到 90 的整数速比中有 '+ok+' 个通过，尚未检查转子机械极限、实际温升与回驱。'};
   }
 };
 
 const dynamics={
+  viewer:{title:'同一条轨迹，换成玄盾左腿',joint:'left_knee_pitch',camera:'left',
+    note:'固定髋，锁定另四轴，负载置于踝轴。左髋、膝的 URDF 角度均取图中角度的相反数。力矩按图中正方向报告，未计摩擦、转子和接触。'},
   defaults:{q1:25,q2:-50,amplitude:20,hz:.75,payload:2,phase:0},
   playLabel:'慢放一周期',animate:(s,t)=>s.phase=t*360,
-  presets:[['水平静止',{q1:90,q2:0,amplitude:0,payload:0}],['去掉负载',{payload:0}],['频率翻倍',{hz:1.5}],['竖直下垂',{q1:0,q2:0,amplitude:0}]],
+  presets:[['水平静止',{q1:90,q2:0,amplitude:0,payload:0}],['玄盾髋限位',{q1:76,q2:0,amplitude:0,payload:0}],['去掉负载',{payload:0}],['频率翻倍',{hz:1.5}],['竖直下垂',{q1:0,q2:0,amplitude:0}]],
   controls:[['phase','轨迹相位',0,360,1,'°'],['hz','摆动频率',.1,2,.05,' Hz'],['amplitude','摆幅 A',0,25,1,'°'],
     ['q1','髋中心角',-55,90,1,'°'],['q2','膝中心角',-90,45,1,'°'],['payload','末端负载',0,8,.1,' kg']],
   plot:[['双连杆 · 给定位姿轨迹','虚线是下垂零位。青色轨迹为末端路径，橙色箭头表示末端配重的重力。'],
@@ -189,13 +216,15 @@ const dynamics={
       b.dot(c.X(s.phase),c.Y(m.torque[i]),5,color);
     });
     b.flush();
-    return {metrics:[['髋 / 膝 · N·m',vec(m.torque)],['惯性项 · N·m',vec(m.inertia)],['速度项 · N·m',vec(m.velocity)],
+    return {model:m,metrics:[['髋 / 膝 · N·m',vec(m.torque)],['惯性项 · N·m',vec(m.inertia)],['速度项 · N·m',vec(m.velocity)],
       ['重力项 · N·m',vec(m.gravity)],['角速度 · rad/s',vec(m.dq)],['角加速度 · rad/s²',vec(m.ddq)]],
       note:'当前 M 的两行是 '+vec(m.M[0],4)+' 和 '+vec(m.M[1],4)+' kg·m²。角度沿给定路径变化，求得两轴全周期最大绝对力矩约为 '+fmt(peak)+' N·m。动画时间经过拉伸。'};
   }
 };
 
 const balance={
+  viewer:{title:'换成玄盾站姿，落脚点会变吗？',joint:'right_ankle_pitch',camera:'left',
+    note:'三维按上图质心位移移动骨盆，迈步时抬左脚，前后位移最多展示 34 cm。下方按钮只改质量、高度和半长。捕获点按同一倒立摆公式另算，未求解接触。'},
   defaults:{mass:60,height:.8,impulse:30,toe:.10,land:.28,reach:.35,friction:.4,time:0},
   playLabel:'回放推后 1 秒',animate:(s,t)=>s.time=t,
   presets:[['脚内恢复',{impulse:15}],['及时迈步',{time:.28}],['出脚太晚',{land:.4,reach:.25,time:.4}],['低摩擦',{friction:.07}]],
@@ -236,7 +265,7 @@ const balance={
     b.line(t.X(s.land),t.Y(r.target),t.X(1),t.Y(r.target),jade,2.5,'5 4');
     for(const [name,c]of [['x',blue],['xi',amber],['p',jade]])b.dot(t.X(s.time),t.Y(m[name]),name==='p'?3:5,c);
     b.flush();
-    return {metrics:[['质心位置',fmt(m.x*100,1)+' cm'],['质心速度',fmt(m.v,3)+' m/s'],['当前捕获点',fmt(m.xi*100,1)+' cm'],
+    return {model:r,metrics:[['质心位置',fmt(m.x*100,1)+' cm'],['质心速度',fmt(m.v,3)+' m/s'],['当前捕获点',fmt(m.xi*100,1)+' cm'],
       ['CoP / ZMP',fmt(m.p*100,1)+' cm'],['水平接触力',fmt(s.mass*g*ratio,1)+' N'],['所需最低 μ',fmt(r.needed,3)]],
       warn:!r.grip||!r.reachable,note:(r.step?'计划 '+fmt(s.land*1000,0)+' ms 后把支撑中心放在 '+fmt(r.target*100,2)+' cm。'+
         (r.reachable?'落脚距离通过。':'超出设定步长。'):'初始捕获点在脚内，可保持原支撑。')+
@@ -245,6 +274,8 @@ const balance={
 };
 
 const wholeBody={
+  viewer:{title:'伸手之后，压力中心还在余量内吗？',joint:'left_shoulder_pitch',camera:'angle',
+    note:'按上图骨盆和双脚目标摆姿，左肩、肘按平面近似求角并限幅。用左手末端碰撞盒中心放置负载。只复核前后方向的静力矩，未校验侧向平衡和自碰。'},
   defaults:{half:.15,load:8,goal:.44,penalty:3,hard:1},
   playLabel:'伸手再收回',animate:(s,t)=>s.goal=.18+.50*(1-cos(2*PI*t))/2,
   presets:[['加权折中',{hard:0}],['重物远伸',{load:15,goal:.6}],['双脚站宽',{half:.22,load:15,goal:.6}]],
@@ -287,7 +318,7 @@ const wholeBody={
     b.line(...uv([lo,s.goal-lo]),...uv([hi,s.goal-hi]),amber,2.7);
     const [u,v]=uv([r.s,r.a]);b.line(u,248,u,v,ink,1.3,'3 4');b.line(57,v,u,v,ink,1.3,'3 4');b.dot(u,v,6,blue);b.flush();
     const normalR=r.normal*r.right;
-    return {metrics:[['手部实际位置',fmt(r.hand*100)+' cm'],['目标减实际',fmt((s.goal-r.hand)*100)+' cm'],
+    return {model:r,metrics:[['手部实际位置',fmt(r.hand*100)+' cm'],['目标减实际',fmt((s.goal-r.hand)*100)+' cm'],
       ['骨盆位移 s',fmt(r.s*100)+' cm'],['相对伸距 a',fmt(r.a*100)+' cm'],['压力中心',fmt(r.cop*100)+' cm'],
       ['两脚法向力 / N',vec([r.normal-normalR,normalR],1)]],
       warn:s.goal>r.high+1e-8,note:(s.hard?'1 · 先尽量到达目标，再选姿态。':'0 · 手部误差与姿态代价共同优化。')+
@@ -296,7 +327,7 @@ const wholeBody={
   }
 };
 export function mechanicsLab(area,key){
-  lab(area,{'motor-sizing':motor,dynamics,balance,wbc:wholeBody}[key]);
+  lab(area,key,{'motor-sizing':motor,dynamics,balance,wbc:wholeBody}[key]);
 }
 
 export function inertiaLab(area){
@@ -318,6 +349,19 @@ export function inertiaLab(area){
     const cell=element('div',title),n=element('b');
     cell.append(n);results.append(cell);return n;
   });
+  const fromKnee=element('button','带入玄盾左膝负载惯量');
+  fromKnee.type='button';
+  fromKnee.onclick=async()=>{
+    fromKnee.disabled=true;
+    try{
+      const {J}=mechanicsRobot(await lessonModel());
+      fields[2].value=Number(J.toPrecision(8));
+      fields[2].dispatchEvent(new Event('input',{bubbles:true}));
+    }catch{
+      note.dataset.level='warn';note.textContent='未能读取玄盾模型，可重试或手动输入。';
+    }finally{fromKnee.disabled=false;}
+  };
+  actions.append(fromKnee);
   for(const ratio of [6,24,51]){
     const pick=element('button',ratio+' ∶ 1');
     pick.type='button';pick.onclick=()=>{fields[0].value=ratio;fields[0].dispatchEvent(new Event('input',{bubbles:true}));};actions.append(pick);

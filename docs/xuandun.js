@@ -1,8 +1,10 @@
-import {RAD,loadModel,poseFromFrame,createSampler} from './b93-model.js?v=5';
+import {RAD,loadModel,poseFromFrame,createSampler} from './b93-model.js?v=6';
 import {jointLabel} from './b93-names.js';
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
+const fragment=new URLSearchParams(location.hash.slice(1));
+if(fragment.has('frame'))params.set('frame',fragment.get('frame'));
 const groups=[
   ['左腿',/^left_(hip|knee|ankle)/],['右腿',/^right_(hip|knee|ankle)/],
   ['左臂',/^left_(shoulder|elbow|wrist)/],['右臂',/^right_(shoulder|elbow|wrist)/],
@@ -24,7 +26,7 @@ async function main(){
     buttons('pose',first);
     $('hint').textContent=first==='stand'?'正在准备模型':'模型就绪后自动播放';
   };
-  const viewReady=import('./b93-stage.js?v=5');
+  const viewReady=import('./b93-stage.js?v=6');
   viewReady.catch(()=>{});
   const model=await loadModel();
   const {links,joints,motion}=model;
@@ -146,7 +148,7 @@ async function main(){
     u.searchParams.set('joint',joints[selected].name);u.searchParams.set('mode',mode);
     if(kind!=='stand'){
       const snapshot=[...state.q,...state.move,...state.rot].map(x=>+x.toFixed(6));
-      u.searchParams.set('frame',snapshot.join(','));
+      u.hash='frame='+snapshot.join(',');
     }
     try{await navigator.clipboard.writeText(u.href);$('share').textContent='已复制姿态';}
     catch{window.prompt('当前关节与姿态链接',u.href);}
@@ -157,7 +159,7 @@ async function main(){
   if(['axes','collision'].includes(params.get('mode')))document.querySelector('[data-mode="'+params.get('mode')+'"]').click();
   if(params.has('frame')){
     const a=params.get('frame').split(',').map(Number);
-    if(a.length===37&&a.every(Number.isFinite)&&a.slice(31).every(x=>Math.abs(x)<.5)){
+    if(a.length===37&&a.every(Number.isFinite)&&a.slice(31,34).every(x=>Math.abs(x)<=.5)&&a.slice(34).every(x=>Math.abs(x)<=Math.PI+.00001)){
       state={q:a.slice(0,31),move:a.slice(31,34),rot:a.slice(34)};
       state.q.forEach((x,i)=>state.q[i]=Math.max(joints[i].lower,Math.min(joints[i].upper,x)));
       edit(selected,state.q[selected]/RAD);

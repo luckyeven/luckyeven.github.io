@@ -1,6 +1,7 @@
-import {table,cards,listing} from './gait.js?v=svm1';
-import {selfTest} from './response-labs.js?v=mml1';
-import {velocity,ukfSeries,stride,timing,identify,training,imagine} from './advanced-math.js?v=eng1';
+import {table,cards,listing} from './gait.js?v=b936';
+import {selfTest} from './response-labs.js?v=b936';
+import {velocity,positionError,ukfSeries,twist,stride,b93Stride,timing,encoderSample,identify,training,imagine} from './advanced-math.js?v=6';
+import {bindB93} from './b93-lesson.js';
 
 const tex=String.raw;
 const blue='var(--ad-b)',green='var(--ad-g)',orange='var(--ad-o)',ink='var(--ad-i)',grid='var(--ad-line)';
@@ -76,6 +77,36 @@ function slider(group,title,min,max,step,change){
   bar.oninput=()=>change(bar.valueAsNumber);
   return (x,text=F(x))=>{bar.value=x;out.value=text;};
 }
+
+// The plot, frame slider and pose selector all read the same sample.
+function posePanel(root,{modes,frame,prepare,...view}){
+  const bar=el('div',undefined,'ad-bar');
+  bar.append(el('strong','三维对照'));
+  root.append(bar);
+  let mode=0,model,source,frames,last;
+  const choices=modes.map((title,k)=>button(title,()=>select(k)));
+  bar.append(...choices);
+  const draw=bindB93(root,{...view,setup(value){model=value;display();}});
+  function select(k){
+    mode=k;
+    choices.forEach((b,k)=>{
+      b.classList.toggle('ad-go',k===mode);
+      b.setAttribute('aria-pressed',String(k===mode));
+    });
+    display();
+  }
+  select(0);
+  function display(){
+    if(!last)return;
+    const {rows,i}=last;
+    if(prepare&&!model)return;
+    if(prepare&&source!==rows){frames=prepare(model,rows);source=rows;}
+    const pose=frame(rows[i],mode,frames||rows,i);
+    draw({...pose,detail:modes[mode]+' · '+pose.detail});
+  }
+  return (rows,i)=>{last={rows,i};display();};
+}
+
 function lab(area,spec){
   const root=el('div',undefined,'ad-lab'),nav=el('div',undefined,'ad-bar');
   const controls=el('div',undefined,'ad-group'),metrics=el('div',undefined,'ad-results');
@@ -96,6 +127,7 @@ function lab(area,spec){
   right.prepend(el('strong',spec.y));right.append(labels);
   panels.append(left,right);
   root.append(panels);
+  const pose=spec.preview&&posePanel(root,spec.preview);
   const timeline=slider(root,spec.x,0,1000,1,value=>{stop();set(Math.round(value*(rows.length-1)/1000));});
   root.append(metrics,message,controls,el('small','教学数据 · 调参后重新计算整段，曲线竖线标出当前帧。'));
   area.append(root);
@@ -127,6 +159,7 @@ function lab(area,spec){
     const r=rows[i];
     timeline(i*1000/(rows.length-1),spec.time?spec.time(r):F(r.t));
     trace.move(r,i);scene.replaceChildren();spec.paint(painter(scene),r,p,rows);
+    pose?.(rows,i);
     const [a,b,c,d,note]=spec.data(r,p,rows);
     metrics.replaceChildren(...[a,b,c,d].map(([k,v])=>{
       const cell=el('div');cell.append(el('small',k),el('b',v));return cell;
@@ -153,6 +186,15 @@ const estimate={
     ['slip','足端前滑速度 / m·s⁻¹',0,.5,.01,.3],['guard','已知打滑时跳过更新 · 0 关 1 开',0,1,1,0]],
   presets:[['无滑移',{slip:0}],['跳过打滑帧',{guard:1}]],
   lines:[['truth','真实速度'],['imu','仅积分'],['hat','滤波后']],
+  preview:{
+    title:'速度误差会让基座偏离多远？',camera:'left',
+    note:'把真实轨迹放在原点，用梯形法积分最近 0.5 s 的速度误差。正值表示估计位置超前。实验只给出前向速度，关节保持零位。',
+    modes:['滤波后','仅积分','真实轨迹'],
+    frame(r,mode,rows,i){
+      const key=['hat','imu','truth'][mode],x=positionError(rows,i,key);
+      return {move:[x,0,0],detail:'速度差 '+F(r[key]-r.truth)+' m/s，前向位置差 '+F(x*1000,1)+' mm'};
+    }
+  },
   paint({label,line,rect,dot},r){
     label(20,22,'标尺跟踪三种速度',ink,'start');
     const x=v=>197+181*v;
@@ -173,6 +215,15 @@ const fusion={
     ['noise','测量标准差 / mrad',.2,12,.2,2]],
   presets:[['宽先验',{sigma:3.8}],['低置信观测',{noise:12}]],
   lines:[['trueTorque','参考真值'],['ekf','EKF'],['post','UKF']],
+  preview:{
+    title:'把力矩估计换回扭转角',joint:'left_shoulder_pitch',camera:'left',focus:[0,.15,1.09],distance:1.85,
+    note:'假设折算到输出侧的电机角固定为零，左肩俯仰角取 h(τ) ÷ 1000 rad。切换两种后验均值与观测对照。柔度曲线只用于这道算例。',
+    modes:['UKF 后验','EKF 后验','观测角'],
+    frame(r,mode){
+      const q=[twist(r.post),twist(r.ekf),r.obs][mode];
+      return {angles:{left_shoulder_pitch:q/1000},detail:F(q)+' mrad，偏离观测 '+F(q-r.obs)+' mrad'};
+    }
+  },
   paint({label,line,dot},r){
     const X=x=>130+x*20,Y=y=>155-y*1.3;
     line(14,155,480,155);line(130,14,130,183);
@@ -188,9 +239,9 @@ const fusion={
   data:r=>[['预测角 / mrad',F(r.mean)],['观测角 / mrad',F(r.obs)],['增益 / N·m·mrad⁻¹',F(r.gain)],['后验 / N·m',F(r.post)],
     '三点预测角为 '+r.y.map(v=>F(v,2)).join('、')+' mrad。绿线是加权均值，橙线是观测。后验标准差 '+F(r.sd)+' N·m。']
 };
-export function ukfLab(area){
+export function ukfLab(area,preview=true){
   area.append(el('p','用电流给出力矩先验，假设还有两侧编码器经减速比折算后的扭转角观测。这里设非线性柔度 h(τ) = 2τ + 0.02τ³，输入为 N·m，输出为 mrad。每帧沿用同一先验，独立比较一次更新。观测取无噪参考值，滑块调节滤波器假定的噪声。这是演示 UKF 的单轴算例，原文的多传感器模型另含动力学和接触。'));
-  lab(area,fusion);
+  lab(area,preview?fusion:{...fusion,preview:null});
   area.append(el('p','在均值 μ 两侧各取距离 √3σ 的点。三点权重依次为 1/6、2/3、1/6。将三点送进 h 后再取加权平均，得预测角。角度方差加测量噪声方差得到 S。力矩与角度的互协方差除以 S，得到增益 K。后验均值等于 μ 加上 K 乘角度残差。非线性强、先验偏差大时两种近似都可能不准。'));
 }
 
@@ -200,6 +251,18 @@ const mapping={
     ['lock','支撑锚点权重',0,1,.05,0]],
   presets:[['匹配比例',{scale:.8}],['接触锁定',{lock:1}],['目标过远',{length:.6,scale:1.45}]],
   lines:[['total','累计滑移'],['miss','支撑超距']],
+  preview:{
+    title:'换成玄盾的腿长，支撑踝还能停在原处吗？',joint:'left_ankle_pitch',
+    note:'两侧髋、膝、踝取平面逆解，右髋俯仰反号。玄盾保持原尺寸，按限位后的关节角复算支撑踝轴心的前后移动量。第二种方式平移基座抵消这段移动。最低足部碰撞点贴地，未约束足底姿态或接触力。',
+    modes:['沿用髋轨迹','锁定支撑踝前后位置'],prepare:b93Stride,
+    frame(r,mode,frames,i){
+      const {angles,joint,x,z,travel,correctedTravel,correction}=frames[i];
+      const offset=mode?correction-frames.at(-1).correction/2:0;
+      return {angles,joint,move:[x+offset,0,z],detail:(r.id?'右':'左')+'脚支撑 · 平面脚点累计滑移 '+F(r.total,1)+
+        ' mm，玄盾支撑踝累计移动 '+F((mode?correctedTravel:travel)*1000,1)+' mm'+
+        (mode?'，基座前向补偿量 '+F(correction*1000,1)+' mm':'')};
+    }
+  },
   paint({label,line,dot,rect},r){
     for(const [name,cx,robot] of [['人体',126,false],['机器人',374,true]]){
       const x0=r.legs[0][robot?'robot':'human'].hip[0];
@@ -231,6 +294,16 @@ const transport={
     ['spike','周期性额外阻塞 / ms',0,2,.05,.36],['drop','丢弃第 33 号样本 · 0 否 1 是',0,1,1,1]],
   presets:[['无干扰',{drop:0,spike:0}],['排队拥塞',{can:1.1,drop:0}],['交换耗时',{can:.25,ec:.72}]],
   lines:[['can','CAN-FD'],['ec','EtherCAT']],
+  preview:{
+    title:'旧一拍的反馈，角度差多少？',joint:'left_knee_pitch',camera:'left',focus:[-.08,.1,.42],distance:1.92,
+    note:'给两条链路同一个测试信号。左膝从零位以 5 rad/s 匀速屈曲，每 1 ms 增加 5 mrad。按实际送达的样本号显示角度，反馈年龄乘角速度就是落后的角度。',
+    modes:['CAN-FD 反馈','EtherCAT 反馈','读取时刻参考角'],
+    frame(r,mode){
+      const sample=encoderSample(r,['A','B',null][mode]);
+      const {angle,error}=sample||encoderSample(r,null);
+      return {angles:{left_knee_pitch:angle},detail:sample?F(angle,4)+' rad，落后 '+F(error*1000,1)+' mrad':'尚无反馈，暂显示读取时刻的参考角'};
+    }
+  },
   paint({line,rect,label},r,p,rows){
     const x=t=>115+66*(t-r.t+3),cut=x(r.t);
     for(let i=r.A.i-2;i<=r.A.i+2;i++){
@@ -261,6 +334,15 @@ const fitting={
     ['noise','干扰幅度 / N·m',0,.3,.01,.05],['gap','总齿隙 / mrad',0,80,1,35]],
   presets:[['理想测量',{noise:0,gap:0}],['放大噪声',{noise:.25}],['明显回差',{gap:80}]],
   lines:[['u','电流折算'],['fit','拟合'],['truth','真值']],
+  preview:{
+    title:'换向时，输出轴何时重新跟上？',joint:'left_shoulder_pitch',camera:'left',focus:[0,.15,1.09],distance:1.85,
+    note:'将回差实验的单轴角度映射到左肩俯仰。切到输入端，比较同一帧的手臂方向。齿隙来自滑块，力矩回归独立计算。',
+    modes:['回差输出','折算输入'],
+    frame(r,mode){
+      const q=mode?r.theta:r.follower;
+      return {angles:{left_shoulder_pitch:q},detail:F(q,4)+' rad，输入减输出 '+F((r.theta-r.follower)*1000,2)+' mrad'};
+    }
+  },
   paint({line,label,dot},r,p,rows){
     const x=t=>44+410*t/2,y=q=>101-200*q;
     label(20,21,'回差对照 · rad',ink,'start');
@@ -309,6 +391,15 @@ const roll={
   inputs:[['horizon','展开步数 H',2,24,1,10],['k','反馈系数 K',-.25,2,.05,1.1],['a','模型保留系数 a',.7,1.12,.01,.98]],
   presets:[['模型吻合',{a:.92}],['长时偏差',{horizon:20,k:.4,a:1.05}],['误差放大',{k:-.2,a:1.06}]],
   lines:[['truth','参考系统'],['x','预测模型']],
+  preview:{
+    title:'把一步预测误差放回关节角',joint:'left_knee_pitch',camera:'left',focus:[-.12,.1,.42],distance:2.16,
+    note:'举例令左膝目标角为零，初始偏差为 0.1 rad，于是 q = 0.1x rad。反向播放只回看各步姿态。线性递推未建模玄盾动力学和止挡，图中误差与梯度仍按原式计算。',
+    modes:['预测模型','参考系统'],
+    frame(r,mode){
+      const q=.1*(mode?r.truth:r.x);
+      return {angles:{left_knee_pitch:q},detail:'第 '+r.t+' 步，左膝 '+F(q,5)+' rad，预测减参考 '+F((r.x-r.truth)*100,3)+' mrad'};
+    }
+  },
   paint({label,line,rect},r,p,rows){
     const i=Math.max(0,Math.min(rows.length-3,r.t-1));
     label(250,22,'状态向前预测，伴随量向后传递');
@@ -353,7 +444,7 @@ const courses={
       ['InEKF','在李群上构造不变误差再线性化','把姿态、速度、位置和世界接触锚点放在一起']]);
     p('三维惯导传播可写成 Ṙ = R[ω−bɡ]×，v̇ = R(f−bₐ)+g。这里 f 是比力。把 R、v、p 和接触点组成扩展状态 X，可选右不变误差 η = X̂ X⁻¹。估计和真值一起右乘相同变换，η 保持不变。Hartley 等人的接触辅助滤波利用这类结构。只靠惯性与相对接触，在没有全球定位或外部航向参考时，不能恢复绝对世界位置与全局偏航。');
     const u=chapter('ukf','把力矩送过非线性测量方程');
-    ukfLab(u);
+    ukfLab(u,false);
     eq(tex`\bar y=\sum_i w_i h(x_i),\quad
        S=\sum_iw_i(h(x_i)-\bar y)^2+\sigma_z^2,\quad
        K=\frac{\sum_iw_i(x_i-\mu)(h(x_i)-\bar y)}{S}`,
@@ -370,6 +461,7 @@ const courses={
     experiment('腿缩短了 20%，支撑脚为什么向后滑？',mapping,
       '左图为合成的人体步态，右图为平面两连杆机器人。机器人髋部轨迹按腿长比缩小，跟随髋部的脚点却可以单独缩放。先把时间拖到最后，再比较「匹配比例」和「接触锁定」。');
     p('一个支撑段里髋前进 0.34 m。默认根轨迹缩放 0.8，脚点相对髋部的缩放仍为 1，世界系脚点就后退 0.34 × 0.2 = 0.068 m。两段累计 136 mm。计算时用上一帧的支撑脚量到当前帧，换脚不产生虚假的跨脚距离。');
+    p('点「接触锁定」，再把时间拖到最后，平面脚点的累计滑移降到零。玄盾的腿段长度和关节轴线与平面模型不同，照搬角度后，支撑踝仍会前后移动。再点「锁定支撑踝前后位置」，每一步都用基座平移抵消这个位移。这里只检查踝轴心的前向坐标，足底仍可能滚动或侧滑。');
     chapter('theory','从人体动作到关节空间');
     p('SMPL-X 用体型、姿态和表情等参数描述人体。重定向先通过人体模型得到目标骨架的世界位姿。保留每个关节的父子关系，分清局部旋转和全局旋转，还要记录根平移、帧率与坐标轴。');
     eq(tex`{}^WR_i={}^WR_{\mathrm{parent}}\,{}^{\mathrm{parent}}R_i,\qquad

@@ -2,7 +2,8 @@ import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=b
 import {readerState,courseKey,isRead} from './study-state.js?v=eng2';
 import {paperDemo} from './paper-labs.js?v=eng1';
 import {prepareCode} from './code-view.js?v=b93';
-import {createLab} from './labs.js?v=inline1';
+import {contractLab,gaitLab} from './b93-exercises.js';
+import {createLab} from './labs.js?v=b936';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const type=params.has('course')?'course':params.has('paper')?'paper':'repo',key=params.get(type);
 const storeKey=courseKey(type,key);
@@ -25,7 +26,7 @@ async function renderEngineering(){
  const ctx={section,link,el,meta};
  if(['twin','toolkit','dynamics','retarget'].includes(key))meta.append(link('打开玄盾 3D','xuandun.html'));
  if(key==='twin'){
-   const [m]=await Promise.all([import('./twin.js?v=b93'),styles('twin')]);
+   const [m]=await Promise.all([import('./twin.js?v=b936'),styles('twin')]);
    await m.renderTwin(ctx);
  }else if(key==='toolkit'){
    const [m]=await Promise.all([import('./toolkit.js?v=b93'),styles('toolkit')]);
@@ -35,13 +36,13 @@ async function renderEngineering(){
    for(const a of toolkitLinks)if(!a.href.startsWith('read.html?course=toolkit'))bar.append(link(a.title,a.href));
    rest.append(bar);
  }else if(key==='faults'){
-   const [m]=await Promise.all([import('./diagnose.js?v=eng1'),styles('diagnose')]);
+   const [m]=await Promise.all([import('./diagnose.js?v=b936'),styles('diagnose')]);
    await m.renderFaults(ctx);
  }else if(['motor-sizing','dynamics','balance','wbc'].includes(key)){
-   const [m]=await Promise.all([import('./mechanics.js?v=eng2'),styles('mechanics')]);
+   const [m]=await Promise.all([import('./mechanics.js?v=b936'),styles('mechanics')]);
    await m.renderMechanics(key,ctx);
  }else{
-   const [m]=await Promise.all([import('./advanced.js?v=eng1'),styles('advanced')]);
+   const [m]=await Promise.all([import('./advanced.js?v=b936'),styles('advanced')]);
    await m.renderAdvanced(key,ctx);
  }
  const nav=section('engine-next','继续学习'),bar=el('div',undefined,'related-cards');
@@ -144,8 +145,9 @@ async function main(){if(!key)throw Error('没有指定论文或仓库，请从�
 if(type==='course'&&key==='rsl-rl'){
   const {renderRslGuide}=await import('./rsl-guide.js?v=inline1');
   await renderRslGuide({section, link});
+  gaitLab(section('b93-window','玄盾 · 采样窗口与膝角变化'),'rsl');
   $('readingMeta').append(link('从观测到关节动作','read.html?course=policy-io#flow'));
-  const {addPractice}=await import('./gait.js?v=svm1');
+  const {addPractice}=await import('./gait.js?v=b936');
   addPractice(key,{section,link});
   showReader();
   return;
@@ -214,27 +216,27 @@ const isGaitCourse=type==='course'&&key==='train-gait';
 const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type==='repo'&&['unitreerobotics/unitree_rl_lab','LeCAR-Lab/HumanoidVerse','leggedrobotics/rsl_rl','isaac-sim/IsaacLab','unitreerobotics/unitree_mujoco'].includes(key));
 const readings=isGaitCourse?await json('gait-papers.json?v=svm1'):type==='paper'?await json('gait-papers.json?v=svm1').catch(()=>null):null;
 const reading=type==='paper'?readings?.[key]:null;
-const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=svm1'):null;
+const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=b936'):null;
 if((type==='course'&&key==='parallel-ankle')||(type==='paper'&&key==='closing-the-loop')){
   const style=el('link');style.rel='stylesheet';style.href='ankle.css?v=ank1';
   const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
   document.head.append(style);
-  const [{renderAnkle},records]=await Promise.all([import('./ankle-course.js?v=ank1'),json('ankle-replay.json?v=ank1').catch(()=>null),ready]);
+  const [{renderAnkle},records]=await Promise.all([import('./ankle-course.js?v=b936'),json('ankle-replay.json?v=ank1').catch(()=>null),ready]);
   renderAnkle({section,link,el,meta:$('readingMeta'),records,paper:type==='paper'});
 } else if(type==='course'&&key==='policy-io'){
   const style=el('link');style.rel='stylesheet';style.href='policy.css?v=obs1';
   const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
   document.head.append(style);
-  const [{renderPolicy}]=await Promise.all([import('./policy-course.js?v=b93'),ready]);
+  const [{renderPolicy}]=await Promise.all([import('./policy-course.js?v=b936'),ready]);
   renderPolicy({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&key==='book-math'){
   const style=el('link');style.rel='stylesheet';style.href='optimizer.css?v=opt1';
   const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
   document.head.append(style);
-  const [{renderMath}]=await Promise.all([import('./math-course.js?v=obs1'),ready]);
+  const [{renderMath}]=await Promise.all([import('./math-course.js?v=b936'),ready]);
   renderMath({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&['first-order','bode'].includes(key)){
-  const {renderResponse}=await import('./response-course.js?v=eng1');
+  const {renderResponse}=await import('./response-course.js?v=b936');
   renderResponse(key,{section,link,el,meta:$('readingMeta')});
 } else if(lesson.visualMimic){
   const {renderVisualMimic}=await import('./visual-mimic.js?v=svm1');
@@ -256,7 +258,7 @@ if(type==='course'&&key==='humanoid-imu'){
   const css=el('link');css.rel='stylesheet';css.href='imu.css?v=imuq1';
   const ready=new Promise(resolve=>{css.onload=css.onerror=resolve;});
   document.head.append(css);
-  const [{renderQuaternion}]=await Promise.all([import('./imu-course.js?v=imuq1'),ready]);
+  const [{renderQuaternion}]=await Promise.all([import('./imu-course.js?v=b936'),ready]);
   renderQuaternion({section,link,el,meta:$('readingMeta')});
 }
 const studyReader=lesson.study?await import('./paper-reading.js?v=inline1'):null;
@@ -273,6 +275,8 @@ if(isAmpCourse){
   module.renderAmpFrameworks({section,link},cases);
 }
 if(!reading?.useTopicEquation)renderEquations(lesson);
+if(type==='course'&&key==='robot-model')contractLab(section('b93-contract','玄盾 · 逐轴检查运动链'));
+if(isAmpCourse)gaitLab(section('b93-style','玄盾 · 用相邻姿态构造运动特征'),'amp');
 const isAcceptance=type==='course'&&key==='acceptance';
 const isUkf=type==='paper'&&key==='2402.18380';
 const demos=(lesson.demos||[lesson.demo]).filter(Boolean).map(demo=>
@@ -288,11 +292,11 @@ if(!isAmpCourse&&(lesson.equations?.length||reading)&&(reading||studyReader||isU
    gait.addExercise(simulation,reading.topic,exercises);
  }
  if(isAcceptance){
-   const [m]=await Promise.all([import('./diagnose.js?v=eng1'),styles('diagnose')]);
+   const [m]=await Promise.all([import('./diagnose.js?v=b936'),styles('diagnose')]);
    $('readingMeta').append(link('双日志回放','#simulation'));
    m.renderCompare(simulation);
  }else if(isUkf){
-   const [m]=await Promise.all([import('./advanced.js?v=eng1'),styles('advanced')]);
+   const [m]=await Promise.all([import('./advanced.js?v=b936'),styles('advanced')]);
    m.ukfLab(simulation);
    simulation.append(link('状态估计与支撑脚校正','read.html?course=estimation#lab'));
  }else if(keepOriginal){
@@ -318,7 +322,7 @@ if (!$('article').querySelector('pre')) {
   const exercises = await json('lesson-exercises.json?v=inline1').catch(()=>[]);
   const example = exercises.find(item=>item.ids.includes(key));
   if (example) {
-    const {listing} = await import('./gait.js?v=svm1');
+    const {listing} = await import('./gait.js?v=b936');
     const calculation = section('calculation',example.title);
     listing(calculation, 'Python 3 · 教学算例', example.sample);
     calculation.append(el('h3','运行结果'), el('samp',example.output,'example-result'));
@@ -354,6 +358,13 @@ const sources=section('sources','来源'),ul=el('ul',undefined,'source-list');fo
  navigation.append(links);
 }showReader();}
 function showReader(){
+  const sample=$('article').querySelector('.b93-lesson,.transfer-body,.iq-scene');
+  if(sample){
+    const quick=sample.matches('.transfer-body')?sample.parentElement:sample;
+    if(!quick.id)quick.id='b93-live';
+    $('readingMeta').prepend(link('玄盾联动实验','#'+quick.id));
+    $('readingMeta').append(link('全部玄盾课程','./#xuandun'));
+  }
   savePosition=readerState({type,key,back:$('back'),article:$('article'),title:$('readerTitle').textContent});
   prepareCode($('article'),key);
   for (const panel of $('article').querySelectorAll('figure.file-view[id],#calculation')) {

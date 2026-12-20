@@ -34,9 +34,14 @@ function ground(scene) {
     scene.add(ring);
   }
 }
-export async function mount(container,model,{small=false,onPick,onLost}={}) {
-  const gl = new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
-  const canvas=gl.domElement;
+export async function mount(container,model,{small=false,onPick,onLost,lesson=false}={}) {
+  const canvas=document.createElement('canvas');
+  const flags={alpha:true,antialias:true,powerPreference:'high-performance'};
+  // Check capability on this canvas. Some browsers expose the interface
+  // but cannot allocate a context, particularly on long lesson pages.
+  const context=canvas.getContext('webgl2',flags);
+  if(!context)throw Error('当前浏览器不支持 WebGL 2');
+  const gl=new T.WebGLRenderer({canvas,context,...flags});
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault(); onLost?.();});
   const count=model.links.reduce((n,l)=>n+l.visuals.length,0);
   const preview=model.preview??(await import('./b93-data.js?v=5')).preview;
@@ -90,7 +95,6 @@ export async function mount(container,model,{small=false,onPick,onLost}={}) {
     if(queued || playing)return;
     queued=requestAnimationFrame(()=>{queued=0;gl.render(scene,camera);});
   }
-  const context=gl.getContext();
   const debug=context.getExtension('WEBGL_debug_renderer_info');
   const software=!!debug && /SwiftShader|llvmpipe|software|WARP/i.test(context.getParameter(debug.UNMASKED_RENDERER_WEBGL));
   let slow=software,previous=0,debt=0,detail=true;
@@ -151,11 +155,11 @@ export async function mount(container,model,{small=false,onPick,onLost}={}) {
   }
   orbit.addEventListener('change',draw);
   let distance=4;
-  function view(name='angle') {
+  function view(name='angle',focus,radius=distance) {
     const angles={angle:.52,front:0,left:Math.PI/2,back:Math.PI};
     const a=angles[name]??angles.angle, h=name==='angle'?.112:.012;
-    orbit.target.set(.02,0,.865);
-    camera.position.set(Math.cos(a)*distance,Math.sin(a)*distance,h*distance).add(orbit.target);
+    orbit.target.fromArray(focus||[.02,0,.865]);
+    camera.position.set(Math.cos(a)*radius,Math.sin(a)*radius,h*radius).add(orbit.target);
     orbit.update();draw();
   }
   function resize() {
@@ -204,7 +208,7 @@ export async function mount(container,model,{small=false,onPick,onLost}={}) {
   }
   const observer=new ResizeObserver(resize);
   resize();view();focus();observer.observe(container);
-  refine();
+  if(!lesson)refine();
   return {pose,focus,view,canvas,setPlaying,zoom(factor){
     const offset=camera.position.clone().sub(orbit.target);
     camera.position.copy(offset.multiplyScalar(factor)).add(orbit.target); orbit.update();

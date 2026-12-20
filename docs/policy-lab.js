@@ -1,4 +1,4 @@
-import {comparison} from './b93-transfer.js';
+import {comparison} from './b93-transfer.js?v=6';
 import {names,fields,q0,start,tick,span,offset,locate,encode,model,bias,forward} from './policy-math.js?v=obs1';
 import {poseFigure} from './policy-figure.js?v=obs1';
 

@@ -1,5 +1,6 @@
 import * as Q from './imu-math.js';
-import {bodyView} from './imu-scene.js';
+import {bodyView} from './imu-scene.js?v=b936';
+import {bindB93,lessonModel,boundedPose,frameLink} from './b93-lesson.js';
 const rad=Math.PI/180;
 const degrees=x=>x/rad;
 const fmt=(x,n=3)=>(Math.abs(x)<.5*10**-n?0:x).toFixed(n);
@@ -80,7 +81,7 @@ function parse(text,count){
 export function attitudeLab(area){
   const root=card(area,'让机身转一圈，看看哪几个数变了');
   const stage=add(root,'div','iq-stage');
-  const model=add(stage,'div','iq-model'),pose=bodyView(model,'机身姿态与三根随动坐标轴，金色 g 始终向下');
+  const model=add(stage,'div','iq-model'),pose=bodyView(model,'玄盾 B93 机身姿态与三根随动坐标轴，金色 g 始终向下');
   add(model,'div','iq-key','X 前方   ·   Y 左侧   ·   Z 上方');
   const side=add(stage,'div','iq-live');
   const metrics=add(side,'dl','iq-readings');
@@ -112,6 +113,13 @@ export function attitudeLab(area){
   button(actions,'偏航 90°',()=>preset(0,0,90));
   button(actions,'俯仰 90°',()=>preset(25,90,60));
   button(actions,'切换 q / −q',()=>{sign*=-1;draw();});
+  const open=add(actions,'a','b93-open','展开玄盾当前姿态 ↗');
+  open.hidden=true;
+  lessonModel().then(data=>{
+    const refresh=()=>{open.href=frameLink(data,boundedPose(data,{rot:Q.toRPY(current())}));};
+    refresh();open.hidden=false;
+    for(const event of ['focus','pointerdown','click','contextmenu'])open.addEventListener(event,refresh);
+  },()=>{open.hidden=true;});
   const note=add(root,'p','iq-note');
   const repr=add(root,'dl','iq-metrics');
   const axis=metric(repr,'最短轴角 · 单位轴 / 角度');
@@ -193,7 +201,7 @@ export function orderLab(area){
   const panels=['右乘 · 机身 X 轴','左乘 · 世界 X 轴'].map(name=>{
     const box=add(pair,'div','iq-model');
     add(box,'div','iq-key',name);
-    const render=bodyView(box,name);
+    const render=bodyView(box,'玄盾 B93 · '+name);
     return {render,read:add(box,'div','iq-sub')};
   });
   const controls=add(root,'div','iq-controls');
@@ -244,6 +252,8 @@ export function interpLab(area){
   const dotValue=metric(stats,'端点点积 · 对齐前 / 后');
   const span=metric(stats,'端点姿态距离');
   const detail=add(root,'p','iq-note');
+  const turn=bindB93(root,{title:'跟着 SLERP 看机身朝向',camera:'front',
+    note:'整机跟随左侧圆盘。切到「跨越 ±180°」并播放，观察机身经过背对你的方向。再试「同姿态反号」，四元数的符号变了，机身仍保持静止。'});
   function draw(){
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
     const [,f,s,flip]=cases[selected],a=yaw(f),b=flip?negate(yaw(s)):yaw(s);
@@ -254,6 +264,8 @@ export function interpLab(area){
     const raw=a.map((v,i)=>(1-t)*v+t*b[i]), rawNorm=Math.hypot(...raw);
     // In the sign-flip example the third dial demonstrates the zero of raw LERP.
     const azimuths=[heading(interp),heading(nl),flip?(rawNorm<1e-10?null:heading(raw)):f+(s-f)*t];
+    turn({quat:Q.reorder(interp,'wxyz','xyzw'),
+      detail:'偏航 '+fmt(azimuths[0],1)+'° · 已转 '+fmt(ds*t,1)+'° / '+fmt(ds,1)+'°'});
     const names=['SLERP','NLERP',flip?'直接混合 q':'直接混合 yaw'];
     dotValue.textContent=fmt(dot(a,b),4)+' / '+fmt(dot(a,Q.align(b,a)),4);
     span.textContent=fmt(ds,2)+'°';

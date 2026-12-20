@@ -1,6 +1,8 @@
 // Pure offline calculations. Teaching scenarios deliberately perturb one factor at a time.
 import {parseCSV} from './csv.js?v=eng1';
 import {DEG,pose,forward} from './ankle-math.js?v=ank1';
+import {transferAxis} from './b93-transfer.js?v=6';
+import {axis as benchAxes} from './twin-math.js?v=eng1';
 
 const twoPi=2*Math.PI;
 const check=(ok,msg)=>{if(!ok)throw new Error(msg);};
@@ -45,11 +47,16 @@ export const scenarios={
   },
   yaw:{
     knob:['原地转向峰值','rad/s',.05,1,.05,.5],unit:'',x:'ms',value:'站立惩罚开关',step:true,
-    extra:['偏航命令 rad/s','平移速率 m/s'],
-    frames:a=>sample(201,i=>{
-      const w=i>=20&&i<180?a*Math.sin((i-20)*twoPi/160):0;
-      return [20*i,1,+(Math.abs(w)<.12),w,0];
-    })
+    extra:['偏航命令 rad/s','平移速率 m/s','命令积分 rad'],
+    frames:a=>{
+      let yaw=0,prev=0;
+      return sample(201,i=>{
+        const w=i>=20&&i<180?a*Math.sin((i-20)*twoPi/160):0;
+        yaw+=(prev+w)*.02/2;
+        prev=w;
+        return [20*i,1,+(Math.abs(w)<.12),w,0,yaw];
+      });
+    }
   },
   amp:{
     knob:['两轴均值间距','rad',0,.6,.02,.32],unit:'%',x:'样本',value:'累计分类准确率',
@@ -79,16 +86,43 @@ export const scenarios={
   },
   ankle:{
     knob:['俯仰幅度','°',1,20,1,20],unit:'°',x:'ms',value:'左踝俯仰',
-    extra:['请求俯仰 °','请求横滚 °','A °','B °'],
+    extra:['请求俯仰 °','请求横滚 °','A °','B °','原设置横滚 °','对照横滚 °'],
     frames:a=>sample(81,i=>{
       const p=-a*(1-Math.cos(i*twoPi/80))/2,r=-p*.4;
       const state=pose(p*DEG,r*DEG);
       check(state.valid,'请求超过示例左踝的可行域');
-      const [A,B]=state.u;
-      return [20*i,forward([B,A]).q[0]/DEG,forward([A,B]).q[0]/DEG,p,r,A/DEG,B/DEG];
+      const [A,B]=state.u,wrong=forward([B,A]).q,aligned=forward([A,B]).q;
+      return [20*i,wrong[0]/DEG,aligned[0]/DEG,p,r,A/DEG,B/DEG,wrong[1]/DEG,aligned[1]/DEG];
     })
   }
 };
+
+// Leave every trace in its original units. Only the 3-D viewer limits the pose.
+export function faultPose(id,row,aligned){
+  const q=row[aligned?2:1];
+  switch(id){
+    case 'mismatch':
+      return {joint:'left_knee_pitch',angles:{left_knee_pitch:q,right_knee_pitch:row[aligned?3:4]}};
+    case 'vibration':
+      return {joint:'left_knee_pitch',angles:{left_knee_pitch:.42+q}};
+    case 'start':
+      return {joint:'left_hip_pitch',angles:{left_hip_pitch:q}};
+    case 'yaw':
+      return {rot:[0,0,row[5]]};
+    case 'amp':
+      return {joint:'left_knee_pitch',angles:{left_knee_pitch:row[aligned?5:4],left_hip_pitch:row[aligned?4:3]}};
+    case 'ankle':
+      return {joint:'left_ankle_pitch',angles:{left_ankle_pitch:q*DEG,left_ankle_roll:row[aligned?8:7]*DEG}};
+    default:return null;
+  }
+}
+
+// Only known identifiers: exact URDF names or axes exported by the teaching bench.
+export function logAxis(joints,axis){
+  if(joints.some(j=>j.name===axis))return {joint:axis,sign:1};
+  const {index,sign}=transferAxis(benchAxes.indexOf(axis));
+  return index<0?null:{joint:joints[index].name,sign};
+}
 
 export function trace(id,value){
   const s=scenarios[id];

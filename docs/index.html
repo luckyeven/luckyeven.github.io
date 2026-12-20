@@ -12,11 +12,11 @@
 <link rel="stylesheet" href="danmaku.css?v=reading2">
 <link rel="stylesheet" href="roadmap.css?v=book-notes">
 <script type="module" src="roadmap.js?v=eng1"></script>
-<script type="module" src="portal.js?v=b93"></script>
+<script type="module" src="portal.js?v=b936"></script>
 <script type="module" src="catalog-ui.js?v=eng1"></script>
 <script type="module" src="danmaku.js?v=notes1"></script>
 <link rel="stylesheet" href="experience.css?v=eng1">
-<link rel="stylesheet" href="studio.css?v=play5">
+<link rel="stylesheet" href="studio.css?v=learn6">
 <script type="module" src="showcase.js?v=5"></script>
 <script src="theme.js?v=eng1"></script>
 </head>
@@ -50,6 +50,7 @@
 </div></section>
 </div>
 <div id="lastStudy" hidden></div>
+<a class="b93-entry" href="#xuandun"><span><strong>用玄盾学机器人</strong><small>从一根关节轴，到整机步态与实机部署</small></span><b>查看联动课程 →</b></a>
 <div class="home-title"><h2>按任务开始</h2><a href="#labs">全部交互实验 →</a></div>
 <div class="gateways" id="gateways"></div>
 <div class="home-split">
@@ -71,7 +72,13 @@
 <button id="preview" type="button">播放一周期</button><a href="read.html?course=twin#lab">进入虚拟机器人 →</a></div></aside></details>
 </section>
 <div id="course-nav" class="switch-row" hidden><a href="#roadmap">学习路线</a><a href="#training-chain">训练到真机</a><a href="#book-shelf">教材与笔记</a><a href="#sim2real">Sim2Real</a></div>
-<section class="route glass" id="labs" hidden><div class="route-head"><div><h2>交互实验室</h2><p>选择实验，直接打开动画与参数面板。每个实验都能单独分享。</p></div></div><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
+<section class="route glass" id="xuandun" hidden aria-labelledby="xuandun-heading">
+<div class="route-head"><div><h2 id="xuandun-heading">玄盾 B93 联动课程</h2>
+<p>调节课程参数，查看模型姿态，再把这一帧带到三维实验页。实机日志、教学算例与模型计算各自标注。</p>
+<div class="b93-direct"><a href="xuandun.html">整机 3D ↗</a><a href="read.html?course=toolkit#model">检查 URDF</a><a href="model/xuandun_b93.zip" download>下载模型包</a></div>
+</div></div>
+<div class="switch-row" id="b93Groups"></div><div id="b93Cards"></div></section>
+<section class="route glass" id="labs"  hidden><div class="route-head"><div><h2>交互实验室</h2><p>选择实验，直接打开动画与参数面板。每个实验都能单独分享。<a href="#xuandun">看全部玄盾联动课程 →</a></p></div></div><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
 <section class="route glass" id="tools" hidden><div class="route-head"><div><h2>机器人工具箱</h2><p class="quick-model"><a href="xuandun.html">查看玄盾三维模型</a> · <a href="model/xuandun_b93.zip" download>下载玄盾 URDF 与网格</a></p><p>在浏览器本地计算。检查本地文件时，文件内容不会上传。</p></div></div><div id="toolList" class="gates"></div></section>
 <section class="route glass" id="cases" hidden><div class="route-head"><div><h2>工程故障排查</h2><p>从症状定位异常。每个案例都用可重复的合成数据演示排查方法。</p></div></div><div class="gates" id="caseList"></div></section>
 
