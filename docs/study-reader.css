@@ -118,3 +118,11 @@
 
 .reading-article .math-display .katex .stretchy.fbox{pointer-events:none}
 .reading-article .math-display .study-term{position:relative;z-index:1}
+.study-practice .practice-next{display:block;color:var(--blue);text-decoration:none;font-weight:650;margin-top:8px;padding-block:5px}
+.study-practice .practice-next:hover{text-decoration:underline;text-underline-offset:3px}
+.study-next .study-test{padding:8px 12px;border-radius:8px;background:var(--tab)}
+@media(max-width:520px){
+ .study-next a{min-height:39px;display:inline-flex;align-items:center}
+ .study-next{gap:6px 10px;padding:12px}
+ .study-practice .practice-next{font-size:.87rem}
+}

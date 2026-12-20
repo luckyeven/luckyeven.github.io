@@ -142,44 +142,116 @@ function communityCard(row) {
   card.append(node('div',[row.category,row.kind].join(' · '),'tag'), heading, node('p',row.description), node('small',row.source,'meta'));
   return card;
 }
+// Index only local catalog records. The external search form keeps its own
+// query and never sends a catalog term to a provider without a submission.
+const localViews=['papers','repos','communities'];
+const direction=node('select');
+direction.id='catalogDirection';
+direction.setAttribute('aria-label','筛选研究方向');
+const directionLabel=node('label',undefined,'library-direction');
+directionLabel.append(direction);
+$('query').parentElement.after(directionLabel);
+direction.onchange=()=>selectCategory(direction.value);
+const statusLine=node('div',undefined,'library-summary');
+const clearFilters=node('button','清空筛选','library-clear');
+clearFilters.type='button';
+$('status').before(statusLine);
+statusLine.append($('status'),clearFilters);
+clearFilters.onclick=()=>{
+  $('query').value='';
+  $('kind').value='';
+  $('sort').value='category';
+  selectCategory('');
+  $('query').focus({preventScroll:true});
+};
+const viewCounts={};
+for(const key of localViews){
+  const counter=node('span',undefined,'library-count');
+  counter.hidden=true;
+  document.querySelector('#library [data-view="'+key+'"]').append(counter);
+  viewCounts[key]=counter;
+}
+
+const indexed=new WeakMap();
+function matched(view,tokens){
+  if(!tokens.length)return state[view].slice();
+  return state[view].filter(row=>{
+    if(!indexed.has(row)){
+      const lesson=lessonIndex[view]?.[row.id||row.repo];
+      const fields=[row.id,row.repo,row.title,row.description,row.summary,row.category,
+        row.authors,row.kind,row.date,row.source,lesson?.titleZh];
+      indexed.set(row,fields.map(normalize).join('|'));
+    }
+    const text=indexed.get(row);
+    return tokens.every(word=>text.includes(word));
+  });
+}
 function selectCategory(category) {
-  state.category = category;
-  state.page = 12;
-  renderTopics();
+  state.category=category;
+  state.page=12;
   render();
   remember();
 }
-
-function renderTopics() {
-  const topics = $('topics');
-  topics.replaceChildren();
-  const isRemote = state.view === 'discover';
-  const rows = isRemote ? [] : state[state.view];
-  for (const category of ['', ...categories]) {
-    const count = category ? rows.filter(row=>row.category===category).length : rows.length;
-    const button = node('button', category || '全部方向');
-    button.append(node('small',count));
-    button.disabled = isRemote || Boolean(category && !count);
-    button.setAttribute('aria-pressed',String(state.category===category));
-    button.addEventListener('click',()=>selectCategory(category));
-    topics.append(button);
+function catalogRows(tokens){
+  // Tab counts describe each tab after switching. The year and direction
+  // selectors count the result of choosing that option with the other intact.
+  const tabs={};
+  for(const view of localViews){
+    tabs[view]=matched(view,tokens);
+    const n=viewCounts[view];
+    n.hidden=!tokens.length;
+    n.textContent=String(tabs[view].length);
   }
+  const rows=tabs[state.view];
+  const kind=$('kind');
+  const facet=row=>state.view==='papers'?row.date.slice(0,4):row.kind;
+  const selected=state.category;
+  const scoped=selected?rows.filter(row=>row.category===selected):rows;
+  const filtered=kind.value?rows.filter(row=>facet(row)===kind.value):rows;
+  for(const option of kind.options){
+    const count=option.value?scoped.filter(r=>facet(r)===option.value).length:scoped.length;
+    option.textContent=option.dataset.label+' · '+count;
+    option.disabled=!!option.value&&!count&&!option.selected;
+  }
+  for(const [i,button] of [...$('topics').children].entries()){
+    const category=button.dataset.direction;
+    const count=category?filtered.filter(r=>r.category===category).length:filtered.length;
+    const option=direction.options[i];
+    button.querySelector('small').textContent=String(count);
+    option.textContent=(category||'全部方向')+' · '+count;
+    button.disabled=option.disabled=!!category&&!count&&category!==selected;
+    button.setAttribute('aria-pressed',String(category===selected));
+  }
+  direction.value=selected;
+  return selected?filtered.filter(row=>row.category===selected):filtered;
+}
+for(const category of ['',...categories]){
+  const button=node('button',category||'全部方向');
+  button.type='button';
+  button.dataset.direction=category;
+  button.append(node('small'));
+  button.onclick=()=>selectCategory(category);
+  $('topics').append(button);
+  direction.add(new Option(category||'全部方向',category));
 }
 function render() {
   metricsHeader();
-  const isRemote = state.view === 'discover';
-  const query = $('query').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const category = state.category;
-  const sort = $('sort').value;
-  const kind = $('kind').value;
-  const main = $('results');
+  const isRemote=state.view==='discover';
+  const q=$('query').value.trim();
+  const query=q.split(/\s+/).map(normalize).filter(Boolean);
+  const category=state.category;
+  const sort=$('sort').value;
+  const main=$('results');
   main.replaceChildren();
-  let rows = isRemote ? state.remote : state[state.view].filter(row => {
-    const lesson = lessonIndex[state.view]?.[row.id || row.repo];
-    const haystack = [row.id,row.repo,row.title,row.description,row.summary,row.category,row.authors,row.kind,row.date,lesson?.titleZh].map(normalize).join('|');
-    const facet = state.view==='papers' ? row.date.slice(0,4) : row.kind;
-    return (!category || row.category===category) && (!kind || facet===kind) && query.every(word=>haystack.includes(normalize(word)));
-  });
+  const globalHref=(q?'?'+new URLSearchParams({q}):'')+'#search';
+  $('allSearch').href=globalHref;
+  $('allSearch').classList.add('library-global');
+  clearFilters.hidden=isRemote||!(q||category||$('kind').value||sort!=='category');
+  if(!ready&&!isRemote){
+    $('status').textContent='正在加载目录…';
+    return;
+  }
+  const rows=isRemote?state.remote:catalogRows(query);
   if (!isRemote) {
     rows.sort((a,b) => {
       const compareName = () => (a.title || a.repo).localeCompare(b.title || b.repo,'zh-CN');
@@ -212,18 +284,25 @@ function render() {
     return grid;
   }
   const suggestions=$('courseMatches');suggestions.hidden=true;
-  const q=query.join(' ');
+
   if(!isRemote&&q){
-    const hits=lookup(localGuides,q);
+    const seen=new Set();
+    const hits=lookup(localGuides,q).filter(hit=>{
+      const course=hit.href.split('#')[0];
+      if(seen.has(course))return false;
+      seen.add(course);
+      return true;
+    });
     if(hits.length){
       suggestions.hidden=false;
-      const see=node('a','全站搜索 →');see.href='?q='+encodeURIComponent(q)+'#search';
+      const see=node('a','全站搜索 →','library-global');see.href=globalHref;
       suggestions.replaceChildren(node('strong','站内教学 · '+hits.length),...hits.slice(0,4).map(r=>{
         const a=node('a',r.title);a.href=r.href;return a;
       }),see);
     }
   }
   const grouped = !isRemote && sort==='category' && !category;
+  let abbreviated=false;
   if (grouped) {
     const groups = new Map();
     for (const row of rows) {
@@ -235,12 +314,14 @@ function render() {
       const header = node('header');
       header.append(node('h3',direction+' · '+items.length));
       if (items.length>2) {
+        abbreviated=true;
         const open = node('button','查看全部');
         open.setAttribute('aria-label','查看全部'+direction);
         open.addEventListener('click',()=>{
           selectCategory(direction);
           $('index').scrollIntoView({block:'start'});
-          $('topics').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+          const active=direction.offsetWidth?direction:$('topics').querySelector('[aria-pressed="true"]');
+          active?.focus({preventScroll:true});
         });
         header.append(open);
       }
@@ -248,13 +329,21 @@ function render() {
       main.append(group);
     }
   } else if (rows.length) main.append(cardGrid(rows.slice(0,state.page)));
-  if (!rows.length && !isRemote) main.append(node('p',suggestions.hidden?'当前分类没有匹配的条目。':'当前分类未命中，可打开上方站内教学。','card'));
+  if(!rows.length&&!isRemote){
+    const empty=node('p',suggestions.hidden?'当前筛选下没有结果。':'当前筛选下没有结果，可查看上方课程。','card library-empty');
+    if(q&&suggestions.hidden){
+      const all=node('a','在全站搜索“'+q+'”','library-global');
+      all.href=globalHref;
+      empty.append(all);
+    }
+    main.append(empty);
+  }
   $('more').hidden = grouped || rows.length <= state.page;
   $('status').textContent = isRemote
     ? (state.busy ? '正在检索…' : state.remoteError || (state.discovered ? '在线发现 · '+rows.length+' 条结果' : '使用英文关键词搜索论文或仓库。'))
-    : ({papers:'研究资料',repos:'开源代码',communities:'社区'})[type]+' · '+rows.length + ' 条结果' + (category ? ' · '+category : '') + (state.view==='repos' && state.failures ? ' · '+state.failures+' 个仓库刷新失败' : '');
+    : ({papers:'研究资料',repos:'开源代码',communities:'社区'})[type]+' · '+rows.length + ' 条结果' + (category ? ' · '+category : '') + (abbreviated ? ' · 每组预览前 2 条' : '');
 }
-function switchView(view, preserveQuery=false) {
+function switchView(view) {
   state.view = view;
   state.category = '';
   state.page = 12;
@@ -263,22 +352,21 @@ function switchView(view, preserveQuery=false) {
   $('toolbar').hidden = view==='discover';
   $('discovery').hidden = view!=='discover';
   $('githubPanel').hidden = view!=='repos';
-  if(!preserveQuery) $('query').value = '';
+  $('library').classList.toggle('library-remote',view==='discover');
+  $('library').dataset.catalog=view;
   $('query').placeholder = placeholders[view] || '';
   $('sort').replaceChildren();
   $('kind').replaceChildren();
-  $('kind').hidden = view==='repos' || view==='discover';
+  $('kind').parentElement.hidden = $('kind').hidden = view==='repos' || view==='discover';
   if (view==='papers' || view==='communities') {
     const isPapers = view==='papers';
     const facets = [...new Set(state[view].map(row=>isPapers ? row.date.slice(0,4) : row.kind))].sort();
     if (isPapers) facets.reverse();
     $('kind').append(new Option(isPapers?'全部年份':'全部类型',''));
     for (const facet of facets) $('kind').append(new Option(facet,facet));
+    for (const option of $('kind').options)option.dataset.label=option.textContent;
   }
   for (const [key,label] of sorts[view] || []) $('sort').append(new Option(label,key));
-  renderTopics();
-  render();
-  remember();
 }
 function compactRepo(data) {
   const fields = ['full_name','html_url','stargazers_count','forks_count','open_issues_count','pushed_at','archived','license'];
@@ -363,16 +451,24 @@ const localGuides=indexRows([...experiments,...tools,...problems,...topics,
   ...Array.from(document.querySelectorAll('#training-chain h4 a')).map(a=>({title:a.textContent,desc:a.closest('article').querySelector('p')?.textContent,href:a.getAttribute('href')}))
 ]);
 
-let restoring=false,ready=false;
-function remember(){
- if(restoring||!ready||$('library').hidden)return;
+let ready=false;
+function remember(push=false){
+ if($('library').hidden)return;
  const p=new URLSearchParams({view:state.view});
- if($('query').value)p.set('q',$('query').value.trim());
+ const term=$('query').value.trim();
+ if(term)p.set('q',term);
+ if(!ready&&!push){
+   const original=new URLSearchParams(location.search);
+   for(const field of ['filter','direction']){
+     if(original.has(field))p.set(field,original.get(field));
+   }
+ }
  if(state.category)p.set('direction',state.category);
  if($('kind').value)p.set('filter',$('kind').value);
  if($('sort').value)p.set('sort',$('sort').value);
  if(state.page>12)p.set('n',state.page);
- history.replaceState(null,'',location.pathname+'?'+p+'#index');
+ const target=location.pathname+'?'+p+'#index';
+ if(push)history.pushState(null,'',target);else history.replaceState(null,'',target);
 }
 function focusCard(key,scroll=true){
  const card=[...$('results').querySelectorAll('[data-result]')].find(c=>c.dataset.result===key);
@@ -381,26 +477,34 @@ function focusCard(key,scroll=true){
  (card.querySelector('.lesson-link')||card).focus({preventScroll:true});
 }
 function restoreCatalog(){
- if(!ready||$('library').hidden)return;
- restoring=true;
+ if($('library').hidden)return;
  const p=new URLSearchParams(location.search);
  const hash=location.hash.slice(1);
  const view=['papers','communities','repos'].includes(hash)?hash:p.get('view');
  const tab=['papers','communities','repos','discover'].includes(view)?view:'papers';
  $('query').value=(p.get('q')||'').slice(0,100);
- switchView(tab,true);
+ switchView(tab);
+ if(!ready){
+   $('status').textContent='正在加载目录…';
+   return;
+ }
  for(const [field,param] of [['kind','filter'],['sort','sort']]){
     if([...$(field).options].some(o=>o.value===p.get(param)))$(field).value=p.get(param);
  }
  state.page=Math.max(12,Math.min(1000,parseInt(p.get('n'),10)||12));
  if(categories.includes(p.get('direction')))state.category=p.get('direction');
- renderTopics();render();restoring=false;
+ render();
  if(p.get('focus'))requestAnimationFrame(()=>focusCard(p.get('focus')));
  if(tab==='repos'&&!p.get('focus'))refresh();
 }
 document.addEventListener('notes-library',restoreCatalog);
+restoreCatalog();
 for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click',()=>{
- switchView(button.dataset.view);if(state.view==='repos')refresh();
+ if(state.view===button.dataset.view)return;
+ switchView(button.dataset.view);
+ render();
+ remember(true);
+ if(state.view==='repos')refresh();
 });
 for (const id of ['query','kind','sort']) $(id).addEventListener(id==='query'?'input':'change',()=>{state.page=12;render();remember();});
 $('more').addEventListener('click',()=>{state.page+=12;render();remember();});
@@ -411,6 +515,7 @@ async function loadCatalog(name) {
   if (!res.ok) throw Error('HTTP '+res.status);
   return res.json();
 }
+// Keep input typed into a cold page while catalog files are still arriving.
 const catalogs = await Promise.allSettled(['repos','papers','communities','lessons/index'].map(loadCatalog));
 if(catalogs[3].status==='fulfilled') lessonIndex=catalogs[3].value;
 

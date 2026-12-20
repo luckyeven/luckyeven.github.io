@@ -24,7 +24,9 @@ body.physics{--green:#00786d;--amber:#ad4f10;--curve:#215edf;--subtle:#eef4fb;fo
 .phys-head{border-bottom:1px solid var(--edge);padding:10px 0;gap:20px}
 .phys-head nav{margin-left:auto;gap:20px}
 .phys-head nav a,.phys-brand{font-size:.9rem;color:var(--muted);text-decoration:none;font-weight:600}
-.phys-brand{color:var(--ink);font-size:1.05rem}
+.phys-brand{display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-size:1.05rem;white-space:nowrap}
+.phys-brand img{width:33px;height:33px}
+.phys-head .theme-toggle{display:grid;place-items:center;padding:0;width:37px;min-width:37px;height:37px}
 .phys-head nav a:hover{color:var(--blue)}
 .lab-top{justify-content:space-between;flex-wrap:wrap;margin:18px 0}
 .lab-top h1{font-size:1.78rem;line-height:1.4;font-weight:750}
@@ -116,7 +118,7 @@ body:has(.expanded){overflow:hidden}
 @media(max-width:780px){
  .rig,.phys-info{grid-template-columns:minmax(0,1fr)}
  .phys-stage{min-height:clamp(305px,47svh,510px)}
- .phys-brand{font-size:.94rem}
+ .phys-brand{font-size:.9rem;gap:4px}.phys-brand img{width:26px;height:26px}
  .phys-head nav a{font-size:.8rem}
  .lab-top{margin:13px 0}
  .lab-top h1{font-size:1.42rem}
@@ -134,7 +136,10 @@ body:has(.expanded){overflow:hidden}
  .phys-heading h2{font-size:1rem}
 }
 @media(max-width:380px){
- .phys-head,.phys-head nav{gap:7px}
+ .phys-head,.phys-head nav{gap:6px}
+ .phys-brand{font-size:.81rem}
+ .phys-brand img{width:21px;height:21px}
+ .phys-head .theme-toggle{min-width:31px;width:31px}
  .phys-head nav a{font-size:.76rem}
  .phys-tools,.phys-heading{gap:5px}
  .physics .accent-btn{min-width:48px}

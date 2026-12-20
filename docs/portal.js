@@ -1,5 +1,6 @@
 import {pathsB93,lessonsB93} from './b93-path.js?v=edit1';
-import {courses,topics,tools,experiments,problems,courseURL,indexRows,lookup} from './engineering.js?v=atlas1';
+import {courses,topics,tools,experiments,problems,courseURL} from './engineering.js?v=atlas1';
+import {attachSearch} from './search-ui.js?v=guide2';
 import {recent,saveReturn} from './study-state.js?v=eng2';
 
 const $=id=>document.getElementById(id);
@@ -104,80 +105,25 @@ function resume(){
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href]');if(!a)return;
- if(a.getAttribute('href')?.startsWith('#')&&location.search&&a.hash!==location.hash){
+ if(a.classList.contains('library-global')&&a.origin===location.origin&&!e.defaultPrevented&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+   e.preventDefault();go(a.hash,a.search.slice(1));
+ }else if(a.getAttribute('href')?.startsWith('#')&&location.search&&a.hash!==location.hash){
    if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();go(a.hash);}
  }else if(a.pathname.endsWith('/read.html'))saveReturn(a);
 });
 const groups=[['实验',experiments],['工具',tools],['故障',problems]];
-const guides=Array.from(document.querySelectorAll('#training-chain a,#book-shelf a,#routeStages a'))
+const guides=Array.from(document.querySelectorAll('#training-chain a,#book-shelf a,#routeStages .path-row h4 a'))
   .filter(a=>a.getAttribute('href').startsWith('read.html?course='))
   .map(a=>({title:a.textContent,href:a.getAttribute('href'),desc:a.closest('article')?.querySelector('h4')?.textContent||''}));
 const entries=[...lessonsB93,...groups.flatMap(([kind,rows])=>rows.map(r=>({...r,kind}))),
   ...courses.map(c=>({title:c.titleZh,desc:c.intro,tags:c.keywords,href:courseURL(c.id),kind:'课程'})),
   ...[...topics,...guides].map(x=>({...x,kind:'课程'}))];
-let searchRows=[],count=14,facet='全部',catalogReady=false;
-function setIndex(rows){
- searchRows=indexRows(rows);
-}
-setIndex(entries);
-document.addEventListener('notes-catalog',({detail})=>{
- const {papers,repos,communities,lessons}=detail;
- setIndex([...entries,
-  ...papers.map(p=>({title:lessons.papers[p.id]?.titleZh||p.title,href:'read.html?paper='+encodeURIComponent(p.id),desc:p.title,tags:[p.authors,p.date,p.summary,p.id,p.category,p.repo].join(' '),kind:'研究'})),
-  ...repos.map(p=>({title:p.repo,href:'read.html?repo='+encodeURIComponent(p.repo),desc:p.description,tags:lessons.repos[p.repo]?.titleZh,kind:'代码'})),
-  ...communities.filter(p=>p.url?.startsWith('https://')).map(p=>({title:p.title,href:p.url,desc:p.description,tags:p.kind,kind:'社区'}))
- ]);
- catalogReady=true;if(!$('search').hidden)showResults(false);
-});
-function showResults(write=true){
- const text=$('findQuery').value.trim(),matches=text?lookup(searchRows,text):searchRows.filter(r=>r.kind==='实验').slice(0,8);
- const types=['全部',...new Set(matches.map(r=>r.kind))];
- if(!types.includes(facet)&&catalogReady)facet='全部';
- switches($('searchFilters'),types,facet,label=>{facet=label;count=14;showResults();});
- const rows=matches.filter(r=>facet==='全部'||r.kind===facet);
- $('searchInfo').textContent=(text?rows.length+' 条结果':'常用实验')+(!catalogReady?' · 研究资料载入中':'');
- if(write){
-   const p=new URLSearchParams();
-   if(text)p.set('q',text);if(facet!=='全部')p.set('kind',facet);if(count>14)p.set('n',count);
-   history.replaceState(null,'',location.pathname+(p.size?'?'+p:'')+'#search');
- }
- $('searchItems').replaceChildren(...rows.slice(0,count).map(row=>{
-   const a=link(row.href,undefined,'found');
-   a.dataset.result=row.href;
-   const group=el('span');group.append(el('strong',row.title));
-   if(row.desc&&row.desc!==row.title)group.append(el('small',row.desc));
-   a.append(el('b',row.kind),group,el('span','↗'));return a;
- }));
- if(!rows.length&&catalogReady)$('searchItems').append(el('p','未找到匹配项。可按关节名、算法名或故障现象检索。'));
- $('showMore').hidden=count>=rows.length;
- if(!write&&catalogReady)restoreFocus($('searchItems'));
-}
-function restoreFocus(parent){
- const focus=new URLSearchParams(location.search).get('focus');
- const item=focus&&Array.from(parent.querySelectorAll('[data-result]')).find(n=>n.dataset.result===focus);
- if(item)requestAnimationFrame(()=>{item.scrollIntoView({block:'center'});item.focus({preventScroll:true});});
-}
+const showSearch=attachSearch(entries,go);
 function go(hash,params=''){
  const url=location.pathname+(params?'?'+params:'')+hash;
  if(url!==location.pathname+location.search+location.hash)history.pushState(null,'',url);
  route();
 }
-function openFinder(text=''){
- go('#search',text?new URLSearchParams({q:text}).toString():'');
- $('findQuery').focus({preventScroll:true});
-}
-$('quickForm').onsubmit=e=>{e.preventDefault();openFinder($('quickQuery').value.trim());};
-$('findForm').onsubmit=e=>{e.preventDefault();showResults();};
-$('findQuery').oninput=()=>{count=14;facet='全部';showResults();};
-$('showMore').onclick=()=>{count+=14;showResults();};
-$('showSearch').onclick=()=>{if($('search').hidden)openFinder();else $('findQuery').focus();};
-$('allSearch').onclick=e=>{e.preventDefault();e.stopPropagation();openFinder($('query').value.trim());};
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!$('search').hidden){go('#home');$('showSearch').focus();return;}
- if(e.key==='/'&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.target.closest('input,textarea,select,[contenteditable]')){
-   e.preventDefault();$('showSearch').click();
- }
-});
 const toggle=document.querySelector('.nav-toggle');
 function showNav(open){
   toggle.setAttribute('aria-expanded',String(open));
@@ -200,7 +146,7 @@ function route(){
  const tab=Object.hasOwn(aliases,target)?aliases[target]:panes.includes(target)?target:'home';
  for(const id of panes)$(id).hidden=id!==tab;
  $('course-nav').hidden=!routeIds.includes(tab);
- const nav=tab==='xuandun'?'labs':routeIds.includes(tab)?'roadmap':tab==='library'?'index':tab;
+ const nav=tab==='cases'?'tools':tab==='xuandun'?'labs':routeIds.includes(tab)?'roadmap':tab==='library'?'index':tab;
  for(const a of document.querySelectorAll('.head nav a,#course-nav a')){
    a.setAttribute('aria-current',String(a.hash==='#'+(a.closest('nav')?nav:tab)));
  }
@@ -212,10 +158,7 @@ function route(){
    selected.parentNode.scrollLeft=selected.offsetLeft-selected.parentNode.offsetLeft-20;
  }
  if(tab==='labs')laboratory(p.get('lab'));
- if(tab==='search'){
-   count=Math.max(14,Math.min(1000,parseInt(p.get('n'),10)||14));
-   facet=p.get('kind')||'全部';$('findQuery').value=(p.get('q')||'').slice(0,100);showResults(false);
- }
+ if(tab==='search')showSearch(p);
  if(tab==='library')document.dispatchEvent(new Event('notes-library'));
  if(target&&target!==tab&&$(target)&&!['index','repos','papers','communities'].includes(target))$(target).scrollIntoView();
  else window.scrollTo(0,0);

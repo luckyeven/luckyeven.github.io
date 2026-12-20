@@ -6,62 +6,77 @@
 <meta name="description" content="玄盾 B93 三维模型与 URDF 下载。人形机器人建模、运动控制、强化学习和部署笔记，附交互实验、日志分析工具及论文与源码索引。">
 <meta name="theme-color" content="#eaf0ff">
 <title>人形机器人笔记 · 课程与交互实验</title>
-<link rel="icon" href="shifeng.jpg" type="image/jpeg">
+<link rel="icon" href="humanoid.svg" type="image/svg+xml">
 <link rel="stylesheet" href="glass.css?v=inline1">
 <link rel="stylesheet" href="reader.css">
-<link rel="stylesheet" href="roadmap.css?v=atlas1-notes">
-<script type="module" src="roadmap.js?v=atlas1"></script>
-<script type="module" src="portal.js?v=atlas1"></script>
-<script type="module" src="catalog-ui.js?v=atlas1"></script>
+<link rel="stylesheet" href="roadmap.css?v=guide2">
+<script type="module" src="roadmap.js?v=guide2"></script>
+<script type="module" src="portal.js?v=guide2"></script>
+<script type="module" src="catalog-ui.js?v=guide2"></script>
 <link rel="stylesheet" href="experience.css?v=atlas1">
 <link rel="stylesheet" href="studio.css?v=atlas1">
-<script type="module" src="showcase.js?v=atlas1"></script>
-<script src="theme.js?v=atlas1"></script>
-<link rel="stylesheet" href="atlas.css?v=humanoid1">
+<script type="module" src="showcase.js?v=guide2"></script>
+<script src="theme.js?v=guide2"></script>
+<link rel="stylesheet" href="atlas.css?v=guide2">
+<link rel="stylesheet" href="search-ui.css?v=guide2">
+<link rel="stylesheet" href="library-ui.css?v=guide2">
 <link rel="modulepreload" href="b93-data.js?v=5">
 <link rel="modulepreload" href="vendor/three/core.js">
+<link rel="stylesheet" href="identity.css?v=guide2">
 </head>
-<body>
+<body class="portal">
 <header class="header"><div class="wrap head glass">
-<div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a class="brand-title" href="./">人形机器人笔记</a></div>
-<nav aria-label="站点导航" id="navLinks"><a href="#home">首页</a><a href="xuandun.html">玄盾 3D</a><a href="physics.html">物理实验</a><a href="engineering.html">工程中心</a><a href="#roadmap">学习路线</a><a href="#labs">实验室</a><a href="#tools">工具箱</a><a href="#cases">故障排查</a><a href="#index">资料库</a></nav>
-<div class="head-actions"><button id="showSearch" type="button" aria-label="全站搜索" title="全站搜索 (/)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button type="button" class="theme-toggle" aria-label="切换深色模式">◐</button><button type="button" class="nav-toggle" aria-controls="navLinks" aria-label="展开导航" aria-expanded="false"><svg width="19" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8"><path d="M1 4h18M1 10h18M1 16h18"/></svg></button></div>
+<div class="brand"><a class="brand-title" href="./"><img class="notebook-mark" src="humanoid.svg" width="38" height="38" alt="">人形机器人笔记</a></div>
+<nav aria-label="站点导航" id="navLinks">
+<a href="#home">首页</a><a href="#roadmap">学习路线</a><a href="#labs">交互实验</a><a href="xuandun.html">玄盾 3D</a><a href="engineering.html">工程中心</a><a href="#tools">工具箱</a><a href="#index">资料库</a></nav>
+<div class="head-actions">
+<form class="head-search" id="quickForm" role="search"><button id="showSearch" type="button" aria-label="全站搜索" title="全站搜索 (/)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+<input id="quickQuery" type="search" enterkeyhint="search" maxlength="100" autocomplete="off" placeholder="搜索课程、关节…" aria-label="搜索课程、公式、关节名或故障现象">
+<kbd aria-hidden="true">/</kbd></form>
+<button type="button" class="theme-toggle" aria-label="切换深色模式">◐</button><button type="button" class="nav-toggle" aria-controls="navLinks" aria-label="展开导航" aria-expanded="false"><svg width="19" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8"><path d="M1 4h18M1 10h18M1 16h18"/></svg></button></div>
 </div></header>
 <main class="wrap">
 <section id="home" class="front" aria-labelledby="title">
+<div id="lastStudy" hidden></div>
 <div class="intro glass">
 <div class="intro-copy">
-<p class="kicker"><i></i>玄盾 B93　/　交互教材</p>
-<h1 id="title">从关节到步态</h1>
-<p class="tagline">点选机身或下方部位，查看对应的关节、课程和物理实验。</p>
+<p class="kicker"><i aria-hidden="true"></i>玄盾 B93 <span>交互教材</span></p>
+<h1 id="title">从关节到<span>步态</span></h1>
+<p class="tagline">点选部位，查看关节参数、课程和实验。</p>
 <div class="part-picker" role="group" aria-label="按身体部位选课" id="partPicker"></div>
-<div class="part-readout">
-<div class="part-head"><strong id="partLabel">左膝俯仰</strong><span id="partLimit"></span><a id="partSpec" href="engineering.html?joint=left_knee_pitch">工程参数 ↗</a></div>
+<div class="part-readout" aria-live="polite">
+<div class="part-head"><strong id="partLabel">左膝俯仰</strong><span id="partLimit"></span><a id="partSpec" href="engineering.html?joint=left_knee_pitch">工程参数 <span aria-hidden="true">↗</span></a></div>
 <div id="partLessons" aria-label="关联课程"><a href="read.html?course=beyondmimic-pd">BeyondMimic 的关节增益计算</a></div>
 </div>
-<div class="hero-actions"><a id="partViewer" class="primary" href="xuandun.html?joint=left_knee_pitch">调节关节 <span>↗</span></a><a id="partPhysics" class="secondary" href="physics.html?joint=left_knee_pitch">物理实验 <span>→</span></a></div>
+<div class="hero-actions"><a id="partViewer" class="primary" href="xuandun.html?joint=left_knee_pitch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7 12 2l9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10"/></svg>调节关节</a><a id="partPhysics" class="secondary" href="physics.html?joint=left_knee_pitch">进入物理实验 <span aria-hidden="true">→</span></a></div>
 </div>
 <section class="robot-preview" aria-label="玄盾三维预览">
 <div class="machine-label"><b>玄盾 <span>B93</span></b><small>31 自由度 · URDF</small></div>
+<div class="pose-view">
+<button id="resetView" type="button" title="重置视角" aria-label="重置视角" disabled><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1.8 6M4 5v6h6"/></svg></button>
 <a class="open-lab" href="xuandun.html" aria-label="展开玄盾三维实验" title="展开三维实验"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></a>
+</div>
 <div class="b-stage" id="stage"><img class="standin" src="b93.webp" alt="玄盾 B93 人形机器人" fetchpriority="high"><span hidden id="partPin" aria-hidden="true"><b></b></span></div>
 <div class="model-bar">
 <div class="pose-tabs" aria-label="演示姿态"><button data-pose="stand" aria-pressed="true">站立</button><button data-pose="walk" aria-pressed="false">行走</button><button data-pose="run" aria-pressed="false">慢跑</button></div>
 <span class="model-hint" id="hint" role="status">三维模型载入中</span>
 </div></section>
 </div>
-<div id="lastStudy" hidden></div>
-<div class="atlas-search"><form class="finder" id="quickForm" role="search"><input aria-label="搜索全站内容" id="quickQuery" type="search" maxlength="100" autocomplete="off" placeholder="搜索课程、实验、论文或故障现象"><button type="submit">搜索</button></form>
-<div class="samples"><a href="read.html?course=toolkit#model">检查 URDF</a><a href="read.html?course=bode#sweep">扫频分析</a><a href="read.html?course=humanoid-imu#quaternion">四元数</a><a href="read.html?course=parallel-ankle#mechanism">并联踝</a></div>
+
+<div class="start-grid" aria-label="学习入口">
+<a href="#roadmap" class="start-card"><span><strong>学习路线</strong><small>10 个阶段 · 37 门课程</small></span><img src="path-art.svg" width="110" height="84" alt=""></a>
+<a href="#labs" class="start-card"><span><strong>交互实验</strong><small>从单轴控制到全身运动</small></span><img src="signal-art.svg" width="110" height="84" alt=""></a>
+<a href="#xuandun" class="start-card"><span><strong>玄盾联动课程</strong><small>对照三维模型读公式</small></span><img src="joint-art.svg" width="110" height="84" alt=""></a>
 </div>
-<a class="b93-entry" href="#xuandun"><span><strong>玄盾联动课程</strong><small>关节映射、步态回放与控制实验共用 B93 模型</small></span><b>查看联动课程 →</b></a>
-<div class="home-title"><h2>常用入口</h2><a href="#labs">全部交互实验 →</a></div>
+<div class="home-title"><h2>常用工具与资料</h2><a href="#index">浏览资料库 →</a></div>
 <div class="gateways" id="gateways"></div>
 <div class="home-split">
-<div class="route glass"><div class="home-title"><h2>学习路线</h2><a href="#roadmap">完整路线 →</a></div>
+<div class="route glass"><div class="home-title"><h2>按目标选课</h2><a href="#roadmap">完整路线 →</a></div>
 <div class="switch-row" id="chooseRole"></div><div id="suggestions"></div></div>
 <section class="route glass"><div class="home-title"><h2>最近更新</h2></div>
 <ul class="releases">
+<li><time>新</time><a href="#roadmap">分阶段自测与学习进度</a></li>
+<li><time>新</time><a href="read.html?course=beyondmimic-pd#choice">过阻尼与负载 · G1 左膝对照</a></li>
 <li><time>新</time><a href="physics.html">MuJoCo · 关节响应与接触实验</a></li>
 <li><time>新</time><a href="engineering.html">玄盾工程中心 · 传动、参数和模型</a></li>
 <li><time>12.20</time><a href="read.html?course=beyondmimic-pd">BeyondMimic · Kp、Kd 推导与关节动画</a></li>
@@ -90,9 +105,9 @@
 <div class="b93-direct"><a href="xuandun.html">整机 3D ↗</a><a href="engineering.html">工程中心</a><a href="physics.html">物理实验</a><a href="model/xuandun_b93.zip" download>下载模型包</a></div>
 </div></div>
 <div class="switch-row" id="b93Groups"></div><div id="b93Cards"></div></section>
-<section class="route glass" id="labs"  hidden><div class="route-head"><div><h2>交互实验室</h2><p><a href="physics.html">MuJoCo 物理台架</a> · <a href="#xuandun">看全部玄盾联动课程 →</a></p></div></div><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
-<section class="route glass" id="tools" hidden><div class="route-head"><div><h2>机器人工具箱</h2><p class="quick-model"><a href="engineering.html">工程中心</a> · <a href="physics.html">物理实验</a> · <a href="model/xuandun_b93.zip" download>下载玄盾 URDF 与网格</a></p><p>文件在浏览器内解析，不上传到服务器。</p></div></div><div id="toolList" class="gates"></div></section>
-<section class="route glass" id="cases" hidden><div class="route-head"><div><h2>工程故障排查</h2><p>按故障现象查找案例。对照实验使用合成日志。</p></div></div><div class="gates" id="caseList"></div></section>
+<section class="route glass" id="labs"  hidden><div class="route-head"><div><h2>交互实验</h2><p>按主题挑选练习，或直接打开 <a href="physics.html">MuJoCo 物理实验室</a> 和 <a href="#xuandun">玄盾联动课程</a>。</p></div></div><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
+<section class="route glass" id="tools" hidden><div class="route-head"><div><h2>机器人工具箱</h2><p class="quick-model"><a href="#cases">故障排查</a> · <a href="engineering.html">工程中心</a> · <a href="physics.html">物理实验</a> · <a href="model/xuandun_b93.zip" download>下载玄盾 URDF 与网格</a></p><p>文件在浏览器内解析，不上传到服务器。</p></div></div><div id="toolList" class="gates"></div></section>
+<section class="route glass" id="cases" hidden><div class="route-head"><div><h2>工程故障排查</h2><a href="#tools">← 返回工具箱</a><p>按故障现象查找案例。对照实验使用合成日志。</p></div></div><div class="gates" id="caseList"></div></section>
 
 <section id="roadmap" class="route glass" aria-labelledby="routeTitle"><div class="route-head"><div><h2 id="routeTitle">人形机器人学习路线</h2></div><output id="routeProgress" aria-live="polite"></output></div><div id="routeStages"></div></section>
 <section id="book-shelf" class="route glass" aria-labelledby="book-title"><div class="route-head"><div><h2 id="book-title">在线教材与中文笔记</h2></div></div>
@@ -152,14 +167,14 @@
 </div></section>
 
 <section class="route glass" id="search" hidden><div class="home-title"><h2>全站搜索</h2><a href="#index">分类浏览资料库 →</a></div>
-<form class="finder" id="findForm" role="search"><input type="search" id="findQuery" maxlength="100" autocomplete="off" aria-label="搜索课程、工具和资料" placeholder="例如四元数、伯德图、膝关节抖动、PPO"><button type="submit">搜索</button></form><div id="searchFilters" class="switch-row"></div><p id="searchInfo" role="status"></p><div id="searchItems"></div><button type="button" id="showMore" class="outline more" hidden>显示更多</button></section>
+<form class="finder" id="findForm" role="search"><input type="search" id="findQuery" maxlength="100" autocomplete="off" aria-label="搜索课程、工具和资料" placeholder="搜索课程、公式、关节名或故障现象"><button type="submit">搜索</button></form><div id="searchFilters" class="switch-row"></div><p id="searchInfo" role="status"></p><div id="searchItems"></div><button type="button" id="showMore" class="outline more" hidden>显示更多</button></section>
 <div id="library" hidden><section class="learning-banner" aria-label="资料库"><div><h2>资料库</h2><a id="allSearch" href="#search">搜索全站内容</a></div></section>
 <div class="layout">
 <aside class="glass sidebar" aria-labelledby="topics-heading"><h2 id="topics-heading">研究方向</h2><div id="topics" class="topic-grid"></div></aside>
 <section class="workspace glass" id="index" aria-label="研究索引">
 <div class="tabs" aria-label="切换目录"><button data-view="papers" aria-pressed="true">研究资料</button><button data-view="repos" aria-pressed="false">开源代码</button><button data-view="communities" aria-pressed="false">论坛与社区</button><button data-view="discover" aria-pressed="false">在线发现</button></div>
 <div class="toolbar" id="toolbar">
-<label class="search"><span class="sr">检索目录</span><input id="query" type="search" maxlength="100" placeholder="搜索论文标题、关键词或作者" autocomplete="off"></label>
+<label class="search"><span class="sr">检索目录</span><input id="query" type="search" enterkeyhint="search" maxlength="100" placeholder="搜索论文标题、关键词或作者" autocomplete="off"></label>
 <label><span class="sr">筛选类型</span><select id="kind" hidden></select></label>
 <label><span class="sr">排序依据</span><select id="sort"></select></label>
 </div>
@@ -182,6 +197,8 @@
 <p>研究目录收录 arXiv 论文和标明出处的技术文章。在线检索使用 <a href="https://api.crossref.org/">Crossref</a> 和 <a href="https://github.com/search">GitHub</a>。仓库数据来自 <a href="https://docs.github.com/en/rest/repos/repos#get-a-repository">GitHub API</a>，开放事项包括未关闭的议题和拉取请求。</p>
 </section>
 </div>
-</main><footer class="wrap">人形机器人笔记 · <a href="./#sources">数据来源</a></footer>
+</main><footer class="wrap notebook-footer">
+<span>人形机器人笔记</span>
+<nav aria-label="页脚"><a href="./#roadmap">学习路线</a><a href="./#sources">数据来源</a><a class="author-link" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="24" height="24">作者主页</a></nav></footer>
 </body>
 </html>

@@ -23,7 +23,13 @@ function modelLink(){
 function locate(){
   const p=engine?.project?.(owner);
   if(!p?.visible||owner<0){pin.hidden=true;return;}
-  const right=p.x>host.clientWidth/2;
+  const width=host.clientWidth;
+  const side=p.x>width/2,room=side?width-p.x:p.x;
+  // Keep the tag in the viewport, even for a raised wrist or a close zoom.
+  const right=room<(width<=560?98:140)?!side:side;
+  const space=right?width-p.x:p.x;
+  const leader=Math.max(9,Math.min(width<=560?22:58,space-(width<=560?92:124)));
+  pin.style.setProperty('--line-width',Math.round(leader)+'px');
   pin.hidden=false;
   pin.classList.toggle('pin-right',right);
   pin.style.transform=`translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0)`;
@@ -77,7 +83,7 @@ function play(){
   clock=requestAnimationFrame(frame);
 }
 function fallback(){
-  stop();host.classList.remove('is-ready');pin.hidden=true;engine=null;
+  stop();$('resetView').disabled=true;host.classList.remove('is-ready');pin.hidden=true;engine=null;
   hint.textContent='静态预览';
   const reload=document.createElement('button');reload.type='button';reload.textContent='重试';
   reload.onclick=()=>location.reload();hint.append(' ',reload);
@@ -94,6 +100,8 @@ async function init(){
       if(model.joints[i])pick(model.joints[i].name);
     }});
     engine.canvas.addEventListener('b93-draw',locate);
+    $('resetView').disabled=false;
+    $('resetView').onclick=()=>engine?.view('angle');
     engine.pose(poseFromFrame());pick(selected);host.classList.add('is-ready');play();
   }catch(e){console.warn('三维预览不可用',e);fallback();}
 }

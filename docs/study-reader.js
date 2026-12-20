@@ -1,4 +1,4 @@
-import {stages,lessons,activity,record,browserStore,activityKey,lessonFor,stageHref,courseHref} from './study-path.js?v=atlas1';
+import {stages,lessons,activity,record,browserStore,activityKey,lessonFor,stageHref,courseHref,stageQuizHref,nextExercise} from './study-path.js?v=guide2';
 
 const node=(tag,label,cls)=>{
   const n=document.createElement(tag);
@@ -45,13 +45,18 @@ function courseOverview(lesson,hero){
   const flag=node('input');flag.type='checkbox';
   const confirm=node('label');
   confirm.append(flag,'已完成本课练习');
-  const feedback=node('small','仅记录在此浏览器，独立于「已读」。');
-  practice.append(confirm,feedback);hero.append(practice);
+  const feedback=node('small','只在此浏览器记录，不会更改已读标记。');
+  const onward=anchor('',stageHref(stage.number),'practice-next');
+  practice.append(confirm,feedback,onward);hero.append(practice);
   const update=()=>{
     const {marked}=activity(store);
     flag.checked=marked.has(lesson.id);
     done.textContent=(flag.checked?'已完成':'待完成')+'　·　阶段练习 '+stage.lessons.filter(l=>marked.has(l.id)).length+' / '+stage.lessons.length;
     practice.classList.toggle('done',flag.checked);
+    const remaining=nextExercise(stage,marked);
+    onward.textContent=remaining?'本阶段待练 · '+remaining.title+' →':'本阶段练习完成 · 进入自测 →';
+    onward.href=remaining?courseHref(remaining.id):stageQuizHref(stage.number);
+    onward.hidden=remaining===lesson;
   };
   update();
   flag.onchange=()=>{
@@ -63,7 +68,8 @@ function courseOverview(lesson,hero){
   const nav=node('nav',undefined,'study-next');
   nav.setAttribute('aria-label','按学习路线导航');
   if(previous)nav.append(anchor('← '+previous.title,courseHref(previous.id)));
-  nav.append(anchor('全部阶段',stageHref(lesson.stage)));
+  nav.append(anchor('阶段 '+num(lesson.stage)+' · 路线',stageHref(lesson.stage)));
+  if(lesson===stage.lessons.at(-1))nav.append(anchor('本阶段自测',stageQuizHref(stage.number),'study-test'));
   if(next)nav.append(anchor(next.title+' →',courseHref(next.id)));
   const previousNav=document.getElementById('lessons');
   if(previousNav)previousNav.replaceChildren(node('h2','课程导航'),nav);

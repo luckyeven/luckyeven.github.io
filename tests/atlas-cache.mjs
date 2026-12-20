@@ -20,7 +20,7 @@ test('公开页面不加载旧留言组件和受限后台',()=>{
   for(const p of ['index.html','read.html','engineering.html','physics.html','xuandun.html']){
     const page=readFileSync(asset(p),'utf8');
     assert.doesNotMatch(page,/danmaku|chatgpt\.site/i);
-    assert.match(page,/theme\.js\?v=atlas1/);
+    assert.match(page,/theme\.js\?v=guide2/);
   }
   for(const p of ['danmaku.js','danmaku.css'])assert.equal(existsSync(asset(p)),false);
 });

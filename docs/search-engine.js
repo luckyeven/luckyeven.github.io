@@ -1,0 +1,141 @@
+// The small, always-available index includes the learning map and 31 joint
+// identifiers. The generated chapter table is only requested on the search page.
+import {normalize,courseURL} from './engineering.js?v=atlas1';
+import {jointLabel} from './b93-names.js';
+import {regionGuide} from './anatomy.js?v=atlas1';
+
+// Intentionally narrow synonyms. A single-letter search must not turn into
+// dozens of matches inside a long string of normalized TeX commands.
+function key(s){
+  return normalize(String(s??'').normalize('NFKC')
+    .replace(/[ωΩ]/g,'omega').replace(/[ζΖ]/g,'zeta').replace(/[τΤ]/g,'tau')
+    .replace(/[θΘ]/g,'theta').replace(/[πΠ]/g,'pi').replace(/√/g,'sqrt')
+    .replace(/\\(?:mathrm|mathbf|operatorname|text|boxed|left|right)/g,'')
+    .replace(/[\\{}^*×⋅、，,。:：()（）]/g,''))
+    .replace(/雅克比|jacobian/g,'雅可比')
+    .replace(/固有频率|naturalfrequency/g,'自然频率')
+    .replace(/dampingratio/g,'阻尼比')
+    .replace(/髋关节|胯关节|胯部/g,'髋')
+    .replace(/(膝|肩|踝|肘|腕|腰|颈)关节/g,'$1')
+    .replace(/膝盖/g,'膝').replace(/脚踝/g,'踝');
+}
+export function queryParts(q){
+  const words=q.trim().replace(/bode\s+plot/gi,'bode').replace(/damping\s+ratio/gi,'阻尼比')
+    .replace(/natural\s+frequency/gi,'自然频率').split(/\s+/).map(key).filter(Boolean);
+  return [...new Set(words)];
+}
+const labels={
+ 'beyondmimic-pd#lab':'Kp Kd KpKd K_p K_d 刚度 阻尼比 角频率 位置增益 速度增益 阶跃响应 超调 过阻尼 临界阻尼 欠阻尼 ζ ωn 频率与阻尼 增益计算',
+ 'beyondmimic-pd#choice':'过阻尼 带载 阻尼比 ζ 下游惯量 负载 惯量变化 overdamped overdamping',
+ 'beyondmimic-pd#match':'临界阻尼 欠阻尼 过阻尼 固有频率 自然角频率 ζ ωn 二阶系统 特征根 首峰时间 超调量 underdamped critically damped Kp=Jωn² Kd=2ζJωn',
+ 'beyondmimic-pd#armature':'反射惯量 折算惯量 armature 转子惯量 Jref=N²Jr',
+ 'beyondmimic-pd#action':'action_scale 动作缩放 力矩限幅',
+ 'beyondmimic-pd#torque':'τ 力矩误差 PD 控制律',
+ 'beyondmimic-pd#transfer':'玄盾左膝 负载 踝心附载',
+ 'estimation#theory':'卡尔曼滤波 卡尔曼 Kalman EKF KF 状态估计',
+ 'book-modern-robotics#simulation':'逆运动学 IK inverse kinematics',
+ 'book-feedback#equations':'PD 控制器 传递函数 闭环 稳定性 二阶系统',
+ 'dynamics#derive':'质量矩阵 科氏力 重力补偿 逆动力学',
+ 'balance#capture':'捕获点 capture point LIPM',
+ 'balance#derive':'支撑多边形 零力矩点 ZMP CoP',
+ 'parallel-ankle#jacobian':'并联踝 雅可比 Jacobian 力矩映射',
+ 'bode#bode-lab':'伯德图 Bode 频响 扫频',
+ 'humanoid-imu#quaternion':'四元数 Quaternion 姿态转换',
+ 'humanoid-imu#imu-slerp':'球面线性插值 slerp',
+ 'policy-io#tensor':'观测张量 关节历史 history 维度',
+ 'book-math#advantages':'GAE 优势函数',
+ 'toolkit#model':'URDF 检查 模型工具',
+ 'train-gait#contact':'足底 接触 步态 相位 脚滑',
+ 'train-gait#rewards':'奖励函数 reward',
+ 'training-debug#lab':'PPO KL 散度 训练日志',
+ 'wbc#qp':'全身控制 二次规划 QP'
+};
+const movements={pitch:'屈伸 俯仰角',roll:'侧摆 外展 横滚角',yaw:'旋转 偏航角'};
+export function bodyRows(names){
+  return names.map(name=>{
+    const g=regionGuide(name),label=jointLabel(name);
+    if(g.name!==name||label===name)throw Error('关节名称不匹配 '+name);
+    const [part,axis]=name.replace(/^(left|right)_/,'').split('_');
+    const side=name.startsWith('left_')?'左':name.startsWith('right_')?'右':'';
+    const bone={knee:'膝',ankle:'踝',shoulder:'肩',elbow:'肘',wrist:'腕',neck:'颈',hip:'髋',waist:'腰'}[part];
+    return {href:g.viewer,title:label,desc:name,kind:'关节',joint:name,
+      tags:[g.region,side+g.region,side+bone+'关节',part+' '+axis,part+axis[0],side+bone+axis,side+bone+axis[0],movements[axis],part==='elbow'?'弯肘 屈肘':'', '玄盾 B93'].join(' '),
+      related:[['物理实验',g.physics],['工程参数',g.engineering],...g.lessons.map(l=>[l.title,l.href])]};
+  });
+}
+const isCourse=href=>/^read\.html\?course=/.test(href);
+export function catalogIndex(entries,chapters={},names=[]){
+  const map=new Map();
+  function add(row){
+    const {href,title,desc='',kind,tags='',headings='',formula=''}=row;
+    const [page,hash='']=href.split('#'),course=isCourse(href);
+    const id=course?page.split('=')[1]:'';
+    const courseTitle=course?chapters[id]?.[0]||'':'';
+    const tag=labels[id+'#'+hash]||'';
+    const words=[title,headings,tags,desc,kind,tag,courseTitle,id].map(key).join('|');
+    const existing=map.get(href);
+    if(existing){
+      existing.words+='|'+words;
+      if(kind==='章节'){
+        existing.heading=title;
+        existing.parts=key(headings);
+        existing.expression=key(formula);
+        existing.kinds.add(kind);
+        if(!existing.desc||existing.desc===existing.title)existing.desc=title;
+      }
+      return;
+    }
+    map.set(href,{...row,page:course?page:href,courseTitle,words,kinds:new Set([kind]),needle:key(title),
+      heading:kind==='章节'?title:'',parts:key(headings),expression:key(formula),alias:key(tag),term:key(row.joint)});
+  }
+  entries.forEach(add);
+  for(const [id,[title,sections]] of Object.entries(chapters)){
+    add({href:courseURL(id),title,kind:'课程'});
+    for(const [hash,t,headings,formula] of sections){
+      add({href:courseURL(id,hash),title:t,headings,formula,kind:'章节'});
+    }
+  }
+  bodyRows(names).forEach(add);
+  return [...map.values()];
+}
+function rank(row,parts,whole){
+  if(!parts.length)return -1;
+  const matches=w=>row.words.includes(w)||(w.length>1&&row.expression.includes(w));
+  if(!parts.every(matches)&&!(parts.length>1&&matches(whole)))return -1;
+  const text=row.needle,heading=key(row.heading);
+  let score=0;
+  if(row.term===whole||text===whole||heading===whole)score+=300;
+  else if(text.startsWith(whole)||heading.startsWith(whole))score+=140;
+  else if(text.includes(whole)||heading.includes(whole))score+=102;
+  else if(row.term.includes(whole))score+=96;
+  else if(row.parts.includes(whole))score+=84;
+  else if(row.alias.includes(whole))score+=70;
+  else if(whole.length>2&&row.expression.includes(whole))score+=60;
+  score+=parts.filter(p=>text.includes(p)).length*12;
+  if(row.joint)score+=parts.some(w=>row.term.includes(w)||text.includes(w))?60:0;
+  if(row.kind==='工具'||row.kind==='实验')score+=10;
+  if(row.kind==='课程')score+=4;
+  if(whole==='超调'&&row.href.endsWith('beyondmimic-pd#lab'))score+=40;
+  return score;
+}
+export function findGroups(index,q){
+  const parts=queryParts(q),whole=key(q);
+  if(!parts.length)return [];
+  const matches=[];
+  for(const row of index){
+    const score=rank(row,parts,whole);
+    if(score>=0)matches.push({row,score});
+  }
+  matches.sort((a,b)=>b.score-a.score);
+  const groups=new Map();
+  for(const {row} of matches){
+    let result=groups.get(row.page);
+    if(!result){
+      result={href:row.page,match:row,kinds:new Set(),others:[]};
+      groups.set(row.page,result);
+      if(isCourse(row.page))result.kinds.add('课程');
+    }else result.others.push(row);
+    for(const kind of row.kinds)result.kinds.add(kind);
+  }
+  return [...groups.values()];
+}

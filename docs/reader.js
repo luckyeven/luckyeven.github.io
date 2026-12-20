@@ -2,7 +2,7 @@ import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=a
 import {readerState,courseKey,isRead} from './study-state.js?v=eng2';
 import {paperDemo} from './paper-labs.js?v=eng1';
 import {prepareCode} from './code-view.js?v=atlas1';
-import {studyReader as attachStudy} from './study-reader.js?v=atlas1';
+import {studyReader as attachStudy} from './study-reader.js?v=guide2';
 import {contractLab,gaitLab} from './b93-exercises.js?v=edit1';
 import {createLab} from './labs.js?v=edit1';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);

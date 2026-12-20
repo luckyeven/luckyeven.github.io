@@ -132,3 +132,63 @@ export function record(storage,key,flag){
  catch{return false;}
 }
 export function browserStore(){try{return window.localStorage;}catch{return null;}}
+// A quiz result records the current choice, independently of practice and self-assessment.
+// IDs reflect the question and version to avoid reinterpreting old choices after edits.
+const questions=[
+  ['gradient','book-math','损失 L = (w − 3)²，当前 w = 1。用学习率 0.1 做一次梯度下降后，w 的值为',['0.6','1.4','1.8'],1,'梯度为 2(w − 3) = −4。更新量为 −0.1 × (−4) = 0.4。'],
+  ['slope','book-math','在 w 两侧各偏移 0.01，右侧损失为 2.03，左侧为 1.97。中心差分估计的梯度为',['0.06','6','3'],2,'两个采样点相距 0.02。将损失差 0.06 除以 0.02，得到 3。'],
+  ['angle','robot-model','转动关节的接口接收弧度。将 30° 写成接口指令，正确的值约为',['0.524','1.047','30'],0,'角度乘 π / 180 得到弧度。30° 对应 π / 6。'],
+  ['forward','book-modern-robotics','已知各段长度与关节角，计算脚尖在基座坐标系中的位置，应使用',['逆运动学','正运动学','逆动力学'],1,'沿父子关系组合每一级位姿变换，就能从已知关节角得到足端位置。'],
+  ['gear','motor-sizing','转子惯量不变，减速比从 10 增至 20。关节侧的转子折算惯量变为原来的',['1/2','2 倍','4 倍'],2,'相同关节角速度下，转子转速加倍。转动动能与转速平方成正比，所以折算惯量增至 4 倍。'],
+  ['mass','dynamics','小腿固定在同一水平姿态，踝端增加 2 kg 负载，重力对膝轴的力臂为 0.4 m。新增重力矩的大小约为',['7.85 N·m','0.8 N·m','19.62 N·m'],0,'负载重力约为 2 × 9.81 N，再乘力臂 0.4 m，得到 7.85 N·m。'],
+  ['frequency','beyondmimic-pd','惯量与阻尼比不变，自然频率从 10 Hz 调到 20 Hz。Kp 和 Kd 的变化为',['都增至 2 倍','Kp 增至 4 倍，Kd 增至 2 倍','Kp 增至 2 倍，Kd 保持不变'],1,'Kp 与自然角频率的平方成正比，Kd 与它的一次方成正比。'],
+  ['delay','bode','对 5 Hz 的正弦信号增加 20 ms 纯延迟，额外的相位滞后量为',['36°','18°','90°'],0,'信号周期为 200 ms。延迟占一个周期的 1/10，对应 360° × 0.1。'],
+  ['batch','rsl-rl','同时运行 256 个环境，每个环境采样 24 步。一次收集得到的状态转移总数为',['280','256','6,144'],2,'环境数乘以每个环境的采样步数，得到 256 × 24 = 6,144。重复训练同一批次不会增加新样本。'],
+  ['discount','book-rl','一段轨迹只剩两步，奖励依次为 2、4，第二步后任务终止。折扣因子为 0.5，第一步的折扣回报为',['4','6','3'],0,'第一步奖励不折扣，下一步奖励乘 0.5。任务已终止，回报为 2 + 0.5 × 4。'],
+  ['decimation','isaac-lab','每个物理步为 5 ms，每 4 个物理步更新一次策略。策略更新频率为',['200 Hz','50 Hz','20 Hz'],1,'控制周期为 4 × 5 ms = 20 ms。每秒有 1 / 0.02 = 50 次策略更新。'],
+  ['support','balance','脚底与地面之间出现打滑，优先检查哪一组数据',['平均步长与每回合奖励','髋关节角度与目标步频','足底接触点的切向速度与法向力'],2,'先用法向力筛出承重接触，再检查这些点相对地面的切向速度。摆动脚移动属于正常步态。'],
+  ['retarget','retarget','人物与机器人腿长不同，直接复制关节角后脚底离地。要验证重定向结果，优先比较',['支撑期的足底位置和接触误差','动作文件的总帧数','左右腿的关节名称长度'],0,'同一关节角在不同连杆长度下产生不同落点。应核对支撑区间和足底相对地面的位置。'],
+  ['style','ppo-amp','AMP 训练中风格奖励上升，速度跟踪误差也在增大。对这组结果的合理解释是',['速度跟踪已改善','动作更符合判别器偏好，但任务跟踪变差','两个指标必然同步改善'],1,'判别器奖励与任务目标分属两项指标。应分开比较奖励权重、指令和实际运动。'],
+  ['export','export-policy','同一帧输入在训练网络和导出网络上分别得到 [0.1, 0.5]、[0.12, 0.44]。最大绝对误差约为',['0.02','0.04','0.06'],2,'逐列取绝对差得到 0.02 和 0.06。最大误差出现在第二列。'],
+  ['ankle','parallel-ankle','一个踝部由两台电机共同驱动俯仰和横滚，连杆端还有被动铰链。独立驱动输入的数量是',['2','4','每个铰链各 1 个'],0,'两个电机角构成输入。俯仰与横滚是平台的输出坐标，被动铰链的位置由闭环约束决定。'],
+  ['age','realtime','同一时钟下，传感器在 120 ms 采样，控制器在 137 ms 使用该帧数据。数据年龄为',['120 ms','17 ms','137 ms'],1,'使用时刻减去采样时刻，得到 17 ms。这个量包括传输和处理时间。'],
+  ['trace','acceptance','两份日志起始时间不同，频率也不同。比较同一关节的指令与反馈之前，先做',['按行号直接相减','分别取各自的最大值','对齐时间基准、关节名称和单位'],2,'只有在同一时间基准和物理量定义下，逐帧差异才有明确含义。'],
+  ['priority','wbc','足端固定接触是硬约束，手部位置是低优先级任务。两者冲突时，若接触约束可行，应优先保留',['固定接触，允许手部产生偏差','手部位置，允许足端滑动','两个任务的误差平均分配'],0,'满足硬约束后，剩余自由度才能用于低优先级任务。'],
+  ['rollout','world-model','评估一个用于连续预测 20 步的世界模型，最能直接观察误差累积的办法是',['每步输入实测状态，只看下一步误差','从同一起点按相同动作递推，比较各步预测与实测状态','只比较训练样本数量'],1,'把上一步预测送回模型，再对齐同一动作序列，才能观察误差如何沿预测时域传播。']
+].map(([id,lesson,prompt,options,correct,explanation])=>({id,lesson,prompt,options,correct,explanation}));
+export const quizKey='notes-stage-quiz-v1';
+export const readKey='humanoid-radar-read-v1';
+export const stageQuizHref=number=>'./?stage='+number+'&quiz=1#roadmap';
+export const stageQuestions=stage=>questions.filter(q=>lessonFor(q.lesson).stage===stage.number);
+export function answersFor(storage){
+  const raw=parse(storage,quizKey);
+  const entries={};
+  for(const {id,options} of questions){
+    const i=raw?.[id];
+    if(Number.isInteger(i)&&i>=0&&i<options.length)entries[id]=i;
+  }
+  return entries;
+}
+export function storeAnswer(storage,id,choice){
+  const item=questions.find(q=>q.id===id);
+  if(!item||!Number.isInteger(choice)||choice<0||choice>=item.options.length)throw RangeError('无效的自测选项');
+  const answers=answersFor(storage);
+  answers[id]=choice;
+  try{storage.setItem(quizKey,JSON.stringify(answers));return true;}catch{return false;}
+}
+export function quizScore(stage,answers){
+  const items=stageQuestions(stage);
+  return {correct:items.filter(q=>q.correct===answers[q.id]).length,
+    attempted:items.filter(q=>q.id in answers).length,total:items.length};
+}
+export function nextExercise(stage,marked){
+  return stage.lessons.find(l=>!marked.has(l.id));
+}
+export function stageIndex({search,hash},marked,recentId){
+  if(hash==='#gait-stage')return 5;
+  const n=Number(new URLSearchParams(search).get('stage'));
+  if(Number.isInteger(n)&&n>=1&&n<=stages.length)return n-1;
+  const last=lessonFor(typeof recentId==='string'?recentId.replace(/^course:/,''):'');
+  if(last&&nextExercise(stages[last.stage-1],marked))return last.stage-1;
+  return (lessons.find(l=>!marked.has(l.id))?.stage||1)-1;
+}

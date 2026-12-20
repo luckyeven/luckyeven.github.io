@@ -6,7 +6,9 @@
 
 首页和学习路线在 `docs/index.html`、`docs/roadmap.js`。论文与开源项目笔记在 `docs/lessons/`，教材和部署课程在 `docs/book-notes.json` 和 `docs/deployment-course.json`。交互实验在 `docs/labs.js`。
 
-课程进度由当前浏览器保存。阅读页和首页不再连接留言后台。
+- 在首页按 `/` 打开[全站搜索](https://luckyeven.github.io/#search)。可以搜课程小节、公式、资料、故障现象和关节名。用上下方向键选择结果，回车打开，Esc 回首页。最近五次搜索只保留在当前标签页的会话中，可手动清除。
+- 课程进度和 20 道阶段自测的作答记录保存在当前浏览器。分享阶段或自测链接不会传递个人进度。
+- 更新课程标题、小节或公式后运行 `node scripts/pack-search.cjs`，提交生成的 `docs/search-index.json`。用 `node scripts/pack-search.cjs --check` 检查索引是否与正文一致。`node --test tests/search.mjs tests/study-stages.mjs` 覆盖搜索与学习路线，安装 jsdom 后用 `node tests/catalog-filters.cjs` 检查资料库。
 
 ## 三维选课和实验
 
