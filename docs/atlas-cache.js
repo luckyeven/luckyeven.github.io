@@ -35,7 +35,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await self.clients.claim();
 })()));
 
-async function load(request,key) {
+async function load(request,key,event) {
   let cache;
   try {
     cache=await caches.open(await bucket);
@@ -46,10 +46,12 @@ async function load(request,key) {
   } catch {}
   const response=await fetch(request);
   if(cache&&response.status===200&&!response.redirected&&request.cache!=='no-store'){
-    try {
-      const bytes=await response.clone().arrayBuffer();
-      if(await sha(bytes)===assets[key])await cache.put(request,response.clone());
-    } catch {} // Storage failure never blocks a successful load.
+    // Stream to the simulator immediately. Keep only a verified copy.
+    const copy=response.clone();
+    event.waitUntil((async()=>{
+      const bytes=await copy.clone().arrayBuffer();
+      if(await sha(bytes)===assets[key])await cache.put(request,copy);
+    })().catch(()=>{}));
   }
   return response;
 }
@@ -57,5 +59,5 @@ self.addEventListener('fetch',event=>{
   const req=event.request;
   if(req.method!=='GET'||!req.url.startsWith(base)||req.headers.has('range'))return;
   const key=req.url.slice(base.length);
-  if(Object.hasOwn(assets,key))event.respondWith(load(req,key));
+  if(Object.hasOwn(assets,key))event.respondWith(load(req,key,event));
 });

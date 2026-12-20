@@ -36,6 +36,8 @@ function hideError(){$('error').hidden=true;}
 function fail(error,terminal){
   console.warn(error);pause();clearTimeout(requestTick);
   setStatus(terminal?'引擎载入失败':'参数未能求解');
+  if(terminal)worker?.terminate();
+  $('comparison-note').textContent='暂无计算结果。';
   $('error').hidden=false;
   $('error').querySelector('p').textContent=terminal?'无法启动本地物理引擎。请检查网络并使用支持 WebAssembly 和 gzip 解压的浏览器。':'计算未完成，请调整参数或恢复默认值。'+error;
   $('retry').textContent=terminal?'重新加载':'恢复默认';
@@ -126,7 +128,7 @@ function queue(){
   $('chart').replaceChildren();$('readings').replaceChildren();
   for(const id of ['play','restart','csv','timeline'])$(id).disabled=true;
   $('time').textContent='—';
-  $('comparison-note').textContent='正在计算两组响应…';
+  $('comparison-note').textContent=ready?'正在计算两组响应…':'正在载入仿真引擎，约 1.76 MB。可以先调整参数。';
   $('main-key').textContent='本次';$('ref-key').textContent='对照';$('mark-key').hidden=true;
   if(!ready)return;
   hideError();setStatus('正在计算两组响应');
@@ -135,6 +137,7 @@ function queue(){
 function send(){
   if(!ready||busy||!queued)return;
   busy=true;queued=false;
+  $('comparison-note').textContent='正在计算两组响应…';
   worker.postMessage({id:sequence,main:c,comparison:comparative()});
 }
 function plot(){
@@ -234,10 +237,13 @@ async function init(){
   if(reduced)$('rate').value='.25';
 }
 function startEngine(){
-  worker=new Worker(new URL('./physics-worker.js?v=lab1',import.meta.url),{type:'module'});
+  worker=new Worker(new URL('./physics-worker.js?v=lab2',import.meta.url),{type:'module'});
   worker.onerror=()=>fail('worker',true);
   worker.onmessage=({data})=>{
-    if(data.progress){setStatus('载入 MuJoCo · '+data.progress+' / 6');return;}
+    if(data.progress!==undefined){
+      setStatus(data.progress===100?'校验并启动 MuJoCo':(data.retry?'重试分片':'载入 MuJoCo')+' · '+data.progress+'%');
+      return;
+    }
     if(data.ready){ready=true;setStatus('正在计算两组响应');send();return;}
     busy=false;
     if(data.error&&!data.id){fail(data.error,true);return;}
