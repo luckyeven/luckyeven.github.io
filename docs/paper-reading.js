@@ -155,7 +155,7 @@ function imagination(controls) {
 
 const labs = {
   ppo: ['三步轨迹里的优势', gae],
-  amp: ['判别器怎样给两种步态打分', discriminator],
+  amp: ['两种步态的判别器评分', discriminator],
   supermimic: ['在模型和环境里各走一遍', imagination],
 };
 

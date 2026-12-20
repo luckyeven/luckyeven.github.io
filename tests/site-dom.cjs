@@ -162,4 +162,5 @@ async function main(){
   }
   console.log('PASS · '+pages.size+' 个阅读入口');
 }
-main().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1);});
+module.exports={install,until,byId,all,root};
+if(require.main===module)main().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1);});

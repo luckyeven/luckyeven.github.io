@@ -128,7 +128,7 @@ export function responseLab(host){
     ${transport('关节响应')}
     <div class="pd-bars">
       <div>${bar('p','P 回正')+bar('d','D 制动')+bar('sum','合力矩')}</div>
-      <div class="pd-state"><b></b><span></span><small>力矩单位 N·m，正向向右</small></div>
+      <div class="pd-state"><b></b><span></span><small>力矩单位 N·m，向右为正</small></div>
     </div>
     <div class="pd-controls">
       <label class="pd-model">关节侧惯量 J
@@ -164,7 +164,7 @@ export function responseLab(host){
     force($,'p',p,domain);force($,'d',d,domain);force($,'sum',tau,domain);
     const small=Math.abs(p)+Math.abs(d)<.001*kp*target;
     $('.pd-state b').textContent=small?'已接近静止':!u?'刚收到指令':q>target?'越过了目标':v*tau<0?'正在减速':'正在加速';
-    $('.pd-state span').textContent=small?'位置误差和速度都很小。':!u?'速度为零，D 项还没有出力。':q>target?'P 项反向，把关节拉回来。':v*tau<0?'合力矩和速度方向相反。':'合力矩沿运动方向推动关节。';
+    $('.pd-state span').textContent=small?'位置误差和速度都很小。':!u?'速度为零，D 项还没有出力。':q>target?'P 项反向，指向目标位置。':v*tau<0?'合力矩和速度方向相反。':'合力矩沿运动方向推动关节。';
   }
   const clock=player($,draw,()=>span*10000,.1);
   function compute(){
@@ -188,7 +188,7 @@ export function responseLab(host){
     $('.pd-line').setAttribute('d',Array.from({length:501},(_,i)=>`${i?'L':'M'}${x(i/500).toFixed(2)} ${y(sample(span*i/500).q).toFixed(2)}`).join(''));
     $('.pd-legend b').textContent=z===1?'临界阻尼':z<1?'欠阻尼':'过阻尼';
     $('.pd-insight').textContent=z<1?'理论首峰超过目标约 '+fmt(100*Math.exp(-Math.PI*z/Math.sqrt(1-z*z)),1)+'%。拖到峰顶看，速度刚好归零，P 项已反向。':
-      z===1?'初速为零时，临界阻尼是相同自然频率下最快的无超调响应。':'过阻尼有一快一慢两个衰减过程。试着切到「临界 1」，比较最后几度需要多久。';
+      z===1?'初速为零时，临界阻尼是相同自然频率下最快的无超调响应。':'过阻尼响应后段由衰减较慢的分量主导。与「临界 1」对照，末段趋近目标的时间更长。';
     $('.pd-warning').textContent=g&&kp*target>g.effort?`起步需要 ${fmt(kp*target,1)} N·m，超过该组仿真上限 ${g.effort} N·m。图中未限幅，真实响应会不同。`:'';
     clock.refresh();
   }
@@ -255,7 +255,7 @@ export function actionLab(host){
     $('.pd-state b').textContent='目标 '+fmt(.669+alpha*a,4)+' rad';
     $('.pd-state span').textContent='当前 '+fmt(.669+offset,4)+' rad，差值 '+fmt(alpha*a-offset,4)+' rad';
     $('.pd-insight').textContent='当前合力矩为仿真上限的 '+fmt(100*torque/effort,1)+'%。'+
-      (Math.abs(torque)>effort?'请求已超出 ±139 N·m，执行器无法照此输出。':offset===0&&speed===0?'刚好等于 a × 25%。试着改变关节速度。':'位置偏差或速度已改变，力矩与动作不再是简单的 25% 倍数关系。');
+      (Math.abs(torque)>effort?'请求已超出 ±139 N·m，执行器无法照此输出。':offset===0&&speed===0?'位置误差仅由动作决定，合力矩占上限的比例为 a × 25%。':'当前位置或速度偏离初始条件，合力矩还包含位置反馈和速度反馈。');
   }
   $('.pd-rest').onclick=()=>{$('.pd-delta').value=0;$('.pd-speed').value=0;update();};
   for(const n of $('.pd-controls').querySelectorAll('input'))n.oninput=update;

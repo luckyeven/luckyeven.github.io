@@ -173,7 +173,7 @@ function jointRow(x,builtin,urdf){
   }):node('strong',x.name||'未命名');
   const info=group('joint',group('bar',label,node('small',x.type||'未指定类型')));
   if(builtin)info.append(node('span',x.name));
-  if(urdf)info.append(node('small',(x.parent||'？')+' → '+(x.child||'？')));
+  if(urdf)info.append(node('small',(x.parent||'父连杆未指定')+' → '+(x.child||'子连杆未指定')));
   if(x.notes.length)info.append(node('strong',x.notes.join('。'),'issue'));
 
   const position=group('joint');
@@ -340,8 +340,8 @@ export function renderToolkit({section,link,el,meta}){
     area.append(refs);
   };
   meta.append(link('总线负载','#can'),link('检查机器人模型','#model'),link('读取策略接口','#onnx'),link('训练曲线','#ppo'));
-  part('can','一条总线能否在 1 ms 内收发六轴数据？',
-    '以一条腿的六个电机为例，每周期各发一帧命令、收一帧反馈。依次切换经典 CAN、CAN FD 和聚合打包。再把命令长度从 8 改成 9，看看 DLC 为什么跳到 9，线上数据区却变成 12 字节。',canLab,[
+  part('can','六轴总线的 1 ms 通信预算',
+    '每条腿有六个电机，逐轴收发时，每周期每轴各有一帧命令和一帧反馈。比较经典 CAN、CAN FD 和聚合打包的耗时。CAN FD 命令从 8 字节增至 9 字节时，DLC 编码为 9，对应的数据区长度是 12 字节。',canLab,[
       '每帧用时等于标称段位数除以仲裁速率，再加高速段位数除以数据速率。分别乘每周期帧数并求和，除以周期就是占用率。1 Mbit/s 经典 CAN 标准帧发 8 字节，即使没有动态填充也要 111 µs。双向共 12 帧要 1,332 µs，排不进 1 ms。',
       '经典 CAN 的标准帧和扩展帧头各为 19、39 位，含 DLC。再计有效载荷、15 位 CRC 序列、1 位分隔符、9 位尾部和 3 位帧间歇。ISO CAN FD 帧头分别为 22、41 位。到 16 字节使用 CRC17，更长用 CRC21。另计 4 位填充计数与奇偶校验，以及 6 或 7 个固定填充位。DLC 超过 8 后，容量依次是 12、16、20、24、32、48、64 字节。',
       '开启 BRS 时，按相同采样点比例近似，把 BRS 和 CRC 分隔符合计为一个标称位加一个高速位。标称段等效 30 或 49 位，高速段含 ESI、DLC、数据和带固定填充的 CRC 内容。实际切换发生在位内。关闭 BRS 后全帧使用标称速率。',
@@ -352,13 +352,13 @@ export function renderToolkit({section,link,el,meta}){
       '检查关节重名、局部轴、位置上下界和 URDF 的父子连杆引用。表中标出的非单位向量、非正速度和力矩等项目需要工程复核，有些解析器会补默认值。URDF 的 continuous 没有硬位置区间。MJCF 的 limited、autolimits 和 compiler angle 会影响范围含义。若 compiler 未指定角度单位，MJCF 按度读取。横移关节仍以米显示。',
       '这里只读取显式 XML，不访问网格或其他路径，不展开 Xacro、include、类继承或复制结构。默认轴只供未继承时参考。表的顺序来自文件声明，不代表策略、仿真或总线顺序。声明数包括固定、从动或自由关节，不能直接作为动作维数。连杆树、惯量、碰撞、传动和闭环还要在对应解析器中编译验证。'
     ],[['URDF · 关节解析源码','https://github.com/ros/urdfdom/blob/master/urdf_parser/src/joint.cpp'],['MuJoCo · 关节定义','https://mujoco.readthedocs.io/en/stable/XMLreference.html#body-joint'],['检查并联工作空间','read.html?course=parallel-ankle#mechanism']]);
-  part('onnx','动作维数对得上吗？先读 ONNX 主图',
+  part('onnx','核对 ONNX 主图的输入与动作维数',
     '内置算例是一个合法的 Slice 小模型，从每行 380 个数中截取前 23 个。点「预期 768 → 29」，观察两处不匹配。换成本地模型后，再按自己训练时的定义填写预期维数。',onnxLab,[
       'batch 等名称表示符号维度，问号表示未声明具体大小。输入中与初始化器同名的条目另行标记，单观测检查不把它们计作必填输入。这里按批次 1、单个二维 float32 观测和单个二维动作进行初筛。多输入模型或带记忆的策略需按真实端口逐项核对。',
       '仅在页面内读取 protobuf 的版本和主图端口，跳过算子内容与权重，不加载外部数据，不执行推理。没有声明形状时不会推测。离线部署前还应检查 ONNX 合法性、算子支持和外部权重完整性，再对相同有限输入逐帧比较动作及解码后的目标角。'
     ],[['ONNX · protobuf 定义','https://github.com/onnx/onnx/blob/main/onnx/onnx.proto'],['ONNX · 模型检查器','https://onnx.ai/onnx/api/checker.html'],['PyTorch 对照导出结果','read.html?course=export-policy#code']]);
-  part('ppo','同一轮更新，KL、策略熵与价值损失各发生了什么？',
-    '下面是合成日志。点「首次 KL 超阈值」，再跳到「价值损失峰值」。两者发生在同一个训练步吗？调整阈值或拖动滑块，对照策略与价值网络的变化。',ppoLab,[
+  part('ppo','PPO 日志中的 KL、策略熵与价值损失',
+    '在合成日志中分别定位「首次 KL 超阈值」和「价值损失峰值」，比较两者对应的训练步。调整阈值或拖动滑块，对照策略与价值网络的变化。',ppoLab,[
       'CSV 需要四列 step、approx_kl、entropy、value_loss。步数须严格递增，不能把多次从零开始的训练直接拼起来。也支持 iteration、update 或 time/total_timesteps，以及 kl、train/approx_kl、train/entropy、train/value_loss。SB3 的 train/entropy_loss 按负熵还原，同义列请只留一个。第一个样本若为空，请先确认记录周期并处理缺测。',
       '动作分布的近似 KL 用来观察新旧策略差异。阈值由你设定，0.015 只是示例。超过阈值时对照更新次数、学习率和每批样本的概率比。训练日志可能只保存均值，无法还原一个批次里的极端值。连续分布的微分熵可以为负。价值损失随回报归一化和实现变化，不能跨任务直接比较。首末段取不重叠的各至多十条记录，曲线中间的尖峰仍要单独检查。'
     ],[['PPO · 更新与 KL','https://spinningup.openai.com/en/latest/algorithms/ppo.html'],['SB3 · 训练日志字段与符号','https://github.com/DLR-RM/stable-baselines3/blob/master/stable_baselines3/ppo/ppo.py'],['策略训练诊断','read.html?course=training-debug#lab'],['手算一次 PPO','read.html?paper=1707.06347']]);

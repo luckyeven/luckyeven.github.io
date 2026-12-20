@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="在线操控玄盾 B93 的 31 个关节，下载 URDF，探索人形机器人互动课程与工程工具。从关节选型、强化学习到实机部署，动手比较仿真、扫频与训练日志，查阅论文和源码。">
+<meta name="description" content="玄盾 B93 三维模型与 URDF 下载。人形机器人建模、运动控制、强化学习和部署笔记，附交互实验、日志分析工具及论文与源码索引。">
 <meta name="theme-color" content="#eaf0ff">
 <title>具身智能笔记 · 玄盾与人形机器人实验室</title>
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
@@ -11,10 +11,10 @@
 <link rel="stylesheet" href="reader.css">
 <link rel="stylesheet" href="danmaku.css?v=reading2">
 <link rel="stylesheet" href="roadmap.css?v=book-notes">
-<script type="module" src="roadmap.js?v=eng1"></script>
-<script type="module" src="portal.js?v=pd1"></script>
-<script type="module" src="catalog-ui.js?v=pd1"></script>
-<script type="module" src="danmaku.js?v=notes1"></script>
+<script type="module" src="roadmap.js?v=edit1"></script>
+<script type="module" src="portal.js?v=edit1"></script>
+<script type="module" src="catalog-ui.js?v=edit1"></script>
+<script type="module" src="danmaku.js?v=edit1"></script>
 <link rel="stylesheet" href="experience.css?v=eng1">
 <link rel="stylesheet" href="studio.css?v=learn6">
 <script type="module" src="showcase.js?v=5"></script>
@@ -30,8 +30,8 @@
 <section id="home" class="front" aria-labelledby="title">
 <div class="intro glass">
 <div class="intro-copy"><p class="kicker"><i></i> 人形机器人实验室</p><h1 id="title">从关节到步态</h1>
-<p class="tagline">在玄盾上转动一个关节，观察整条运动链。<br>跟着交互实验，学习人形机器人的建模、控制和部署。</p>
-<div class="hero-actions"><a class="primary" href="xuandun.html">操控玄盾 <span>↗</span></a><a class="secondary" href="#roadmap">从学习路线开始 <span>→</span></a></div>
+<p class="tagline">转动玄盾的髋关节，观察脚尖的位移。<br>用同一套模型对照关节控制、步态训练和部署日志。</p>
+<div class="hero-actions"><a class="primary" href="xuandun.html">操控玄盾 <span>↗</span></a><a class="secondary" href="#roadmap">学习路线 <span>→</span></a></div>
 <form class="finder" id="quickForm" role="search"><input aria-label="搜索全站内容" id="quickQuery" type="search" maxlength="100" autocomplete="off" placeholder="搜索课程、实验、论文或故障现象"><button type="submit">搜索</button></form>
 <div class="samples"><a href="read.html?course=toolkit#model">检查 URDF</a><a href="read.html?course=bode#sweep">扫频分析</a><a href="read.html?course=humanoid-imu#quaternion">四元数</a><a href="read.html?course=parallel-ankle#mechanism">并联踝</a></div>
 <div class="counts" aria-label="目录收录数量">
@@ -50,11 +50,11 @@
 </div></section>
 </div>
 <div id="lastStudy" hidden></div>
-<a class="b93-entry" href="#xuandun"><span><strong>用玄盾学机器人</strong><small>从一根关节轴，到整机步态与实机部署</small></span><b>查看联动课程 →</b></a>
-<div class="home-title"><h2>按任务开始</h2><a href="#labs">全部交互实验 →</a></div>
+<a class="b93-entry" href="#xuandun"><span><strong>玄盾联动课程</strong><small>关节映射、步态回放与控制实验共用 B93 模型</small></span><b>查看联动课程 →</b></a>
+<div class="home-title"><h2>常用入口</h2><a href="#labs">全部交互实验 →</a></div>
 <div class="gateways" id="gateways"></div>
 <div class="home-split">
-<div class="route glass"><div class="home-title"><h2>学习路线</h2><a href="#roadmap">看完整路线 →</a></div>
+<div class="route glass"><div class="home-title"><h2>学习路线</h2><a href="#roadmap">完整路线 →</a></div>
 <div class="switch-row" id="chooseRole"></div><div id="suggestions"></div></div>
 <section class="route glass"><div class="home-title"><h2>最近更新</h2></div>
 <ul class="releases">
@@ -66,27 +66,27 @@
 <li><time>12.20</time><a href="read.html?course=export-policy#code">ONNX 校验与扫频数据导入修正</a></li>
 <li><time>12.19</time><a href="read.html?paper=closing-the-loop#study">Closing the loop · G1 推杆踝精读</a></li>
 </ul></section></div>
-<details class="quick-knee glass"><summary>一分钟实验　左膝指令晚到 40 毫秒，会发生什么？</summary><aside class="bench" aria-label="左膝跟踪演示"><div id="sketch"></div><div class="bench-info">
+<details class="quick-knee glass"><summary>左膝轨迹对照 · 延迟 40 ms</summary><aside class="bench" aria-label="左膝跟踪演示"><div id="sketch"></div><div class="bench-info">
 <div class="eyeline">左膝 · 轨迹预览</div><strong id="kneeAngle">—</strong>
 <svg viewBox="0 0 182 75" id="previewPlot" role="img" aria-label="一周期目标轨迹与延迟轨迹"><path d="M2 14H180M2 38H180M2 62H180" fill="none" stroke="currentColor" opacity=".12"/><path id="goal" fill="none" stroke="#049480" stroke-width="2" stroke-dasharray="4 3"/><path id="actual" fill="none" stroke="currentColor" stroke-width="2.5"/><circle id="dot" r="4.5" fill="#ef7927" stroke="white"/></svg>
-<small>虚线为目标，实线延后 40 ms</small>
-<button id="preview" type="button">播放一周期</button><a href="read.html?course=twin#lab">进入虚拟机器人 →</a></div></aside></details>
+<small>虚线为目标角，实线滞后 40 ms</small>
+<button id="preview" type="button">播放一个周期</button><a href="read.html?course=twin#lab">进入虚拟机器人 →</a></div></aside></details>
 </section>
 <div id="course-nav" class="switch-row" hidden><a href="#roadmap">学习路线</a><a href="#training-chain">训练到真机</a><a href="#book-shelf">教材与笔记</a><a href="#sim2real">Sim2Real</a></div>
 <section class="route glass" id="xuandun" hidden aria-labelledby="xuandun-heading">
 <div class="route-head"><div><h2 id="xuandun-heading">玄盾 B93 联动课程</h2>
-<p>调节课程参数，查看模型姿态，再把这一帧带到三维实验页。实机日志、教学算例与模型计算各自标注。</p>
+<p>实验参数与三维姿态同步。点击「展开当前姿态」可在整机页继续调节关节。</p>
 <div class="b93-direct"><a href="xuandun.html">整机 3D ↗</a><a href="read.html?course=toolkit#model">检查 URDF</a><a href="model/xuandun_b93.zip" download>下载模型包</a></div>
 </div></div>
 <div class="switch-row" id="b93Groups"></div><div id="b93Cards"></div></section>
-<section class="route glass" id="labs"  hidden><div class="route-head"><div><h2>交互实验室</h2><p>选择实验，直接打开动画与参数面板。每个实验都能单独分享。<a href="#xuandun">看全部玄盾联动课程 →</a></p></div></div><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
-<section class="route glass" id="tools" hidden><div class="route-head"><div><h2>机器人工具箱</h2><p class="quick-model"><a href="xuandun.html">查看玄盾三维模型</a> · <a href="model/xuandun_b93.zip" download>下载玄盾 URDF 与网格</a></p><p>在浏览器本地计算。检查本地文件时，文件内容不会上传。</p></div></div><div id="toolList" class="gates"></div></section>
-<section class="route glass" id="cases" hidden><div class="route-head"><div><h2>工程故障排查</h2><p>从症状定位异常。每个案例都用可重复的合成数据演示排查方法。</p></div></div><div class="gates" id="caseList"></div></section>
+<section class="route glass" id="labs"  hidden><div class="route-head"><div><h2>交互实验室</h2><p>各实验均附参数设置和结果对照。<a href="#xuandun">看全部玄盾联动课程 →</a></p></div></div><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
+<section class="route glass" id="tools" hidden><div class="route-head"><div><h2>机器人工具箱</h2><p class="quick-model"><a href="xuandun.html">查看玄盾三维模型</a> · <a href="model/xuandun_b93.zip" download>下载玄盾 URDF 与网格</a></p><p>文件在浏览器内解析，不上传到服务器。</p></div></div><div id="toolList" class="gates"></div></section>
+<section class="route glass" id="cases" hidden><div class="route-head"><div><h2>工程故障排查</h2><p>按故障现象查找案例。对照实验使用合成日志。</p></div></div><div class="gates" id="caseList"></div></section>
 
-<section id="roadmap" class="route glass" aria-labelledby="routeTitle"><div class="route-head"><div><h2 id="routeTitle">从零学习人形机器人</h2></div><output id="routeProgress" aria-live="polite"></output></div><div class="switch-row" id="routeRole"></div><div id="rolePath"></div><div id="routeStages"></div></section>
+<section id="roadmap" class="route glass" aria-labelledby="routeTitle"><div class="route-head"><div><h2 id="routeTitle">人形机器人学习路线</h2></div><output id="routeProgress" aria-live="polite"></output></div><div class="switch-row" id="routeRole"></div><div id="rolePath"></div><div id="routeStages"></div></section>
 <section id="book-shelf" class="route glass" aria-labelledby="book-title"><div class="route-head"><div><h2 id="book-title">在线教材与中文笔记</h2></div></div>
 <section class="route-phase"><h3>数学与机器人建模</h3><div class="route-stages">
-<article class="route-card"><h4>Mathematics for Machine Learning</h4><p class="book-author">Deisenroth、Faisal、Ong</p><p>从三帧膝关节数据推到反向传播，动手比较 Adam、AdamW 和 Muon，再用 23 维策略复算一次 PPO 更新。</p><ul><li><a href="read.html?course=book-math">中文精讲</a></li><li><a href="read.html?course=book-math#descent">梯度下降动画</a></li><li><a href="read.html?course=book-math#optimizers">Adam 与 AdamW</a></li><li><a href="read.html?course=book-math#muon">Muon 矩阵实验</a></li><li><a href="https://mml-book.com" target="_blank" rel="noopener noreferrer">在线原书</a></li></ul></article>
+<article class="route-card"><h4>Mathematics for Machine Learning</h4><p class="book-author">Deisenroth、Faisal、Ong</p><p>用三帧膝关节数据演示反向传播，对比 Adam、AdamW 和 Muon，并复算 23 维策略的一次 PPO 更新。</p><ul><li><a href="read.html?course=book-math">中文笔记</a></li><li><a href="read.html?course=book-math#descent">梯度下降动画</a></li><li><a href="read.html?course=book-math#optimizers">Adam 与 AdamW</a></li><li><a href="read.html?course=book-math#muon">Muon 矩阵实验</a></li><li><a href="https://mml-book.com" target="_blank" rel="noopener noreferrer">在线原书</a></li></ul></article>
 <article class="route-card"><h4>Modern Robotics</h4><p class="book-author">Kevin M. Lynch、Frank C. Park</p><p>第 3 章读刚体运动，第 4–6 章读运动学，第 8 章读动力学，再看第 11 章的机器人控制。先用二维腿练习，再回到全身模型。</p><ul><li><a href="read.html?course=book-modern-robotics">中文笔记</a></li><li><a href="https://hades.mech.northwestern.edu/index.php/Modern_Robotics" target="_blank" rel="noopener noreferrer">在线原书</a></li></ul></article>
 </div></section>
 <section class="route-phase"><h3>反馈、步行与状态估计</h3><div class="route-stages">
@@ -96,7 +96,7 @@
 </div></section>
 <section class="route-phase"><h3>强化学习</h3><div class="route-stages">
 <article class="route-card"><h4>Reinforcement Learning: An Introduction（第 2 版）</h4><p class="book-author">Richard S. Sutton、Andrew G. Barto</p><p>读第 3 章 MDP、第 4 章动态规划、第 6 章 TD、第 13 章策略梯度，再衔接站内 GAE、PPO 和 AMP。</p><ul><li><a href="read.html?course=book-rl">中文笔记</a></li><li><a href="https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf" target="_blank" rel="noopener noreferrer">在线原书</a></li></ul></article>
-<article class="route-card" id="walking-papers"><h4>人形步态控制 · 五篇论文精读</h4><p>先手算一次 PPO 更新，接着看起身和步态怎样从示范中学来，最后用可微世界模型训练动作跟踪和视觉越障。</p><ul><li><a href="read.html?paper=1707.06347">PPO · 手算三步优势</a></li><li><a href="read.html?paper=2610.25701">运动发育 · 从仰卧学到行走</a></li><li><a href="read.html?paper=2104.02180">AMP · 从动作片段算风格分</a></li><li><a href="read.html?paper=2610.28480">SuperMimic · 对两步运动求导</a></li><li><a href="read.html?paper=2612.23596">SuperVisualMimic · 看见矮墙，学会翻越</a></li></ul></article>
+<article class="route-card" id="walking-papers"><h4>人形步态控制 · 五篇论文精读</h4><p>五篇论文分别讨论策略更新、起身训练、动作风格、可微跟踪和视觉越障。</p><ul><li><a href="read.html?paper=1707.06347">PPO · 手算三步优势</a></li><li><a href="read.html?paper=2610.25701">运动发育 · 从仰卧学到行走</a></li><li><a href="read.html?paper=2104.02180">AMP · 从动作片段算风格分</a></li><li><a href="read.html?paper=2610.28480">SuperMimic · 对两步运动求导</a></li><li><a href="read.html?paper=2612.23596">SuperVisualMimic · 基于视觉的越障控制</a></li></ul></article>
 </div></section>
 </section>
 <section id="training-chain" class="route glass" aria-labelledby="chain-title"><div class="route-head"><div><h2 id="chain-title">训练到真机</h2><p>准备模型，用 Isaac Lab 训练，在 MuJoCo 验证，再接入真机运行时。</p></div></div>
@@ -104,26 +104,26 @@
 <section class="route-phase"><h3>模型与仿真</h3><div class="route-stages">
 <article class="route-card"><h4><a href="read.html?course=robot-model">机器人模型与关节映射</a></h4><p>把 URDF、USD、MJCF 和电机反馈中的关节逐个对应起来，在表里写明轴向、零位和单位。</p></article>
 <article class="route-card"><h4><a href="read.html?course=isaac-sim">Isaac Sim：从 URDF 到第一条关节曲线</a></h4><p>用同一份髋膝 URDF 练习导入、关节映射和 PD 阶跃，记录第一条可与 MuJoCo 对照的曲线。</p></article>
-<article class="route-card"><h4><a href="read.html?course=isaac-lab">Isaac Lab：动手写 PPO 与 AMP</a></h4><p>从两关节台架写环境和训练循环，再用 NVIDIA 人形 Walk 的源码接入自己的浮动基座、动作文件和速度奖励。</p></article>
+<article class="route-card"><h4><a href="read.html?course=isaac-lab">Isaac Lab · PPO 与 AMP 训练</a></h4><p>两关节台架演示环境和训练循环。人形 Walk 示例则涉及浮动基座、动作文件和速度奖励。</p></article>
 </div></section>
 <section class="route-phase"><h3>训练和验证</h3><div class="route-stages">
-<article class="route-card"><h4><a href="read.html?course=rsl-rl">常用训练库 · RSL-RL</a></h4><p>从 Isaac Lab 的 G1 任务读到 PPO 源码，动手训练一个关节，保存检查点并回放。可按项目选择库版本。</p></article>
-<article class="route-card"><h4><a href="read.html?course=policy-io">从速度命令到 29 个关节动作</a></h4><p>动手改一条前进或转向命令，跟着左膝读数走过 8 帧历史、768 维输入和 4 次 PD 更新。</p><ul><li><a href="read.html?course=policy-io#flow">播放完整一拍</a></li><li><a href="read.html?course=policy-io#tensor">逐列查模型输入</a></li><li><a href="read.html?course=policy-io#debug">排查观测错位</a></li></ul></article>
-<article class="route-card"><h4><a href="read.html?course=train-gait">训练站立与全向步态</a></h4><p>从 G1 平地 PPO 练到原地转向、急停、摆臂和台阶。<a href="read.html?course=train-gait#gait-papers">按问题查论文</a>，或<a href="read.html?course=train-gait#evaluation">复算步态日志</a>。</p></article>
+<article class="route-card"><h4><a href="read.html?course=rsl-rl">常用训练库 · RSL-RL</a></h4><p>对照 Isaac Lab 的 G1 任务与 RSL-RL 的 PPO 实现，完成单关节训练、检查点保存与回放。</p></article>
+<article class="route-card"><h4><a href="read.html?course=policy-io">从速度命令到 29 个关节动作</a></h4><p>以左膝为例，对照速度指令、8 帧历史观测、768 维输入和 4 次 PD 更新。</p><ul><li><a href="read.html?course=policy-io#flow">播放完整一拍</a></li><li><a href="read.html?course=policy-io#tensor">逐列查模型输入</a></li><li><a href="read.html?course=policy-io#debug">排查观测错位</a></li></ul></article>
+<article class="route-card"><h4><a href="read.html?course=train-gait">训练站立与全向步态</a></h4><p>比较 G1 在平地行走、原地转向、急停、摆臂和上下台阶时的表现。<a href="read.html?course=train-gait#gait-papers">步态论文索引</a>，或<a href="read.html?course=train-gait#evaluation">复算步态日志</a>。</p></article>
 <article class="route-card"><h4><a href="read.html?course=export-policy">策略导出：PyTorch 与 ONNX 对齐</a></h4><p>导出 ONNX 时一并保存观测顺序、归一化参数和动作缩放。用同一帧观测比较 PyTorch 与 ONNX 的输出。</p></article>
 <article class="route-card"><h4><a href="read.html?course=mujoco">MuJoCo：从 MJCF 到策略闭环</a></h4><p>从 URDF 编译 MJCF，用三个版本的实测阶跃检查关节和控制时钟，再加载同一 Actor 做闭环对照。</p></article>
-<article class="route-card"><h4><a href="read.html?course=parallel-ankle">并联踝部署 · 从脚板到双推杆</a></h4><p>拖动 G1 左踝，看俯仰和横滚怎样变成两台电机的角度。核对 PR 与 AB 接口，复现电机超限和复位弹跳。</p><ul><li><a href="read.html?course=parallel-ankle#mechanism">双推杆动画</a></li><li><a href="read.html?course=parallel-ankle#deploy">八步接入</a></li><li><a href="read.html?course=parallel-ankle#torque">力矩分配</a></li><li><a href="read.html?course=parallel-ankle#reset">复位对照</a></li><li><a href="read.html?paper=closing-the-loop#study">Closing the loop 精读</a></li></ul></article>
+<article class="route-card"><h4><a href="read.html?course=parallel-ankle">并联踝部署 · 从脚板到双推杆</a></h4><p>调整 G1 左踝的俯仰和横滚角，核对脚板角与双电机角的映射，复现电机超限和复位弹跳。</p><ul><li><a href="read.html?course=parallel-ankle#mechanism">双推杆动画</a></li><li><a href="read.html?course=parallel-ankle#deploy">八步接入</a></li><li><a href="read.html?course=parallel-ankle#torque">力矩分配</a></li><li><a href="read.html?course=parallel-ankle#reset">复位对照</a></li><li><a href="read.html?paper=closing-the-loop#study">Closing the loop 精读</a></li></ul></article>
 </div></section>
 <section class="route-phase" id="control-response"><h3>控制基础与关节响应</h3><div class="route-stages">
 <article class="route-card"><h4><a href="read.html?course=first-order">一阶响应与低通滤波</a></h4><p>从一次膝关节阶跃读出时间常数，分辨延迟和惯性。再给 IMU 滤波，观察降噪的代价。</p><ul><li><a href="read.html?course=first-order#step">阶跃读数</a></li><li><a href="read.html?course=first-order#filter">低通实验</a></li></ul></article>
-<article class="route-card"><h4><a href="read.html?course=bode">伯德图与关节扫频</a></h4><p>用膝关节的正弦响应读跟踪带宽，找出 60 ms 延迟漏算的一圈。再用独立的环路模型读稳定裕度。</p><ul><li><a href="read.html?course=bode#bode-lab">交互伯德图</a></li><li><a href="read.html?course=bode#stride">摆膝跟踪误差</a></li><li><a href="read.html?course=bode#phase-turn">相位为什么差一圈</a></li><li><a href="read.html?course=bode#sweep">分析 CSV</a></li></ul></article>
+<article class="route-card"><h4><a href="read.html?course=bode">伯德图与关节扫频</a></h4><p>用膝关节的正弦响应估算跟踪带宽，分析 60 ms 延迟带来的相位折返。稳定裕度采用独立的环路模型计算。</p><ul><li><a href="read.html?course=bode#bode-lab">交互伯德图</a></li><li><a href="read.html?course=bode#stride">摆膝跟踪误差</a></li><li><a href="read.html?course=bode#phase-turn">相位展开</a></li><li><a href="read.html?course=bode#sweep">分析 CSV</a></li></ul></article>
 </div></section>
 <section class="route-phase"><h3>部署与验收</h3><div class="route-stages">
 <article class="route-card"><h4><a href="read.html?course=actuator-sysid">电机与关节参数辨识</a></h4><p>用已知负载标定力矩，用恒速和加减速日志拆出摩擦与惯量，再测延迟并回填仿真。</p></article>
-<article class="route-card"><h4><a href="read.html?course=microduck-bam">MicroDuck · BAM 执行器建模</a></h4><p>回放单摆换向过程，逐帧看延迟、供电限流和 M6 摩擦如何改变关节响应。</p><ul><li><a href="read.html?course=microduck-bam#replay">交互回放</a></li><li><a href="read.html?paper=2410.08650">论文精读</a></li><li><a href="read.html?repo=pollen-robotics%2Fmicroduck_rl">训练源码</a></li></ul></article>
+<article class="route-card"><h4><a href="read.html?course=microduck-bam">MicroDuck · BAM 执行器建模</a></h4><p>回放单摆换向过程，比较延迟、电流限制和 M6 摩擦模型对关节响应的影响。</p><ul><li><a href="read.html?course=microduck-bam#replay">交互回放</a></li><li><a href="read.html?paper=2410.08650">论文精读</a></li><li><a href="read.html?repo=pollen-robotics%2Fmicroduck_rl">训练源码</a></li></ul></article>
 <article class="route-card"><h4><a href="read.html?course=humanoid-imu">IMU 与人形机器人状态估计</a></h4><p>调节三维机身姿态，核对四元数、安装外参和重力投影。用陀螺仪回放对齐策略观测。</p><ul><li><a href="read.html?course=humanoid-imu#quaternion">四元数姿态台</a></li><li><a href="read.html?course=humanoid-imu#imu-rate">积分回放</a></li></ul></article>
-<article class="route-card"><h4><a href="read.html?course=real-runtime">真机运行时：通信、推理与状态机</a></h4><p>通信线程更新状态，推理线程读取快照，状态机决定何时发送目标角。上电先检查反馈，再切换站立和行走。</p></article>
-<article class="route-card"><h4><a href="read.html?course=acceptance">实机验收与仿真差距</a></h4><p>保存同一时钟下的指令、状态和动作。实机在哪一步失稳，就从那一段日志开始回放。</p></article>
+<article class="route-card"><h4><a href="read.html?course=real-runtime">真机运行时：通信、推理与状态机</a></h4><p>通信线程更新状态，推理线程读取快照，状态机决定何时发送目标角。上电先检查反馈，再切换站立与行走。</p></article>
+<article class="route-card"><h4><a href="read.html?course=acceptance">实机验收与仿真差距</a></h4><p>保存同一时钟下的指令、状态和动作。对照失稳前后的日志，定位首次偏差。</p></article>
 </div></section>
 <section class="route-phase" aria-labelledby="deploy-options"><h3 id="deploy-options">开源部署方案</h3><div class="deployment-table" tabindex="0" role="region" aria-label="开源方案对照表"><table><thead><tr><th>方案</th><th>覆盖范围</th><th>移植时检查</th></tr></thead><tbody>
 <tr><th scope="row"><a href="https://github.com/unitreerobotics/unitree_rl_lab">Unitree RL Lab</a></th><td>Isaac Lab 训练，仓库附支持机型的部署示例</td><td>关节配置、模型资产、SDK2 和真机固件</td></tr>
@@ -137,11 +137,11 @@
 <article class="route-card"><h3>对齐策略接口</h3><p>保存同一帧原始状态、最终观测张量和网络输出。逐项比较关节顺序、角度单位、重力投影、历史帧及归一化。假设物理步长为 5 ms、decimation 为 4，策略周期就是 20 ms。</p><a href="read.html?repo=unitreerobotics%2Funitree_rl_gym">MuJoCo 部署源码</a></article>
 <article class="route-card"><h3>测量执行器差异</h3><p>用关节阶跃日志对比目标角、反馈角、速度和力矩，估计有效延迟和响应曲线。实测差异用于修正执行器模型，或确定域随机化的范围。</p><a href="read.html?course=actuator-sysid">参数辨识与日志拟合</a> · <a href="read.html?course=bode#sweep">关节扫频</a> · <a href="read.html?course=microduck-bam#transfer">BAM 迁移到人形关节</a></article>
 <article class="route-card"><h3>从站立到全向行走</h3><p>先确认反馈距当前时刻的间隔、急停和命令超时的处理，再按站立、低速直行、侧移、原地转向、停走切换验证。用相同指令回放仿真和实机日志，比较速度误差、脚滑和饱和率。</p><a href="read.html?repo=unitreerobotics%2Funitree_ros2">ROS 2 状态与命令</a></article>
-<article class="route-card"><h3>缩小仿真差距</h3><p>域随机化训练策略适应一组可能的动力学。ASAP 则用真实轨迹学习动作修正，再在补偿后的仿真中微调策略。</p><ul><li><a href="read.html?paper=2404.05695">Humanoid-Gym 中文精读</a></li><li><a href="read.html?repo=LeCAR-Lab%2FASAP">ASAP 源码导读</a></li><li><a href="https://arxiv.org/abs/2502.01143">ASAP 原论文</a></li></ul></article>
+<article class="route-card"><h3>缩小仿真差距</h3><p>域随机化在训练中改变质量、摩擦等参数，提高策略对模型误差的适应性。ASAP 则用真实轨迹学习动作修正，再在补偿后的仿真中微调策略。</p><ul><li><a href="read.html?paper=2404.05695">Humanoid-Gym 中文精读</a></li><li><a href="read.html?repo=LeCAR-Lab%2FASAP">ASAP 源码导读</a></li><li><a href="https://arxiv.org/abs/2502.01143">ASAP 原论文</a></li></ul></article>
 </div></section>
 
 <section class="route glass" id="search" hidden><div class="home-title"><h2>全站搜索</h2><a href="#index">分类浏览资料库 →</a></div>
-<form class="finder" id="findForm" role="search"><input type="search" id="findQuery" maxlength="100" autocomplete="off" aria-label="搜索课程、工具和资料" placeholder="例如四元数、伯德图、膝关节抖动、PPO"><button type="submit">搜索</button></form><div id="searchFilters" class="switch-row"></div><p id="searchInfo" role="status"></p><div id="searchItems"></div><button type="button" id="showMore" class="outline more" hidden>继续显示</button></section>
+<form class="finder" id="findForm" role="search"><input type="search" id="findQuery" maxlength="100" autocomplete="off" aria-label="搜索课程、工具和资料" placeholder="例如四元数、伯德图、膝关节抖动、PPO"><button type="submit">搜索</button></form><div id="searchFilters" class="switch-row"></div><p id="searchInfo" role="status"></p><div id="searchItems"></div><button type="button" id="showMore" class="outline more" hidden>显示更多</button></section>
 <div id="library" hidden><section class="learning-banner" aria-label="资料库"><div><h2>资料库</h2><a id="allSearch" href="#search">搜索全站内容</a></div></section>
 <div class="layout">
 <aside class="glass sidebar" aria-labelledby="topics-heading"><h2 id="topics-heading">研究方向</h2><div id="topics" class="topic-grid"></div></aside>
@@ -159,7 +159,7 @@
 </form>
 <div id="githubPanel" class="github-panel" hidden>
 <div><strong id="metricState">等待加载</strong><small id="metricTime"></small></div>
-<div><span>新数据中近 30 天有推送</span><strong id="activeCount">—</strong></div>
+<div><span>近 30 天有推送且未归档 / 近 1 小时已更新</span><strong id="activeCount">—</strong></div>
 <button class="outline" id="refresh">刷新指标</button>
 </div>
 <div class="status" id="status" role="status">正在加载目录…</div>
@@ -168,7 +168,7 @@
 </section>
 </div>
 <section id="sources" class="sources glass"><h2>数据来源</h2>
-<p>研究目录收录 arXiv 论文和标明出处的技术文章。在线检索使用 <a href="https://api.crossref.org/">Crossref</a> 和 <a href="https://github.com/search">GitHub</a>。仓库数据来自 <a href="https://docs.github.com/en/rest/repos/repos#get-a-repository">GitHub API</a>，开放事项包含未关闭的 PR。</p>
+<p>研究目录收录 arXiv 论文和标明出处的技术文章。在线检索使用 <a href="https://api.crossref.org/">Crossref</a> 和 <a href="https://github.com/search">GitHub</a>。仓库数据来自 <a href="https://docs.github.com/en/rest/repos/repos#get-a-repository">GitHub API</a>，开放事项包括未关闭的议题和拉取请求。</p>
 </section>
 </div>
 </main><footer class="wrap">具身智能笔记 · <a href="./#sources">数据来源</a></footer>

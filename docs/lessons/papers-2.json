@@ -1,7 +1,7 @@
 [
   {
     "titleZh": "ViLoMan：从机载深度视觉到全身关门控制",
-    "intro": "这篇工作的重点是把接近门、稳定身体和推门合在一个闭环控制策略里。部署时输入自视角深度图和本体感知，输出关节层全身动作；操作者不必再提供每一帧参考动作或中间速度指令。",
+    "intro": "闭环策略将靠近门、保持平衡和推门连成一次全身操作。部署时，机器人根据第一视角深度图和本体观测直接生成关节目标，无需操作者逐帧提供参考动作。",
     "problem": "人体交互示范通常只记录已经站到门前后的动作，缺少从不同起点走近的过程；直接重定向又可能违反机器人接触和动力学条件，因此既缺数据，也难直接训练视觉到全身控制。",
     "method": [
       {
@@ -63,7 +63,7 @@
         "url": "https://arxiv.org/abs/2609.19340"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2609.19340"
       }
     ],
@@ -80,7 +80,7 @@
       },
       {
         "title": "PPO 与奖励设计",
-        "text": "使用 PPO 优化累计任务回报，并设计适合人形形态的步态奖励和动力学随机化。奖励决定什么算好步态，PPO 负责在采样数据上更新网络。"
+        "text": "使用 PPO 优化累计任务回报，并设计适合人形形态的步态奖励和动力学随机化。奖励函数给出步态的评价标准，PPO 根据采样数据更新网络。"
       },
       {
         "title": "跨仿真器检查",
@@ -97,7 +97,7 @@
     "equations": [
       {
         "tex": "L_{\\mathrm{clip}}=\\mathbb E_t[\\min(r_tA_t,\\mathrm{clip}(r_t,1-\\epsilon,1+\\epsilon)A_t)],\\quad r_t=\\pi_\\theta(a_t|o_t)/\\pi_{\\mathrm{old}}(a_t|o_t)",
-        "label": "PPO 为什么限制单次策略变化：Humanoid-Gym",
+        "label": "Humanoid-Gym 的 PPO 概率比裁剪",
         "symbols": [
           [
             "r_t",
@@ -133,7 +133,7 @@
         "url": "https://arxiv.org/abs/2404.05695"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2404.05695"
       },
       {
@@ -211,7 +211,7 @@
         "url": "https://arxiv.org/abs/2612.07133"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2612.07133"
       }
     ],
@@ -219,7 +219,7 @@
   },
   {
     "titleZh": "ADLIB：只有动作修补失效时才调用慢速推理",
-    "intro": "ADLIB 把“做什么”和“怎样继续做”分给不同速度的模块。语言代理选择动作，快速决策模型不断调整该动作；只有可用调整方案耗尽，才停止并请求语言代理重新规划。",
+    "intro": "ADLIB 的语言模块负责选择动作，响应更快的决策模型在执行中持续调整。局部调整方案用尽后，系统才停止动作并请求重新规划。",
     "problem": "语言模型每次推理可能耗时数秒，而目标物体在这段时间已经移动。固定程序又只会应对写死的变化，难以判断挪一下手就够了，还是必须换手、换站位甚至改用爬行。",
     "method": [
       {
@@ -281,7 +281,7 @@
         "url": "https://arxiv.org/abs/2612.05833"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2612.05833"
       }
     ],
@@ -363,7 +363,7 @@
         "url": "https://arxiv.org/abs/2612.03948"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2612.03948"
       }
     ],
@@ -433,7 +433,7 @@
         "url": "https://arxiv.org/abs/2612.03087"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2612.03087"
       }
     ],
@@ -499,7 +499,7 @@
         "url": "https://arxiv.org/abs/2612.01678"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2612.01678"
       }
     ],
@@ -507,7 +507,7 @@
   },
   {
     "titleZh": "看起来合理不等于能执行：重新检查动作生成指标",
-    "intro": "作者直接检验常用文本生成动作指标能否预测机器人实际执行成功。结论强调，脚滑、穿地等运动学指标与机器人闭环执行之间存在明显距离，而且动作本身强度是重要混杂因素。",
+    "intro": "作者检验脚滑、穿地等运动学指标对闭环执行成功率的预测能力。动作本身的强度会同时影响指标和执行结果，比较时需要单独控制。",
     "problem": "一个生成器可以通过输出幅度更小、更慢的动作提高成功率，却没有真正提升复杂动作可执行性。若不控制跳跃高度和腾空时间，比较不同生成器很容易得到误导结论。",
     "method": [
       {
@@ -533,7 +533,7 @@
     "equations": [
       {
         "tex": "\\mathrm{SuccessRate}(B)=\\frac{\\sum_{i\\in B}\\mathbf1[\\mathrm{success}_i]}{|B|}",
-        "label": "按条件分组的成功率：看起来合理不等于能执行",
+        "label": "按条件统计动作执行成功率",
         "symbols": [
           [
             "B",
@@ -565,7 +565,7 @@
         "url": "https://arxiv.org/abs/2612.00551"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2612.00551"
       }
     ],
@@ -599,7 +599,7 @@
     "equations": [
       {
         "tex": "x_{k+1}=x_k+\\Delta t\\,v_\\theta(x_k,t_k\\mid o)",
-        "label": "流匹配推理的欧拉一步：FlowStride",
+        "label": "FlowStride 流匹配推理的欧拉步",
         "symbols": [
           [
             "x_k",
@@ -639,7 +639,7 @@
         "url": "https://arxiv.org/abs/2611.41600"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.41600"
       }
     ],
@@ -673,7 +673,7 @@
     "equations": [
       {
         "tex": "\\tau=R(q)F(a,q,\\dot q),\\quad R_{ij}=-\\frac{\\partial l_j}{\\partial q_i}",
-        "label": "肌肉力如何成为关节力矩：Myodyssey",
+        "label": "Myodyssey · 肌肉力与关节力矩的映射",
         "symbols": [
           [
             "τ",
@@ -717,7 +717,7 @@
         "url": "https://arxiv.org/abs/2611.40448"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.40448"
       }
     ],
@@ -725,7 +725,7 @@
   },
   {
     "titleZh": "感知人的意图：人形与人协作搬运",
-    "intro": "论文研究人和机器人共同托住物体时，机器人怎样从人的引导中理解要向哪里走、是否倾斜物体。目标是减少人必须施加的持续引导力，同时让机器人承担负载并保持平衡。",
+    "intro": "人与机器人共同托举物体时，机器人从人的引导动作估计移动方向和物体倾斜意图，在承受负载、保持平衡的同时减少人持续施力的需要。",
     "problem": "交互力既包含人的意图，也包含负载、惯性和机器人反应；减小人的施力后，意图反而更难辨认。物体平移与倾斜还要求双手、躯干和脚步保持一致。",
     "method": [
       {
@@ -785,7 +785,7 @@
       },
       {
         "tex": "c_t=[v_x^{cmd},v_y^{cmd},\\omega_z^{cmd},\\dot\\phi^{cmd}]^T",
-        "label": "意图模块究竟输出什么",
+        "label": "意图模块的输出变量",
         "origin": "原文公式（符号整理）",
         "symbols": [
           [
@@ -820,7 +820,7 @@
         "url": "https://arxiv.org/abs/2611.39356"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.39356"
       }
     ],
@@ -894,7 +894,7 @@
         "url": "https://arxiv.org/abs/2611.37099"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.37099"
       }
     ],
@@ -964,7 +964,7 @@
         "url": "https://arxiv.org/abs/2611.36260"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.36260"
       }
     ],
@@ -972,7 +972,7 @@
   },
   {
     "titleZh": "AGLR：保留原动作细节的局部几何编辑",
-    "intro": "AGLR 研究已经有一段动作时，怎样只改需要变化的部分。例如抬高手臂、调整躯干朝向或改变根轨迹，同时保留其余动作风格与细节，而不是重新生成一段完全不同的动作。",
+    "intro": "AGLR 局部编辑已有动作，例如抬高手臂、调整躯干朝向或改变根部轨迹，同时保留其他部位的运动细节和整体风格。",
     "problem": "语言指令难精确控制几何数值，直接指定大量关节坐标又繁琐。局部约束常存在多种满足方式，若只优化目标点，很容易把动作其他部分一起改变。",
     "method": [
       {
@@ -1071,7 +1071,7 @@
         "url": "https://arxiv.org/abs/2611.34519"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.34519"
       }
     ],
@@ -1079,7 +1079,7 @@
   },
   {
     "titleZh": "多场景推理：人形多模态认知架构的仿真研究",
-    "intro": "这篇工作讨论人形机器人如何把视觉、听觉与触觉等多种输入整合成连贯理解，并借助多场景推理提升认知自主性。它的重点是认知和仿真实验架构，原目录将其归入行走控制容易造成误读。",
+    "intro": "机器人综合视觉、听觉和触觉信息，通过多场景推理解释环境。研究关注多模态信息融合与自主认知。",
     "problem": "能识别物体或重复执行动作，并不等于能在新情境中推理、规划和自主选择动作。多模态信息的语义对齐、冲突处理与上下文保持是作者关注的问题。",
     "method": [
       {
@@ -1135,7 +1135,7 @@
       },
       {
         "tex": "z_m=(x_m-\\mu_m)/\\sigma_m",
-        "label": "为什么先对不同模态做归一化",
+        "label": "不同模态的特征归一化",
         "origin": "简化模型",
         "symbols": [
           [
@@ -1166,7 +1166,7 @@
         "url": "https://arxiv.org/abs/2412.20429"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/pdf/2412.20429"
       }
     ],
@@ -1248,7 +1248,7 @@
         "url": "https://arxiv.org/abs/2412.07773"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2412.07773"
       }
     ],
@@ -1282,7 +1282,7 @@
     "equations": [
       {
         "tex": "L_{\\mathrm{pred}}=\\frac1H\\sum_{k=1}^{H}\\|\\hat y_{t+k}-y_{t+k}\\|^2",
-        "label": "预测误差如何提供学习信号：PIM",
+        "label": "PIM · 基于预测误差的监督信号",
         "symbols": [
           [
             "H",
@@ -1318,7 +1318,7 @@
         "url": "https://arxiv.org/abs/2411.14386"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2411.14386"
       }
     ],
@@ -1392,7 +1392,7 @@
         "url": "https://arxiv.org/abs/2411.06320"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2411.06320"
       }
     ],
@@ -1426,7 +1426,7 @@
     "equations": [
       {
         "tex": "\\tau=R(q)F(a,q,\\dot q),\\quad R_{ij}=-\\frac{\\partial l_j}{\\partial q_i}",
-        "label": "肌肉力如何成为关节力矩：CubiXMusashi",
+        "label": "CubiXMusashi · 肌肉力与关节力矩的映射",
         "symbols": [
           [
             "τ",
@@ -1470,7 +1470,7 @@
         "url": "https://arxiv.org/abs/2410.23682"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2410.23682"
       }
     ],
@@ -1497,7 +1497,7 @@
     "evidence": "作者提供仿真和实机示例，说明该组合可产生多样、文本对齐的全身动作。公开结论侧重生成表现与可执行展示。",
     "limitations": "视觉语言模型的判断不是动力学证明，生成动作仍需要机器人特定的重定向和跟踪。语言满足与执行稳定应分开评估。 原文指出固定编辑原语在初始生成严重偏离指令、尤其高频动作时存在限制。",
     "practical": [
-      "若接到现有动作平台，保留文本、初始运动、编辑差异和执行结果，方便诊断错误来自哪一步。",
+      "若接到现有动作平台，保留文本、初始运动、编辑差异和执行结果，便于定位出现偏差的环节。",
       "可先对低速站姿表达动作使用此流程，再逐步测试涉及移动和接触的动作。"
     ],
     "id": "2410.12773",
@@ -1540,7 +1540,7 @@
         "url": "https://arxiv.org/abs/2410.12773"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2410.12773"
       }
     ],
@@ -1548,12 +1548,12 @@
   },
   {
     "titleZh": "凸松弛引导的无碰撞多接触运动规划",
-    "intro": "这篇工作把较易求解的凸化运动学路径用作引导，再交给动态轨迹优化器求可执行的人形多接触运动。它关注跨越狭窄或高障碍时，如何同时满足几何与关节动力学。",
+    "intro": "多接触规划先求一条近似可行的运动学路径，再用动态轨迹优化调整姿态与受力，在穿过狭窄空间或跨越高障碍时同时满足几何和动力学约束。",
     "problem": "仅假定静态稳定或使用过于简化的动力学，在接近运动学和动力学极限时可能找不到方案；直接从随机初值优化完整非线性轨迹又容易陷入坏局部解。",
     "method": [
       {
-        "title": "先求近可行几何引导",
-        "text": "借助无碰撞路径规划的凸松弛方法生成接近可行的身体运动，帮助优化器知道应从障碍哪一侧或哪一段空间通过。"
+        "title": "求解近似可行的几何路径",
+        "text": "借助无碰撞路径规划的凸松弛方法生成接近可行的身体运动，为后续优化器提供绕过障碍的初始路线。"
       },
       {
         "title": "再做动态轨迹优化",
@@ -1622,7 +1622,7 @@
         "url": "https://arxiv.org/abs/2410.08335"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2410.08335"
       }
     ],
@@ -1692,7 +1692,7 @@
         "url": "https://arxiv.org/abs/2410.01968"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2410.01968"
       }
     ],
@@ -1760,7 +1760,7 @@
       },
       {
         "tex": "H_C=\\sum_i(I_i\\omega_i+r_i\\times m_i v_i)",
-        "label": "摆臂怎样影响全身角动量",
+        "label": "摆臂对全身角动量的贡献",
         "origin": "简化模型",
         "symbols": [
           [
@@ -1795,7 +1795,7 @@
         "url": "https://arxiv.org/abs/2409.16611"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2409.16611"
       }
     ],
@@ -1869,7 +1869,7 @@
         "url": "https://arxiv.org/abs/2409.07846"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2409.07846"
       }
     ],
@@ -1903,7 +1903,7 @@
     "equations": [
       {
         "tex": "\\tau=R(q)F(a,q,\\dot q),\\quad R_{ij}=-\\frac{\\partial l_j}{\\partial q_i}",
-        "label": "肌肉力如何成为关节力矩：自动肌肉分组",
+        "label": "自动肌肉分组 · 肌肉力与关节力矩的映射",
         "symbols": [
           [
             "τ",
@@ -1976,7 +1976,7 @@
         "url": "https://arxiv.org/abs/2409.00678"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2409.00678"
       }
     ],
@@ -2050,7 +2050,7 @@
         "url": "https://arxiv.org/abs/2408.00342"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2408.00342"
       }
     ],
@@ -2078,13 +2078,13 @@
     "limitations": "对抗模仿仍可能有判别器不稳定或数据覆盖不足；肌肉激活控制与电机目标角控制的探索结构不同，不能直接复用所有超参数。",
     "practical": [
       "阅读代码时先找到激活的分布、边界和时间滤波，再看 PPO 或判别器网络。",
-      "如果动作空间高度冗余，可统计动作变化对关节力矩的有效秩，帮助理解探索浪费在哪里。"
+      "如果动作空间高度冗余，可统计动作变化对关节力矩的有效秩，估计真正影响力矩的独立动作维数。"
     ],
     "id": "2407.11658",
     "equations": [
       {
         "tex": "\\tau=R(q)F(a,q,\\dot q),\\quad R_{ij}=-\\frac{\\partial l_j}{\\partial q_i}",
-        "label": "肌肉力如何成为关节力矩：Exciting Action",
+        "label": "Exciting Action · 肌肉力与关节力矩的映射",
         "symbols": [
           [
             "τ",
@@ -2122,7 +2122,7 @@
       },
       {
         "tex": "L_{\\mathrm{oob}}=\\max(0,\\mu-a_{max})^2+\\max(0,a_{min}-\\mu)^2",
-        "label": "为什么限制分布均值超出动作边界",
+        "label": "动作边界外的分布均值惩罚",
         "origin": "简化模型",
         "symbols": [
           [
@@ -2153,7 +2153,7 @@
         "url": "https://arxiv.org/abs/2407.11658"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2407.11658"
       }
     ],
@@ -2187,7 +2187,7 @@
     "equations": [
       {
         "tex": "L_{\\mathrm{pred}}=\\frac1H\\sum_{k=1}^{H}\\|\\hat y_{t+k}-y_{t+k}\\|^2",
-        "label": "预测误差如何提供学习信号：肌骨自编码器",
+        "label": "肌骨自编码器 · 基于预测误差的监督信号",
         "symbols": [
           [
             "H",
@@ -2223,7 +2223,7 @@
         "url": "https://arxiv.org/abs/2406.17134"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2406.17134"
       }
     ],
@@ -2297,7 +2297,7 @@
         "url": "https://arxiv.org/abs/2406.05573"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2406.05573"
       }
     ],
@@ -2371,7 +2371,7 @@
         "url": "https://arxiv.org/abs/2405.17227"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2405.17227"
       }
     ],
@@ -2470,7 +2470,7 @@
         "url": "https://arxiv.org/abs/2404.14100"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2404.14100"
       }
     ],
@@ -2544,7 +2544,7 @@
         "url": "https://arxiv.org/abs/2404.01081"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2404.01081"
       }
     ],
@@ -2614,7 +2614,7 @@
         "url": "https://arxiv.org/abs/2403.04436"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2403.04436"
       }
     ],
@@ -2678,7 +2678,7 @@
       },
       {
         "tex": "a_k=g_k(o),\\quad k^*=\\arg\\max_k s_k(o),\\quad a=a_{k^*}",
-        "label": "多候选选择如何保留多模态",
+        "label": "多候选动作的选择与多样性",
         "origin": "简化模型",
         "symbols": [
           [
@@ -2713,7 +2713,7 @@
         "url": "https://arxiv.org/abs/2512.25072"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2512.25072"
       }
     ],
@@ -2777,7 +2777,7 @@
       },
       {
         "tex": "p_b=\\frac{(e_b+\\epsilon)^\\beta}{\\sum_j(e_j+\\epsilon)^\\beta}",
-        "label": "困难动作片段为什么应该多练",
+        "label": "困难动作片段的采样权重",
         "origin": "简化模型",
         "symbols": [
           [
@@ -2812,7 +2812,7 @@
         "url": "https://arxiv.org/abs/2512.19043"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2512.19043"
       }
     ],
@@ -2878,7 +2878,7 @@
         "url": "https://arxiv.org/abs/2512.12230"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2512.12230"
       }
     ],
@@ -2890,7 +2890,7 @@
     "problem": "单腿快速摆动既要保持平衡，又要根据不准确的球和球门位置决定时机；教师在仿真中看到的精确状态在实机上不可直接获得。",
     "method": [
       {
-        "title": "先学教师追球与定向踢球",
+        "title": "教师策略的追球与定向踢球训练",
         "text": "分阶段把长距离靠近和朝目标踢球学好，降低同时探索全部行为的难度。"
       },
       {
@@ -2948,7 +2948,7 @@
         "url": "https://arxiv.org/abs/2512.06571"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2512.06571"
       }
     ],
@@ -3018,7 +3018,7 @@
         "url": "https://arxiv.org/abs/2511.22963"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2511.22963"
       }
     ],
@@ -3092,7 +3092,7 @@
         "url": "https://arxiv.org/abs/2511.18509"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2511.18509"
       }
     ],
@@ -3100,7 +3100,7 @@
   },
   {
     "titleZh": "神经遥操作：从 IK 示范学习抗扰动闭环",
-    "intro": "这篇工作提出学习式 VR 遥操作策略，从 IK 生成的示范初始化，再用强化学习和外力随机化改善平滑性与适应性。网络连接 VR 目标与机器人状态，而不是只做一次几何求解。",
+    "intro": "VR 遥操作策略根据操作者目标和机器人当前状态生成动作。作者先用逆运动学示范初始化网络，再结合强化学习和外力随机化训练，提高动作平滑性和适应性。",
     "problem": "传统 IK 求得几何姿态后再用固定反馈跟踪，面对外力、用户变化或动态动作时可能出现误差和抖动。学习策略希望利用历史状态理解实际执行偏差。",
     "method": [
       {
@@ -3162,7 +3162,7 @@
         "url": "https://arxiv.org/abs/2511.12390"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2511.12390"
       }
     ],
@@ -3222,7 +3222,7 @@
       },
       {
         "tex": "P_{mech}(q,\\omega)=\\tau(q,\\omega)\\,\\omega",
-        "label": "为什么峰值扭矩和峰值功率不能拼在一起比较",
+        "label": "峰值扭矩与峰值功率的工况区别",
         "origin": "简化模型",
         "symbols": [
           [
@@ -3257,7 +3257,7 @@
         "url": "https://arxiv.org/abs/2511.06796"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2511.06796"
       }
     ],
@@ -3327,7 +3327,7 @@
         "url": "https://arxiv.org/abs/2510.25241"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2510.25241"
       }
     ],
@@ -3335,11 +3335,11 @@
   },
   {
     "titleZh": "分层控制架构：快稳定器与慢感知策略",
-    "intro": "这项研究强调时间尺度的分离：高频本体稳定器负责快速平衡，低频紧凑感知策略负责地形相关决策。作者认为，在所测任务中正确分层比盲目扩大网络更关键。",
+    "intro": "高频控制器用本体观测维持平衡，低频策略根据地形调整运动指令。作者比较分层方式和网络规模对楼梯、边缘等任务的影响。",
     "problem": "视觉信息变化慢且处理延迟较大，直接把全部视觉与本体输入同一端到端策略，会让快速稳定与慢速决策相互干扰；复杂网络也未必更鲁棒。",
     "method": [
       {
-        "title": "先训练盲稳定器",
+        "title": "训练仅用本体信息的稳定控制器",
         "text": "第一阶段只用本体信息获得基础稳定和运动能力，使低层形成可以重复使用的快速反馈结构。"
       },
       {
@@ -3397,15 +3397,15 @@
         "url": "https://arxiv.org/abs/2510.14947"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2510.14947"
       }
     ],
     "demo": "tracking"
   },
   {
-    "titleZh": "自视角世界模型：规划该接触什么，而不只避碰",
-    "intro": "论文用学习到的潜在世界模型与采样式 MPC 规划接触行为。机器人根据本体状态和自视角深度，预测候选动作后果，决定扶墙、挡物体或调整身体通过低矮空间。",
+    "titleZh": "第一视角世界模型在全身接触规划中的应用",
+    "intro": "机器人有时需要扶墙、挡住物体或弯身通过低矮空间。世界模型从本体状态和第一视角深度图预测候选动作的后果，采样式 MPC 据此规划接触。",
     "problem": "有用接触并非简单碰撞错误，解析规划面对接触切换很复杂；纯在线 RL 又可能采样低效。接触奖励稀疏且感知有噪声，使短时搜索难找到有利动作。",
     "method": [
       {
@@ -3471,7 +3471,7 @@
         "url": "https://arxiv.org/abs/2510.11682"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2510.11682"
       }
     ],
@@ -3537,7 +3537,7 @@
         "url": "https://arxiv.org/abs/2510.08807"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2510.08807"
       }
     ],
@@ -3644,7 +3644,7 @@
         "url": "https://arxiv.org/abs/2510.03529"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2510.03529"
       }
     ],
@@ -3704,7 +3704,7 @@
       },
       {
         "tex": "\\tau_{out}\\approx\\eta n\\tau_m,\\quad\\omega_{out}=\\omega_m/n,\\quad J_{ref}=n^2J_m",
-        "label": "减速比怎样同时改变力矩、速度与反射惯量",
+        "label": "减速比对力矩、转速和反射惯量的影响",
         "origin": "简化模型",
         "symbols": [
           [
@@ -3743,7 +3743,7 @@
         "url": "https://arxiv.org/abs/2509.26082"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2509.26082"
       }
     ],
@@ -3813,7 +3813,7 @@
         "url": "https://arxiv.org/abs/2509.20322"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2509.20322"
       }
     ],
@@ -3887,7 +3887,7 @@
         "url": "https://arxiv.org/abs/2509.16757"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2509.16757"
       }
     ],
@@ -3951,7 +3951,7 @@
       },
       {
         "tex": "d(x)=\\begin{cases}+\\mathrm{dist}(x,\\partial O),&x\\notin O\\\\-\\mathrm{dist}(x,\\partial O),&x\\in O\\end{cases}",
-        "label": "有符号距离场如何表达物体边界",
+        "label": "有符号距离场中的物体边界",
         "origin": "简化模型",
         "symbols": [
           [
@@ -3990,7 +3990,7 @@
         "url": "https://arxiv.org/abs/2509.13534"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2509.13534"
       }
     ],
@@ -4060,7 +4060,7 @@
         "url": "https://arxiv.org/abs/2509.09769"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2509.09769"
       }
     ],
@@ -4124,7 +4124,7 @@
       },
       {
         "tex": "q_c(t)=q(ct),\\quad\\dot q_c(t)=c\\dot q(ct),\\quad\\ddot q_c(t)=c^2\\ddot q(ct)",
-        "label": "时间加速为什么更考验执行器",
+        "label": "动作加速对执行器的要求",
         "origin": "简化模型",
         "symbols": [
           [
@@ -4159,7 +4159,7 @@
         "url": "https://arxiv.org/abs/2508.19926"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2508.19926"
       }
     ],
@@ -4223,7 +4223,7 @@
       },
       {
         "tex": "\\dot q(t)\\approx\\mu+U_k c(t)",
-        "label": "PCA 协同如何压缩全身动作",
+        "label": "用 PCA 提取全身动作的低维协同模式",
         "origin": "简化模型",
         "symbols": [
           [
@@ -4258,7 +4258,7 @@
         "url": "https://arxiv.org/abs/2508.12184"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2508.12184"
       }
     ],
@@ -4328,7 +4328,7 @@
         "url": "https://arxiv.org/abs/2611.30449"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.30449"
       }
     ],
@@ -4336,7 +4336,7 @@
   },
   {
     "titleZh": "电气开关遥操作：感知建模后的运行时约束过滤",
-    "intro": "这篇工作针对相邻开关距离近、操作者可能误碰非目标开关的场景，在人形遥操作指令和 SDK 写入之间加入几何约束过滤。重点是机器人站稳后的工具接近操作，而非完整变电站自主作业。",
+    "intro": "相邻开关靠得很近时，遥操作员可能误触其他开关。系统在向 SDK 写入指令前检查几何约束，限制机器人站稳后的工具接近轨迹。实验范围限于这一操作环节。",
     "problem": "目标开关与旁边装置外观相似，有限精度的 VR 指令可能让工具碰到错误设备；单纯靠操作者视觉注意不足以约束每个控制周期的运动。",
     "method": [
       {
@@ -4392,7 +4392,7 @@
       },
       {
         "tex": "-n^TJ_v(q)u\\le\\gamma\\max(h,0)/\\Delta t,\\quad h=n^Tp_v(q)-s-d",
-        "label": "CBF 约束怎样限制每步接近量",
+        "label": "CBF 对单步接近量的约束",
         "origin": "原文公式（符号整理）",
         "symbols": [
           [
@@ -4440,7 +4440,7 @@
         "url": "https://arxiv.org/abs/2611.27845"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.27845"
       }
     ],
@@ -4474,7 +4474,7 @@
     "equations": [
       {
         "tex": "L_{\\mathrm{pred}}=\\frac1H\\sum_{k=1}^{H}\\|\\hat y_{t+k}-y_{t+k}\\|^2",
-        "label": "预测误差如何提供学习信号：BeyondEgo",
+        "label": "BeyondEgo · 基于预测误差的监督信号",
         "symbols": [
           [
             "H",
@@ -4510,7 +4510,7 @@
         "url": "https://arxiv.org/abs/2611.27047"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.27047"
       }
     ],
@@ -4578,7 +4578,7 @@
       },
       {
         "tex": "L_{anchor}=\\mathbb E_{c,z}\\|N_\\theta(e(c),z)-\\operatorname{sg}(N_{\\theta_0}(e(c),z))\\|_{mean}^2",
-        "label": "为什么锚定必须使用相同文本与相同噪声",
+        "label": "相同文本和噪声下的锚定约束",
         "origin": "原文公式（符号整理）",
         "symbols": [
           [
@@ -4622,7 +4622,7 @@
         "url": "https://arxiv.org/abs/2611.24074"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.24074"
       }
     ],
@@ -4656,7 +4656,7 @@
     "equations": [
       {
         "tex": "L_{\\mathrm{clip}}=\\mathbb E_t[\\min(r_tA_t,\\mathrm{clip}(r_t,1-\\epsilon,1+\\epsilon)A_t)],\\quad r_t=\\pi_\\theta(a_t|o_t)/\\pi_{\\mathrm{old}}(a_t|o_t)",
-        "label": "PPO 为什么限制单次策略变化：QTOP",
+        "label": "QTOP 的 PPO 概率比裁剪",
         "symbols": [
           [
             "r_t",
@@ -4686,7 +4686,7 @@
       },
       {
         "tex": "u_t=F_\\psi(\\hat G_t\\mid o_t),\\quad\\hat A_t^{dist}=2(u_t-1/2)",
-        "label": "把回报在预测分布中的位置变成优势",
+        "label": "用预测回报分布估计优势",
         "origin": "原文公式（符号整理）",
         "symbols": [
           [
@@ -4726,7 +4726,7 @@
         "url": "https://arxiv.org/abs/2611.20791"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.20791"
       }
     ],
@@ -4760,7 +4760,7 @@
     "equations": [
       {
         "tex": "L_{\\mathrm{pred}}=\\frac1H\\sum_{k=1}^{H}\\|\\hat y_{t+k}-y_{t+k}\\|^2",
-        "label": "预测误差如何提供学习信号：X-Nav",
+        "label": "X-Nav · 基于预测误差的监督信号",
         "symbols": [
           [
             "H",
@@ -4796,7 +4796,7 @@
         "url": "https://arxiv.org/abs/2611.17598"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.17598"
       }
     ],
@@ -4860,7 +4860,7 @@
       },
       {
         "tex": "a_t=\\pi_\\theta(o_t,g_t^{orig}),\\quad L_{track}=\\|f_{body}(s_t)-g_t^{edit}\\|^2",
-        "label": "为什么可以保留输入接口却改变执行内容",
+        "label": "固定输入接口下的动作映射",
         "origin": "简化模型",
         "symbols": [
           [
@@ -4895,7 +4895,7 @@
         "url": "https://arxiv.org/abs/2611.14049"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.14049"
       }
     ],
@@ -4965,7 +4965,7 @@
         "url": "https://arxiv.org/abs/2611.11554"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.11554"
       }
     ],
@@ -4973,7 +4973,7 @@
   },
   {
     "titleZh": "STRIDE：用 IMU 加速度奖励降低行走学习样本需求",
-    "intro": "STRIDE 针对真实机器人难可靠测得基座速度的问题，改用机载 IMU 可提供的加速度构造奖励，并研究怎样用少量交互样本学会行走。原文实验仍限于仿真。",
+    "intro": "实机的基座速度难以准确测量，STRIDE 改用机载 IMU 可测的加速度构造行走奖励，评估小样本训练效果。原文实验限于仿真。",
     "problem": "常见速度跟踪奖励需要外部动捕或准确状态估计，直接实机学习不易获得。加速度瞬时值随步态周期波动，而且单纯奖励加速无法鼓励达到速度后持续行走。",
     "method": [
       {
@@ -5033,7 +5033,7 @@
       },
       {
         "tex": "r^{acc}=\\frac{\\bar\\alpha(2\\bar g-\\bar\\alpha)}{\\alpha_{max}^2}=\\frac{\\bar g^2-(\\bar\\alpha-\\bar g)^2}{\\alpha_{max}^2}",
-        "label": "加速度奖励为何让静止得零分",
+        "label": "静止状态下的加速度奖励",
         "origin": "原文公式（符号整理）",
         "symbols": [
           [
@@ -5069,7 +5069,7 @@
         "url": "https://arxiv.org/abs/2611.08857"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.08857"
       }
     ],
@@ -5139,7 +5139,7 @@
         "url": "https://arxiv.org/abs/2611.07712"
       },
       {
-        "label": "核对的原文",
+        "label": "论文全文",
         "url": "https://arxiv.org/html/2611.07712"
       }
     ],

@@ -33,7 +33,7 @@ root.innerHTML = `
     <span>弹幕</span><b class="danmaku-count" hidden>0</b>
   </button>
   <section class="danmaku-panel glass" id="danmaku-panel" aria-label="本页留言" hidden>
-    <header><div><strong>本页留言</strong><p>留言位置随阅读进度保存。</p></div><button class="danmaku-close" type="button" aria-label="关闭共创面板">×</button></header>
+    <header><div><strong>本页留言</strong><p>留言会标记当前阅读位置。</p></div><button class="danmaku-close" type="button" aria-label="关闭留言面板">×</button></header>
     <label class="danmaku-switch"><input type="checkbox" checked><span>阅读时显示弹幕</span></label>
     <div class="danmaku-status" role="status" aria-live="polite"></div>
     <button class="dm-connect" type="button" hidden>重试连接</button>
@@ -94,7 +94,7 @@ $(".dm-save",root).onclick=()=>{
     message.value="";
     $(".danmaku-char-count",root).textContent="0 / 100";
     displayNotes();localList.open=true;
-    status.textContent="已保存到本机，未发送。";
+    status.textContent="笔记已保存到此浏览器，未公开发送。";
   } catch { status.textContent="浏览器未允许保存，请复制留存。"; }
 };
 displayNotes();
@@ -198,7 +198,7 @@ function availability(ok){
     if(ok)sessionStorage.removeItem(pauseKey);
     else if(!(Number(sessionStorage.getItem(pauseKey))>Date.now()))sessionStorage.setItem(pauseKey,String(Date.now()+300000));
   } catch {}
-  if(!ok)status.textContent="公开留言暂时离线。可以保留输入或另存为本机笔记。";
+  if(!ok)status.textContent="公开留言暂不可用。输入内容已保留，可另存为本机笔记。";
 }
 reconnect.onclick=()=>refresh();
 

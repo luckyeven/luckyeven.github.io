@@ -139,7 +139,7 @@ export async function renderRslGuide({section, link}) {
       (version === '5.5.2' ? '5.5.2 是下文 mjlab 案例锁定的版本。' : '6.1.0 是本讲义收录的上游版本，PPO 的 update() 分别返回损失和统计量。') +
       '单关节练习可独立使用这个版本。运行 Isaac Lab 的 G1 示例，请按项目的依赖选择对应讲义。',
     result: '这版脚本在 CPU 上以种子 7 跑了 40 轮，误差从 0.6502 rad 降到 ' + mae + ' rad。换种子或 PyTorch 版本，数值会有波动。',
-    envTitle: major === 2 ? '2.x 的额外观测放在哪里' : '用 TensorDict 给一组观测起名',
+    envTitle: major === 2 ? '2.x 的额外观测字段' : '用 TensorDict 给一组观测起名',
     envNote: major === 2 ? 'get_observations() 返回 (obs, extras)。Actor 输入是第一个张量；本例把 Critic 的输入放在 extras["observations"]["critic"]。step() 返回四项，第一项是下一帧 Actor 观测，最后一项是新的 extras。' :
       'get_observations() 直接返回 TensorDict。policy 是环境提供的一组特征，而 batch_size 是并行环境数。step() 返回下一帧 TensorDict、奖励、结束标志和 extras。若加一组仿真真值，可以单独命名 privileged，只在 Critic 的分组中引用。',
     cfgTitle: major <= 3 ? '一个 ActorCritic，两套网络参数' : '分别配置 actor 和 critic',
@@ -150,9 +150,9 @@ export async function renderRslGuide({section, link}) {
       '本版 PPO.update() 返回损失字典。读日志时先把价值误差与策略目标分开，再看平均回合回报和固定轨迹误差。单次 surrogate loss 的正负不足以判断机器人走得好坏。',
     exportNote: major >= 5 ? '需要导出时，本版 OnPolicyRunner 提供 export_policy_to_jit() 和 export_policy_to_onnx()。先保存 Python 回放的一帧输入与动作，再送入导出模型逐维比较。' :
       '此版本的检查点用于 Python 训练和回放。要交给机器人运行时，使用与环境适配器匹配的导出函数。先在仿真中保存一帧观测和策略输出，用它核对导出的模型。',
-    projectNote: '下面的链接指向具体版本或提交。任务注册、环境适配、更新策略和导出检查点各有入口；读源码时从你要改变的那一步开始。',
+    projectNote: '下面的链接指向具体版本或提交。可按任务注册、环境适配、策略更新或检查点导出定位源码。',
   };
-  const response = await fetch('rsl-guide.html?v=inline1', {signal: AbortSignal.timeout(15000)});
+  const response = await fetch('rsl-guide.html?v=edit1', {signal: AbortSignal.timeout(15000)});
   if (!response.ok) throw Error('RSL-RL 讲义暂时无法载入');
   const template = document.createElement('template');
   template.innerHTML = await response.text();

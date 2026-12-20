@@ -79,7 +79,7 @@ function parse(text,count){
   return values;
 }
 export function attitudeLab(area){
-  const root=card(area,'让机身转一圈，看看哪几个数变了');
+  const root=card(area,'机身旋转一周时的四元数变化');
   const stage=add(root,'div','iq-stage');
   const model=add(stage,'div','iq-model'),pose=bodyView(model,'玄盾 B93 机身姿态与三根随动坐标轴，金色 g 始终向下');
   add(model,'div','iq-key','X 前方   ·   Y 左侧   ·   Z 上方');
@@ -230,7 +230,7 @@ export function orderLab(area){
 }
 
 export function interpLab(area){
-  const root=card(area,'两帧之间，究竟转了多少度？');
+  const root=card(area,'两帧姿态之间的旋转角');
   const cases=[
     ['跨越 ±180°',170,-170,false],
     ['大角度插值',0,150,false],
@@ -253,7 +253,7 @@ export function interpLab(area){
   const span=metric(stats,'端点姿态距离');
   const detail=add(root,'p','iq-note');
   const turn=bindB93(root,{title:'跟着 SLERP 看机身朝向',camera:'front',
-    note:'整机跟随左侧圆盘。切到「跨越 ±180°」并播放，观察机身经过背对你的方向。再试「同姿态反号」，四元数的符号变了，机身仍保持静止。'});
+    note:'整机跟随左侧圆盘。切到「跨越 ±180°」并播放，观察机身转到背面时的朝向变化。再试「同姿态反号」，四元数的符号变了，机身仍保持静止。'});
   function draw(){
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
     const [,f,s,flip]=cases[selected],a=yaw(f),b=flip?negate(yaw(s)):yaw(s);

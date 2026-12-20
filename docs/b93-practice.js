@@ -1,7 +1,7 @@
 // Bridges for the small scalar labs. Keep their original measurements and
 // assumptions separate from the positions shown on the output-space URDF.
 import {bindB93} from './b93-lesson.js';
-import {timeline,soleBounds,legPoint,gaitLab} from './b93-exercises.js';
+import {timeline,soleBounds,legPoint,gaitLab} from './b93-exercises.js?v=edit1';
 import {forward,sub} from './b93-fk.js';
 import {RAD,createSampler,poseFromFrame} from './b93-model.js?v=6';
 const knee='left_knee_pitch',hip='left_hip_pitch';
@@ -19,7 +19,7 @@ export function responsePreview(host){
 export function samplingPreview(host,guard){
   const sample=createSampler(),pose=poseFromFrame(),ref=poseFromFrame();
   let m,ms,limit;
-  const show=bindB93(host,{title:guard==='delay'?'延迟对应多少左膝角差？':guard?'反馈过期时，左膝走了多远？':'比较连续步态与策略采样',joint:knee,camera:'left',
+  const show=bindB93(host,{title:guard==='delay'?'传输延迟引起的左膝角度误差':guard?'反馈超时期间的左膝角度变化':'比较连续步态与策略采样',joint:knee,camera:'left',
     note:guard==='delay'?'按上面的延迟回看玄盾步态，比较参考帧与延迟帧。上面的恒速近似与这里的变速轨迹不同。':guard?'下图回看最近一次反馈的示例姿态。超时判断与参数沿用上图，未连接执行器。':'按策略周期对玄盾行走轨迹做零阶保持，观察低频采样下的台阶。未运行神经网络。',
     setup(model){m=model;control.paint();}});
   const control=timeline(host,'对照时刻',t=>{

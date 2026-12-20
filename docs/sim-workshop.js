@@ -48,7 +48,7 @@ export async function renderSimWorkshop(key,{section,link}) {
   const focus=mj?['用 MuJoCo 验证屈膝','#mj-install']:key==='isaac-sim'?['导出玄盾 USD','#urdf']:['配置玄盾 AMP 任务','#your-humanoid'];
   const model=node('div',undefined,'amp-lab');
   h(model,'玄盾 B93 · 31 轴整机');
-  p(model,'打开三维模型，试着把左膝从 0° 弯到 30°，观察脚往哪里移。再用同一份 URDF 在本地核对。');
+  p(model,'将三维模型的左膝从 0° 弯到 30°，记录足端位移，再用同一份 URDF 在本地核对。');
   const actions=refs(model,[['查看玄盾左膝','./xuandun.html?joint=left_knee_pitch'],focus]);
   const urdf=link('下载 URDF 与网格（ZIP）','model/xuandun_b93.zip');
   urdf.download='xuandun_b93.zip';
@@ -90,9 +90,9 @@ export async function renderSimWorkshop(key,{section,link}) {
     h(asset,'对照实验 · 固定基座的双关节台架');
     p(asset,'下面的 bench_leg.urdf 只含髋、膝和三段刚体，外形和碰撞均用基本几何体。单独导出台架 USD，接下来用它复现两轴阶跃。');
     p(asset,'沿 base → hip_pitch → thigh → knee_pitch → shin 读 XML。thigh 长 0.30 m，质心在自身坐标 (0, 0, −0.15) m，质量 0.8 kg。沿 y 正方向转动悬垂的大腿时，脚端向 −x 偏。可以先用右手定则预测方向，再去视窗拖动髋关节验证。');
-    p(asset,'visual 决定看到什么，collision 决定何处接触，inertial 决定给定力矩后怎样加速。惯量单位是 kg·m²，转动限位和策略角度用 rad。换成带网格的 URDF 后，先把 xacro 展开成 URDF，并确认每个 mesh 路径从导入器所在的环境可读。检查尺寸时把 0.30 m 的大腿作为标尺。');
+    p(asset,'visual 定义显示几何，collision 定义碰撞几何，inertial 提供质量、质心和惯量张量。给定力矩下的加速度还受其他连杆和接触约束影响。惯量单位是 kg·m²，转动限位和策略角度用 rad。换成带网格的 URDF 后，先把 xacro 展开成 URDF，并确认每个 mesh 路径从导入器所在的环境可读。检查尺寸时把 0.30 m 的大腿作为标尺。');
     add(asset,'读一个关节的四个字段','bench_leg.urdf','<joint name="hip_pitch"','</joint>',
-      '先只看 base 和 thigh 之间的髋关节。下面四行就能确定它接在哪、绕什么轴转、允许转多远。',
+      '以下四行定义了 base 和 thigh 之间的髋关节，包括连接对象、转轴和转角范围。',
       'origin 的 −0.05 m 是髋关节相对 base 的安装位置。axis 在关节局部坐标中表示方向。lower 和 upper 以 rad 给出可动范围，effort 以 N·m 给出力矩上限。把 axis 反号会翻转正转方向，改 origin 则会移动转动中心。');
     code(asset,'mkdir -p "$W/build"\n'+python+' scripts/tools/convert_urdf.py "$W/bench_leg.urdf" "'+(three?'$W/build/usd':'$W/build/bench_leg.usd')+'" --fix-base --joint-target-type none '+silent);
     p(asset,three?'3.0 的第二个参数是目录。转换器按 URDF 的 robot name 生成资产层，使用终端 Generated USD file 给出的主文件。这份 bench_leg 应位于 build/usd/bench_leg/bench_leg.usda。':'2.x 的第二个参数是完整的输出文件名。确认 build/bench_leg.usd 已生成；若转换器还生成材质或子层，保留整个目录。');
@@ -105,7 +105,7 @@ export async function renderSimWorkshop(key,{section,link}) {
     add(step,'让两个关节接受外部力矩','isaac_leg.py','config = ArticulationCfg(','robot = Articulation(config)',
       '下面这段在 workshop() 中运行。每个 /World/Rig… 父节点下都生成同一条腿。UsdFileCfg 指定资产，actuators 描述这组关节怎样接收命令。',
       'stiffness 和 damping 为零，让本例手写的 PD 负责计算驱动力矩。替换自己的 USD 时，先看 prim_path 是否能匹配每个环境，再检查 robot.joint_names。');
-    add(step,'看自己的版本怎样启动物理场景','isaac_leg.py',
+    add(step,'当前版本的物理场景启动流程','isaac_leg.py',
       three?'from isaaclab.app import launch_simulation':'from isaaclab.app import AppLauncher',
       three?'workshop(args, cfg)':'app.close()',
       three?'这是 Lab 3.0 的启动分支。先配置 PhysX、设备和步长，再在 launch_simulation 的上下文中创建资产和仿真实例。':'这是 Lab 2.x 的启动分支。先创建 AppLauncher，再导入依赖 Kit 的仿真模块。程序退出时关闭 app。',
@@ -212,7 +212,7 @@ export async function renderSimWorkshop(key,{section,link}) {
     refs(install,[['在三维模型里核对左膝','./xuandun.html?joint=left_knee_pitch'],['查看完整练习',pkg+'xuandun.py']]);
     h(install,'台架对照 · 从 URDF 建 MJCF');
     p(install,'以下练习用 bench_leg.urdf 复现双关节阶跃、PPO 和 AMP。prepare 只需要 MuJoCo 和 NumPy，做阶跃、训练与回放时再安装 PyTorch。');
-    add(install,'先用一个文件，让关节走四步','mj_first_step.py',null,null,
+    add(install,'用单个脚本推进四个物理步','mj_first_step.py',null,null,
       '在这个环境中，将下面整段存为 mj_first_step.py，执行 python mj_first_step.py。模型写在 Python 字符串里，这一步不需要网格、URDF、PyTorch 或实验包。',
       '本例关掉重力，给减速比为 1 的髋电机持续 1 N·m。在三个课程版本中，四步输出均为 t=0.020 s、q=0.009644 rad、dq=0.771542 rad/s。把 1.0 改为 −1.0，重新从初态运行，时间相同、方向反转。',{standalone:true});
     code(install,'cd "$W"\npython mujoco_leg.py prepare --out build\npython -m pip install torch --index-url https://download.pytorch.org/whl/cpu');
@@ -221,7 +221,7 @@ export async function renderSimWorkshop(key,{section,link}) {
       '先由编译器将 URDF 转换为 MJCF，再向 MJCF 添加 timestep 和 actuator。每个 motor 的 joint 是关节名，name 是写控制时要查的执行器名，两者用途不同。',
       '打开 build/bench_leg.xml，搜索 hip_pitch_motor，检查它绑定 hip_pitch、gear=1、控制范围为 −12 到 +12。若模型可以加载但写 ctrl 后没反应，先打印 model.nu；本台架应有两个执行器。');
     refs(install,[['本版本 Python 手册','https://mujoco.readthedocs.io/en/'+version+'/python.html'],['本版本 XML 参考','https://mujoco.readthedocs.io/en/'+version+'/XMLreference.html'],['转换与控制源码',pkg+'mujoco_leg.py']]);
-    const drive=section('motor','给髋关节一次可解释的输入');
+    const drive=section('motor','髋关节的单轴输入试验');
     p(drive,'MjModel 保存结构、索引与参数，MjData 保存每个世界此刻的状态。本例用两个 hinge 和两个 gear=1 的 motor。通过 joint(name).qposadr、joint(name).dofadr 找角度和速度，通过 actuator(name).id 写 ctrl；actuator 顺序可以和关节顺序不同。手工写入 qpos 后调用 mj_forward()，再读取派生的刚体位置和传感器。');
     add(drive,'从名字查地址，复位后刷新派生量','mujoco_leg.py','self.model = mujoco.MjModel.from_xml_path(str(xml))','return self.state()',
       '一个 MjModel 可供多个独立的 MjData 使用。qadr 指向 qpos，vadr 指向 qvel，motors 指向 ctrl。按名字建立三张表，导入顺序改变后仍能写对轴。',
@@ -250,7 +250,7 @@ export async function renderSimWorkshop(key,{section,link}) {
     code(biped,'<worldbody>\n  <geom name="floor" type="plane" size="4 4 0.1"/>\n  <body name="pelvis" pos="0 0 0.85">\n    <freejoint name="base_free"/>\n    <!-- 在这里放入真实骨盆的惯量、碰撞体和腿部子树 -->\n  </body>\n</worldbody>');
     p(biped,'这是一段结构示意。freejoint 的 qpos 是 xyz 和 wxyz 共 7 个数，qvel 是平移与转动共 6 个数。脚踝的 qpos 下标不能照搬给 qvel。模型初始脚底应在地面上方很小的间隙，每个控制步记录 data.ncon、接触的 geom 名、脚底是否穿地和基座高度。需要接触力时对有效接触索引调用 mj_contactForce，并注明结果所在的接触坐标系。');
     p(biped,'从静置落地、零动作站立、逐轴阶跃开始，再读取同一姿态构造策略观测，最后才启动全身闭环。关节反馈用 rad 和 rad/s；若 Actor 需要机体系重力和角速度，明确旋转方向，用直立与绕单轴 90° 两个姿态比对。');
-    h(biped,'实做一次落地接触试验');
+    h(biped,'落地接触试验');
     code(biped,'python free_contact.py --out build\n# 使用自己已经带地面的浮动 MJCF 时，替换根关节名\npython free_contact.py --xml /绝对路径/humanoid.xml --root-joint base_free --seconds 0.6');
     p(biped,'课程脚本保留根 body 的质量，再加自由关节和地面。两关节台架现在 nq=9、nv=8。三个版本的无驱动落地试验都在 0.135 s 首次检测到地面与小腿承力接触。脚本打印的是单接触点的峰值法向力；估算整足载荷时，还需把各接触力转到同一坐标系后求和。');
     add(biped,'找第一次真正承力的接触','free_contact.py','wrench = np.zeros(6)','mujoco.mj_step(model, d)',

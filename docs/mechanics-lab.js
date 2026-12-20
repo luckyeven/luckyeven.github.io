@@ -129,7 +129,7 @@ function lab(area,key,definition){
 }
 
 const motor={
-  viewer:{title:'转子转一圈，左膝能转多少？',joint:'left_knee_pitch',camera:'left',
+  viewer:{title:'转子旋转一圈对应的左膝转角',joint:'left_knee_pitch',camera:'left',
     note:'拖动减速比，观察转子转一圈时膝关节的行程。模型只给出关节仿真限值，电机、减速器和工况沿用教学参数。'},
   defaults:driveDefaults,
   playLabel:'扫描减速比',animate:(s,t)=>s.ratio=Math.round(3+87*t),
@@ -223,7 +223,7 @@ const dynamics={
 };
 
 const balance={
-  viewer:{title:'换成玄盾站姿，落脚点会变吗？',joint:'right_ankle_pitch',camera:'left',
+  viewer:{title:'玄盾零位参数下的落脚点',joint:'right_ankle_pitch',camera:'left',
     note:'三维按上图质心位移移动骨盆，迈步时抬左脚，前后位移最多展示 34 cm。下方按钮只改质量、高度和半长。捕获点按同一倒立摆公式另算，未求解接触。'},
   defaults:{mass:60,height:.8,impulse:30,toe:.10,land:.28,reach:.35,friction:.4,time:0},
   playLabel:'回放推后 1 秒',animate:(s,t)=>s.time=t,
@@ -274,7 +274,7 @@ const balance={
 };
 
 const wholeBody={
-  viewer:{title:'伸手之后，压力中心还在余量内吗？',joint:'left_shoulder_pitch',camera:'angle',
+  viewer:{title:'伸手时的压力中心与支撑余量',joint:'left_shoulder_pitch',camera:'angle',
     note:'按上图骨盆和双脚目标摆姿，左肩、肘按平面近似求角并限幅。用左手末端碰撞盒中心放置负载。只复核前后方向的静力矩，未校验侧向平衡和自碰。'},
   defaults:{half:.15,load:8,goal:.44,penalty:3,hard:1},
   playLabel:'伸手再收回',animate:(s,t)=>s.goal=.18+.50*(1-cos(2*PI*t))/2,

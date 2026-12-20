@@ -1,5 +1,5 @@
-import {gaitLab} from './b93-exercises.js';
-import {el, lab, topics} from './gait-labs.js?v=b936';
+import {gaitLab} from './b93-exercises.js?v=edit1';
+import {el, lab, topics} from './gait-labs.js?v=edit1';
 
 const main = 'read.html?course=train-gait';
 const source = 'https://github.com/isaac-sim/IsaacLab/blob/v2.3.2/';
@@ -86,7 +86,7 @@ function paperLink(id, papers) {
 export function addReading(record, papers, {section, link}, id) {
   const question = sectionWith(section, 'walking', record.question, record.explain);
   if (record.detail) question.append(el('h3', record.detail[0]), el('p', record.detail[1]));
-  question.append(el('h3', '怎样做对照'), el('p', record.test));
+  question.append(el('h3', '对照实验'), el('p', record.test));
   const topic = topics[record.topic];
   const similar = Object.entries(papers).filter(([key,p]) => key !== id && p.topic === record.topic);
   const next = [[chapters[topic.chapter] + ' · 训练课', main + '#' + topic.chapter]];
@@ -146,10 +146,10 @@ function catalogue(area, papers, link) {
 export function renderGaitCourse(papers, {section, link}) {
   const part = (id,...body) => sectionWith(section, id, chapters[id], ...body);
   const refs = (area, ...ids) => cards(area, link, ids.map(id => paperLink(id, papers)));
-  const start = sectionWith(section, 'method', '从一段失败回放开始',
-    '机器人能向前走，但一给原地转向就僵住。先把命令、实际速度和支撑脚画在同一条时间轴。若发出的偏航指令已经归零，查命令生成。若指令正常而目标角贴着默认站姿，查奖励。若目标角变化正常、实测跟不上，先查执行与接触。',
-    '下面以 Isaac Lab v2.3.2、Isaac Sim 5.1 和 RSL-RL 的 G1 平地速度任务为起点。官方默认值、课程里的改动和算例分开标明。有自己的机器时，先沿着相同的数据流跑一遍，再换资产。只有 CPU 也可从最后的评估脚本反推需要记录什么。');
-  cards(start,link,[['先跑官方任务','#baseline'],['复算步态日志','#evaluation'],['按训练问题找论文','#gait-papers']]);
+  const start = sectionWith(section, 'method', '原地转向指令失效的排查',
+    '机器人能直行却无法原地转向时，把指令、实际速度和支撑脚状态对齐到同一时间轴。若偏航指令已归零，检查命令生成逻辑。指令正常而目标角接近默认站姿时，核对奖励设置。若目标角变化正常但实测跟不上，则检查执行器与地面接触。',
+    '下面以 Isaac Lab v2.3.2、Isaac Sim 5.1 和 RSL-RL 的 G1 平地速度任务为起点。官方默认值、课程里的改动和算例分开标明。换用其他机器人前，可按相同的数据流复核基准结果。文末的评估脚本只需 CPU，包含日志所需字段。');
+  cards(start,link,[['先跑官方任务','#baseline'],['复算步态日志','#evaluation'],['步态论文索引','#gait-papers']]);
   const practice=sectionWith(section,'b93-phase','玄盾 · 对照行走与慢跑','拖动相位，观察屈膝、脚底几何高度与全身质心的同步变化。这里用玄盾的 31 轴示范动作。后面的 G1 实验保留原训练配置，两套关节顺序不能直接互换。');
   gaitLab(practice);
   const model = part('model',
@@ -256,7 +256,7 @@ class GaitCommand(UniformVelocityCommand):
   commands.append(el('p','这份改动只影响训练。测试仍用官方 play.py 固定范围，给各个检查点完全相同的命令。若训练日志里 15% 的转身样本在观测端消失，先检查命令后处理和观测缩放，再去改奖励。'));
 
   lab(commands,'route');
-  cards(commands,link,[['看 G1 平地覆盖了哪些默认值',files.settings],['看航向控制和站立清零的执行顺序',files.commands]]);
+  cards(commands,link,[['G1 平地任务配置',files.settings],['航向控制与站立清零的执行顺序',files.commands]]);
   refs(commands,'2505.20619','2508.14098','2610.25701');
   const contact = part('contact',
     '一只脚通常经历离地、摆动、触地和承重。按物理子步记录接触力，按控制周期汇总是否接触及持续时长。给同一只脚设置进入和退出两个阈值能减少噪声反复触发。阈值需根据空载噪声与承重范围选取，先画原始力再定。',
@@ -305,8 +305,8 @@ print("承力脚平均滑速", speed[contact].mean())`);
   env.commands.base_velocity.rel_heading_envs=0.0 \\
   env.commands.base_velocity.rel_standing_envs=0.15 \\
   'env.commands.base_velocity.ranges.lin_vel_x=[-0.3,1.0]'`);
-  table(stop,[['同一回合连续改变命令','观察窗口','要回答的问题'],['静止 2 s → 前进 0.5 m/s 持续 3 s','首步及首次达到目标速度的 90%','先探脚还是先前倾？是否反向退了一步？'],['前进 → 零命令 2 s','制动开始至连续稳定 0.4 s','冲出多远？是否又抬了一次脚？'],['原地左右转各 2 s','每次换向的过零时刻','零平移时是否仍能跟随角速度？'],['左移 → 右移 → 后退各 2 s','两脚最接近的时刻','是否交叉绊脚？两侧支撑时长是否对称？']]);
-  stop.append(el('p','上表是一条自定义命令回放时间线。固定范围的 play 命令只测单个工况。连续测试要在命令项中按本回合时间切换，并让环境保持运行。下面的序列展示为什么只检测第一次低于阈值会误判刹停。'));
+  table(stop,[['同一回合连续改变命令','观察窗口','观察指标'],['静止 2 s → 前进 0.5 m/s 持续 3 s','首步及首次达到目标速度的 90%','迈步和前倾的先后顺序、反向退步次数'],['前进 → 零命令 2 s','制动开始至连续稳定 0.4 s','制动距离、额外抬脚次数'],['原地左右转各 2 s','每次换向的过零时刻','零平移指令下的角速度跟踪误差'],['左移 → 右移 → 后退各 2 s','两脚最接近的时刻','两脚交叉或碰撞次数、左右支撑时长差']]);
+  stop.append(el('p','上表是一条自定义命令回放时间线。固定范围的 play 命令只测单个工况。连续测试要在命令项中按本回合时间切换，并让环境保持运行。下例中，速度短暂低于阈值就回升。判定停稳还需检查持续时间。'));
   listing(stop,'Python · 连续四帧才算停稳',`from math import hypot
 dt = 0.1
 vx = [0.5, 0.24, 0.04, 0.08, 0.03, 0.02, 0.01, 0.0]
@@ -328,7 +328,7 @@ else:
   refs(stop,'2508.14098','2505.20619','2607.12114');
 
   const imitation = part('imitation',
-    '先看不带动作先验的 PPO。它能稳走但摆臂僵硬时，参考动作可以提供“怎样走”的信息。若原地转向本身没有学会，先解决命令覆盖。拿整库直行片段去奖励侧移，模仿项很可能和任务目标冲突。',
+    '若 PPO 已能稳定行走但摆臂僵硬，可以加入参考动作改善步态。若策略仍无法原地转向，优先核对训练命令的覆盖范围。仅用直行示范评价侧移时，模仿奖励可能与任务目标冲突。',
     '先按动作片段划分训练和验证集，再生成窗口。将根姿态和关节转到目标骨架，连续角先展开，四元数先选同半球再球面插值。位置和速度统一坐标及单位。左右镜像时交换对应关节和身体，再根据轴向定符号。做两次镜像应回到原样。');
   listing(imitation,'PyTorch · 检查判别器的时间窗口',`import torch
 # 两个独立回合，各有 12 帧、每帧 82 个特征
@@ -340,7 +340,7 @@ assert torch.equal(flat[0, 1, :82], features[0, 1])
 assert torch.equal(flat[0, 1, -82:], features[0, 10])
 print(flat.shape, flat[0, 1, [0, -1]])`);
   imitation.append(el('p','unfold 把窗口长度放在最后一维。先转成 [回合, 窗口, 时间, 特征] 才能按整帧拼接。第二个窗口从第 1 帧到第 10 帧，首尾元素为 82 和 901。若只看 820 这个维度，时间和特征交错仍会通过检查。这里的 82 只是示例，10 帧在 50 Hz 下首尾跨度为 0.18 秒。'));
-  table(imitation,[['对照组','刻意改变什么','先看什么'],['A · PPO','无风格项','速度、停步距离、步频、承力滑速'],['B · 冻结策略','只训练判别器','专家和策略的归一化均值、左右顺序、帧间隔及回合边界'],['C · PPO + AMP','逐级增加风格权重','同速度下对侧肩髋配合、手腿间隙和碰撞次数'],['D · 按命令匹配参考','保持 C 的权重，改变参考抽样','侧移、倒退、转向的任务误差能否回落']]);
+  table(imitation,[['对照组','实验变量','观察指标'],['A · PPO','无风格项','速度、停步距离、步频、承力滑速'],['B · 冻结策略','只训练判别器','专家和策略的归一化均值、左右顺序、帧间隔及回合边界'],['C · PPO + AMP','逐级增加风格权重','同速度下对侧肩髋配合、手腿间隙和碰撞次数'],['D · 按命令匹配参考','保持 C 的权重，改变参考抽样','侧移、倒退、转向的任务误差能否回落']]);
   imitation.append(el('p','判别器很快完全分离两类时，先把同一段动作分别送进两条特征管线，逐列相减。两脚位置若互换、角速度符号不同或重置帧重复，判别器就能靠这些差异分类。确认处理一致后，再比较参考动作的速度分布和策略当前可达范围。'));
   lab(imitation,'style');
   cards(imitation,link,[['PPO + AMP 逐框架读源码','read.html?course=ppo-amp#frameworks'],['参考动作与世界模型','read.html?paper=2610.28480']]);
@@ -401,7 +401,7 @@ print(rmse, slip)`);
   evaluation.append(el('p','脚本按命令分组，斜走归到幅值较大的平移轴，带转向单独成组。按帧统计要求等间隔采样。跌倒记在终止瞬间的工况，分母为经历过该工况的回合数。一个回合跨多个工况时，这个比例不能直接说明哪条命令导致跌倒。正式比较请为每个工况单独开回合，锁定种子、时长和扰动日程。'));
   lab(evaluation,'risk');
   refs(evaluation,'2403.10506','2408.00342');
-  catalogue(section('gait-papers','按问题查论文'),papers,link);
+  catalogue(section('gait-papers','按步态主题查论文'),papers,link);
   model.querySelector('.gait-lab').id = 'simulation';
   equation.id = 'equations';
   evaluation.querySelector('.gait-source').id = 'practical';
@@ -411,31 +411,31 @@ export {lab, listing, table, cards};
 
 
 const practices = {
-  'robot-model':['model','膝盖弯曲，脚尖往哪走',
+  'robot-model':['model','屈膝时的足端位移',
     '固定基座，用同一个初态给左膝增加 0.05 rad，记录脚尖和脚跟在基座系下的三维位移。右腿按几何镜像重复。先对比差分方向，再对比长度。','若两侧的 x 或 z 位移反号，先查轴定义、零位和动作列。若只有离地高度不同，逐个显示碰撞体与足底标记，检查模型原点是否一致。'],
   'isaac-sim':['model','从台架到双脚承重',
     '导入 USD 后保留固定基座版与浮动版。先在固定版输入相同的左右屈膝目标，叠画足底最低点。再让浮动版在平地按默认姿态接触，比较根高度和垂直力。','静止时两脚法向力之和应接近整机重量。50 kg 模型约为 490.5 N。若长期偏小，检查是否另有刚体触地、是否误锁基座、是否把冲量当成了力。'],
-  'isaac-lab':['commands','追一条原地转向命令',
+  'isaac-lab':['commands','检查原地转向命令的传递过程',
     '从 G1 平地任务读出 command_manager.get_command("base_velocity")。让一组环境只收 [0,0,0]，另一组只收 [0,0,0.6]。保存采样时、命令更新后和进入策略时的三份值。','若最后两份不同，查观测缩放或历史。若第二份已为零，查强制站立和朝向覆盖。若三份相同，分别打印站姿正则和单支撑奖励的掩码。'],
-  'mujoco':['transfer','把第一步的偏差定位到一个子步',
+  'mujoco':['transfer','定位首个出现偏差的物理子步',
     '记录相同初态下的目标角序列。先固定基座回放一侧膝关节，再放开基座重放双脚着地前后各 100 ms。每个物理步记 qpos、qvel、执行器输出和触地状态。','悬空就分叉时优先核对关节地址、内置位置驱动和外部 PD 是否重复。若直到落脚才分叉，把足底碰撞几何和首次法向冲量一起画出来，再改接触参数。'],
-  'export-policy':['transfer','为什么单帧相同，走几步就变了',
+  'export-policy':['transfer','单帧一致与连续回放偏差',
     '固定一段从站立到起步的两秒观测，分别送入原始策略和导出模型。关掉随机采样，记录第一帧、第一次换脚和复位后的首帧。','第一帧通过而此后分叉，先查上一动作、历史拼接、循环隐状态。只在复位后分叉，检查重置掩码是否清掉了其他环境的历史。'],
-  'actuator-sysid':['transfer','辨识结果能解释膝盖慢半拍吗',
+  'actuator-sysid':['transfer','用辨识结果复核膝关节滞后',
     '用一条慢速摆腿数据拟合摩擦和延迟，把另一条带停顿和反向的摆腿留作验证。仿真回放同一串目标角，分别比较启动时刻、反向死区与匀速误差。','启动时间整体平移先查时间戳，反向时误差突出再看静摩擦。把拟合前后两组参数放回同一行走策略，报告触地时差与峰值力矩。'],
   'humanoid-imu':['observations','换脚时的假倾斜',
     '在一段平地回放里同时画陀螺仪、加速度模长、投影重力和左右触地。以每次左脚落地为零点叠加 20 个周期，比较落地前后 80 ms。','若加速度尖峰总和倾角突变同步，而角速度积分很小，先排查滤波器是否把线加速度当成了重力。改变滤波强度后还要比较转向的相位滞后。'],
   'real-runtime':['stop','把停步命令对齐到电机目标',
     '在无输出回放中用同一单调时钟标记手柄归零、策略收到零命令、首次输出制动动作与目标下发。将这几段延迟和脚步真正停稳所需时间分开。','若归零事件刚好错过一次 50 Hz 推理，单次等待可接近 20 ms。重复不同相位的归零事件，比较中位数和第 99 百分位，再查长尾发生在哪一段。'],
-  'acceptance':['evaluation','一张表比较两个步态版本',
+  'acceptance':['evaluation','同一组工况下的步态对照',
     '把同一批起始姿态、指令和扰动种子给两个版本。先按工况计算每个回合的误差，再按种子配对相减。标出哪个版本先摔倒，保留失败前的数据。','对每种工况同时列出回合数、跌倒数、停稳时间和滑脚速度。只在都完成的回合比较全程用时，另报两组完成率，避免把过早终止误当成更快。'],
-  'ppo-amp':['imitation','风格分高了，为什么转身更差',
+  'ppo-amp':['imitation','风格奖励与转身跟踪之间的冲突',
     '把同一个检查点回放成直行、原地转向、倒退三份轨迹。固定判别器和归一化参数，把每一份和相同运动方向的参考窗口配对，再改用整库随机参考对照。','配对后仍能轻易区分两类，就把相同动作分别送入专家和策略特征管线，核对足端左右顺序、航向变换和速度差分。只有转向受损时，再查转弯片段覆盖。'],
-  'rsl-rl':['baseline','一轮 PPO 能看到一次完整换脚吗',
+  'rsl-rl':['baseline','PPO 采样窗口与完整换脚周期',
     '50 Hz 下收 24 步只覆盖 0.48 秒。若单腿步态周期 0.8 秒，一段采样不一定见到同一只脚两次触地。先画所有环境首帧的步相分布，检查是否集中在同一个初态。','比较 2048×24 和 1024×48，两组都是 49,152 个样本。固定小批数、训练总步数和评估命令。第二组的单段更长，同时并行环境更少，解释结果时要把两点一起考虑。'],
-  'unitreerobotics/unitree_rl_lab':['commands','同一 G1，怎样比较两个任务',
+  'unitreerobotics/unitree_rl_lab':['commands','同一台 G1 的两套任务配置对照',
     '把两份任务的默认姿态、关节顺序、动作缩放、控制周期和命令范围并排抄出。先输入全零动作，再把同一条膝动作加到两边。','若零动作下的目标角就不同，先统一默认姿态。命令抽样范围不同会改变平均分，回放时给两边完全相同的站立、转向和侧移序列。'],
-  'LeCAR-Lab/HumanoidVerse':['imitation','跟踪误差和行走能力怎样拆开',
+  'LeCAR-Lab/HumanoidVerse':['imitation','分别评估跟踪精度和行走能力',
     '同一条转弯动作各回放两次。第一次提供完整目标，第二次遮掉上身目标。保持根速度与落脚时序不变，按脚底滑速、方向误差和肩部偏差分别计分。','若移去上身后转弯明显变准，检查参考手臂速度、关节范围及上身损失权重。若落脚同时漂移，先检查参考航向和根位移。'],
 };
 export function addPractice(key, {section, link}) {
@@ -443,5 +443,5 @@ export function addPractice(key, {section, link}) {
   if (!practice) return;
   const [chapter, heading, ...body] = practice;
   const area = sectionWith(section, 'walking-test', heading, ...body);
-  cards(area,link,[[chapters[chapter]+' · 行走训练',main+'#'+chapter],['按问题查论文',main+'#gait-papers']]);
+  cards(area,link,[[chapters[chapter]+' · 行走训练',main+'#'+chapter],['按步态主题查论文',main+'#gait-papers']]);
 }

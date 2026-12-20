@@ -1,5 +1,5 @@
-import {pathsB93,lessonsB93} from './b93-path.js?v=pd1';
-import {courses,topics,tools,experiments,problems,courseURL,indexRows,lookup} from './engineering.js?v=pd1';
+import {pathsB93,lessonsB93} from './b93-path.js?v=edit1';
+import {courses,topics,tools,experiments,problems,courseURL,indexRows,lookup} from './engineering.js?v=edit1';
 import {recent,saveReturn} from './study-state.js?v=eng2';
 
 const $=id=>document.getElementById(id);
@@ -31,7 +31,7 @@ function badge(i){
 }
 for(const [i,[title,desc,href]] of [
  ['玄盾 3D','模型与关节限位','xuandun.html'],['训练到真机','环境、策略与部署','#training-chain'],['交互实验室','调参并观察响应','#labs'],
- ['工程工具箱','检查模型与日志','#tools'],['故障排查','对照七组异常','#cases'],['教材与笔记','公式推导与原书','#book-shelf']
+ ['工程工具箱','检查模型与日志','#tools'],['故障排查','七组故障日志','#cases'],['教材与笔记','公式推导与原书','#book-shelf']
 ].entries()){
  const a=link(href,undefined,'portal-tile');
  const copy=el('span');copy.append(el('strong',title),el('small',desc));a.append(badge(i),copy);$('gateways').append(a);
@@ -134,7 +134,7 @@ function showResults(write=true){
  if(!types.includes(facet)&&catalogReady)facet='全部';
  switches($('searchFilters'),types,facet,label=>{facet=label;count=14;showResults();});
  const rows=matches.filter(r=>facet==='全部'||r.kind===facet);
- $('searchInfo').textContent=(text?rows.length+' 条结果':'可先试试这些实验')+(!catalogReady?' · 研究资料载入中':'');
+ $('searchInfo').textContent=(text?rows.length+' 条结果':'常用实验')+(!catalogReady?' · 研究资料载入中':'');
  if(write){
    const p=new URLSearchParams();
    if(text)p.set('q',text);if(facet!=='全部')p.set('kind',facet);if(count>14)p.set('n',count);
@@ -147,7 +147,7 @@ function showResults(write=true){
    if(row.desc&&row.desc!==row.title)group.append(el('small',row.desc));
    a.append(el('b',row.kind),group,el('span','↗'));return a;
  }));
- if(!rows.length&&catalogReady)$('searchItems').append(el('p','换一个关键词，或试试「并联踝」「电机」「IMU」「步态」。'));
+ if(!rows.length&&catalogReady)$('searchItems').append(el('p','未找到匹配项。可按关节名、算法名或故障现象检索。'));
  $('showMore').hidden=count>=rows.length;
  if(!write&&catalogReady)restoreFocus($('searchItems'));
 }
@@ -251,7 +251,7 @@ async function intro(){
    fig.svg.setAttribute('aria-label','左膝弯曲角滞后目标 40 毫秒的教学姿态');
  }
  let tick,elapsed=0;show(.22);
- function pause(){cancelAnimationFrame(tick);tick=0;$('preview').textContent=elapsed?'继续播放':'播放一周期';}
+ function pause(){cancelAnimationFrame(tick);tick=0;$('preview').textContent=elapsed?'继续播放':'播放一个周期';}
  $('preview').onclick=()=>{
    if(tick){pause();return;}
    const start=performance.now()-elapsed;

@@ -62,7 +62,7 @@ export function mountTransfer(parent){
   const box=document.createElement('div');
   box.className='pd-box pd-knee';
   parent.append(box);
-  box.innerHTML='<p>先给假设的驱动设定 10 Hz、阻尼比 2，关节侧折算惯量取 0.025 kg·m²。把它接上玄盾小腿，保持同一对增益，给出从 0° 到 15° 的位置阶跃。试试「看首峰」，再增加踝心附载。</p>'+
+  box.innerHTML='<p>驱动折算惯量假设为 0.025 kg·m²，设计自然频率 10 Hz，阻尼比 2。两条曲线使用相同的增益和 15° 阶跃指令。调整踝心附载，点击「看首峰」对比峰值和出现时间。</p>'+
     '<div class="knee-model"></div>'+
     '<div class="knee-controls">'+
       '<button type="button" class="pd-btn primary">播放</button>'+
@@ -139,11 +139,11 @@ export function mountTransfer(parent){
     if(tex){n.dataset.tex=s;n.className='math-display';}
     n.textContent=s;parent.append(n);
   };
-  explain('膝下惯量从哪里来？固定骨盆，其他轴锁在零位。小腿、踝和脚的各连杆随膝轴一起转。每个连杆既绕质心转动，又带着质心绕膝轴走圆弧，所以要把质心惯量沿膝轴方向的分量与平行轴项相加。');
+  explain('计算膝下惯量时固定骨盆，其余关节锁在零位。小腿、踝和脚的各连杆随膝轴一起转。每个连杆既绕质心转动，又带着质心绕膝轴走圆弧，所以要把质心惯量沿膝轴方向的分量与平行轴项相加。');
   explain('J_{\\rm leg}=\\sum_i\\left(I_{i,\\parallel}+m_i r_i^2\\right)',true);
   explain('这里 rᵢ 是质心到膝轴的垂距。踝心附载按点质量计算，忽略自身转动惯量，所以只增加 m r²。驱动、膝下和附载的惯量相加得到总惯量 J。');
   explain('现在反过来算。把刚度除以总惯量再开平方，就得到了自然角频率，除以 2π 换成 Hz。把固定的 Kd 除以带载后的临界阻尼系数，就得到新的阻尼比。');
   explain('f_n=\\frac{1}{2\\pi}\\sqrt{\\frac{K_p}{J}},\\qquad\\zeta=\\frac{K_d}{2\\sqrt{K_pJ}}',true);
-  explain('同一对增益下，总惯量变成四倍，自然频率和阻尼比都会减半。小腿更难加速，也更难刹住，所以带载曲线可能越过目标角。');
+  explain('同一对增益下，总惯量变成四倍，自然频率和阻尼比都会减半。带载后加速和制动都变慢，角度可能超过目标。');
   explain('这里假设驱动惯量未计入连杆参数、重力完全补偿、悬腿无接触，忽略摩擦、饱和、延迟和其他轴的运动。玄盾 URDF 提供连杆参数，驱动折算惯量仍待辨识。动画用于比较连续模型，不能据此直接下发实机增益。');
 }

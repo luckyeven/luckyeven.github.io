@@ -1,8 +1,8 @@
 import {comparison} from './b93-transfer.js?v=6';
 import {DEG,pose,transmission} from './ankle-math.js?v=ank1';
 import {poseFigure} from './policy-figure.js?v=obs1';
-import {cards} from './gait.js?v=svm1';
-import {selfTest} from './response-labs.js?v=mml1';
+import {cards} from './gait.js?v=edit1';
+import {selfTest} from './response-labs.js?v=edit1';
 import {axis,base,controls,names,presets,q0,response,seconds,simulate,csv} from './twin-math.js?v=eng1';
 
 const tex=String.raw;
@@ -111,7 +111,7 @@ export function renderTwin({section,link,el,meta}){
     return {root,set:v=>entries.forEach((e,i)=>e.textContent=v[i]),entries};
   }
   meta.append(link('机器人实验','#lab'),link('逐列读观测','#trace'),link('离散频响','#model'),link('故障练习','#experiments'));
-  const lab=chapter('lab','一条时间轴看策略、双脚和关节');
+  const lab=chapter('lab','策略动作、足底接触与关节反馈');
   p(lab,'先点「播放」，再把时间拖到起点，单步看左膝。四秒钟内的机器人、足底载荷与曲线由同一次积分生成。这里把骨盆固定在台架上，速度指令只驱动踏步动作。不能从这组读数推断整机能站稳或能走多快。');
   const saved=readBookmark();
   let {j=9,k=240,rate=.5,view=0,f=5}=saved||{};
@@ -176,7 +176,7 @@ export function renderTwin({section,link,el,meta}){
     '角度用 rad，驱动力矩用 N·m。曲线的竖线标出当前子步。整段统计按四秒内的物理区间计算，RMS 比较延迟前的策略目标与反馈。切向速率取双脚所有受压垫中最快的一块。预设会重置增益、频率和命令，保留轴数。除「踝端越界」跳到 185 ms 外，其余预设跳到 1.2 s。');
 
   p(lab,'另做一次独立的并联踝试算。假设这条左踝的轴向、零位与并联课的 G1 几何一致，用送入 PD 的目标算 A/B 角，再用当前姿态的传动雅可比把实际驱动力矩映射到两台电机。仅检查模型几何与每台 ±25 N·m 的静态上限。此处的上限独立于台架关节的限幅。试算不干预积分，也不表示所选 23 或 29 轴机器人实际采用这一机构。');
-  const traceChapter=chapter('trace','追到策略取样的那一帧');
+  const traceChapter=chapter('trace','策略采样时刻的观测与动作');
   const bus=box('shell'),header=el('b'),obs=stats(['前进 m/s','横移 m/s','转向 rad/s','机身投影 gₓ'],'inputs');
   const mixer=box('mixer'),highlight=el('b'),detail=el('small'),picker=box('picker');
   const terms=['步态特征','惯导修正','位置反馈','速度反馈','上次动作'].map(title=>{
@@ -200,7 +200,7 @@ export function renderTwin({section,link,el,meta}){
   cards(traceChapter,link,[['换成多帧 MLP','read.html?course=policy-io#tensor'],['验证外参','read.html?course=humanoid-imu#quaternion']]);
 
 
-  const model=chapter('model','延迟排在 PD 前，改变的是什么？');
+  const model=chapter('model','目标延迟对 PD 跟踪的影响');
   const responseCard=box('shell'),read=stats(['位置增益','速度增益','目标延迟','物理步长'],'inputs');
   const probe=range('正弦探针',.5,50,.5,'Hz',v=>{f=v;plotFrequency();});
   const bode=graph(258,'0.5 至 50 Hz，蓝色是位置跟踪幅值，绿色是连续相位，竖线对应探针频率。');
@@ -228,7 +228,7 @@ export function renderTwin({section,link,el,meta}){
     ['Modern Robotics · 雅可比与力','https://modernrobotics.northwestern.edu/nu-gm-book-resource/5-2-statics-of-open-chains/'],
     ['本页数值实现','https://github.com/luckyeven/luckyeven.github.io/blob/main/docs/twin-math.js']]);
 
-  const tasks=chapter('experiments','四个可以复现的对照');
+  const tasks=chapter('experiments','四组对照实验');
   for(const [title,desc] of [
     ['只改延迟，找第一处差异','选「原地踏步」，导出左膝 CSV。再选「60 ms 延迟」，再导出同一轴。对齐两个文件，25 ms 时第一份目标已送达，第二份还在用零位队列。两份记录在该时刻的位置仍然相同，差异在下一个物理步显现。验收课中把 B 校时设为 0 ms，命令容差 0.01 rad，差异阈值 0.0001 rad，就能定位到 30 ms。5 Hz 探针的相位差为 −63°。'],
     ['让驱动饱和','选「限力矩」，在 25 ms 看左膝请求和实际驱动力矩。橙色曲线被截到 4 N·m。保留命令，逐次提高上限，对比饱和率和 RMS。再看频响图，它没有表示大信号截断。'],
@@ -238,9 +238,9 @@ export function renderTwin({section,link,el,meta}){
   }
   p(tasks,'导出的 CSV 包含完整四秒和初值，共 4 × 物理频率 + 1 行。q_des_rad 是当时最新的策略目标，q_applied_rad 是延迟后送入 PD 的目标。q_rad 与 dq_rad_s 是积分前状态，tau_Nm 是该时刻的驱动力矩。delay_ms 来自实验设置。只比较同名关节。');
   cards(tasks,link,[['操作台','#lab'],['两份日志逐帧对照','read.html?course=acceptance#simulation'],['传动与电机限幅','read.html?course=parallel-ankle#torque']]);
-  const check=chapter('check','读懂这一拍了吗？');
+  const check=chapter('check','时序与反馈自测');
   selfTest(check,[
-    ['200 Hz 物理、50 Hz 策略、25 ms 延迟，第几次物理更新才用上 0 ms 的目标？',['第 4 次，15 ms','第 5 次，20 ms','第 6 次，25 ms'],2,'从 0 ms 开始计第一次。前五次使用队列初值，25 ms 时才读到 0 ms 的目标。'],
+    ['物理步频 200 Hz，策略更新频率 50 Hz，延迟 25 ms。选择首次使用 0 ms 目标的物理步。',['第 4 次，15 ms','第 5 次，20 ms','第 6 次，25 ms'],2,'从 0 ms 开始计第一次。前五次使用队列初值，25 ms 时才读到 0 ms 的目标。'],
     ['只增加目标延迟，无接触线性位置传递函数的幅值如何变化？',['不变','一定下降','一定变大'],0,'延迟乘子在单位圆上的模为 1。整体闭环里的策略与地面作用需要另行分析。'],
     ['双脚读数之和小于体重，能证明机器人腾空吗？',['能','不能'],1,'这里固定骨盆且没有自重，必须直接看角点和地面载荷。']
   ]);

@@ -102,7 +102,7 @@ function compareRows(items){
 }
 
 export function adamLab(area){
-  const ui=lab(area,'梯度变号了，权重为什么还在增加？');
+  const ui=lab(area,'梯度变号前后的权重变化');
   const streams=[[-2,1,1,0,0,-6,1,1,1,1,1,1],[1,1,1,1,8,1,1,1,1,1,1,1],Array(12).fill(-2)];
   let selected=0;
   const mark=buttons(ui.choices,['突然反向','一次尖峰','恒定梯度'],i=>{
@@ -139,7 +139,7 @@ export function adamLab(area){
 }
 
 export function decayLab(area){
-  const ui=lab(area,'数据梯度为零，参数还会动吗？');
+  const ui=lab(area,'数据梯度为零时的权重衰减');
   let skipped=false;
   const mark=buttons(ui.choices,['梯度张量为 0','grad 为 None'],i=>{skipped=i===1;draw();});
   const w=field(ui.knobs,'初始权重',.02,2,.02,2,draw);
@@ -157,7 +157,7 @@ export function decayLab(area){
     ui.status.textContent=skipped?'PyTorch 里这两种优化器都会跳过 grad 为 None 的参数。当前参数的步数和矩估计也不变。':
       wd===0?'衰减已关闭，两个优化器都不移动这个权重。':
       'Adam 将 '+fmt(wd*x,6)+' 计入梯度，AdamW 直接把原权重乘 '+fmt(1-lr*wd,5)+'。'+
-      (a<0?'这个小权重被耦合 L₂ 推过了零点。':'试试初始权重 0.02，看看哪种更新会越过零点。');
+      (a<0?'耦合的 L₂ 正则项使权重越过零点。':'将初始权重设为 0.02，比较两种更新后的权重符号。');
   }
   draw();
 }
@@ -196,7 +196,7 @@ function footprint(title,m,color){
 }
 
 export function muonLab(area){
-  const ui=lab(area,'同一块梯度，沿哪些方向更新？');
+  const ui=lab(area,'矩阵更新的方向与尺度');
   const matrices=[[[5,4],[4,5]],[[9,0],[0,1]],[[3,1],[0,1]],[[2,1],[4,2]],[[0,0],[0,0]]];
   let current=0,history=false;
   const mark=buttons(ui.choices,['相关梯度','对角梯度','非对称','秩一','全零'],i=>{current=i;time.go(time.get());});
@@ -217,7 +217,7 @@ export function muonLab(area){
     const tip=history?'前一批 G = diag(−2, 3)，两种算法都已保留历史。看 P 与当前梯度 G 有何不同。':
       current===4?'梯度与历史全为零，两个更新方向都为零。':
       current===3?'秩一输入只有一个非零奇异值。反复迭代也不会凭空补出第二个方向。':
-      k===0?'X₀ 只做了归一化。按播放，看两个奇异值怎样变化。':
+      k===0?'X₀ 为归一化后的初值。播放可逐步查看两个奇异值的变化。':
       k===5?'这是第 5 轮的有限近似。对照下方的理想极因子，注意两者的差值。':
       '每轮多项式分别作用于奇异值。继续播放，观察数值能否一直靠近 1。';
     ui.status.textContent=tip+' 当前比较的是学习率缩放前的方向。';

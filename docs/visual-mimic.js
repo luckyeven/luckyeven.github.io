@@ -1,5 +1,5 @@
-import {cards, listing, table} from './gait.js?v=svm1';
-import {base, btn, el, num, playback, svg} from './response-labs.js?v=dev1';
+import {cards, listing, table} from './gait.js?v=edit1';
+import {base, btn, el, num, playback, svg} from './response-labs.js?v=edit1';
 
 const paper = 'read.html?paper=2612.23596';
 const repo = 'read.html?repo=SuperVisualMimic%2FSuperVisualMimic';
@@ -71,7 +71,7 @@ function probeLab(area) {
 }
 
 function lagLab(area) {
-  const {range,paint,panel,watch,actions}=base(area,'相机慢四拍，机器人已经走了多远？');
+  const {range,paint,panel,watch,actions}=base(area,'四步图像延迟对应的移动距离');
   const speed=range('前进速度',0,4,.1,2,draw,' m/s');
   const lag=range('图像落后步数',0,6,1,4,draw,' 步');
   for(const n of [0,3,4])actions.append(btn(n===0?'同步':n+' 步延迟',()=>{lag.set(n);draw();}));
@@ -100,26 +100,26 @@ function lagLab(area) {
 
 function readPaper({section,link,meta}){
   meta.append(link('探针实验','#simulation'),link('图像延迟','#delay'),link('实验数据','#evidence'),link('团队在线演示',demo));
-  const first=section('problem','先看一次翻墙，认清三种信息');
-  p(first,'在团队演示里把 G1 引向箱子。先看它何时改变步幅，再看手接近箱沿时躯干怎样前倾。方向指令只说往哪里走，不指明哪只手先撑、在哪一帧起跳。');
+  const first=section('problem','翻墙动作中的观测、预测与评分');
+  p(first,'在项目演示中让 G1 接近箱子，观察步幅变化和手接近箱沿时的躯干前倾。方向指令只指定移动方向，起跳时机和支撑手由策略决定。');
   cards(first,link,[['操控仿真 G1',demo],['前一篇 · SuperMimic 的两步梯度',previous],['对应训练代码',repo]]);
-  p(first,'把动作停在右手距墙 10 cm 的一刻。要解释这一拍，先分清谁在选动作，谁在预测动作的后果，谁在给动作打分。');
-  table(first,[['模块','这一拍能读到什么','要回答的问题'],
-    ['视觉策略','深度图、方向指令、近期本体观测','下一拍 29 个关节怎么动？'],
-    ['特权跟踪器','未来参考动作，经共享解码器结合本体历史','如果知道示范，怎样完成这段动作？'],
-    ['世界模型','状态、动作、地形探针、仿真参数','这样伸手，下一拍躯干会怎样运动？'],
-    ['奖励与价值估计','参考轨迹用于评分，价值网络还可见特权地形信息','动作跟得好吗，以后还能继续吗？']]);
+  p(first,'以右手距墙 10 cm 的时刻为例，各模块接收的信息和计算目标如下。');
+  table(first,[['模块','当前输入','计算目标'],
+    ['视觉策略','深度图、方向指令、近期本体观测','生成 29 维关节动作'],
+    ['特权跟踪器','未来参考动作，经共享解码器结合本体历史','生成跟踪示范的动作'],
+    ['世界模型','状态、动作、地形探针、仿真参数','预测伸手后下一时刻的身体状态'],
+    ['奖励与价值估计','参考轨迹用于评分，价值网络还可见特权地形信息','计算跟踪奖励并估计未来回报']]);
   p(first,'SuperMimic 已经能沿预测轨迹把动作误差传回策略。现在多了一面墙。同样的伸臂动作，在空地上只改变姿势，手掌接触墙面时却能撑起身体。如果动力学模型只看机器人，看起来相同的输入就会对应两种不同的后果。');
-  const data=section('walking','动作、地形和指令怎样成为一条训练样本');
-  p(data,'先把跑、撑、翻、落地等动作片段用运动匹配接起来，再按动作放障碍物，同时记录每一拍的方向指令。把箱子随便平移半米，示范的手就可能按在空气里，所以地形随机化需要保留动作与障碍物的几何关系。','主数据集有 1,322 条训练片段、296 条留出片段。每条轨迹配有 10 种地形变体，其中 8 种用于训练。评估既要留出动作，也要留出地形。想知道视觉策略能否临场选动作，评估时就不能给它未来的关节角。');
-  const eq=section('equations','式 1–3 · 一面竖墙怎样进入动力学模型');
+  const data=section('walking','动作、地形与指令的样本对齐');
+  p(data,'先把跑、撑、翻、落地等动作片段用运动匹配接起来，再按动作放障碍物，同时记录每一拍的方向指令。如果只将箱子平移半米，示范中的手掌就可能失去支撑。地形随机化时需保留动作与障碍物的几何关系。','主数据集有 1,322 条训练片段、296 条留出片段。每条轨迹配有 10 种地形变体，其中 8 种用于训练。评估既要留出动作，也要留出地形。检验视觉策略的自主决策能力时，输入中需排除未来的关节角。');
+  const eq=section('equations','式 1–3 · 动力学模型中的墙面表示');
   math(eq,String.raw`\hat s_{t+1}=f_\omega(\hat s_t,a_t,\xi,\phi(\hat s_t))`);
-  p(eq,'带帽的 s 是预测状态，a 是策略动作。ξ 包括脚底摩擦、关节标定偏移、躯干质心偏移。φ 回答的是当前身体和地形的相对位置。脚下的高度图能给出台阶高度，手正对着哪一面、还差多远才碰到墙，换成沿身体布置的探针更容易表达。');
+  p(eq,'带帽的 s 是预测状态，a 是策略动作。ξ 包括脚底摩擦、关节标定偏移、躯干质心偏移。φ 表示身体与地形的相对位置。足下高度图适合描述台阶高度，沿身体布置的探针还能描述掌心相对墙面的方向与距离。');
   math(eq,String.raw`d_p=D(x_p)-r_p,\qquad c_p=\operatorname{clip}(d_p/\rho,-1,1)`);
   p(eq,'取碰撞球的球心或胶囊的端点 xₚ，查询它到地形的有符号距离 D。碰撞体有厚度，必须减半径 rₚ。若球心距墙 14 cm、半径 4 cm，则表面只剩 10 cm。除以 ρ = 25 cm 得到无量纲距离 0.4。');
   math(eq,String.raw`w_p=\operatorname{clip}(1-c_p,0,1),\qquad f_p=[c_p,\ w_p R^\top n_p]`);
   p(eq,'nₚ 是地形朝外的单位法向。R 把机身系转到世界系，因此反向表达用转置。设机身朝世界正 x，前方竖墙朝向机器人，法向是 (−1,0,0)。权重为 1 − 0.4 = 0.6，四个数就是 [0.4, −0.6, 0, 0]。同样的间隙如果在脚底，水平地面的法向会落在 z 分量上。');
-  const lab=section('simulation','动手算一遍手与墙的距离');
+  const lab=section('simulation','手掌与墙面的距离计算');
   p(lab,'俯视图里，一个圆代表手掌的碰撞球。先点播放，再转动机身。上方绿箭头画在世界坐标系，下方读数转换到了机身坐标系。');
   probeLab(lab);
   p(lab,'G1 有 48 个探针，每个提供 1 个距离和 3 个法向分量，共 192 维。论文逐点定义特征。开源实现将全部距离放在前 48 列，后 144 列按点存放 xyz。两种写法包含相同信息，但训练已有权重时不能随意交换列。');
@@ -133,19 +133,19 @@ foot = probe(5, [0, 0, 1])
 features = [hand[0], foot[0]] + hand[1] + foot[1]
 print([round(x, 2) for x in features])
 assert features == [0.4, 0.2, -0.6, 0, 0, 0, 0, 0.8]`);
-  p(lab,'前两列应为 0.4 和 0.2。若第二列读到 −0.6，说明你把每个点的四个数直接串起来了。');
+  p(lab,'前两列应为 0.4 和 0.2。若第二列读到 −0.6，说明数据按每个点的四个分量依次拼接了。');
   math(lab,String.raw`\mathcal L_{\rm WM}=\mathbb E_{\mathcal B}\left[\sum_{k=1}^{K}\ell(\hat s_{t+k},s_{t+k})\right],\quad K=8`);
   p(lab,'拟合模型时从仿真回放里取一段数据。第一拍用记录的起点和动作预测下一状态，第二拍用刚预测的姿态重算探针，再输入记录里的下一动作。循环 8 步并比较每一步。若每拍都把手放回记录的位置，就测不到第一拍错过墙面以后，误差怎样接着放大。');
   const joint=section('method','式 4–5 · 同一套关节控制，两种动作来源');
   math(joint,String.raw`z^m_t=\tanh E_m(g_t),\qquad z^v_t=\tanh E_v(I_t,c_t,h_t)`);
   math(joint,String.raw`a_t=D_\theta(z_t,h_t),\qquad z_t\in\{z^m_t,z^v_t\}`);
   p(joint,'每次给一个环境选一个分支。跟踪器把未来动作 g 编成 32 个数。视觉编码器先把深度图压到 128 维，再结合方向指令 c 和本体历史 h 生成同样宽的 32 维向量。两者共用解码器 D。这里 c 表示指令，和式 2 带探针下标的距离项含义不同。','把 4,096 个环境分成两半。2,048 个跟踪示范，2,048 个只看相机和机身传感器、接收方向指令。两批都产生训练数据，只有视觉组要渲染深度。两套编码器和共用的解码器从同一次训练开始更新。');
-  const delay=section('delay','图像慢了，指令和关节角该不该一起延迟？');
+  const delay=section('delay','图像、指令与关节角的时间对齐');
   math(delay,String.raw`I_t=\operatorname{sg}\!\left(\mathcal R(\hat s_{t-\ell_t})\right),\quad \ell_t\in\{3,4\}`);
   p(delay,'控制频率为 50 Hz，每步 20 ms。实现从较早的身体状态渲染图像，指令仍取当前帧，本体历史也更新到当前帧。旧图像里尚未碰墙，最新的关节角速度却可能已经发生变化。');
   lagLab(delay);
   p(delay,'10 个连续采样点只有 9 段间隔，因此最早和最新两帧相差 180 ms。历史窗口从回放中的前序状态初始化。想象轨迹开始后，延迟队列会逐渐换成预测状态。');
-  const grad=section('gradient','式 6–7 · 哪条梯度要断开，哪条必须留下');
+  const grad=section('gradient','式 6–7 · 梯度传播与截断');
   math(grad,String.raw`S_0=1,\quad S_{t+1}=S_t(1-p_t)`);
   math(grad,String.raw`J=\mathbb E\!\left[\sum_{t=0}^{H-1}\gamma^t S_t r_{t+1}+\gamma^H S_H V_\psi(\hat s_H)\right]`);
   p(grad,'策略在世界模型里向前推 H = 32 步，相当于 0.64 秒。r 评价预测的身体姿态、位置、速度和动作变化等。p 是这一步的软终止概率，S 是抵达这一步的概率。最后一项由价值网络补上视野以外的回报。','例如前两步奖励都是 1，首步结束概率为 0.2，折扣为 0.99。先忽略末端价值，前两项之和为 1 + 0.99 × 0.8 = 1.792。先计入当前奖励，再更新存活概率。');
@@ -168,24 +168,24 @@ for stop in (False, True):
     print(stop, round(ds, 5), round(dw, 5))`);
   p(grad,'这是一个标量教学模型。两种计算都得到下一状态 0.45。重算像素时，损失对状态的导数为 −1.2375。把基准像素固定后变成 −0.6875。两次对视觉权重 w 的导数都是 −0.22。用数值差分验证截断时必须固定像素，否则测到的是另一张计算图。');
   results(section);
-  const practice=section('practical','读完后，试着回答这三个问题');
-  exercise(practice,'把 192 维探针直接拼给导出的策略，为什么不对？','训练时世界模型和特权价值网络知道几何体和机器人真值。视觉分支学到的是从深度图、指令和历史到动作的映射。导出的网络没有这个输入端口。');
-  exercise(practice,'图像延迟 4 步，能把输出动作延迟 4 步来模拟吗？','前者改变决策时能看到的证据，后者改变动作实际生效的时刻。两者对本体历史和闭环相位的影响不同，应分别做对照。');
-  exercise(practice,'为什么丢掉旧的参考轨迹，策略还会翻墙？','训练奖励和潜变量对齐已经把参考动作中的规律传给视觉分支。评估依旧需要方向指令；没有证据表明策略能自行规划任意一条新路线。');
+  const practice=section('practical','训练与部署的三个关键区别');
+  exercise(practice,'训练用的 192 维探针与导出策略的输入','训练时世界模型和特权价值网络知道几何体和机器人真值。视觉分支学到的是从深度图、指令和历史到动作的映射。导出的网络没有这个输入端口。');
+  exercise(practice,'图像延迟与动作延迟的差别','前者改变决策时能看到的证据，后者改变动作实际生效的时刻。两者对本体历史和闭环相位的影响不同，应分别做对照。');
+  exercise(practice,'脱离参考轨迹后的视觉控制','训练奖励和潜变量对齐已经把参考动作中的规律传给视觉分支。评估依旧需要方向指令；没有证据表明策略能自行规划任意一条新路线。');
   cards(practice,link,[['沿着训练循环读源码',repo+'#training'],['用导出记录查 Sim2Sim 偏差',repo+'#trace'],['行走训练 · 地形', 'read.html?course=train-gait#terrain']]);
 }
 
 
 function results(section) {
-  const e=section('evidence','实验结果 · 先把分母和训练时间对齐');
+  const e=section('evidence','实验结果与训练时间的统计口径');
   p(e,'团队用单张 RTX PRO 6000 Blackwell、4,096 个并行环境，在 MuJoCo Warp 采集。主测试从 296 条留出片段里选出 185 条越障任务。一条路线可能跨多个障碍，全部越过且结束时仍站立才算一次成功。');
-  table(e,[['设置','GPU 时间','怎样读这个结果'],
+  table(e,[['设置','GPU 时间','实验条件'],
     ['PHP5 · 图 4','1.3–1.6 小时','20 条留出越障片段 × 2 种地形，40 次全部通过。'],
     ['PHP 复训 · 图 4','40.8 小时','作者按公开 mjlab 移植版复训，约 27/40。PHP 团队原先发布的策略在这套测试也能达到 40/40。'],
     ['Parkour16 · 仓库 README','6.9 小时','3 次训练到第 90,000 次迭代的平均耗时。'],
     ['主基准 · 图 5','7.6 小时','三个随机种子平均 166.7/185，约 90.1%。']]);
   p(e,'所以“不到两小时”说的是五组数据的较小任务。40.8 小时是一次指定配置的复训成本，不能据此推断所有 PHP 实现的速度。主基准还包含连续越障，耗时和分数要放回各自的检查点看。');
-  e.append(el('h3','拿掉地形，为什么误差在碰撞时放大？'));
+  e.append(el('h3','缺少地形信息时的碰撞预测误差'));
   table(e,[['表 1 · 改动','8 步无接触误差','8 步接触误差','得分 / 185'],
     ['完整探针','0.21 cm','0.37 cm','166.7'],
     ['仅价值网络改用高度图','0.20 cm','0.35 cm','163.4'],
@@ -201,7 +201,7 @@ function results(section) {
 
 function readRepo({section,link,meta}){
   meta.append(link('论文精读',paper),link('导出与回放','#trace'),link('在线演示',demo));
-  const entry=section('training','先沿一轮训练走一遍');
+  const entry=section('training','单轮训练流程');
   p(entry,'下方文件菜单固定在 afcf7351。先读 recipes.py 的 _ours，再看 runner.py 的 run。需要复核具体一行时，切换文件会自动跳到引用处。');
   table(entry,[['调用位置','关心的变量','检查方法'],
     ['recipes.py','slot_mix、lag','默认 motion 和 vision 各一半，velocity 为零。检查延迟是否为 (3, 4)。'],
@@ -211,7 +211,7 @@ function readRepo({section,link,meta}){
     ['models.py','_compute_aux_loss','只在视觉样本的行上取跟踪器目标，目标端 no_grad，历史输入 detach。']]);
   p(entry,'在世界模型更新里，动作来自回放，目标是预测准。在策略更新里，动作来自当前网络，目标是拿到高回报。把后一个循环整体包进 no_grad，会连同动作需要的梯度一起切掉。');
   cards(entry,link,[['查看对应源码','#upstream'],['用标量差分检查梯度',paper+'#gradient']]);
-  const s=section('shapes','从输入到 29 个关节，把每一维对上');
+  const s=section('shapes','输入维度与 29 个关节的对应关系');
   p(s,'取默认 G1 配置。单帧本体观测依次是重力投影 3、机身角速度 3、相对关节位置 29、关节速度观测 29、上一步动作 29，合计 93。十帧历史从旧到新排列。训练时以 B 表示批量，仓库的导出脚本固定 B = 1。');
   table(s,[['张量','形状','代码里的处理'],
     ['history','[B, 10, 93]','VisionPolicy 内部归一化，最后一行为当前帧。'],
@@ -267,7 +267,7 @@ test -f "$RUN/actor.pt" && uv run svm eval --checkpoint-dir "$RUN" \\
 uv run svm sim2sim --deploy deploy/php5 --check-trace
 uv run svm sim2sim --deploy deploy/php5 --clips php5 --variant 8`);
   p(trace,'导出目录有 model.mjb、policy.onnx、meta.json 和 trace.npz。先看脚本 check_trace 的误差，再跑第三条闭环命令。训练仿真中出现过的状态能隔离策略接口的误差，闭环则会把第一次误差继续传到下一步。');
-  table(trace,[['误差最先出现在哪里','优先核对什么'],
+  table(trace,[['首次误差位置','优先核对项'],
     ['observation','关节顺序、角速度坐标系、上一拍 action 和历史初始化。'],
     ['image','用 depth_clean 比较无噪声相机。检查外参、裁剪、光轴投影和自身遮挡。'],
     ['action','用 depth_seen 复送策略实际收到的图像。检查指令编码和重复归一化。'],

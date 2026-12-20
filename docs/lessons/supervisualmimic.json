@@ -1,10 +1,10 @@
 [
   {
     "id": "2612.23596",
-    "titleZh": "SuperVisualMimic：机器人看见矮墙后，怎样学会翻过去？",
+    "titleZh": "SuperVisualMimic · 视觉引导的人形机器人越障",
     "readingLevel": "fulltext",
     "visualMimic": "paper",
-    "intro": "给两台姿态相同的 G1 发出“向前跑”。一台面前是空地，另一台的手马上就要碰到矮墙。它们的下一步为什么不同？跟着这一拍，看看深度图、地形探针和参考动作各自解决什么问题。",
+    "intro": "两台 G1 可以处在相同姿态，收到相同的前进指令，却分别面对空地和矮墙。这个例子展示深度图、地形采样和参考动作对下一步控制的影响。",
     "sources": [
       {
         "label": "SuperVisualMimic 团队 · 项目页与演示",
@@ -34,9 +34,9 @@
   },
   {
     "repo": "SuperVisualMimic/SuperVisualMimic",
-    "titleZh": "SuperVisualMimic 源码：从深度图、世界模型到 ONNX 回放",
+    "titleZh": "SuperVisualMimic 源码 · 视觉编码、世界模型与 ONNX 回放",
     "visualMimic": "repo",
-    "intro": "从一帧深度图开始，沿着视觉编码、共享解码和世界模型更新读到导出接口。最后用同一段回放，分清图像偏差、动作偏差和物理仿真的偏差。",
+    "intro": "按数据流核对深度图编码、共享解码器、世界模型更新和导出接口。回放同一段轨迹，可分别定位图像预处理、动作输出和仿真状态的偏差。",
     "files": [
       {
         "path": "terrain/features.py",

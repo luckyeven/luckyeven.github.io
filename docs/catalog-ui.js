@@ -1,4 +1,4 @@
-import {courses,topics,experiments,tools,problems,normalize,indexRows,lookup} from './engineering.js?v=pd1';
+import {courses,topics,experiments,tools,problems,normalize,indexRows,lookup} from './engineering.js?v=edit1';
 import {isRead} from './study-state.js?v=eng1';
 const $ = id => document.getElementById(id);
 let lessonIndex = {papers:{},repos:{}};
@@ -41,10 +41,10 @@ const fresh=record=>Date.now()-(Date.parse(record?.captured)||0)<MAX_METRIC_AGE;
 function coverage(){
   const values=state.repos.map(r=>state.metrics.get(r.repo));
   const current=values.filter(fresh).length,missing=values.filter(x=>!x?.captured).length;
-  return '近 1 小时 '+current+' / '+values.length+' · 待更新 '+(values.length-current-missing)+' · 缺数据 '+missing;
+  return '近 1 小时已更新 '+current+' / '+values.length+' · 待更新 '+(values.length-current-missing)+' · 缺数据 '+missing;
 }
 function metricsHeader() {
-  const values = [...state.metrics.values()].filter(fresh);
+  const values = state.repos.map(row=>state.metrics.get(row.repo)).filter(fresh);
   const threshold = Date.now() - 30 * DAY;
   $('paperCount').textContent = state.papers.length;
   $('repoCount').textContent = state.repos.length;

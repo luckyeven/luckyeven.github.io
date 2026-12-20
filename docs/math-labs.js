@@ -1,5 +1,5 @@
 import {bindB93} from './b93-lesson.js';
-import {base, btn, el, num, plot, sample, svg} from './response-labs.js?v=mml1';
+import {base, btn, el, num, plot, sample, svg} from './response-labs.js?v=edit1';
 
 const X = [[2, -1], [1, 1], [0, 1]];
 const target = [1, .2, -.2];
@@ -49,7 +49,7 @@ function timeline(lab, label, end, period, draw, caption=String, initial=0) {
 }
 
 export function matrixLab(section) {
-  const lab = lessonLab(section, '一行乘一列，三帧依次算');
+  const lab = lessonLab(section, '逐帧计算矩阵与向量的乘积');
   const step = timeline(lab, '乘加步数', 6, 1150, draw);
   const w1 = lab.range('位置权重', -.6, .6, .02, .4, draw);
   const w2 = lab.range('速度权重', -.6, .6, .02, -.2, draw);
@@ -119,7 +119,7 @@ function axes(panel, label, xLabel, yLabel, origin, radius) {
 }
 
 export function projectionLab(section) {
-  const lab=lessonLab(section,'转动方向，看看哪一部分信息丢了');
+  const lab=lessonLab(section,'投影方向与残差');
   const angle=timeline(lab,'投影轴角度',180,42,draw,n=>(n-90)+'°');
   lab.actions.append(btn('沿位置轴',()=>angle.seek(90)),btn('几乎平行',()=>angle.seek(63)),
     btn('几乎垂直',()=>angle.seek(153)));
@@ -183,7 +183,7 @@ function regression(w) {
 }
 
 export function descentLab(section) {
-  const lab=lessonLab(section,'学习率会怎样改变下降路线');
+  const lab=lessonLab(section,'不同学习率下的下降轨迹');
   const step=timeline(lab,'迭代次数',12,670,draw);
   const rate=lab.range('学习率 η',.05,1.2,.05,.3,draw);
   for (const eta of [.3,1,1.2]) lab.actions.append(btn('η = '+eta,()=>{rate.set(eta);step.seek(0);}));
@@ -200,7 +200,7 @@ export function descentLab(section) {
       ['损失',loss<.0001?loss.toExponential(2):num(loss,6)]],
       [['迭代轨迹',0],['最小二乘解',1],['当前位置',2]],
       '此处梯度 '+pair(gradient)+'。'+(eta>1.1?'画面已缩小。跨过最低点之后，陡峭方向的误差逐步放大。':
-        eta>.55?'观察蓝线怎样越过中心再折返。':'每步都沿负梯度方向移动，越靠近中心，步子越小。'));
+        eta>.55?'蓝线越过中心后折返。':'每步都沿负梯度方向移动，越靠近中心，步子越小。'));
     const {line,point}=axes(lab.panel,'两个参数的损失等高线与梯度下降轨迹','w₁','w₂',center,radius);
     // XᵀX has orthogonal principal directions at −π/8 and 3π/8.
     const angle=-Math.PI/8, ratio=Math.sqrt((4-Math.SQRT2)/(4+Math.SQRT2));
@@ -220,7 +220,7 @@ export function descentLab(section) {
 }
 
 export function advantageLab(section) {
-  const lab=lessonLab(section,'从最后一拍倒着算优势');
+  const lab=lessonLab(section,'从末帧向前递推优势');
   const step=timeline(lab,'已回算的帧数',3,1600,draw);
   const lambda=lab.range('衰减系数 λ',0,1,.05,.8,draw);
   for (const value of [0,.8,1]) lab.actions.append(btn('λ = '+value,()=>{lambda.set(value);step.seek(3);}));
@@ -247,7 +247,7 @@ export function advantageLab(section) {
 }
 
 export function policyLab(section) {
-  const lab=lessonLab(section,'同一个动作，新旧策略各打多少分');
+  const lab=lessonLab(section,'同一动作在新旧策略下的概率密度');
   const preview=bindB93(section,{title:'区分策略均值与已采样动作',joint:'left_knee_pitch',camera:'left',
     note:'用教学映射 q = 0.45 + 0.25a 把标量动作放到左膝。模型显示均值对应的目标角，旧样本 a = 0.4 在整个实验中保持不变。'});
   const step=timeline(lab,'新策略均值 μ',120,65,draw,n=>String((n-40)/100),50);

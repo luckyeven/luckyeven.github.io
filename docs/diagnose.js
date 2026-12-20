@@ -1,5 +1,5 @@
 import {trace,scenarios,compare,readLog,exampleLogs,gaitFields,jointFields,maxBytes,faultPose,logAxis} from './diagnose-math.js?v=6';
-import {cards,listing,table} from './gait.js?v=b936';
+import {cards,listing,table} from './gait.js?v=edit1';
 import {bindB93} from './b93-lesson.js';
 
 const create=(type,text,cls)=>{
@@ -175,7 +175,7 @@ for initial in (0.4, 0.0):
     title:'直行正常，却不肯原地转向',
     preview:'将偏航速度命令按 20 ms 梯形积分，显示期望朝向。两组惩罚开关共用同一条命令，实验没有预测实际转向。',
     symptom:'给定平移为零、偏航非零的命令。若站立约束只检查平移速率，转弯时也会惩罚迈步。让同一帧命令同时经过两种判定，观察开关重叠的区间。',
-    probe:'红线只检查平移小于 0.06 m/s，蓝线再要求偏航绝对值小于 0.12 rad/s。1 代表站立惩罚生效。把峰值改到 0.1 rad/s，两个开关又会完全重叠，可以看到阈值如何吞掉小转向。',
+    probe:'红线只检查平移速度是否低于 0.06 m/s，蓝线还要求偏航角速度的绝对值小于 0.12 rad/s。1 表示站立惩罚生效。偏航峰值降到 0.1 rad/s 时，两条线重合，小幅转向被判为站立。',
     limit:'本实验只显示掩码。还应分桶统计转向样本、检查命令坐标系、航向控制器覆盖及奖惩贡献，并用相同种子做训练消融。',
     link:['速度命令采样与奖励','train-gait#commands'],
     code:`from math import hypot
@@ -326,7 +326,7 @@ function faultPlot(id,area,viewer){
 export function renderFaults({section,link,meta}){
   meta.append(link('问题索引','#symptoms'),link('双日志对照','read.html?course=acceptance#simulation'));
   const intro=section('symptoms','从出问题的那一帧查起');
-  intro.append(p('先在离线记录中找第一次分叉。命令一致吗？观测从哪一列开始不同？网络动作相同，目标和力矩也相同吗？如果分叉前已有丢帧，先解决时序问题。'),
+  intro.append(p('在两份离线记录中定位首次分叉，依次比较命令、观测各列、策略动作、关节目标和力矩。若分叉前已有丢帧，优先排查时序。'),
     p('下面七组数据都是可调的教学构造，每组只检验一种假设。红色虚线为原设置，蓝色实线为对照。点「最大差异」定位两条曲线相距最远的第一帧。对照结果不能直接认定为真实故障原因或上机参数。'));
   cards(intro,link,Object.entries(cases).map(([id,c],i)=>[(i+1)+' · '+c.title,'#'+id]));
   const viewer=faultViewer();
@@ -353,14 +353,14 @@ function help(root){
     p('UTF-8 逗号分隔，可用双引号。每份文件最多 12 MiB、60,000 条记录、128 列、64 种工况。列序可换，忽略额外列。每次仅比较一种信号。下载内置样本可以直接改数。'),
     h('行走速度 · 两份文件都用同一速度轴'),
     create('code',gaitFields.join(',')),
-    p('cmd_mps 与 v_mps 是同坐标系同一轴的指令速度和实测速率分量，单位 m/s，可带符号。contact 是指定脚的接触标志，foot_mps 是该脚相对地面的切向速率大小。请先在同一足端参考点和同一接触判据下计算。'),
+    p('cmd_mps 与 v_mps 是同一坐标系、同一轴的指令速度和实测速度分量，单位 m/s，可带符号。contact 是指定脚的接触标志，foot_mps 是该脚相对地面的切向速率大小。请先在同一足端参考点和同一接触判据下计算。'),
     h('单关节 · 两份文件使用同一个 axis'),
     create('code',jointFields.join(',')),
     p('q_des_rad 和 q_rad 是目标角与实测角，单位 rad。预先统一轴名、零位、正方向和角度展开方式，连续轴跨圈跳变会被计入误差。可直接读入虚拟机器人实验中同一轴的两次导出，q_des_rad 是延迟前的目标。'),
     h('两个模板共用的列'),
     p('t_s 为单调递增秒数。phase 是工况名。contact、saturated 分别取 0 或 1，后者表示本帧执行器饱和。delay_ms 为按同一口径记录的非负延迟，不从曲线反推。seq 是每采集一帧加一的非负整数。复位或计数器回绕时先分段。'),
     h('只在可信的配对上算误差'),
-    p('先用公共触发事件求偏移，使 B 的时刻加偏移后落在 A 的时基。若时钟漂移先分段校正。不要把真实驱动延迟当成时钟偏移抹掉。容差建议从短周期的一半以下开始。'),
+    p('用共同的触发事件计算时钟偏移，将 B 的时间戳换算到 A 的时基。时钟有漂移时分段校正，保留实际驱动延迟。初始匹配容差可取较短采样周期的一半以下。'),
     p('沿时间向前，在容差内最近配对，距离相同时取较早一帧，帧不复用。随后排除工况名不相同或命令差值绝对值超过命令容差的帧。首次分叉取剩余帧中 |B 反馈 − A 反馈| 首次严格大于差异阈值的时刻。它只提供排查线索，不能充当实机验收标准。'),
     p('每侧 RMSE 以各自指令为参考。脚滑列取该侧支撑帧切向速率的算术平均，无支撑帧显示横杠。饱和率按帧计。延迟升序后取第 ⌈pN⌉ 个值。每帧等权，采样不均或只对齐少量帧时不应据此推断整段表现。'));
   root.append(det);
@@ -384,7 +384,7 @@ function logViewer(root){
   let model,mode=0,pair,mapping;
   choices(host,names,i=>{mode=i;draw();});
   const update=bindB93(host,{
-    title:'同一关节沿两条记录回放',
+    title:'同一关节的双日志回放',
     note:'名称与玄盾 URDF 一致时直接读取弧度。虚拟台架导出的轴名按主轴方向映射。其余关节保持零位，配对和误差始终使用原始日志。',
     setup(value){model=value;resolve();draw();}
   });
@@ -415,8 +415,8 @@ function logViewer(root){
 }
 export function renderCompare(area){
   const root=box('dg-lab'),toolbar=box('dg-bar'),fileGrid=box('dg-form'),controls=box('dg-form');
-  area.append(h('让两份日志停在同一刻'),
-    p('先点「首次分叉」看前后两帧，再点「越过缺口」核对采样序号。默认两份合成步态日志中，B 的表快 12 ms，反馈还额外落后 35 ms。尝试将 B 校时改为 0，观察错配和拒绝数。选择「虚拟左膝 25 / 60 ms」，用同一虚拟机器人分别跑两遍。两端都用 5 ms 物理步，延迟分别为 5 步和 12 步。看 25 ms 的力矩差到哪一帧才出现在角度上。'),
+  area.append(h('对齐两份日志的时间戳'),
+    p('默认打开「关节示例」。在该示例和「步态示例」中，B 的时钟比 A 快 12 ms，反馈比 A 多延迟 35 ms。选择「首次分叉」可对比相邻帧，选择「越过缺口」可核对采样序号。取消 B 的时钟校正后，比较配对结果与拒绝数。「虚拟左膝 25 / 60 ms」用 5 ms 的物理步长分别模拟 5 步和 12 步延迟，便于跟踪力矩差异传到角度反馈的过程。'),
     p('也可以在本地选取同一试验的两份 CSV，例如 A 为仿真、B 为实机。文件只在本页内存中解析。'),root);
   const a=field(fileGrid,'A · 基准日志','file'),b=field(fileGrid,'B · 待查日志','file');
   const shift=field(controls,'B 校时加量 / ms','number',-12),tol=field(controls,'配对容差 / ms','number',2);

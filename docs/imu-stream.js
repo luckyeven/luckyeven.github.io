@@ -92,7 +92,7 @@ function draw(canvas,points,index,mode){
 
 export function streamLab(parent){
   const card=node('div',undefined,'iq-card');
-  card.append(node('h3','同一秒陀螺仪数据，换个乘法顺序会怎样？'),
+  card.append(node('h3','用同一秒陀螺仪数据比较左乘与右乘'),
     node('p','机身初始偏航 90°，IMU 安装角绕 Z 轴再转 90°。机身随后绕自身 X 轴以 90°/s 横滚 1 秒。目标姿态由这段已知运动直接计算。'));
   const actions=node('div',undefined,'iq-actions'),canvas=node('canvas',undefined,'iq-chart');
   canvas.setAttribute('role','img');

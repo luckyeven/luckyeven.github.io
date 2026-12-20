@@ -1,5 +1,5 @@
 import {tau,db,response,margins,analyze,synthetic,frequencies,wrapPhase} from './response-math.js?v=eng1';
-import {table} from './gait.js?v=b936';
+import {table} from './gait.js?v=edit1';
 import {bindB93} from './b93-lesson.js';
 const num=(v,d=2)=>Number(v.toFixed(d)).toString();
 const colors=['#245ec0','#078270','#b65d1c','#7556bf'];
@@ -173,7 +173,7 @@ export function bodeLab(area){
   function seek(v){cursor.set(v);readWave();}
   playback(waveActions,'播放两个周期',6000,t=>seek(2*t));
   waveActions.append(btn('输入峰值',()=>seek(.25)));
-  const knees=kneePair(box,'两膝相差多少相位？',
+  const knees=kneePair(box,'左右膝的相位差',
     '右膝跟随橙色输入，左膝跟随蓝色输出。两膝都围绕 0.30 rad 摆动，图中 1 个单位对应 0.10 rad。播放时每周期用 3 秒，频率响应来自所选数学模型，未经玄盾实测。');
   function draw(){
     z.wrap.hidden=!second;
@@ -209,7 +209,7 @@ export function bodeLab(area){
 
 // The 40 Hz branch is fixed here so a single skipped turn is visible.
 export function phaseLab(area){
-  const {actions,panel,range,paint,watch,box}=base(area,'40 → 50 Hz，指针走了哪一边？');
+  const {actions,panel,range,paint,watch,box}=base(area,'40 至 50 Hz 的两种相位展开路径');
   box.classList.add('phase-demo');
   let ms=60,dense=false;
   const cursor=range('观察频率',40,50,.1,50,draw,' Hz');
@@ -310,7 +310,7 @@ export function strideLab(area){
 }
 
 export function marginLab(area){
-  const {actions,panel,range,paint,watch}=base(area,'同一个回路，延迟最多还能加多少');
+  const {actions,panel,range,paint,watch}=base(area,'回路的附加延迟裕度');
   const fg=range('增益交越频率',1,25,.5,10,draw,' Hz');
   const p=range('附加极点频率',5,40,1,10,draw,' Hz');
   const delay=range('回路总延迟',0,60,.5,5,draw,' ms');
@@ -540,7 +540,7 @@ export function selfTest(area,questions){
 
 
 export function stepLab(area){
-  const {actions,panel,range,paint,watch,box}=base(area,'阶跃到达后，读数走了多远');
+  const {actions,panel,range,paint,watch,box}=base(area,'阶跃响应的完成比例');
   const tc=range('时间常数 τ',5,80,.5,16,draw,' ms');
   const delay=range('纯延迟',0,40,1,5,draw,' ms');
   const gain=range('稳态增益',.5,1.25,.05,1,draw);
@@ -549,7 +549,7 @@ export function stepLab(area){
   actions.append(...[1,2,3,5].map(n=>btn(n+'τ 后',()=>seek(delay.get()+n*tc.get()))),
     btn('复位',()=>{tc.set(16);delay.set(5);gain.set(1);seek(21);}));
   playback(actions,'慢放一次',5000,t=>seek(t*(delay.get()+5*tc.get())));
-  const knees=kneePair(box,'左膝还差多少才能追上右膝？',
+  const knees=kneePair(box,'右膝目标角与左膝反馈角的差值',
     '右膝保持目标角 0.30 rad。把游标移到 0 ms，再慢放，观察左膝何时开始弯曲。延迟、时间常数和增益都是教学设定，未经玄盾实测。');
   function draw(){
     const time=tc.get(),d=delay.get(),k=gain.get(),t=at.get();
@@ -570,7 +570,7 @@ export function stepLab(area){
 }
 
 export function filterLab(area){
-  const {actions,panel,range,paint,watch}=base(area,'角速度平滑后，换脚信号还剩多少');
+  const {actions,panel,range,paint,watch}=base(area,'角速度滤波对换脚信号的衰减');
   const cut=range('设计截止频率',1,35,.5,10,draw,' Hz');
   const motion=range('真实运动频率',1,10,.5,3,draw,' Hz');
   const noise=range('振动频率',15,90,1,50,draw,' Hz');

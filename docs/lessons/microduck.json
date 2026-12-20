@@ -3,8 +3,8 @@
     "id": "2410.08650",
     "bam": "paper",
     "readingLevel": "fulltext",
-    "titleZh": "BAM 论文精读 · 为什么关节反向时会卡住",
-    "intro": "同一关节正向带动负载和被外力反推时，起动条件可能完全不同。跟着论文的单摆辨识和双关节验证，读懂六种摩擦模型的差别。",
+    "titleZh": "BAM · 关节换向与非对称摩擦",
+    "intro": "电机驱动负载和外力反推关节时，起动条件可能不同。论文通过单摆辨识和双关节验证，比较六种摩擦模型对换向过程的预测。",
     "sources": [
       {
         "label": "扩展摩擦模型论文 · ICRA 2025",
@@ -27,8 +27,8 @@
   {
     "repo": "Rhoban/bam",
     "bam": "library",
-    "titleZh": "BAM 源码 · 从辨识参数到 MuJoCo 摩擦约束",
-    "intro": "沿着一条位置命令，跟踪控制律、直流电机、摩擦上限与求解器。示例固定在 MicroDuck 的依赖版本，便于核对 CPU 和 GPU 两条实现。",
+    "titleZh": "BAM 源码 · 辨识参数与 MuJoCo 摩擦约束",
+    "intro": "以 MicroDuck 使用的依赖版本为准，对照 CPU 和 GPU 两种实现中的控制律、直流电机模型及摩擦约束。",
     "sources": [
       {
         "label": "BAM · MicroDuck 锁定版本",
@@ -47,8 +47,8 @@
   {
     "repo": "pollen-robotics/microduck_rl",
     "bam": "training",
-    "titleZh": "MicroDuck RL · BAM 如何接进步态训练",
-    "intro": "从速度任务的动作张量出发，逐行找到关节型号、压降、延迟与齿隙进入仿真的位置。",
+    "titleZh": "MicroDuck RL · 步态训练中的 BAM 执行器模型",
+    "intro": "按速度任务中的动作张量追踪关节型号、压降、延迟与齿隙的配置位置。",
     "sources": [
       {
         "label": "MicroDuck 训练仓库",
@@ -67,8 +67,8 @@
   {
     "repo": "pollen-robotics/microduck",
     "bam": "runtime",
-    "titleZh": "MicroDuck 实机 · 从 ONNX 输出到舵机目标",
-    "intro": "沿着策略加载、动作还原和固件设置，检查训练中对增益、限流和反馈位置的假设。",
+    "titleZh": "MicroDuck 实机 · ONNX 输出与舵机目标",
+    "intro": "沿模型加载、动作还原和固件设置核对增益、限流及位置反馈，检查部署端与训练配置的一致性。",
     "sources": [
       {
         "label": "MicroDuck 运行时",

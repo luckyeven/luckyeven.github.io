@@ -85,7 +85,7 @@ function rewardLab(c) {
     chart.mark(d);
   };
   controls.addEventListener('input', update);
-  box.append(element('h3', '改变分数，PPO 实际收到多少奖励？'), element('p', '横轴是'+model.label+'，纵轴是混合前的风格项。拖动任务奖励时，观察曲线上的点与混合奖励各自怎样变化。'),
+  box.append(element('h3', '判别器分数与 PPO 的混合奖励'), element('p', '横轴是'+model.label+'，纵轴是混合前的风格项。拖动任务奖励时，观察曲线上的点与混合奖励各自怎样变化。'),
     element('p', '风格项 = '+weight+'；混合奖励 = '+c.taskWeight+' × 任务奖励 + '+c.styleWeight+' × 风格项', 'amp-formula'),
     chart.svg, controls, result);
   update();
@@ -122,7 +122,7 @@ function windowLab(c) {
     result.textContent = '以同一时刻为起点，'+c.windows+' 帧有 '+(c.windows - 1)+' 段间隔。'+(fileHz === c.hz ? '两条时间轴对齐。' : '若按控制周期重采样，专家窗口首尾也应相距 '+ms(policySpan)+'，每个采样时刻之间相隔 '+ms(1000/c.hz)+'。');
   }
   select.addEventListener('change', update);
-  box.append(element('h3','同样的帧数，覆盖多久的动作？'),element('p','当前任务取 '+c.windows+' 帧，控制频率 '+c.hz+' Hz。两行圆点按相同比例绘制，分别表示控制步采样与直接取文件相邻帧。'),label,lines,result);
+  box.append(element('h3','采样帧数与动作窗口时长'),element('p','当前任务取 '+c.windows+' 帧，控制频率 '+c.hz+' Hz。两行圆点按相同比例绘制，分别表示控制步采样与直接取文件相邻帧。'),label,lines,result);
   update();
   return box;
 }
@@ -150,7 +150,7 @@ export function renderAmpFrameworks({section, link}, cases) {
     const c = cases[id];
     select.value = id;
     content.replaceChildren(element('p', c.meta, 'amp-meta'), element('h3', c.title, 'amp-case-title'), element('p', c.intro),
-      element('h4', '从哪个任务开始'), element('p', c.entry),
+      element('h4', '任务入口'), element('p', c.entry),
       codeBlock(c.command,'运行入口 · Shell'), link(...c.entryLink));
     for (const step of c.steps) {
       const block = element('div', undefined, 'amp-step');

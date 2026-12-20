@@ -48,6 +48,7 @@ python3 tests/test_policy_trace.py
 python3 tests/test_verify_actor.py
 npm install --prefix /tmp/notes-dom jsdom@26.1.0
 NODE_PATH=/tmp/notes-dom/node_modules node tests/site-dom.cjs
+NODE_PATH=/tmp/notes-dom/node_modules node tests/site-audit.cjs
 NODE_PATH=/tmp/notes-dom/node_modules node tests/b93-signals.cjs
 ```
 

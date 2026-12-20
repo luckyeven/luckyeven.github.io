@@ -3,7 +3,7 @@
     "demo": "pd",
     "equations": [
       {
-        "label": "受力怎样产生下一步运动",
+        "label": "广义力与状态更新",
         "tex": "M(q)\\ddot q+h(q,\\dot q)=\\tau+J_c^T f_c",
         "origin": "简化模型",
         "symbols": [
@@ -57,16 +57,16 @@
       "context": ""
     },
     "repo": "isaac-sim/IsaacLab",
-    "titleZh": "Isaac Lab：读懂并行环境的一步",
-    "intro": "环境层负责把策略动作送进仿真，再把新状态整理成学习数据。ManagerBasedRLEnv 把动作、场景、奖励、终止和观测拆给管理器，适合沿一次 step 追踪整个调用链。",
+    "titleZh": "Isaac Lab · 并行环境的单步更新",
+    "intro": "Isaac Lab 的一次环境更新包含多个物理子步。动作在子步间保持，环境在更新末尾计算奖励、终止标志和新观测。",
     "problem": "",
     "method": [
       {
-        "text": "step() 首先 process_action，在 decimation 对应的物理子步中 apply_action、写场景并推进仿真，再计算终止、奖励、重置和新观测。observation_manager.py 负责观测项的组织与计算。"
+        "text": "step() 调用 process_action 处理本次策略动作。每个物理子步都调用 apply_action，写入场景并推进仿真。完成 decimation 个子步后，环境计算终止条件和奖励，重置已结束的实例，再生成观测。"
       }
     ],
     "evidence": "",
-    "limitations": "区分物理 timestep、控制 decimation 和渲染间隔；reset 后的观测与终止前观测不能混为同一状态。",
+    "limitations": "物理步长、每个控制周期的物理步数与渲染间隔分别配置。自动重置后返回的观测属于新回合，终止时刻的观测需单独记录。",
     "practical": [
       "给每项观测记录顺序、单位、坐标系、历史长度和归一化方式，迁移部署时逐项对齐。"
     ],
@@ -85,7 +85,7 @@
           "close"
         ],
         "sha": "36a939f1893e185334a15e116e3023277f3b0b23",
-        "description": "step() 首先 process_action，在 decimation 对应的物理子步中 apply_action、写场景并推进仿真，再计算终止、奖励、重置和新观测。observation_manager.py 负责观测项的组织与计算。"
+        "description": "环境主循环。核对动作处理、物理子步和终止后的重置顺序。"
       },
       {
         "path": "source/isaaclab/isaaclab/managers/observation_manager.py",
@@ -100,7 +100,7 @@
           "_collect_io_descriptors"
         ],
         "sha": "36a939f1893e185334a15e116e3023277f3b0b23",
-        "description": "step() 首先 process_action，在 decimation 对应的物理子步中 apply_action、写场景并推进仿真，再计算终止、奖励、重置和新观测。observation_manager.py 负责观测项的组织与计算。"
+        "description": "观测项的计算与分组。部署时需对应每组的字段顺序。"
       }
     ],
     "sources": [
@@ -122,7 +122,7 @@
     "demo": "pd",
     "equations": [
       {
-        "label": "受力怎样产生下一步运动",
+        "label": "广义力与状态更新",
         "tex": "M(q)\\ddot q+h(q,\\dot q)=\\tau+J_c^T f_c",
         "origin": "简化模型",
         "symbols": [
@@ -176,12 +176,12 @@
       "context": ""
     },
     "repo": "google-deepmind/mujoco",
-    "titleZh": "MuJoCo：从控制量到下一步物理状态",
+    "titleZh": "MuJoCo · 广义力与状态积分",
     "intro": "MuJoCo 根据模型、接触约束和控制输入求解广义加速度，再积分得到下一时刻的速度和位姿。",
     "problem": "",
     "method": [
       {
-        "text": "engine_forward.c 的 forward 路径组织力、加速度和约束求解；engine_passive.c 汇总弹簧、阻尼等被动力。读 qfrc_actuator、qfrc_passive、qfrc_constraint 的来源，比只盯 qpos 更有用。"
+        "text": "qfrc_actuator、qfrc_passive 和 qfrc_constraint 分别记录驱动力、被动力与约束力。在 engine_forward.c 中可以按求解顺序追踪这三项对广义加速度的贡献。"
       }
     ],
     "evidence": "",
@@ -204,7 +204,7 @@
           "unpackServoInputs"
         ],
         "sha": "8f357dc3f5e5dc9d55502bf9e97af58b9ff07603",
-        "description": "engine_forward.c 的 forward 路径组织力、加速度和约束求解；engine_passive.c 汇总弹簧、阻尼等被动力。读 qfrc_actuator、qfrc_passive、qfrc_constraint 的来源，比只盯 qpos 更有用。"
+        "description": "前向动力学。沿广义力、约束力和加速度检查求解顺序。"
       },
       {
         "path": "src/engine/engine_passive.c",
@@ -219,7 +219,7 @@
           "mj_inertiaBoxFluidModel"
         ],
         "sha": "8f357dc3f5e5dc9d55502bf9e97af58b9ff07603",
-        "description": "engine_forward.c 的 forward 路径组织力、加速度和约束求解；engine_passive.c 汇总弹簧、阻尼等被动力。读 qfrc_actuator、qfrc_passive、qfrc_constraint 的来源，比只盯 qpos 更有用。"
+        "description": "弹簧、阻尼等被动力的来源。"
       }
     ],
     "sources": [
@@ -263,12 +263,12 @@
           ]
         ],
         "steps": [
-          "采样时保存旧策略对数概率；更新时在同一状态和同一采样动作上重新计算新概率。",
-          "对数概率作差后取指数得到概率比，数值上比先求两个小概率更稳定。",
-          "好动作和坏动作都取两项最小值，形成保守的改进激励。优化器执行最小化时，需要在策略目标前加负号。"
+          "采样时保存旧策略的动作对数概率。更新时，用新策略对同一状态、同一动作重新计算对数概率。",
+          "将两个对数概率相减后取指数，可避免直接用两个极小的概率密度相除。",
+          "优势为正时，裁剪限制概率比增大带来的收益。优势为负时，裁剪限制概率比减小带来的收益。最小化损失时，策略目标前取负号。"
         ],
         "example": "A=1、r=1.4、ε=0.2 时，两项为 1.4 和 1.2，采用 1.2。A=−1、r=0.6 时，两项为 −0.6 和 −0.8，采用 −0.8。",
-        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪不保证所有概率比被硬限制在区间。"
+        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪只作用于目标函数，更新后的概率比仍可能超出区间。"
       }
     ],
     "code": {
@@ -291,12 +291,12 @@
       "context": ""
     },
     "repo": "leggedrobotics/rsl_rl",
-    "titleZh": "RSL-RL：把 PPO 公式对应到 update",
+    "titleZh": "RSL-RL · PPO 目标与 update 实现",
     "intro": "环境返回观测和奖励，RSL-RL 将它们存入 rollout 缓冲区，计算优势，再更新策略网络和值函数。",
     "problem": "",
     "method": [
       {
-        "text": "ppo.py 的 update() 重新计算动作对数概率，构造新旧策略概率比和裁剪目标，叠加价值损失与熵项；on_policy_runner.py 连接采样、回报计算、更新与日志。"
+        "text": "on_policy_runner.py 负责采样、回报计算、更新与日志。ppo.py 的 update() 重新计算动作对数概率，据此得到新旧策略的概率比，并将裁剪后的策略目标与价值损失、熵项组合。"
       }
     ],
     "evidence": "",
@@ -319,7 +319,7 @@
           "save"
         ],
         "sha": "ed2364882dca70728ac678d431f50b57460b2569",
-        "description": "ppo.py 的 update() 重新计算动作对数概率，构造新旧策略概率比和裁剪目标，叠加价值损失与熵项；on_policy_runner.py 连接采样、回报计算、更新与日志。"
+        "description": "根据新旧策略的动作对数概率计算裁剪目标和损失。"
       },
       {
         "path": "rsl_rl/runners/on_policy_runner.py",
@@ -334,7 +334,7 @@
           "add_git_repo_to_log"
         ],
         "sha": "ed2364882dca70728ac678d431f50b57460b2569",
-        "description": "ppo.py 的 update() 重新计算动作对数概率，构造新旧策略概率比和裁剪目标，叠加价值损失与熵项；on_policy_runner.py 连接采样、回报计算、更新与日志。"
+        "description": "组织轨迹采样、回报计算、策略更新与日志。"
       }
     ],
     "sources": [
@@ -378,12 +378,12 @@
           ]
         ],
         "steps": [
-          "采样时保存旧策略对数概率；更新时在同一状态和同一采样动作上重新计算新概率。",
-          "对数概率作差后取指数得到概率比，数值上比先求两个小概率更稳定。",
-          "好动作和坏动作都取两项最小值，形成保守的改进激励。优化器执行最小化时，需要在策略目标前加负号。"
+          "采样时保存旧策略的动作对数概率。更新时，用新策略对同一状态、同一动作重新计算对数概率。",
+          "将两个对数概率相减后取指数，可避免直接用两个极小的概率密度相除。",
+          "优势为正时，裁剪限制概率比增大带来的收益。优势为负时，裁剪限制概率比减小带来的收益。最小化损失时，策略目标前取负号。"
         ],
         "example": "A=1、r=1.4、ε=0.2 时，两项为 1.4 和 1.2，采用 1.2。A=−1、r=0.6 时，两项为 −0.6 和 −0.8，采用 −0.8。",
-        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪不保证所有概率比被硬限制在区间。"
+        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪只作用于目标函数，更新后的概率比仍可能超出区间。"
       }
     ],
     "code": {
@@ -406,12 +406,12 @@
       "context": ""
     },
     "repo": "leggedrobotics/legged_gym",
-    "titleZh": "Legged Gym：速度跟踪任务怎样组成",
+    "titleZh": "Legged Gym · 速度跟踪任务与奖励配置",
     "intro": "legged_gym 在 GPU 上并行运行腿式机器人。策略给出关节目标，PD 控制器计算力矩，环境按速度跟踪误差等指标计算奖励并重置跌倒的机器人。",
     "problem": "",
     "method": [
       {
-        "text": "legged_robot.py 的 step() 处理动作并重复物理子步，_compute_torques() 映射动作到力矩，compute_observations() 构造输入，compute_reward() 汇总奖励；配置文件声明增益、命令和奖励权重。"
+        "text": "step() 在一个控制周期内执行多个物理子步。_compute_torques() 将策略动作换算为力矩，compute_observations() 生成观测，compute_reward() 汇总各项奖励。各项权重和增益由配置文件指定。"
       }
     ],
     "evidence": "",
@@ -434,14 +434,14 @@
           "compute_observations"
         ],
         "sha": "8fa29acc6fd1910c3d9659eef6310bdd301cde0a",
-        "description": "legged_robot.py 的 step() 处理动作并重复物理子步，_compute_torques() 映射动作到力矩，compute_observations() 构造输入，compute_reward() 汇总奖励；配置文件声明增益、命令和奖励权重。"
+        "description": "执行物理子步，计算关节力矩、观测和奖励。"
       },
       {
         "path": "legged_gym/envs/base/legged_robot_config.py",
         "url": "https://github.com/leggedrobotics/legged_gym/blob/8fa29acc6fd1910c3d9659eef6310bdd301cde0a/legged_gym/envs/base/legged_robot_config.py",
         "functions": [],
         "sha": "8fa29acc6fd1910c3d9659eef6310bdd301cde0a",
-        "description": "legged_robot.py 的 step() 处理动作并重复物理子步，_compute_torques() 映射动作到力矩，compute_observations() 构造输入，compute_reward() 汇总奖励；配置文件声明增益、命令和奖励权重。"
+        "description": "定义控制增益、速度指令范围和奖励权重。"
       }
     ],
     "sources": [
@@ -513,16 +513,16 @@
       "context": ""
     },
     "repo": "LeCAR-Lab/ASAP",
-    "titleZh": "ASAP：动作残差如何修正仿真实机差异",
-    "intro": "ASAP 通过实机数据学习动力学差异相关的动作修正，再利用对齐后的仿真微调动作跟踪策略。要分清原跟踪策略与残差模型。",
+    "titleZh": "ASAP · 动作残差与仿真校正",
+    "intro": "ASAP 用实机轨迹估计仿真与实机之间的动力学差异。残差模型修正动作，原跟踪策略在校正后的仿真中继续训练。",
     "problem": "",
     "method": [
       {
-        "text": "train_delta_a.py 的 PPODeltaA 在 rollout 中同时调用残差策略和已加载闭环策略，把 actions 与 actions_closed_loop 一起交给环境。它展示双分支如何进入同一次状态转移。"
+        "text": "train_delta_a.py 中的 PPODeltaA 在采样时同时调用残差策略与已加载的闭环策略，并将 actions 和 actions_closed_loop 交给环境。最终的叠加方式取决于环境对这两个字段的处理。"
       }
     ],
     "evidence": "",
-    "limitations": "该文件展示训练编排，不能单独证明残差的最终符号与施加位置；仍需继续检查环境消费这两个字段的实现。",
+    "limitations": "训练脚本只记录了两个动作字段。残差符号和施加位置要从环境的动作处理函数核实。",
     "practical": [
       "先把实机、原仿真、对齐仿真的相同动作响应画在一起，再判断残差是否改善实际误差。"
     ],
@@ -536,7 +536,7 @@
           "_pre_eval_env_step"
         ],
         "sha": "df5320cc47dd8cad97961bdfabfe402dd62ad999",
-        "description": "train_delta_a.py 的 PPODeltaA 在 rollout 中同时调用残差策略和已加载闭环策略，把 actions 与 actions_closed_loop 一起交给环境。它展示双分支如何进入同一次状态转移。"
+        "description": "train_delta_a.py 中的 PPODeltaA 在采样时同时调用残差策略与已加载的闭环策略，并将 actions 和 actions_closed_loop 交给环境。最终的叠加方式取决于环境对这两个字段的处理。"
       }
     ],
     "sources": [
@@ -576,12 +576,12 @@
           ]
         ],
         "steps": [
-          "采样时保存旧策略对数概率；更新时在同一状态和同一采样动作上重新计算新概率。",
-          "对数概率作差后取指数得到概率比，数值上比先求两个小概率更稳定。",
-          "好动作和坏动作都取两项最小值，形成保守的改进激励。优化器执行最小化时，需要在策略目标前加负号。"
+          "采样时保存旧策略的动作对数概率。更新时，用新策略对同一状态、同一动作重新计算对数概率。",
+          "将两个对数概率相减后取指数，可避免直接用两个极小的概率密度相除。",
+          "优势为正时，裁剪限制概率比增大带来的收益。优势为负时，裁剪限制概率比减小带来的收益。最小化损失时，策略目标前取负号。"
         ],
         "example": "A=1、r=1.4、ε=0.2 时，两项为 1.4 和 1.2，采用 1.2。A=−1、r=0.6 时，两项为 −0.6 和 −0.8，采用 −0.8。",
-        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪不保证所有概率比被硬限制在区间。"
+        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪只作用于目标函数，更新后的概率比仍可能超出区间。"
       }
     ],
     "code": {
@@ -604,7 +604,7 @@
       "context": ""
     },
     "repo": "LeCAR-Lab/HumanoidVerse",
-    "titleZh": "HumanoidVerse：多仿真器实验里的 PPO 主循环",
+    "titleZh": "HumanoidVerse · 多仿真器下的 PPO 训练循环",
     "intro": "HumanoidVerse 用一套训练接口连接机器人任务和多个仿真后端。算法读取环境整理后的观测，后端负责提供关节与刚体状态。",
     "problem": "",
     "method": [
@@ -672,12 +672,12 @@
           ]
         ],
         "steps": [
-          "采样时保存旧策略对数概率；更新时在同一状态和同一采样动作上重新计算新概率。",
-          "对数概率作差后取指数得到概率比，数值上比先求两个小概率更稳定。",
-          "好动作和坏动作都取两项最小值，形成保守的改进激励。优化器执行最小化时，需要在策略目标前加负号。"
+          "采样时保存旧策略的动作对数概率。更新时，用新策略对同一状态、同一动作重新计算对数概率。",
+          "将两个对数概率相减后取指数，可避免直接用两个极小的概率密度相除。",
+          "优势为正时，裁剪限制概率比增大带来的收益。优势为负时，裁剪限制概率比减小带来的收益。最小化损失时，策略目标前取负号。"
         ],
         "example": "A=1、r=1.4、ε=0.2 时，两项为 1.4 和 1.2，采用 1.2。A=−1、r=0.6 时，两项为 −0.6 和 −0.8，采用 −0.8。",
-        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪不保证所有概率比被硬限制在区间。"
+        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪只作用于目标函数，更新后的概率比仍可能超出区间。"
       }
     ],
     "code": {
@@ -700,8 +700,8 @@
       "context": ""
     },
     "repo": "unitreerobotics/unitree_rl_lab",
-    "titleZh": "Unitree RL Lab：从任务配置读懂步态奖励",
-    "intro": "Unitree RL Lab 在 Isaac Lab 中配置速度跟踪任务。对照环境配置和 rewards.py，可以看到足端接触、速度误差等量怎样计入每一步的奖励。",
+    "titleZh": "Unitree RL Lab · 步态奖励与任务配置",
+    "intro": "Unitree RL Lab 在 Isaac Lab 中配置速度跟踪任务。足端接触、静止约束和步态奖励分别由函数实现，任务配置决定各项权重。",
     "problem": "",
     "method": [
       {
@@ -728,14 +728,14 @@
           "feet_height_body"
         ],
         "sha": "4960b84732b0c2ec593dccbfe963fda1bcd7b1e3",
-        "description": "rewards.py 提供 stand_still、feet_gait、feet_contact_without_cmd 等项；G1 velocity_env_cfg.py 把这些函数接入奖励与事件配置，并分别声明 PolicyCfg 和 CriticCfg。"
+        "description": "静止、步态与足底接触奖励的计算。"
       },
       {
         "path": "source/unitree_rl_lab/unitree_rl_lab/tasks/locomotion/robots/g1/29dof/velocity_env_cfg.py",
         "url": "https://github.com/unitreerobotics/unitree_rl_lab/blob/4960b84732b0c2ec593dccbfe963fda1bcd7b1e3/source/unitree_rl_lab/unitree_rl_lab/tasks/locomotion/robots/g1/29dof/velocity_env_cfg.py",
         "functions": [],
         "sha": "4960b84732b0c2ec593dccbfe963fda1bcd7b1e3",
-        "description": "rewards.py 提供 stand_still、feet_gait、feet_contact_without_cmd 等项；G1 velocity_env_cfg.py 把这些函数接入奖励与事件配置，并分别声明 PolicyCfg 和 CriticCfg。"
+        "description": "为 G1 任务配置奖励项、事件及策略和价值网络的观测。"
       }
     ],
     "sources": [
@@ -775,7 +775,7 @@
           ],
           [
             "K_d",
-            "速度阻尼，单位 N·m·s/rad"
+            "速度反馈增益，单位 N·m·s/rad"
           ],
           [
             "\\tau,\\tau_{ff}",
@@ -785,10 +785,10 @@
         "steps": [
           "策略给出的 a 先经缩放和默认姿态偏移，才得到物理目标角。",
           "位置误差乘 Kp、速度误差乘 Kd 后都变成力矩，再加前馈项。",
-          "仿真或驱动器按接口施加力矩；实际执行还受电流、速度、温度与力矩饱和限制。"
+          "驱动器的实际输出还受电流、转速、温度和力矩上限约束。"
         ],
         "example": "q₀=0.2 rad、s=0.25 rad、a=0.4，得到 qd=0.3 rad。反馈 q=0.25 rad、dq=0.1 rad/s，Kp=40、Kd=2、dqd=0、τff=0 时，τ=2−0.2=1.8 N·m。",
-        "caution": "某些驱动器在内部实现 PD，某些接口接收的是位置命令。不要同时在上位机和驱动器叠加未经设计的重复闭环。"
+        "caution": "位置接口可能已在驱动器内部执行 PD 控制。接入前应核对指令类型及反馈环的位置，避免重复施加同一组增益。"
       }
     ],
     "code": {
@@ -797,11 +797,11 @@
       "explanation": [
         {
           "line": "目标生成",
-          "text": "action scale 改变策略输出对应的物理范围，Kp 改变位置误差对应的力矩，二者职责不同。"
+          "text": "动作缩放系数决定单位动作对应的角度偏移，Kp 决定单位位置误差对应的力矩。"
         },
         {
           "line": "反馈与时序",
-          "text": "过期的 q、dq 即使值格式正确，也会改变闭环相位。读取快照时应知道反馈年龄。"
+          "text": "反馈延迟会改变闭环相位。读取 q 和 dq 时，需核对采样时间与当前控制时刻的差值。"
         },
         {
           "line": "限幅与下发",
@@ -811,8 +811,8 @@
       "context": ""
     },
     "repo": "unitreerobotics/unitree_rl_gym",
-    "titleZh": "Unitree RL Gym：训练到 MuJoCo 的观测闭环",
-    "intro": "从 deploy_mujoco.py 可以追踪一轮控制：脚本读取仿真状态，按训练顺序拼接观测，然后把策略输出换算成关节目标。",
+    "titleZh": "Unitree RL Gym · 训练与 MuJoCo 的观测对齐",
+    "intro": "deploy_mujoco.py 按训练时的顺序拼接观测，将网络输出换算为目标角，再用 PD 控制器驱动仿真关节。",
     "problem": "",
     "method": [
       {
@@ -834,7 +834,7 @@
           "pd_control"
         ],
         "sha": "276801e46c5d433564f24658bac64f254b7d2d4b",
-        "description": "deploy_mujoco.py 定义 get_gravity_orientation() 和 pd_control()，主循环按控制降采样频率运行网络，物理子步持续施加 PD 力矩；legged_robot.py 可用于反查训练定义。"
+        "description": "根据仿真状态构造观测，在物理子步中施加 PD 力矩。"
       },
       {
         "path": "legged_gym/envs/base/legged_robot.py",
@@ -849,7 +849,7 @@
           "compute_observations"
         ],
         "sha": "276801e46c5d433564f24658bac64f254b7d2d4b",
-        "description": "deploy_mujoco.py 定义 get_gravity_orientation() 和 pd_control()，主循环按控制降采样频率运行网络，物理子步持续施加 PD 力矩；legged_robot.py 可用于反查训练定义。"
+        "description": "提供训练环境的观测定义，用于核对部署脚本的输入。"
       }
     ],
     "sources": [
@@ -893,12 +893,12 @@
           ]
         ],
         "steps": [
-          "采样时保存旧策略对数概率；更新时在同一状态和同一采样动作上重新计算新概率。",
-          "对数概率作差后取指数得到概率比，数值上比先求两个小概率更稳定。",
-          "好动作和坏动作都取两项最小值，形成保守的改进激励。优化器执行最小化时，需要在策略目标前加负号。"
+          "采样时保存旧策略的动作对数概率。更新时，用新策略对同一状态、同一动作重新计算对数概率。",
+          "将两个对数概率相减后取指数，可避免直接用两个极小的概率密度相除。",
+          "优势为正时，裁剪限制概率比增大带来的收益。优势为负时，裁剪限制概率比减小带来的收益。最小化损失时，策略目标前取负号。"
         ],
         "example": "A=1、r=1.4、ε=0.2 时，两项为 1.4 和 1.2，采用 1.2。A=−1、r=0.6 时，两项为 −0.6 和 −0.8，采用 −0.8。",
-        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪不保证所有概率比被硬限制在区间。"
+        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪只作用于目标函数，更新后的概率比仍可能超出区间。"
       }
     ],
     "code": {
@@ -921,7 +921,7 @@
       "context": ""
     },
     "repo": "roboterax/humanoid-gym",
-    "titleZh": "Humanoid-Gym：人形步态奖励与对称约束",
+    "titleZh": "Humanoid-Gym · 步态奖励与对称约束",
     "intro": "Humanoid-Gym 用步态相位生成参考关节姿态，将参考误差、足底接触和躯干稳定性写进行走奖励。",
     "problem": "",
     "method": [
@@ -949,7 +949,7 @@
           "compute_observations"
         ],
         "sha": "ae46e201c85a2b17e7f2cea59a441dae7ea88a8f",
-        "description": "humanoid_env.py 组织参考状态、相位与多个奖励函数，ppo.py 负责策略更新。先找 compute_ref_state 和奖励函数，再核对动作、观测和时序。"
+        "description": "生成参考动作、步态相位与奖励项。"
       },
       {
         "path": "humanoid/algo/ppo/ppo.py",
@@ -964,7 +964,7 @@
           "compute_returns"
         ],
         "sha": "ae46e201c85a2b17e7f2cea59a441dae7ea88a8f",
-        "description": "humanoid_env.py 组织参考状态、相位与多个奖励函数，ppo.py 负责策略更新。先找 compute_ref_state 和奖励函数，再核对动作、观测和时序。"
+        "description": "根据采样轨迹更新 PPO 策略。"
       }
     ],
     "sources": [
@@ -1040,8 +1040,8 @@
       "context": ""
     },
     "repo": "YanjieZe/GMR",
-    "titleZh": "GMR：人体关键点如何变成机器人关节",
-    "intro": "GMR 通过任务映射、人体尺度调整和逆运动学，把人体动作转换成不同机器人形态的关节运动。它处理运动学目标，不会自动保证目标能被动力学稳定执行。",
+    "titleZh": "GMR · 人体关键点到机器人关节角的映射",
+    "intro": "GMR 将人体关键点映射到机器人任务空间，按肢段比例调整目标，再通过逆运动学求关节轨迹。轨迹的动力学可行性需要另行检查。",
     "problem": "",
     "method": [
       {
@@ -1136,12 +1136,12 @@
       "context": ""
     },
     "repo": "ZhengyiLuo/PHC",
-    "titleZh": "PHC：物理角色怎样跟踪人体动作",
+    "titleZh": "PHC · 物理仿真中的人体动作跟踪",
     "intro": "PHC 研究物理仿真中对人体动作的控制。运动库抽取参考帧，模仿任务据此生成跟踪目标并重置角色。",
     "problem": "",
     "method": [
       {
-        "text": "humanoid_amp.py 提供动作数据采样及 AMP 观测等共享组件；humanoid_im.py 定义模仿任务。先看参考动作的采样、局部坐标处理和跟踪误差，不能因继承类名含 AMP 就断言所有任务都使用同一判别器奖励。"
+        "text": "humanoid_amp.py 提供动作采样及 AMP 观测等共享组件，humanoid_im.py 定义模仿任务。判别器是否参与奖励取决于任务配置和奖励函数，无法仅凭类名判定。"
       }
     ],
     "evidence": "",
@@ -1164,7 +1164,7 @@
           "fetch_amp_obs_demo"
         ],
         "sha": "846988d433ce1f341e85ac6fbd2cd51911bb3341",
-        "description": "humanoid_amp.py 提供动作数据采样及 AMP 观测等共享组件；humanoid_im.py 定义模仿任务。先看参考动作的采样、局部坐标处理和跟踪误差，不能因继承类名含 AMP 就断言所有任务都使用同一判别器奖励。"
+        "description": "共享的动作采样与 AMP 观测处理。"
       },
       {
         "path": "phc/env/tasks/humanoid_im.py",
@@ -1179,7 +1179,7 @@
           "render"
         ],
         "sha": "846988d433ce1f341e85ac6fbd2cd51911bb3341",
-        "description": "humanoid_amp.py 提供动作数据采样及 AMP 观测等共享组件；humanoid_im.py 定义模仿任务。先看参考动作的采样、局部坐标处理和跟踪误差，不能因继承类名含 AMP 就断言所有任务都使用同一判别器奖励。"
+        "description": "模仿任务的参考状态和跟踪误差。"
       }
     ],
     "sources": [
@@ -1201,7 +1201,7 @@
     "demo": "ik",
     "equations": [
       {
-        "label": "关节变换怎样组合成运动链",
+        "label": "运动链中关节变换的连乘",
         "tex": "{}^{0}T_n(q)=\\prod_{i=1}^{n}{}^{i-1}T_i(q_i)",
         "origin": "简化模型",
         "symbols": [
@@ -1247,7 +1247,7 @@
       "context": ""
     },
     "repo": "vchoutas/smplx",
-    "titleZh": "SMPL-X：人体参数怎样生成关节与网格",
+    "titleZh": "SMPL-X · 人体参数、关节位置与网格",
     "intro": "SMPL-X 是人体、手和脸的参数化模型。它把形状、姿态和表情参数转换成网格及关节，是数据重定向的上游表示。",
     "problem": "",
     "method": [
@@ -1256,7 +1256,7 @@
       }
     ],
     "evidence": "",
-    "limitations": "轴角向量不是欧拉角；形状参数也不等于骨长的直接列表。人体关节输出不能直接作为机器人关节角。",
+    "limitations": "轴角与欧拉角采用不同的旋转表示。形状参数会共同影响骨长，转换到机器人关节角之前还需重定向。",
     "practical": [
       "固定形状后只改一个姿态参数，画出关节运动；随后再做坐标转换、缩放和 IK。"
     ],
@@ -1293,7 +1293,7 @@
     "demo": "tracking",
     "equations": [
       {
-        "label": "帧数据准备与时序数据必须分清",
+        "label": "独立姿态样本与连续时序数据",
         "tex": "\\mathcal I\\subset\\{\\lfloor0.1F\\rfloor,\\ldots,\\lfloor0.9F\\rfloor-1\\}",
         "origin": "简化模型",
         "symbols": [
@@ -1311,7 +1311,7 @@
           "被选中的姿态、平移、形状等字段使用相同索引，避免标签错位。",
           "随机帧集合不能直接按相邻样本求动作速度；时序控制任务应返回原始连续序列。"
         ],
-        "example": "F=100 时，中间 80% 约为索引 10 到 89。随机选到 [50,12,76]，这个顺序不是时间顺序，不能拿相邻差当速度。",
+        "example": "F=100 时，中间 80% 约为索引 10 到 89。随机选到 [50,12,76]，帧索引不连续，直接对相邻样本作差无法得到逐帧速度。",
         "caution": "此式说明核对文件的数据选择职责，端点取整和抽样比例以具体实现为准。它不是对原始 AMASS 动作的时间重采样。"
       }
     ],
@@ -1335,8 +1335,8 @@
       "context": ""
     },
     "repo": "nghorbani/amass",
-    "titleZh": "AMASS：统一动作数据如何进入训练",
-    "intro": "AMASS 汇集不同来源的动作捕捉，并统一到参数化人体表示。仓库中的数据准备代码帮助理解如何把原始记录整理为学习样本。",
+    "titleZh": "AMASS · 动捕数据的采样与预处理",
+    "intro": "AMASS 用统一的人体参数表示多种动捕数据。随机抽帧适合构造姿态样本，计算速度和加速度则需要保留时间顺序与帧率。",
     "problem": "",
     "method": [
       {
@@ -1428,7 +1428,7 @@
       "context": ""
     },
     "repo": "MarkFzp/act-plus-plus",
-    "titleZh": "ACT++：动作块、潜变量与行为克隆",
+    "titleZh": "ACT++ · 动作块、潜变量与行为克隆",
     "intro": "这个仓库实现 ACT、Diffusion Policy 等模仿学习方法。ACT 一次预测一段动作，用动作块减少逐帧决策对误差的敏感性。",
     "problem": "",
     "method": [
@@ -1454,7 +1454,7 @@
           "kl_divergence"
         ],
         "sha": "26bab0789d05b7496bacef04f5c6b2541a4403b5",
-        "description": "policy.py 中 ACTPolicy 的训练分支接收 qpos、image、actions、is_pad，组合重建项和 KL 项；imitate_episodes.py 处理数据加载、训练与执行。"
+        "description": "ACTPolicy 的重建误差、填充掩码与 KL 损失。"
       },
       {
         "path": "imitate_episodes.py",
@@ -1469,7 +1469,7 @@
           "forward_pass"
         ],
         "sha": "26bab0789d05b7496bacef04f5c6b2541a4403b5",
-        "description": "policy.py 中 ACTPolicy 的训练分支接收 qpos、image、actions、is_pad，组合重建项和 KL 项；imitate_episodes.py 处理数据加载、训练与执行。"
+        "description": "示范数据加载、训练和执行入口。"
       }
     ],
     "sources": [
@@ -1537,8 +1537,8 @@
       "context": ""
     },
     "repo": "MarkFzp/mobile-aloha",
-    "titleZh": "Mobile ALOHA：遥操作数据怎样采集",
-    "intro": "这里主要是移动双臂遥操作和数据录制，而不是完整的人形平衡控制器。它展示如何让主从机器人、相机和记录循环协同工作。",
+    "titleZh": "Mobile ALOHA · 双臂遥操作与轨迹录制",
+    "intro": "Mobile ALOHA 通过主端关节控制移动双臂，并把相机图像、关节观测与示范动作记录在同一条轨迹中。",
     "problem": "",
     "method": [
       {
@@ -1561,7 +1561,7 @@
           "teleop"
         ],
         "sha": "0e403249c76054a68e757e590d4da4dba401c9e3",
-        "description": "one_side_teleop.py 通过主端关节读数更新从端目标；record_episodes.py 将观测与动作写入轨迹，采样循环统计并打印实际耗时，默认 HDF5 文件不保存这些时间戳。"
+        "description": "用主端关节反馈更新单侧从端的目标。"
       },
       {
         "path": "aloha_scripts/record_episodes.py",
@@ -1575,7 +1575,7 @@
           "debug"
         ],
         "sha": "0e403249c76054a68e757e590d4da4dba401c9e3",
-        "description": "one_side_teleop.py 通过主端关节读数更新从端目标；record_episodes.py 将观测与动作写入轨迹，采样循环统计并打印实际耗时，默认 HDF5 文件不保存这些时间戳。"
+        "description": "将观测和动作写入 HDF5，并统计采样循环耗时。"
       }
     ],
     "sources": [
@@ -1651,7 +1651,7 @@
       "context": "当前机器人双臂 IK 使用 CasADi/IPOPT，不直接执行下方 DLS 更新。"
     },
     "repo": "unitreerobotics/xr_teleoperate",
-    "titleZh": "XR Teleoperate：从头手位姿到双臂 IK",
+    "titleZh": "XR Teleoperate · 头手位姿与双臂逆运动学",
     "intro": "该项目把 XR 设备的位姿、手部输入和机器人通信连接起来。双臂逆运动学是其中的运动学层，图像流、数据采集和低层控制各有独立职责。",
     "problem": "",
     "method": [
@@ -1675,7 +1675,7 @@
           "get_state"
         ],
         "sha": "7e5026e4732cf166bcd1210d7958a75575d5fc95",
-        "description": "teleop_hand_and_arm.py 编排数据链路，robot_arm_ik.py 中各机型 ArmIK 类通过 scale_arms() 做尺度适配，solve_ik() 以 CasADi Opti / IPOPT 求解带关节边界的非线性优化，代价结合平移、旋转、正则与平滑项。"
+        "description": "衔接手部与双臂的遥操作输入。"
       },
       {
         "path": "teleop/robot_control/robot_arm_ik.py",
@@ -1687,7 +1687,7 @@
           "scale_arms"
         ],
         "sha": "7e5026e4732cf166bcd1210d7958a75575d5fc95",
-        "description": "teleop_hand_and_arm.py 编排数据链路，robot_arm_ik.py 中各机型 ArmIK 类通过 scale_arms() 做尺度适配，solve_ik() 以 CasADi Opti / IPOPT 求解带关节边界的非线性优化，代价结合平移、旋转、正则与平滑项。"
+        "description": "按机型缩放手臂目标，通过带限位的优化求解关节角。"
       }
     ],
     "sources": [
@@ -1710,7 +1710,7 @@
     "demo": "ik",
     "equations": [
       {
-        "label": "头手位姿如何变换到机器人坐标",
+        "label": "头部与手部位姿的坐标变换",
         "tex": "{}^{R}T_W={}^R T_H\\,{}^H T_W",
         "origin": "简化模型",
         "symbols": [
@@ -1756,8 +1756,8 @@
       "context": ""
     },
     "repo": "OpenTeleVision/TeleVision",
-    "titleZh": "Open-TeleVision：主动视觉与位姿共享",
-    "intro": "它提供沉浸式遥操作所需的视觉与头手位姿通道。控制程序消费这些位姿后，仍需完成重定向、滤波与机器人侧控制。",
+    "titleZh": "Open-TeleVision · 主动视觉与位姿共享",
+    "intro": "Open-TeleVision 同步传输图像、头部和双手位姿。机器人控制端还需完成坐标变换、重定向与滤波。",
     "problem": "",
     "method": [
       {
@@ -1857,12 +1857,12 @@
       "context": ""
     },
     "repo": "YanjieZe/Humanoid-Teleoperation",
-    "titleZh": "Humanoid Teleoperation：重定向与采集的接口",
-    "intro": "它和 iDP3 学习仓库分工：这里侧重遥操作、重定向及机器人交互，策略训练在另一个项目中。",
+    "titleZh": "Humanoid Teleoperation · 重定向与采集接口",
+    "intro": "遥操作端负责动作重定向、数据采集和机器人交互。配套的 iDP3 仓库负责策略训练。",
     "problem": "",
     "method": [
       {
-        "text": "retarget.py 连接输入动作表示与机器人重定向，action_util.py 提供动作相关工具。沿目标位姿、关节解与下发命令逐级查看，而不要把采集动作标签等同于反馈位置。"
+        "text": "retarget.py 将输入动作转换为机器人目标，action_util.py 提供配套处理函数。检查采集数据时应分别核对目标位姿、关节解、下发命令和实测位置。"
       }
     ],
     "evidence": "",
@@ -1885,7 +1885,7 @@
           "_solve_wrist_angles"
         ],
         "sha": "8221c58e0005de7efcd071f2373a888751727811",
-        "description": "retarget.py 连接输入动作表示与机器人重定向，action_util.py 提供动作相关工具。沿目标位姿、关节解与下发命令逐级查看，而不要把采集动作标签等同于反馈位置。"
+        "description": "将输入姿态转换为机器人侧的重定向目标。"
       },
       {
         "path": "humanoid_teleoperation/scripts/action_util.py",
@@ -1897,7 +1897,7 @@
           "extract_abs_eef"
         ],
         "sha": "8221c58e0005de7efcd071f2373a888751727811",
-        "description": "retarget.py 连接输入动作表示与机器人重定向，action_util.py 提供动作相关工具。沿目标位姿、关节解与下发命令逐级查看，而不要把采集动作标签等同于反馈位置。"
+        "description": "动作数据的辅助处理函数。"
       }
     ],
     "sources": [
@@ -1937,7 +1937,7 @@
           ],
           [
             "K_d",
-            "速度阻尼，单位 N·m·s/rad"
+            "速度反馈增益，单位 N·m·s/rad"
           ],
           [
             "\\tau,\\tau_{ff}",
@@ -1947,10 +1947,10 @@
         "steps": [
           "策略给出的 a 先经缩放和默认姿态偏移，才得到物理目标角。",
           "位置误差乘 Kp、速度误差乘 Kd 后都变成力矩，再加前馈项。",
-          "仿真或驱动器按接口施加力矩；实际执行还受电流、速度、温度与力矩饱和限制。"
+          "驱动器的实际输出还受电流、转速、温度和力矩上限约束。"
         ],
         "example": "q₀=0.2 rad、s=0.25 rad、a=0.4，得到 qd=0.3 rad。反馈 q=0.25 rad、dq=0.1 rad/s，Kp=40、Kd=2、dqd=0、τff=0 时，τ=2−0.2=1.8 N·m。",
-        "caution": "某些驱动器在内部实现 PD，某些接口接收的是位置命令。不要同时在上位机和驱动器叠加未经设计的重复闭环。"
+        "caution": "位置接口可能已在驱动器内部执行 PD 控制。接入前应核对指令类型及反馈环的位置，避免重复施加同一组增益。"
       }
     ],
     "code": {
@@ -1959,11 +1959,11 @@
       "explanation": [
         {
           "line": "目标生成",
-          "text": "action scale 改变策略输出对应的物理范围，Kp 改变位置误差对应的力矩，二者职责不同。"
+          "text": "动作缩放系数决定单位动作对应的角度偏移，Kp 决定单位位置误差对应的力矩。"
         },
         {
           "line": "反馈与时序",
-          "text": "过期的 q、dq 即使值格式正确，也会改变闭环相位。读取快照时应知道反馈年龄。"
+          "text": "反馈延迟会改变闭环相位。读取 q 和 dq 时，需核对采样时间与当前控制时刻的差值。"
         },
         {
           "line": "限幅与下发",
@@ -1973,8 +1973,8 @@
       "context": ""
     },
     "repo": "unitreerobotics/unitree_sdk2",
-    "titleZh": "Unitree SDK2：底层命令的生产与消费",
-    "intro": "这是机器人通信和控制接口库。低层示例适合学习状态回调、命令周期与电机字段如何组成闭环，而不是学习一个新的强化学习算法。",
+    "titleZh": "Unitree SDK2 · 低层状态与命令缓冲",
+    "intro": "Unitree SDK2 的 G1 踝关节示例通过缓冲区交换状态和命令。控制线程计算关节目标，发送线程按周期读取电机字段。",
     "problem": "",
     "method": [
       {
@@ -2037,7 +2037,7 @@
           ],
           [
             "K_d",
-            "速度阻尼，单位 N·m·s/rad"
+            "速度反馈增益，单位 N·m·s/rad"
           ],
           [
             "\\tau,\\tau_{ff}",
@@ -2047,10 +2047,10 @@
         "steps": [
           "策略给出的 a 先经缩放和默认姿态偏移，才得到物理目标角。",
           "位置误差乘 Kp、速度误差乘 Kd 后都变成力矩，再加前馈项。",
-          "仿真或驱动器按接口施加力矩；实际执行还受电流、速度、温度与力矩饱和限制。"
+          "驱动器的实际输出还受电流、转速、温度和力矩上限约束。"
         ],
         "example": "q₀=0.2 rad、s=0.25 rad、a=0.4，得到 qd=0.3 rad。反馈 q=0.25 rad、dq=0.1 rad/s，Kp=40、Kd=2、dqd=0、τff=0 时，τ=2−0.2=1.8 N·m。",
-        "caution": "某些驱动器在内部实现 PD，某些接口接收的是位置命令。不要同时在上位机和驱动器叠加未经设计的重复闭环。"
+        "caution": "位置接口可能已在驱动器内部执行 PD 控制。接入前应核对指令类型及反馈环的位置，避免重复施加同一组增益。"
       }
     ],
     "code": {
@@ -2059,11 +2059,11 @@
       "explanation": [
         {
           "line": "目标生成",
-          "text": "action scale 改变策略输出对应的物理范围，Kp 改变位置误差对应的力矩，二者职责不同。"
+          "text": "动作缩放系数决定单位动作对应的角度偏移，Kp 决定单位位置误差对应的力矩。"
         },
         {
           "line": "反馈与时序",
-          "text": "过期的 q、dq 即使值格式正确，也会改变闭环相位。读取快照时应知道反馈年龄。"
+          "text": "反馈延迟会改变闭环相位。读取 q 和 dq 时，需核对采样时间与当前控制时刻的差值。"
         },
         {
           "line": "限幅与下发",
@@ -2073,8 +2073,8 @@
       "context": ""
     },
     "repo": "unitreerobotics/unitree_ros2",
-    "titleZh": "Unitree ROS 2：消息回调与低层控制周期",
-    "intro": "该仓库把机器人消息和示例连接到 ROS 2。重点是消息结构、状态订阅和命令发布的时序，以及与底层 DDS 接口的一致性。",
+    "titleZh": "Unitree ROS 2 · 消息回调与低层控制周期",
+    "intro": "在 ROS 2 中订阅机器人状态、计算关节目标并发布命令。示例包含 ROS 消息字段与底层 DDS 接口的映射。",
     "problem": "",
     "method": [
       {
@@ -2082,7 +2082,7 @@
       }
     ],
     "evidence": "",
-    "limitations": "ROS topic 能发现只表示通信链路存在；DDS 域、网卡、QoS、机型和控制模式仍要核对。定时器也不是天然的硬实时保证。",
+    "limitations": "话题可见时，仍需检查 DDS 域、网卡、QoS、机型和控制模式。定时器的实际调度间隔需单独测量。",
     "practical": [
       "同时测量状态年龄、计算耗时和发布间隔，不能仅用平均频率判断闭环质量。"
     ],
@@ -2099,7 +2099,7 @@
           "main"
         ],
         "sha": "668d1ec5a05d1c38d3306bdca7d59f2ba3581a88",
-        "description": "g1_low_level_example.cpp 的 LowStateHandler 保存反馈，Control() 生成命令，定时器和 publisher 负责输出；踝摆动示例进一步展示线程间数据缓冲。"
+        "description": "接收低层状态，计算控制命令并定时发布。"
       },
       {
         "path": "example/src/src/g1/lowlevel/g1_ankle_swing_example.cpp",
@@ -2114,7 +2114,7 @@
           "LowStateHandler"
         ],
         "sha": "668d1ec5a05d1c38d3306bdca7d59f2ba3581a88",
-        "description": "g1_low_level_example.cpp 的 LowStateHandler 保存反馈，Control() 生成命令，定时器和 publisher 负责输出；踝摆动示例进一步展示线程间数据缓冲。"
+        "description": "踝关节摆动示例中的线程间数据交换。"
       }
     ],
     "sources": [
@@ -2154,7 +2154,7 @@
           ],
           [
             "K_d",
-            "速度阻尼，单位 N·m·s/rad"
+            "速度反馈增益，单位 N·m·s/rad"
           ],
           [
             "\\tau,\\tau_{ff}",
@@ -2164,10 +2164,10 @@
         "steps": [
           "策略给出的 a 先经缩放和默认姿态偏移，才得到物理目标角。",
           "位置误差乘 Kp、速度误差乘 Kd 后都变成力矩，再加前馈项。",
-          "仿真或驱动器按接口施加力矩；实际执行还受电流、速度、温度与力矩饱和限制。"
+          "驱动器的实际输出还受电流、转速、温度和力矩上限约束。"
         ],
         "example": "q₀=0.2 rad、s=0.25 rad、a=0.4，得到 qd=0.3 rad。反馈 q=0.25 rad、dq=0.1 rad/s，Kp=40、Kd=2、dqd=0、τff=0 时，τ=2−0.2=1.8 N·m。",
-        "caution": "某些驱动器在内部实现 PD，某些接口接收的是位置命令。不要同时在上位机和驱动器叠加未经设计的重复闭环。"
+        "caution": "位置接口可能已在驱动器内部执行 PD 控制。接入前应核对指令类型及反馈环的位置，避免重复施加同一组增益。"
       }
     ],
     "code": {
@@ -2176,11 +2176,11 @@
       "explanation": [
         {
           "line": "目标生成",
-          "text": "action scale 改变策略输出对应的物理范围，Kp 改变位置误差对应的力矩，二者职责不同。"
+          "text": "动作缩放系数决定单位动作对应的角度偏移，Kp 决定单位位置误差对应的力矩。"
         },
         {
           "line": "反馈与时序",
-          "text": "过期的 q、dq 即使值格式正确，也会改变闭环相位。读取快照时应知道反馈年龄。"
+          "text": "反馈延迟会改变闭环相位。读取 q 和 dq 时，需核对采样时间与当前控制时刻的差值。"
         },
         {
           "line": "限幅与下发",
@@ -2190,12 +2190,12 @@
       "context": ""
     },
     "repo": "unitreerobotics/unitree_mujoco",
-    "titleZh": "Unitree MuJoCo：用相同通信接口做 Sim2Sim",
+    "titleZh": "Unitree MuJoCo · Sim2Sim 通信接口",
     "intro": "它在 MuJoCo 外层提供 Unitree SDK2 通信桥，让控制程序通过相近的消息接口连接仿真或实机。可用同一组低层命令对照仿真和实机反馈。",
     "problem": "",
     "method": [
       {
-        "text": "unitree_sdk2_bridge.h 的桥接类交换低层命令与状态，main.cc 推进仿真和界面。检查命令字段如何映射到 actuator，以及传感器数组怎样变成反馈消息。"
+        "text": "unitree_sdk2_bridge.h 的桥接类交换低层命令与状态，main.cc 推进仿真和界面。命令字段需要与 actuator 逐项对应，传感器数组则按反馈消息的顺序打包。"
       }
     ],
     "evidence": "",
@@ -2218,7 +2218,7 @@
           "G1Bridge"
         ],
         "sha": "1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d",
-        "description": "unitree_sdk2_bridge.h 的桥接类交换低层命令与状态，main.cc 推进仿真和界面。检查命令字段如何映射到 actuator，以及传感器数组怎样变成反馈消息。"
+        "description": "低层命令和仿真反馈的通信桥接。"
       },
       {
         "path": "simulate/src/main.cc",
@@ -2233,7 +2233,7 @@
           "PhysicsThread"
         ],
         "sha": "1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d",
-        "description": "unitree_sdk2_bridge.h 的桥接类交换低层命令与状态，main.cc 推进仿真和界面。检查命令字段如何映射到 actuator，以及传感器数组怎样变成反馈消息。"
+        "description": "仿真步进与界面更新入口。"
       }
     ],
     "sources": [
@@ -2309,7 +2309,7 @@
       "context": ""
     },
     "repo": "stack-of-tasks/pinocchio",
-    "titleZh": "Pinocchio：用雅可比迭代逆运动学",
+    "titleZh": "Pinocchio · 基于雅可比矩阵的迭代逆解",
     "intro": "Pinocchio 提供运动学、雅可比和刚体动力学算法。逆运动学示例适合看清位姿误差、关节速度和流形积分之间的关系。",
     "problem": "",
     "method": [
@@ -2401,16 +2401,16 @@
       "context": "该 SDK 通过 RPC ComputeArmIK 请求逆解。DLS 示例演示另一种局部求解方法。"
     },
     "repo": "pollen-robotics/reachy2-sdk",
-    "titleZh": "Reachy 2 SDK：高层动作怎样交给机器人",
-    "intro": "Python SDK 暴露机器人部件、状态和目标动作。适合学习把上层应用命令变成清晰的部件接口，并跟踪动作执行状态。",
+    "titleZh": "Reachy 2 SDK · 动作请求与执行状态",
+    "intro": "Reachy 2 的 Python SDK 将动作请求交给机器人服务执行。请求是否受理、运动是否结束、反馈是否到达目标需要分别记录。",
     "problem": "",
     "method": [
       {
-        "text": "reachy_sdk.py 建立连接并组合部件，arm.py 封装手臂状态与 goto 等操作，inverse_kinematics 通过 RPC ComputeArmIK 请求服务，并非在本地实现下方 DLS。区分本地计算与服务端实际执行，注意动作持续时间、插值方式及反馈。"
+        "text": "reachy_sdk.py 负责连接和部件管理，arm.py 封装 goto 等操作。inverse_kinematics 通过 RPC 请求 ComputeArmIK，后文的阻尼最小二乘法仅用于演示逆解原理。"
       }
     ],
     "evidence": "",
-    "limitations": "SDK 的 goto 不是策略控制周期；连接成功也不说明机器人已经使能。动作句柄与实际完成状态要单独确认。",
+    "limitations": "goto 的动作时长与策略控制周期相互独立。连接建立后，还需核对使能状态及动作完成回执。",
     "practical": [
       "在上位机中把连接、使能、动作执行和取消分别显示，记录目标、反馈与命令完成时间。"
     ],
@@ -2429,7 +2429,7 @@
           "mobile_base"
         ],
         "sha": "eb42d1f08cf32244443dc46930ff2e17cf5852da",
-        "description": "reachy_sdk.py 建立连接并组合部件，arm.py 封装手臂状态与 goto 等操作，inverse_kinematics 通过 RPC ComputeArmIK 请求服务，并非在本地实现下方 DLS。区分本地计算与服务端实际执行，注意动作持续时间、插值方式及反馈。"
+        "description": "建立连接并管理机器人部件。"
       },
       {
         "path": "src/reachy2_sdk/parts/arm.py",
@@ -2444,7 +2444,7 @@
           "turn_on"
         ],
         "sha": "eb42d1f08cf32244443dc46930ff2e17cf5852da",
-        "description": "reachy_sdk.py 建立连接并组合部件，arm.py 封装手臂状态与 goto 等操作，inverse_kinematics 通过 RPC ComputeArmIK 请求服务，并非在本地实现下方 DLS。区分本地计算与服务端实际执行，注意动作持续时间、插值方式及反馈。"
+        "description": "手臂动作请求及逆运动学服务调用。"
       }
     ],
     "sources": [
@@ -2517,7 +2517,7 @@
       "context": ""
     },
     "repo": "huggingface/lerobot",
-    "titleZh": "LeRobot：从统一数据到动作块策略",
+    "titleZh": "LeRobot · 统一数据格式与动作块策略",
     "intro": "LeRobot 连接机器人数据集、策略、训练和推理。以 ACT 实现作为入口，可以同时理解数据字段约定和动作块的执行状态。",
     "problem": "",
     "method": [
@@ -2545,7 +2545,7 @@
           "_reset_parameters"
         ],
         "sha": "6a0137d2ef9c015466a0330c4df25464b7576a36",
-        "description": "modeling_act.py 的 ACTPolicy 处理特征检查、训练 forward 与动作选择；ACTTemporalEnsembler 更新多个重叠动作块的加权估计。Diffusion 实现在独立文件中，损失与采样流程不同。"
+        "description": "ACT 训练、动作选择与重叠动作块的时序加权。"
       },
       {
         "path": "src/lerobot/policies/diffusion/modeling_diffusion.py",
@@ -2560,7 +2560,7 @@
           "_make_noise_scheduler"
         ],
         "sha": "6a0137d2ef9c015466a0330c4df25464b7576a36",
-        "description": "modeling_act.py 的 ACTPolicy 处理特征检查、训练 forward 与动作选择；ACTTemporalEnsembler 更新多个重叠动作块的加权估计。Diffusion 实现在独立文件中，损失与采样流程不同。"
+        "description": "扩散策略的损失与迭代采样。"
       }
     ],
     "sources": [
@@ -2632,8 +2632,8 @@
       "context": "下方均匀时间采样是教学简化，当前源码使用变换后的 Beta 采样，并按自身时间方向构造目标。"
     },
     "repo": "NVIDIA/Isaac-GR00T",
-    "titleZh": "GR00T：多模态输入怎样进入动作模型",
-    "intro": "GR00T 是机器人基础模型相关工具与模型实现。当前核对版本已包含 N1.7 目录，阅读时需要以具体版本为准，不能把不同发布版本的结构混在一起。",
+    "titleZh": "GR00T · 多模态输入与动作预测",
+    "intro": "GR00T 的动作预测依赖输入格式和模型版本。这里按所列提交中的 N1.7 目录核对数据处理和推理接口。",
     "problem": "",
     "method": [
       {
@@ -2678,7 +2678,7 @@
     "demo": "tracking",
     "equations": [
       {
-        "label": "任务回报与成功率是不同统计量",
+        "label": "任务回报与成功率的统计口径",
         "tex": "G=\\sum_{t=0}^{T-1}\\gamma^t r_t,\\qquad S=\\frac{1}{N}\\sum_{i=1}^{N}\\mathbf 1[\\mathrm{success}_i]",
         "origin": "简化模型",
         "symbols": [
@@ -2724,7 +2724,7 @@
       "context": ""
     },
     "repo": "facebookresearch/habitat-lab",
-    "titleZh": "Habitat-Lab：任务、环境与评测如何分层",
+    "titleZh": "Habitat-Lab · 任务、环境与评测接口",
     "intro": "它是具身导航与交互任务框架，在人形研究中主要提供场景、任务和评测的组织参考。它不等同于面向任意人形执行器的动力学控制栈。",
     "problem": "",
     "method": [
@@ -2792,12 +2792,12 @@
           ]
         ],
         "steps": [
-          "采样时保存旧策略对数概率；更新时在同一状态和同一采样动作上重新计算新概率。",
-          "对数概率作差后取指数得到概率比，数值上比先求两个小概率更稳定。",
-          "好动作和坏动作都取两项最小值，形成保守的改进激励。优化器执行最小化时，需要在策略目标前加负号。"
+          "采样时保存旧策略的动作对数概率。更新时，用新策略对同一状态、同一动作重新计算对数概率。",
+          "将两个对数概率相减后取指数，可避免直接用两个极小的概率密度相除。",
+          "优势为正时，裁剪限制概率比增大带来的收益。优势为负时，裁剪限制概率比减小带来的收益。最小化损失时，策略目标前取负号。"
         ],
         "example": "A=1、r=1.4、ε=0.2 时，两项为 1.4 和 1.2，采用 1.2。A=−1、r=0.6 时，两项为 −0.6 和 −0.8，采用 −0.8。",
-        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪不保证所有概率比被硬限制在区间。"
+        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪只作用于目标函数，更新后的概率比仍可能超出区间。"
       }
     ],
     "code": {
@@ -2820,8 +2820,8 @@
       "context": ""
     },
     "repo": "kscalelabs/ksim",
-    "titleZh": "Ksim：JAX 里的 PPO 输入与优势计算",
-    "intro": "它提供机器人仿真与强化学习训练工具。JAX 路径适合学习如何把轨迹组织为带批次和时间轴的数组，并用函数式扫描计算学习目标。",
+    "titleZh": "Ksim · JAX 中的 PPO 输入与优势估计",
+    "intro": "Ksim 在 JAX 中按批次和时间维度组织采样轨迹，并通过扫描运算计算回报和优势。",
     "problem": "",
     "method": [
       {
@@ -2866,7 +2866,7 @@
     "demo": "tracking",
     "equations": [
       {
-        "label": "任务回报与成功率是不同统计量",
+        "label": "任务回报与成功率的统计口径",
         "tex": "G=\\sum_{t=0}^{T-1}\\gamma^t r_t,\\qquad S=\\frac{1}{N}\\sum_{i=1}^{N}\\mathbf 1[\\mathrm{success}_i]",
         "origin": "简化模型",
         "symbols": [
@@ -2912,7 +2912,7 @@
       "context": ""
     },
     "repo": "carlosferrazza/humanoid-bench",
-    "titleZh": "HumanoidBench：全身任务怎样被公平评测",
+    "titleZh": "HumanoidBench · 全身任务的评测条件",
     "intro": "这是把人形行走和操作结合起来的仿真基准。读代码时重点看任务目标、观测信息、动作接口和成功指标。",
     "problem": "",
     "method": [
@@ -3005,12 +3005,12 @@
       "context": ""
     },
     "repo": "HybridRobotics/supermimic",
-    "titleZh": "SuperMimic：世界模型与策略如何共同训练",
-    "intro": "它用一个可微世界模型训练人形全身动作跟踪，当前实现建立在 mjlab 相关组件之上。要区分采集真实仿真转移的路径和在模型里传播策略梯度的路径。",
+    "titleZh": "SuperMimic · 世界模型与策略的联合训练",
+    "intro": "SuperMimic 用可微世界模型训练人形机器人的全身跟踪策略。仿真器采集状态转移，策略梯度沿学得的模型传播。",
     "problem": "",
     "method": [
       {
-        "text": "scripts/train.py 根据 task ID 加载环境与 runner 配置，提供 GenCoord 与 MaxCoord 任务入口；继续沿配置指定的模型和算法类追踪 world model loss 与 policy loss。"
+        "text": "scripts/train.py 按任务 ID 加载环境和训练配置，提供 GenCoord、MaxCoord 两类入口。沿配置中的模型和算法类，可以分别定位世界模型损失与策略损失。"
       }
     ],
     "evidence": "",
@@ -3043,7 +3043,7 @@
           "main"
         ],
         "sha": "5fb92297ab4fe3d86629d9f0c635334791bb0d5f",
-        "description": "scripts/train.py 根据 task ID 加载环境与 runner 配置，提供 GenCoord 与 MaxCoord 任务入口；继续沿配置指定的模型和算法类追踪 world model loss 与 policy loss。"
+        "description": "按任务 ID 加载环境和训练配置。"
       },
       {
         "path": "src/supermimic/replay_buffer.py",
@@ -3055,7 +3055,7 @@
           "sample"
         ],
         "sha": "5fb92297ab4fe3d86629d9f0c635334791bb0d5f",
-        "description": "scripts/train.py 根据 task ID 加载环境与 runner 配置，提供 GenCoord 与 MaxCoord 任务入口；继续沿配置指定的模型和算法类追踪 world model loss 与 policy loss。"
+        "description": "状态转移的写入与序列采样。"
       }
     ],
     "sources": [
@@ -3131,8 +3131,8 @@
       "context": ""
     },
     "repo": "HybridRobotics/whole_body_tracking",
-    "titleZh": "BeyondMimic：参考动作、锚点与跟踪奖励",
-    "intro": "这是 BeyondMimic 公开的动作跟踪训练部分。参考动作如何装载、以哪个身体为锚点对齐以及如何计算误差，是代码阅读的主线。",
+    "titleZh": "BeyondMimic · 参考动作、锚点与跟踪奖励",
+    "intro": "BeyondMimic 的公开训练代码加载参考动作，选定锚点刚体后对齐参考姿态，再计算各部位的位置、姿态和速度误差。",
     "problem": "",
     "method": [
       {
@@ -3159,7 +3159,7 @@
           "joint_vel"
         ],
         "sha": "9db915838b17785c6fec90c91fe80b95b147e1bd",
-        "description": "commands.py 的 MotionLoader 和 MotionCommand 暴露参考关节、刚体与锚点状态；rewards.py 分别计算位置、姿态、线速度和角速度的指数奖励。"
+        "description": "MotionLoader 读取参考动作，MotionCommand 提供锚点与各刚体状态。"
       },
       {
         "path": "source/whole_body_tracking/whole_body_tracking/tasks/tracking/mdp/rewards.py",
@@ -3174,7 +3174,7 @@
           "motion_global_body_angular_velocity_error_exp"
         ],
         "sha": "9db915838b17785c6fec90c91fe80b95b147e1bd",
-        "description": "commands.py 的 MotionLoader 和 MotionCommand 暴露参考关节、刚体与锚点状态；rewards.py 分别计算位置、姿态、线速度和角速度的指数奖励。"
+        "description": "计算位置、姿态、线速度和角速度的跟踪奖励。"
       }
     ],
     "sources": [
@@ -3246,12 +3246,12 @@
       "context": ""
     },
     "repo": "HorizonRobotics/HoloMotion",
-    "titleZh": "HoloMotion：从动作数据到跟踪与部署",
-    "intro": "当前仓库已经发展为多个子模块，包含动作处理、跟踪、训练和部署。先按模块边界理解数据怎样转换，再进入具体算法实现。",
+    "titleZh": "HoloMotion · 动作处理、跟踪训练与部署",
+    "intro": "HoloMotion 分别组织动作处理、跟踪任务、策略训练和评测。以下文件对应训练循环、PPO 更新和指标记录。",
     "problem": "",
     "method": [
       {
-        "text": "holomotion/src 下分出 algo、env、modules、motion_tracking、training 等目录，相关脚本分在 scripts/training 与 evaluation。以当前 checkout 的入口和配置为准定位使用的算法。"
+        "text": "holomotion/src 将算法、环境、跟踪任务和训练模块分开。任务配置确定调用的算法，训练脚本与评测脚本分别位于 scripts/training 和 evaluation。"
       }
     ],
     "evidence": "",
@@ -3274,7 +3274,7 @@
           "_omega_or_obj_to_dict"
         ],
         "sha": "ecbbf2d3cc1ceac9776416778658489907a73565",
-        "description": "holomotion/src 下分出 algo、env、modules、motion_tracking、training 等目录，相关脚本分在 scripts/training 与 evaluation。以当前 checkout 的入口和配置为准定位使用的算法。"
+        "description": "PPO 更新、训练配置与小批量划分。"
       },
       {
         "path": "holomotion/src/algo/algo_base.py",
@@ -3289,7 +3289,7 @@
           "_setup_algo_components"
         ],
         "sha": "ecbbf2d3cc1ceac9776416778658489907a73565",
-        "description": "holomotion/src 下分出 algo、env、modules、motion_tracking、training 等目录，相关脚本分在 scripts/training 与 evaluation。以当前 checkout 的入口和配置为准定位使用的算法。"
+        "description": "初始化环境和训练设备，组织学习循环。"
       },
       {
         "path": "holomotion/src/algo/algo_utils.py",
@@ -3304,7 +3304,7 @@
           "_allocate_from_transition"
         ],
         "sha": "ecbbf2d3cc1ceac9776416778658489907a73565",
-        "description": "holomotion/src 下分出 algo、env、modules、motion_tracking、training 等目录，相关脚本分在 scripts/training 与 evaluation。以当前 checkout 的入口和配置为准定位使用的算法。"
+        "description": "将训练指标转换为标量并整理日志。"
       }
     ],
     "sources": [
@@ -3380,7 +3380,7 @@
       "context": ""
     },
     "repo": "MarkFzp/humanplus",
-    "titleZh": "HumanPlus：跟随与模仿的两条学习链路",
+    "titleZh": "HumanPlus · 跟踪控制与模仿学习",
     "intro": "HumanPlus 包含人体动作跟随的 HST 和任务模仿的 HIT。前者解决身体动作控制，后者从示范学习任务行为，二者的训练数据和目标不同。",
     "problem": "",
     "method": [
@@ -3425,7 +3425,7 @@
     "demo": "pd",
     "equations": [
       {
-        "label": "受力怎样产生下一步运动",
+        "label": "广义力与状态更新",
         "tex": "M(q)\\ddot q+h(q,\\dot q)=\\tau+J_c^T f_c",
         "origin": "简化模型",
         "symbols": [
@@ -3479,7 +3479,7 @@
       "context": ""
     },
     "repo": "erwincoumans/pybullet_robots",
-    "titleZh": "PyBullet Robots：机器人示例如何驱动仿真",
+    "titleZh": "PyBullet Robots · 仿真步进与控制示例",
     "intro": "它汇集机器人模型与 PyBullet 示例。适合学习加载模型、选择关节和在仿真循环中发送控制量，而不是把所有示例当成统一的训练框架。",
     "problem": "",
     "method": [
@@ -3517,7 +3517,7 @@
     "demo": "pd",
     "equations": [
       {
-        "label": "受力怎样产生下一步运动",
+        "label": "广义力与状态更新",
         "tex": "M(q)\\ddot q+h(q,\\dot q)=\\tau+J_c^T f_c",
         "origin": "简化模型",
         "symbols": [
@@ -3571,12 +3571,12 @@
       "context": ""
     },
     "repo": "bulletphysics/bullet3",
-    "titleZh": "Bullet：物理角色环境与参考动作示例",
+    "titleZh": "Bullet · 物理角色环境与参考动作",
     "intro": "Bullet 提供物理引擎及 PyBullet 接口，仓库内还有机器人 Gym 环境和人体动作示例。应区分引擎算法、环境奖励和演示脚本。",
     "problem": "",
     "method": [
       {
-        "text": "gym_locomotion_envs.py 展示动作、状态和奖励如何组成环境一步，humanoidMotionCapture.py 展示运动数据与物理人体的连接。"
+        "text": "gym_locomotion_envs.py 组织每一步的动作、状态和奖励，humanoidMotionCapture.py 将运动数据对应到仿真人体。"
       }
     ],
     "evidence": "",
@@ -3598,14 +3598,14 @@
           "camera_adjust"
         ],
         "sha": "d3afe76132fc76b0f9b2359cbaef47a3766e7fbb",
-        "description": "gym_locomotion_envs.py 展示动作、状态和奖励如何组成环境一步，humanoidMotionCapture.py 展示运动数据与物理人体的连接。"
+        "description": "行走环境中的动作、状态与奖励。"
       },
       {
         "path": "examples/pybullet/examples/humanoidMotionCapture.py",
         "url": "https://github.com/bulletphysics/bullet3/blob/d3afe76132fc76b0f9b2359cbaef47a3766e7fbb/examples/pybullet/examples/humanoidMotionCapture.py",
         "functions": [],
         "sha": "d3afe76132fc76b0f9b2359cbaef47a3766e7fbb",
-        "description": "gym_locomotion_envs.py 展示动作、状态和奖励如何组成环境一步，humanoidMotionCapture.py 展示运动数据与物理人体的连接。"
+        "description": "动捕数据与仿真人体的对应关系。"
       }
     ],
     "sources": [
@@ -3649,12 +3649,12 @@
           ]
         ],
         "steps": [
-          "采样时保存旧策略对数概率；更新时在同一状态和同一采样动作上重新计算新概率。",
-          "对数概率作差后取指数得到概率比，数值上比先求两个小概率更稳定。",
-          "好动作和坏动作都取两项最小值，形成保守的改进激励。优化器执行最小化时，需要在策略目标前加负号。"
+          "采样时保存旧策略的动作对数概率。更新时，用新策略对同一状态、同一动作重新计算对数概率。",
+          "将两个对数概率相减后取指数，可避免直接用两个极小的概率密度相除。",
+          "优势为正时，裁剪限制概率比增大带来的收益。优势为负时，裁剪限制概率比减小带来的收益。最小化损失时，策略目标前取负号。"
         ],
         "example": "A=1、r=1.4、ε=0.2 时，两项为 1.4 和 1.2，采用 1.2。A=−1、r=0.6 时，两项为 −0.6 和 −0.8，采用 −0.8。",
-        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪不保证所有概率比被硬限制在区间。"
+        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪只作用于目标函数，更新后的概率比仍可能超出区间。"
       }
     ],
     "code": {
@@ -3677,12 +3677,12 @@
       "context": ""
     },
     "repo": "google/brax",
-    "titleZh": "Brax：函数式物理与 PPO 损失",
+    "titleZh": "Brax · 函数式物理与 PPO 损失",
     "intro": "Brax 使用 JAX 组织物理与强化学习计算。环境状态、随机键和策略参数以显式数据流传递，适合大批量编译执行。",
     "problem": "",
     "method": [
       {
-        "text": "training/agents/ppo/losses.py 计算 PPO 相关目标；generalized/pipeline.py 展示相应物理管线。算法损失和物理后端是两个层次，不要根据文件邻近推断训练时一定使用某后端。"
+        "text": "training/agents/ppo/losses.py 计算 PPO 损失。generalized/pipeline.py 是物理后端的一种实现，具体任务使用的后端由环境配置决定。"
       }
     ],
     "evidence": "",
@@ -3702,7 +3702,7 @@
           "compute_ppo_loss"
         ],
         "sha": "e92ec419b7c03679733dd6d4f0a62ce9caa41125",
-        "description": "training/agents/ppo/losses.py 计算 PPO 相关目标；generalized/pipeline.py 展示相应物理管线。算法损失和物理后端是两个层次，不要根据文件邻近推断训练时一定使用某后端。"
+        "description": "策略损失与价值损失的计算。"
       },
       {
         "path": "brax/generalized/pipeline.py",
@@ -3712,7 +3712,7 @@
           "init"
         ],
         "sha": "e92ec419b7c03679733dd6d4f0a62ce9caa41125",
-        "description": "training/agents/ppo/losses.py 计算 PPO 相关目标；generalized/pipeline.py 展示相应物理管线。算法损失和物理后端是两个层次，不要根据文件邻近推断训练时一定使用某后端。"
+        "description": "广义坐标物理后端的状态更新。"
       }
     ],
     "sources": [
@@ -3734,7 +3734,7 @@
     "demo": "pd",
     "equations": [
       {
-        "label": "受力怎样产生下一步运动",
+        "label": "广义力与状态更新",
         "tex": "M(q)\\ddot q+h(q,\\dot q)=\\tau+J_c^T f_c",
         "origin": "简化模型",
         "symbols": [
@@ -3788,8 +3788,8 @@
       "context": ""
     },
     "repo": "isaac-sim/IsaacSim",
-    "titleZh": "Isaac Sim：仿真生命周期与机器人接口",
-    "intro": "这是机器人仿真平台，包含场景、传感器、机器人及扩展组件。它提供仿真运行能力，任务奖励和学习算法通常由更上层框架组织。",
+    "titleZh": "Isaac Sim · 仿真生命周期与机器人接口",
+    "intro": "Isaac Sim 管理场景、传感器、机器人和扩展组件的生命周期。上层训练框架可在仿真步进的基础上定义奖励与策略更新。",
     "problem": "",
     "method": [
       {
@@ -3852,7 +3852,7 @@
           ],
           [
             "K_d",
-            "速度阻尼，单位 N·m·s/rad"
+            "速度反馈增益，单位 N·m·s/rad"
           ],
           [
             "\\tau,\\tau_{ff}",
@@ -3862,10 +3862,10 @@
         "steps": [
           "策略给出的 a 先经缩放和默认姿态偏移，才得到物理目标角。",
           "位置误差乘 Kp、速度误差乘 Kd 后都变成力矩，再加前馈项。",
-          "仿真或驱动器按接口施加力矩；实际执行还受电流、速度、温度与力矩饱和限制。"
+          "驱动器的实际输出还受电流、转速、温度和力矩上限约束。"
         ],
         "example": "q₀=0.2 rad、s=0.25 rad、a=0.4，得到 qd=0.3 rad。反馈 q=0.25 rad、dq=0.1 rad/s，Kp=40、Kd=2、dqd=0、τff=0 时，τ=2−0.2=1.8 N·m。",
-        "caution": "某些驱动器在内部实现 PD，某些接口接收的是位置命令。不要同时在上位机和驱动器叠加未经设计的重复闭环。"
+        "caution": "位置接口可能已在驱动器内部执行 PD 控制。接入前应核对指令类型及反馈环的位置，避免重复施加同一组增益。"
       }
     ],
     "code": {
@@ -3874,11 +3874,11 @@
       "explanation": [
         {
           "line": "目标生成",
-          "text": "action scale 改变策略输出对应的物理范围，Kp 改变位置误差对应的力矩，二者职责不同。"
+          "text": "动作缩放系数决定单位动作对应的角度偏移，Kp 决定单位位置误差对应的力矩。"
         },
         {
           "line": "反馈与时序",
-          "text": "过期的 q、dq 即使值格式正确，也会改变闭环相位。读取快照时应知道反馈年龄。"
+          "text": "反馈延迟会改变闭环相位。读取 q 和 dq 时，需核对采样时间与当前控制时刻的差值。"
         },
         {
           "line": "限幅与下发",
@@ -3888,8 +3888,8 @@
       "context": ""
     },
     "repo": "unitreerobotics/unitree_sdk2_python",
-    "titleZh": "Unitree SDK2 Python：回调、缓存与命令循环",
-    "intro": "Python 接口便于快速查看状态和编写控制原型。低层示例清晰展示初始化、订阅回调和周期命令输出的关系。",
+    "titleZh": "Unitree SDK2 Python · 状态回调与命令发送",
+    "intro": "Python 示例用回调接收低层状态，再由周期任务组装并发送 G1 电机命令。",
     "problem": "",
     "method": [
       {
@@ -3949,7 +3949,7 @@
           ],
           [
             "K_d",
-            "速度阻尼，单位 N·m·s/rad"
+            "速度反馈增益，单位 N·m·s/rad"
           ],
           [
             "\\tau,\\tau_{ff}",
@@ -3959,10 +3959,10 @@
         "steps": [
           "策略给出的 a 先经缩放和默认姿态偏移，才得到物理目标角。",
           "位置误差乘 Kp、速度误差乘 Kd 后都变成力矩，再加前馈项。",
-          "仿真或驱动器按接口施加力矩；实际执行还受电流、速度、温度与力矩饱和限制。"
+          "驱动器的实际输出还受电流、转速、温度和力矩上限约束。"
         ],
         "example": "q₀=0.2 rad、s=0.25 rad、a=0.4，得到 qd=0.3 rad。反馈 q=0.25 rad、dq=0.1 rad/s，Kp=40、Kd=2、dqd=0、τff=0 时，τ=2−0.2=1.8 N·m。",
-        "caution": "某些驱动器在内部实现 PD，某些接口接收的是位置命令。不要同时在上位机和驱动器叠加未经设计的重复闭环。"
+        "caution": "位置接口可能已在驱动器内部执行 PD 控制。接入前应核对指令类型及反馈环的位置，避免重复施加同一组增益。"
       }
     ],
     "code": {
@@ -3971,11 +3971,11 @@
       "explanation": [
         {
           "line": "目标生成",
-          "text": "action scale 改变策略输出对应的物理范围，Kp 改变位置误差对应的力矩，二者职责不同。"
+          "text": "动作缩放系数决定单位动作对应的角度偏移，Kp 决定单位位置误差对应的力矩。"
         },
         {
           "line": "反馈与时序",
-          "text": "过期的 q、dq 即使值格式正确，也会改变闭环相位。读取快照时应知道反馈年龄。"
+          "text": "反馈延迟会改变闭环相位。读取 q 和 dq 时，需核对采样时间与当前控制时刻的差值。"
         },
         {
           "line": "限幅与下发",
@@ -3985,8 +3985,8 @@
       "context": ""
     },
     "repo": "unitreerobotics/unitree_ros",
-    "titleZh": "Unitree ROS：Gazebo 关节控制器的数据流",
-    "intro": "这个较早的 ROS 仓库提供仿真模型与关节控制器。它可作为理解 position、velocity、torque 字段如何进入 effort 接口的示例。",
+    "titleZh": "Unitree ROS · Gazebo 关节控制器",
+    "intro": "Unitree ROS 的 Gazebo 关节控制器将位置、速度和力矩字段转换为仿真中的关节力矩指令。",
     "problem": "",
     "method": [
       {
@@ -4049,7 +4049,7 @@
           ],
           [
             "K_d",
-            "速度阻尼，单位 N·m·s/rad"
+            "速度反馈增益，单位 N·m·s/rad"
           ],
           [
             "\\tau,\\tau_{ff}",
@@ -4059,10 +4059,10 @@
         "steps": [
           "策略给出的 a 先经缩放和默认姿态偏移，才得到物理目标角。",
           "位置误差乘 Kp、速度误差乘 Kd 后都变成力矩，再加前馈项。",
-          "仿真或驱动器按接口施加力矩；实际执行还受电流、速度、温度与力矩饱和限制。"
+          "驱动器的实际输出还受电流、转速、温度和力矩上限约束。"
         ],
         "example": "q₀=0.2 rad、s=0.25 rad、a=0.4，得到 qd=0.3 rad。反馈 q=0.25 rad、dq=0.1 rad/s，Kp=40、Kd=2、dqd=0、τff=0 时，τ=2−0.2=1.8 N·m。",
-        "caution": "某些驱动器在内部实现 PD，某些接口接收的是位置命令。不要同时在上位机和驱动器叠加未经设计的重复闭环。"
+        "caution": "位置接口可能已在驱动器内部执行 PD 控制。接入前应核对指令类型及反馈环的位置，避免重复施加同一组增益。"
       }
     ],
     "code": {
@@ -4071,11 +4071,11 @@
       "explanation": [
         {
           "line": "目标生成",
-          "text": "action scale 改变策略输出对应的物理范围，Kp 改变位置误差对应的力矩，二者职责不同。"
+          "text": "动作缩放系数决定单位动作对应的角度偏移，Kp 决定单位位置误差对应的力矩。"
         },
         {
           "line": "反馈与时序",
-          "text": "过期的 q、dq 即使值格式正确，也会改变闭环相位。读取快照时应知道反馈年龄。"
+          "text": "反馈延迟会改变闭环相位。读取 q 和 dq 时，需核对采样时间与当前控制时刻的差值。"
         },
         {
           "line": "限幅与下发",
@@ -4085,12 +4085,12 @@
       "context": ""
     },
     "repo": "BoosterRobotics/booster_robotics_sdk",
-    "titleZh": "Booster SDK：低层反馈与命令结构",
-    "intro": "它提供 Booster 机器人通信接口与控制示例。阅读目标是弄清消息字段、状态订阅和低层周期发送，而不是从 SDK 推导策略算法。",
+    "titleZh": "Booster SDK · 低层命令字段与发送时序",
+    "intro": "Booster SDK 的两个 B1 低层示例分别演示手臂控制与整机命令发送。反馈订阅需另查订阅端示例。",
     "problem": "",
     "method": [
       {
-        "text": "example/low_level 中的 b1_low_sdk_example.cpp 及手臂示例展示低层控制链路。这两份示例展示通道发布、命令插值与电机字段；反馈订阅要另读 subscriber 示例，不能从当前文件推断已实现状态回调。"
+        "text": "两个低层示例都包含通道发布和电机命令组装。检查反馈回调还需查阅 subscriber 示例。"
       }
     ],
     "evidence": "",
@@ -4107,7 +4107,7 @@
           "main"
         ],
         "sha": "b002d9ecd261edc9ed6f98e3da4320694b8a474c",
-        "description": "example/low_level 中的 b1_low_sdk_example.cpp 及手臂示例展示低层控制链路。这两份示例展示通道发布、命令插值与电机字段；反馈订阅要另读 subscriber 示例，不能从当前文件推断已实现状态回调。"
+        "description": "B1 七自由度手臂的低层控制示例。"
       },
       {
         "path": "example/low_level/b1_low_sdk_example.cpp",
@@ -4116,7 +4116,7 @@
           "main"
         ],
         "sha": "b002d9ecd261edc9ed6f98e3da4320694b8a474c",
-        "description": "example/low_level 中的 b1_low_sdk_example.cpp 及手臂示例展示低层控制链路。这两份示例展示通道发布、命令插值与电机字段；反馈订阅要另读 subscriber 示例，不能从当前文件推断已实现状态回调。"
+        "description": "B1 低层命令插值与周期发布。"
       }
     ],
     "sources": [
@@ -4160,12 +4160,12 @@
           ]
         ],
         "steps": [
-          "采样时保存旧策略对数概率；更新时在同一状态和同一采样动作上重新计算新概率。",
-          "对数概率作差后取指数得到概率比，数值上比先求两个小概率更稳定。",
-          "好动作和坏动作都取两项最小值，形成保守的改进激励。优化器执行最小化时，需要在策略目标前加负号。"
+          "采样时保存旧策略的动作对数概率。更新时，用新策略对同一状态、同一动作重新计算对数概率。",
+          "将两个对数概率相减后取指数，可避免直接用两个极小的概率密度相除。",
+          "优势为正时，裁剪限制概率比增大带来的收益。优势为负时，裁剪限制概率比减小带来的收益。最小化损失时，策略目标前取负号。"
         ],
         "example": "A=1、r=1.4、ε=0.2 时，两项为 1.4 和 1.2，采用 1.2。A=−1、r=0.6 时，两项为 −0.6 和 −0.8，采用 −0.8。",
-        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪不保证所有概率比被硬限制在区间。"
+        "caution": "省略了价值损失、熵、优势归一化、KL 调度等实现。裁剪只作用于目标函数，更新后的概率比仍可能超出区间。"
       }
     ],
     "code": {
@@ -4188,7 +4188,7 @@
       "context": ""
     },
     "repo": "BoosterRobotics/booster_gym",
-    "titleZh": "Booster Gym：T1 行走环境的状态与奖励",
+    "titleZh": "Booster Gym · T1 行走任务与状态奖励",
     "intro": "仓库包含 T1 强化学习环境、训练与 MuJoCo 播放脚本。当前 README 还指向后续训练和部署项目，阅读时应区分本仓库与新项目。",
     "problem": "",
     "method": [
@@ -4197,7 +4197,7 @@
       }
     ],
     "evidence": "",
-    "limitations": "不要假设当前目录一定采用 legged_gym 原封不动的 API。特定 T1 配置的关节、动作和力矩限制也不能直接用于其他型号。",
+    "limitations": "T1 的接口定义及关节、动作和力矩限制以对应版本的配置文件为准。移植到其他机型时需逐项核对。",
     "practical": [
       "先核对环境中的观测与动作定义，再逐项检查导出模型在 MuJoCo 中的数据排列。"
     ],
@@ -4280,7 +4280,7 @@
       "context": ""
     },
     "repo": "ROBOTIS-GIT/ROBOTIS-OP3",
-    "titleZh": "ROBOTIS OP3：参数步态与运动模块",
+    "titleZh": "ROBOTIS OP3 · 参数化步态与运动模块",
     "intro": "OP3 软件采用运动模块组织小型人形的动作。传统步态生成路径便于理解相位、足端轨迹、逆运动学与执行器输出的分层关系。",
     "problem": "",
     "method": [
@@ -4327,7 +4327,7 @@
     "demo": "ik",
     "equations": [
       {
-        "label": "关节变换怎样组合成运动链",
+        "label": "运动链中关节变换的连乘",
         "tex": "{}^{0}T_n(q)=\\prod_{i=1}^{n}{}^{i-1}T_i(q_i)",
         "origin": "简化模型",
         "symbols": [
@@ -4373,8 +4373,8 @@
       "context": ""
     },
     "repo": "ROBOTIS-GIT/ROBOTIS-OP3-Common",
-    "titleZh": "OP3 Common：模型描述怎样决定运动链",
-    "intro": "这是机器人描述与通用资源仓库，重点是模型结构而不是学习算法。正确的几何、关节轴和惯性是控制与仿真共有的基础。",
+    "titleZh": "OP3 Common · 模型描述与运动链",
+    "intro": "OP3 Common 提供机器人描述与模型资源。关节原点、轴向和父子关系决定运动链，质量与惯量用于动力学计算。",
     "problem": "",
     "method": [
       {
@@ -4465,8 +4465,8 @@
       "context": ""
     },
     "repo": "robotology/icub-main",
-    "titleZh": "iCub：运动学链与控制软件的边界",
-    "intro": "这是 iCub 核心软件，包含运动学及机器人运行组件。以 iKin 为切入口，可以理解关节链、坐标变换与雅可比如何组织成可复用接口。",
+    "titleZh": "iCub · 运动学链与控制接口",
+    "intro": "iCub 的 iKin 接口组织运动学链，计算坐标变换和雅可比矩阵。关节锁定状态会改变可用自由度。",
     "problem": "",
     "method": [
       {
@@ -4511,7 +4511,7 @@
     "demo": "ik",
     "equations": [
       {
-        "label": "关节变换怎样组合成运动链",
+        "label": "运动链中关节变换的连乘",
         "tex": "{}^{0}T_n(q)=\\prod_{i=1}^{n}{}^{i-1}T_i(q_i)",
         "origin": "简化模型",
         "symbols": [
@@ -4557,8 +4557,8 @@
       "context": ""
     },
     "repo": "robotology/icub-models",
-    "titleZh": "iCub Models：从 URDF 检查模型一致性",
-    "intro": "这个仓库提供 iCub 的模型和辅助资源。它主要解决机器人结构描述，不能把模型文件误认为是步态训练算法。",
+    "titleZh": "iCub Models · URDF 模型一致性检查",
+    "intro": "iCub Models 提供 URDF 模型及配套资源，可用于核对连杆名称、关节方向和惯量定义。",
     "problem": "",
     "method": [
       {
@@ -4613,7 +4613,7 @@
           ],
           [
             "K_d",
-            "速度阻尼，单位 N·m·s/rad"
+            "速度反馈增益，单位 N·m·s/rad"
           ],
           [
             "\\tau,\\tau_{ff}",
@@ -4623,10 +4623,10 @@
         "steps": [
           "策略给出的 a 先经缩放和默认姿态偏移，才得到物理目标角。",
           "位置误差乘 Kp、速度误差乘 Kd 后都变成力矩，再加前馈项。",
-          "仿真或驱动器按接口施加力矩；实际执行还受电流、速度、温度与力矩饱和限制。"
+          "驱动器的实际输出还受电流、转速、温度和力矩上限约束。"
         ],
         "example": "q₀=0.2 rad、s=0.25 rad、a=0.4，得到 qd=0.3 rad。反馈 q=0.25 rad、dq=0.1 rad/s，Kp=40、Kd=2、dqd=0、τff=0 时，τ=2−0.2=1.8 N·m。",
-        "caution": "某些驱动器在内部实现 PD，某些接口接收的是位置命令。不要同时在上位机和驱动器叠加未经设计的重复闭环。 Reachy 硬件接口不在这些文件中计算此 MIT 风格 PD。"
+        "caution": "位置接口可能已在驱动器内部执行 PD 控制。接入前应核对指令类型及反馈环的位置，避免重复施加同一组增益。 Reachy 硬件接口不在这些文件中计算此 MIT 风格 PD。"
       }
     ],
     "code": {
@@ -4635,11 +4635,11 @@
       "explanation": [
         {
           "line": "目标生成",
-          "text": "action scale 改变策略输出对应的物理范围，Kp 改变位置误差对应的力矩，二者职责不同。"
+          "text": "动作缩放系数决定单位动作对应的角度偏移，Kp 决定单位位置误差对应的力矩。"
         },
         {
           "line": "反馈与时序",
-          "text": "过期的 q、dq 即使值格式正确，也会改变闭环相位。读取快照时应知道反馈年龄。"
+          "text": "反馈延迟会改变闭环相位。读取 q 和 dq 时，需核对采样时间与当前控制时刻的差值。"
         },
         {
           "line": "限幅与下发",
@@ -4649,12 +4649,12 @@
       "context": "所链接硬件接口执行 read/write 传输，下面 PD 仅说明外部控制器背景，不是该接口的主机端计算。"
     },
     "repo": "pollen-robotics/reachy2_core",
-    "titleZh": "Reachy Core：硬件接口、控制器与启动配置",
-    "intro": "该仓库将机器人描述、控制器、配置与启动文件组织在一起。阅读重点是设备读写如何接入控制周期，以及各部件如何被启动。",
+    "titleZh": "Reachy Core · 硬件接口与控制器启动配置",
+    "intro": "Reachy Core 通过启动配置加载控制器和硬件接口。一个控制周期内，硬件层读取反馈，并写入控制器生成的目标值。",
     "problem": "",
     "method": [
       {
-        "text": "reachy_controllers 中包含 dynamixel 控制与硬件接口模块，reachy_bringup 组织启动。需要沿硬件状态 read、命令 write 和配置参数继续检查，不能把 core 当单一运动算法。"
+        "text": "reachy_bringup 组织启动，reachy_controllers 包含 Dynamixel 的控制器和硬件接口。按控制周期核对 read 读取的关节状态、write 写入的命令及两者的关节顺序。"
       }
     ],
     "evidence": "",
@@ -4677,7 +4677,7 @@
           "export_command_interfaces"
         ],
         "sha": "b7000c1255f322826f4d0ad1f1e54d424e55c051",
-        "description": "reachy_controllers 中包含 dynamixel 控制与硬件接口模块，reachy_bringup 组织启动。需要沿硬件状态 read、命令 write 和配置参数继续检查，不能把 core 当单一运动算法。"
+        "description": "reachy_bringup 组织启动，reachy_controllers 包含 Dynamixel 的控制器和硬件接口。按控制周期核对 read 读取的关节状态、write 写入的命令及两者的关节顺序。"
       }
     ],
     "sources": [
@@ -4696,7 +4696,7 @@
     "demo": "ik",
     "equations": [
       {
-        "label": "任务目标与约束如何组成优化问题",
+        "label": "优化问题的目标函数与约束",
         "tex": "\\min_z\\ \\frac12\\lVert A z-b\\rVert_W^2+\\frac{\\lambda}{2}\\lVert z\\rVert^2\\quad\\mathrm{s.t.}\\ Cz\\le d,\\ Ez=f",
         "origin": "简化模型",
         "symbols": [
@@ -4723,7 +4723,7 @@
         ],
         "steps": [
           "各任务把当前误差变成关于优化变量的目标项。",
-          "约束限制可用解空间；权重决定可行范围内如何折中多个软任务。",
+          "约束决定可行域，权重决定多个软任务之间的取舍。",
           "求解后把相应变量交给下一级；MPC 还把变量沿预测时域展开并滚动执行。"
         ],
         "example": "标量软目标 min 0.5(z−2)²，约束 z≤1。无约束最优值为 2，加入约束后最优 z=1，任务误差保留 1。提高目标权重不能越过硬约束。",
@@ -4750,7 +4750,7 @@
       "context": ""
     },
     "repo": "gbionics/bipedal-locomotion-framework",
-    "titleZh": "双足行走框架：质心规划与 QP 逆运动学",
+    "titleZh": "双足行走框架 · 质心规划与二次规划逆解",
     "intro": "该框架将双足规划、估计与控制做成组件。质心层处理整体运动与接触，IK 层把身体和足端任务转换为关节运动。",
     "problem": "",
     "method": [
@@ -4778,7 +4778,7 @@
           "advance"
         ],
         "sha": "ca366bf4bea367e351d15209b641556d99c48f75",
-        "description": "CentroidalMPC.cpp 定义质心预测控制相关问题，QPInverseKinematics.cpp 聚合任务、权重和约束求解速度。先看参考与接触计划，再追踪各任务传入求解器的矩阵。"
+        "description": "汇集任务、权重与约束，求解关节速度。"
       },
       {
         "path": "src/ReducedModelControllers/src/CentroidalMPC.cpp",
@@ -4793,7 +4793,7 @@
           "contactPositionError"
         ],
         "sha": "ca366bf4bea367e351d15209b641556d99c48f75",
-        "description": "CentroidalMPC.cpp 定义质心预测控制相关问题，QPInverseKinematics.cpp 聚合任务、权重和约束求解速度。先看参考与接触计划，再追踪各任务传入求解器的矩阵。"
+        "description": "质心运动的预测控制问题。"
       }
     ],
     "sources": [
@@ -4869,7 +4869,7 @@
       "context": ""
     },
     "repo": "pink-kinematics/pink",
-    "titleZh": "Pink：任务级 IK 如何变成二次规划",
+    "titleZh": "Pink · 微分逆运动学的二次规划形式",
     "intro": "Pink 用任务与约束描述微分逆运动学。它把末端误差和雅可比整理成优化问题，求当前配置切空间中的速度。",
     "problem": "",
     "method": [
@@ -4910,7 +4910,7 @@
     "demo": "ik",
     "equations": [
       {
-        "label": "任务目标与约束如何组成优化问题",
+        "label": "优化问题的目标函数与约束",
         "tex": "\\min_z\\ \\frac12\\lVert A z-b\\rVert_W^2+\\frac{\\lambda}{2}\\lVert z\\rVert^2\\quad\\mathrm{s.t.}\\ Cz\\le d,\\ Ez=f",
         "origin": "简化模型",
         "symbols": [
@@ -4937,7 +4937,7 @@
         ],
         "steps": [
           "各任务把当前误差变成关于优化变量的目标项。",
-          "约束限制可用解空间；权重决定可行范围内如何折中多个软任务。",
+          "约束决定可行域，权重决定多个软任务之间的取舍。",
           "求解后把相应变量交给下一级；MPC 还把变量沿预测时域展开并滚动执行。"
         ],
         "example": "标量软目标 min 0.5(z−2)²，约束 z≤1。无约束最优值为 2，加入约束后最优 z=1，任务误差保留 1。提高目标权重不能越过硬约束。",
@@ -4964,7 +4964,7 @@
       "context": ""
     },
     "repo": "jrl-umi3218/mc_rtc",
-    "titleZh": "mc_rtc：全身任务怎样进入实时 QP",
+    "titleZh": "mc_rtc · 全身控制任务与实时优化",
     "intro": "mc_rtc 提供多机器人全身控制框架。PostureTask 和 QPSolver 的关系展示了任务定义、权重与求解执行的分工。",
     "problem": "",
     "method": [
@@ -4992,7 +4992,7 @@
           "load"
         ],
         "sha": "e6c1d823cf49aef0401520132120bbe01c39fbf8",
-        "description": "PostureTask.cpp 设置关节姿态相关任务，QPSolver.cpp 组织求解器和任务运行。具体变量与动力学约束依赖控制器配置，不能把所有任务都理解成同一个位置 PD。"
+        "description": "设置关节姿态参考及任务参数。"
       },
       {
         "path": "src/mc_solver/QPSolver.cpp",
@@ -5007,7 +5007,7 @@
           "robot"
         ],
         "sha": "e6c1d823cf49aef0401520132120bbe01c39fbf8",
-        "description": "PostureTask.cpp 设置关节姿态相关任务，QPSolver.cpp 组织求解器和任务运行。具体变量与动力学约束依赖控制器配置，不能把所有任务都理解成同一个位置 PD。"
+        "description": "组织任务和约束，执行二次规划求解。"
       }
     ],
     "sources": [
@@ -5079,12 +5079,12 @@
       "context": ""
     },
     "repo": "LeCAR-Lab/HDMI",
-    "titleZh": "HDMI：从人类交互视频到物理控制",
-    "intro": "HDMI 面向从人类视频学习交互式人形全身控制。它把视频中的身体和物体交互转换成可供物理控制学习的参考信息。",
+    "titleZh": "HDMI · 人体交互视频与全身控制",
+    "intro": "HDMI 从人体与物体的交互视频中提取参考状态，供人形机器人的全身控制策略训练使用。",
     "problem": "",
     "method": [
       {
-        "text": "仓库 active_adaptation 中组织环境、学习和工具，scripts 提供运行入口。阅读时追踪参考人体与物体状态如何进入 observation、reward 和动作输出。"
+        "text": "active_adaptation 包含环境、学习算法和工具，scripts 提供运行入口。沿数据流核对人体与物体的参考状态、策略观测、动作输出和奖励。"
       }
     ],
     "evidence": "",
@@ -5107,7 +5107,7 @@
           "load_state_dict"
         ],
         "sha": "32282f6dcf26cae70b814d585ceb12cc38aa1b60",
-        "description": "仓库 active_adaptation 中组织环境、学习和工具，scripts 提供运行入口。阅读时追踪参考人体与物体状态如何进入 observation、reward 和动作输出。"
+        "description": "active_adaptation 包含环境、学习算法和工具，scripts 提供运行入口。沿数据流核对人体与物体的参考状态、策略观测、动作输出和奖励。"
       }
     ],
     "sources": [
@@ -5125,7 +5125,7 @@
     "demo": "ik",
     "equations": [
       {
-        "label": "关节变换怎样组合成运动链",
+        "label": "运动链中关节变换的连乘",
         "tex": "{}^{0}T_n(q)=\\prod_{i=1}^{n}{}^{i-1}T_i(q_i)",
         "origin": "简化模型",
         "symbols": [
@@ -5171,7 +5171,7 @@
       "context": ""
     },
     "repo": "ZhengyiLuo/SMPLSim",
-    "titleZh": "SMPLSim：人体模型如何进入物理仿真",
+    "titleZh": "SMPLSim · 人体骨架与仿真关节的映射",
     "intro": "它连接参数化人体模型与物理人体仿真。适合学习人体姿态参数、关节结构和仿真状态之间的转换。",
     "problem": "",
     "method": [
@@ -5197,7 +5197,7 @@
           "get_mesh_offsets_batch"
         ],
         "sha": "b5c08720503ad5fff64050c4d289c42d947fcf8d",
-        "description": "smpl_parser.py 读取人体模型相关参数和骨架信息，humanoid_env.py 组织仿真人体环境。跟踪 SMPL 姿态到仿真关节与根状态的映射。"
+        "description": "解析人体模型参数和骨架信息。"
       },
       {
         "path": "smpl_sim/envs/humanoid_env.py",
@@ -5212,7 +5212,7 @@
           "build_pd_action_scale"
         ],
         "sha": "b5c08720503ad5fff64050c4d289c42d947fcf8d",
-        "description": "smpl_parser.py 读取人体模型相关参数和骨架信息，humanoid_env.py 组织仿真人体环境。跟踪 SMPL 姿态到仿真关节与根状态的映射。"
+        "description": "构造仿真人体环境和关节状态。"
       }
     ],
     "sources": [
@@ -5273,7 +5273,7 @@
           "text": "点云采样、坐标系和特征归一化必须与训练一致，否则条件特征的语义改变。"
         },
         {
-          "line": "网络预测什么",
+          "line": "网络的预测目标",
           "text": "有的实现预测噪声，有的预测样本或速度；要依据 scheduler 和网络目标核对，不能只看模型名字。"
         },
         {
@@ -5284,12 +5284,12 @@
       "context": ""
     },
     "repo": "YanjieZe/Improved-3D-Diffusion-Policy",
-    "titleZh": "iDP3：点云条件怎样生成操作动作",
+    "titleZh": "iDP3 · 基于点云的动作扩散策略",
     "intro": "iDP3 利用三维观测学习操作策略，与配套遥操作仓库一起组成采集、训练和部署链路。重点是点云编码、时序条件与动作去噪。",
     "problem": "",
     "method": [
       {
-        "text": "diffusion_pointcloud_policy.py 是点云策略入口，训练目标依 scheduler.prediction_type 分支：epsilon 对应噪声、sample 对应动作轨迹、v_prediction 对应速度参数化；推理按调度器迭代生成动作。下面只用 epsilon 分支作教学；数据归一化和条件长度影响整个链路。"
+        "text": "diffusion_pointcloud_policy.py 是点云策略入口，训练目标依 scheduler.prediction_type 分支：epsilon 对应噪声、sample 对应动作轨迹、v_prediction 对应速度参数化；推理按调度器迭代生成动作。示例采用 epsilon 分支，输入归一化和条件长度应与训练配置一致。"
       }
     ],
     "evidence": "",
@@ -5310,7 +5310,7 @@
           "set_normalizer"
         ],
         "sha": "f5b27faabbb8952672dd3d6a21d0ba762d5dfabb",
-        "description": "diffusion_pointcloud_policy.py 是点云策略入口，训练目标依 scheduler.prediction_type 分支：epsilon 对应噪声、sample 对应动作轨迹、v_prediction 对应速度参数化；推理按调度器迭代生成动作。下面只用 epsilon 分支作教学；数据归一化和条件长度影响整个链路。"
+        "description": "点云条件下的预测、损失和迭代采样。"
       },
       {
         "path": "Improved-3D-Diffusion-Policy/diffusion_policy_3d/policy/base_policy.py",
@@ -5321,7 +5321,7 @@
           "set_normalizer"
         ],
         "sha": "f5b27faabbb8952672dd3d6a21d0ba762d5dfabb",
-        "description": "diffusion_pointcloud_policy.py 是点云策略入口，训练目标依 scheduler.prediction_type 分支：epsilon 对应噪声、sample 对应动作轨迹、v_prediction 对应速度参数化；推理按调度器迭代生成动作。下面只用 epsilon 分支作教学；数据归一化和条件长度影响整个链路。"
+        "description": "动作预测、状态重置与归一化接口。"
       },
       {
         "path": "Improved-3D-Diffusion-Policy/diffusion_policy_3d/policy/diffusion_image_policy.py",
@@ -5334,7 +5334,7 @@
           "set_normalizer"
         ],
         "sha": "f5b27faabbb8952672dd3d6a21d0ba762d5dfabb",
-        "description": "diffusion_pointcloud_policy.py 是点云策略入口，训练目标依 scheduler.prediction_type 分支：epsilon 对应噪声、sample 对应动作轨迹、v_prediction 对应速度参数化；推理按调度器迭代生成动作。下面只用 epsilon 分支作教学；数据归一化和条件长度影响整个链路。"
+        "description": "图像条件下的扩散策略实现，供对照输入差异。"
       }
     ],
     "sources": [
@@ -5358,29 +5358,29 @@
   },
   {
     "repo": "qiayuanl/roto",
-    "titleZh": "Roto：把整段人体动作重定向到人形机器人",
+    "titleZh": "Roto · 人体动作序列的全身重定向",
     "sha": "1f715f3891b9ca5178818079d50aa68139ea9634",
     "intro": "Roto 0.1.0 于 2026-12-07 发布。这篇导读按提交 1f715f3 核对。Roto 读取人体动捕和机器人 MJCF，让整段动作共同满足关节限位、速度限制和地形防穿透，并导出供动作跟踪策略使用的参考轨迹。",
     "problem": "逐帧对齐关键点可能让连续两帧选中不同的关节解，也可能让踝关节在单轴限位内却超出并联机构的联合可行域。整段优化允许同时看前后帧、相邻帧速度和联合限位。",
     "method": [
       {
-        "title": "输入：动作数据、机器人与对应关系",
+        "title": "输入数据与机器人关节映射",
         "text": "内置模型为 AgiBot A3 Ultra T3.0 和 Unitree G1 29 自由度。SOMA BVH 来自用户自己的 BONES-SEED 下载，需要先准备 SOMA rig；PARC 读取动作与地形。机器人上的跟踪点与法向（slots）分别通过来源绑定追踪人体表面或刚体。机器人目录包含 MJCF、retarget_slots.npz 和所用来源的 targets 绑定。"
       },
       {
-        "title": "整段 SQP：先找初值，再共同调整每帧",
+        "title": "整段 SQP 的初值与多帧联合优化",
         "text": "warm.py 做逐帧初值，包含顺序、逆序和限运动学分支的三个方向/配置。solver.py 用整段轨迹做 SQP，每次把当前附近的目标与约束近似为分阶段 QP，交给 HPIPM，再用信赖域和线搜索选择步长。前后帧共享速度约束，三帧的二阶差分衡量轨迹平滑。"
       },
       {
-        "title": "硬约束与软代价如何分开",
+        "title": "硬约束与软代价",
         "text": "关节范围、标记为 limited 的固定 tendon、相邻帧关节速度和地面防穿透属于硬约束。跟踪点与法向误差、平滑、足端切向运动及自碰属于代价。防穿地面不等于脚底始终贴地，更不代表接触力可实现；自碰也需通过 QA 和加密回放复核。"
       },
       {
-        "title": "导出：先查字段，再接跟踪策略",
+        "title": "跟踪策略的导出字段",
         "text": "每段 NPZ 包含 qpos、fps、joint_names、stem 与 JSON 格式的 info。qpos 是根平移 3 维、wxyz 根四元数 4 维及铰链角，G1 每帧 36 维。joint_names 的首项是自由根关节，后续铰链按模型顺序。不要用关节名数组的索引直接索引 qpos。按名称重排铰链，转换旋转约定并检查 QA，再用姿态差分或仿真工具生成下游需要的速度。PARC 还需保留地形和参考动作的坐标对应。"
       },
       {
-        "title": "接入自研机器人：从 T140 或 T175 的踝关节约束开始",
+        "title": "自研机器人接入示例 · T140 与 T175 踝关节约束",
         "text": "先确认模型可用自由根加串联铰链表达。当前上游拒绝带活动 equality 约束的模型。若并联踝已用等效 pitch/roll 表示，可以将线性联合限位建成 limited fixed tendon，而不是直接使用两轴独立角度范围。老的 SMPL-X 输入不能直接替代 SOMA BVH：要写来源适配或转成代码所需的逐帧 slots 点与法向。先做短片，再批量筛选。"
       }
     ],
@@ -5436,7 +5436,7 @@
         "origin": "简化模型（见原文 Formulation）"
       },
       {
-        "label": "改比例时，为什么动作时长也要变",
+        "label": "几何尺度与动作时长的关系",
         "tex": "t_{\\rm robot}=\\sqrt{s}\\,t_{\\rm human},\\qquad f_{\\rm output}=30\\,\\mathrm{Hz}",
         "symbols": [
           [

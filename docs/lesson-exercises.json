@@ -67,7 +67,7 @@
       "2611.29749",
       "2611.11854"
     ],
-    "title": "控制代价怎样改变候选轨迹的排序",
+    "title": "控制代价对候选轨迹排序的影响",
     "sample": "plans = {\"A\": (4, 1), \"B\": (2, 4)}\nfor weight in (1., 0.25):\n    cost = {k: track + weight*effort\n            for k, (track, effort) in plans.items()}\n    print(cost, min(cost, key=cost.get))",
     "output": "{'A': 5.0, 'B': 6.0} A\n{'A': 4.25, 'B': 3.0} B",
     "explain": "保持轨迹不变，降低控制代价的权重，跟踪更准的 B 会被选中。"
@@ -80,7 +80,7 @@
       "2611.22275",
       "2611.12136"
     ],
-    "title": "跟踪误差翻倍后还剩多少奖励",
+    "title": "跟踪误差翻倍前后的奖励对照",
     "sample": "from math import exp\nsigma = 0.2\nfor error in (0., 0.1, 0.2, 0.4):\n    print(error, round(exp(-(error/sigma)**2), 4))",
     "output": "0.0 1.0\n0.1 0.7788\n0.2 0.3679\n0.4 0.0183",
     "explain": "误差等于尺度时，指数为 −1。误差翻倍，指数里的平方项会变成四倍。"
@@ -164,7 +164,7 @@
       "2404.14100",
       "2510.03529"
     ],
-    "title": "两个关节如何共享一个末端任务",
+    "title": "双关节的末端任务分配",
     "sample": "for offset in (0., 0.02, -0.02):\n    dq = [0.05+offset, 0.05-offset]\n    dx = sum(dq)  # J = [1, 1]\n    print([round(v, 3) for v in dq], round(dx, 3))",
     "output": "[0.05, 0.05] 0.1\n[0.07, 0.03] 0.1\n[0.03, 0.07] 0.1",
     "explain": "增量在零空间里成对抵消。真实机械臂每走一步都需要更新雅可比。"
@@ -287,7 +287,7 @@
       "2511.23300",
       "2509.24697"
     ],
-    "title": "位置项和速度项分别贡献多少",
+    "title": "位置项与速度项的贡献",
     "sample": "kp, kd = 20., 2.\nposition_error, velocity_error = 0.05, -0.1\np = kp * position_error\nd = kd * velocity_error\nprint(p, d, p+d)",
     "output": "1.0 -0.2 0.8",
     "explain": "速度项抵消了部分正向力矩。将速度误差换成正数，观察输出方向。"
@@ -320,7 +320,7 @@
       "2510.03081",
       "2611.26596"
     ],
-    "title": "路径长度和时间怎样影响规划选择",
+    "title": "路径长度与耗时的权衡",
     "sample": "options = [(10., 20.), (12., 15.)]\nfor time_cost in (1., 0.2):\n    print([length + time_cost*t for length,t in options])",
     "output": "[30.0, 27.0]\n[14.0, 15.0]",
     "explain": "时间权重把秒换成与路径长度可比较的代价。权重变小后，最短路径会胜出。"
@@ -400,7 +400,7 @@
       "2411.08389",
       "2405.20969"
     ],
-    "title": "外力怎样转成关节力矩",
+    "title": "从外力计算关节力矩",
     "sample": "from math import sin, radians\nfor angle in (0, 30, 90):\n    print(round(0.4 * 10 * sin(radians(angle)), 3))",
     "output": "0.0\n2.0\n4.0",
     "explain": "力与力臂垂直时力矩最大，平行时为零。力矩正负还取决于轴向。"
@@ -710,7 +710,7 @@
     "ids": [
       "2403.10948"
     ],
-    "title": "延迟如何放大发散分量",
+    "title": "控制延迟对发散分量的影响",
     "sample": "from math import exp, sqrt\nomega = sqrt(9.81 / 0.72)\nfor dt in (0.01, 0.05, 0.1):\n    print(dt, round(exp(omega*dt), 4))",
     "output": "0.01 1.0376\n0.05 1.2027\n0.1 1.4465",
     "explain": "在质心高度和支撑点固定的线性模型中，打印的是相对支撑点偏差的放大倍数。"
@@ -728,7 +728,7 @@
     "ids": [
       "2402.18380"
     ],
-    "title": "观测残差如何修正预测",
+    "title": "用观测残差修正预测",
     "sample": "prediction, measurement = 0.4, 0.5\nfor gain in (0., 0.3, 1.):\n    print(round(prediction+gain*(measurement-prediction), 4))",
     "output": "0.4\n0.43\n0.5",
     "explain": "取 0 保留预测，取 1 完全使用测量。这里的标量观测模型为恒等映射。"
@@ -800,7 +800,7 @@
     "ids": [
       "2611.19616"
     ],
-    "title": "逐步风险如何累加到整段",
+    "title": "从单步风险计算整段风险",
     "sample": "p = 0.001\nfor horizon in (10, 100, 1000):\n    print(horizon, min(1., horizon*p))",
     "output": "10 0.01\n100 0.1\n1000 1.0",
     "explain": "联合界不要求各步独立。这里给的是任一步失败的上界，通常较保守。"
@@ -809,7 +809,7 @@
     "ids": [
       "2611.16422"
     ],
-    "title": "看一步梯度上升能改善多少",
+    "title": "单步梯度上升的改善量",
     "sample": "s, theta = 1., 0.\ngradient = -2*(s+theta)\nupdated = theta + 0.1*gradient\nprint(gradient, round(-(s+updated)**2, 4))",
     "output": "-2.0 -0.64",
     "explain": "回报从 −1 变为 −0.64。改用损失最小化时要把目标的符号反转。"
@@ -845,7 +845,7 @@
     "ids": [
       "2412.05022"
     ],
-    "title": "检查简化表述后能否复述关键信息",
+    "title": "核对简化表述中的关键信息",
     "sample": "facts = {\"时间\", \"地点\", \"材料\"}\nfor recalled in ({\"时间\",\"地点\"}, {\"地点\",\"材料\",\"时间\"}):\n    print(round(len(facts & recalled)/len(facts), 3))",
     "output": "0.667\n1.0",
     "explain": "先由评估者标注复述正确的事实。覆盖率只反映这些事实的保留程度，仍需检查额外错误。"
@@ -890,7 +890,7 @@
     "ids": [
       "book-feedback"
     ],
-    "title": "质量惯量改变后阻尼比怎么变",
+    "title": "转动惯量变化对阻尼比的影响",
     "sample": "from math import sqrt, pi\nkp, damping = 20., 1.\nfor inertia in (0.05, 0.10):\n    omega = sqrt(kp/inertia)\n    zeta = damping/(2*sqrt(kp*inertia))\n    print(round(omega, 3), round(omega/(2*pi), 3), round(zeta, 3))",
     "output": "20.0 3.183 0.5\n14.142 2.251 0.354",
     "explain": "三列依次是固有角频率、以 Hz 表示的固有频率和阻尼比。增加惯量后，后两项都会下降。"

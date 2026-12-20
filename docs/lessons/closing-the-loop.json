@@ -2,7 +2,7 @@
   {
     "id": "closing-the-loop",
     "titleZh": "G1 推杆踝的 MuJoCo 闭环建模",
-    "intro": "技术文章精读 · 从脚板的真实活动范围，到力矩分配、刚度变化与初始状态装配。先操作机构图，再沿原文实验核对假设，最后用独立的小模型复算。",
+    "intro": "双推杆的行程与装配位置共同限制脚板的活动范围。结合机构图和 MuJoCo 算例，对照力矩分配、等效刚度与初始装配误差。",
     "sources": [
       {
         "label": "Kevin Zakka、Qiayuan Liao · Closing the loop",

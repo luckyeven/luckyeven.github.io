@@ -55,7 +55,7 @@ export function timeline(host,title,fn,initial=.2,period=()=>2){
 
 export function contractLab(host){
   const bar=tools(host),select=node('select'),info=node('div',undefined,'b93-readouts');
-  const text=node('p','选择一个关节，再向正方向转动。比较左右髋俯仰的局部轴，观察同样的正角度让两只脚怎样移动。','b93-explain');
+  const text=node('p','选择一个关节，再向正方向转动。左右髋俯仰轴的局部方向不同。给两侧相同的正角度，对比足端位移。','b93-explain');
   host.insertBefore(text,bar);select.setAttribute('aria-label','玄盾关节');
   bar.append(select,button('回到零位',()=>{slider.set(0);draw();}));
   let model,zero;

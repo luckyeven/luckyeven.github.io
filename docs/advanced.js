@@ -1,5 +1,5 @@
-import {table,cards,listing} from './gait.js?v=b936';
-import {selfTest} from './response-labs.js?v=b936';
+import {table,cards,listing} from './gait.js?v=edit1';
+import {selfTest} from './response-labs.js?v=edit1';
 import {velocity,positionError,ukfSeries,twist,stride,b93Stride,timing,encoderSample,identify,training,imagine} from './advanced-math.js?v=6';
 import {bindB93} from './b93-lesson.js';
 
@@ -180,14 +180,14 @@ function lab(area,spec){
 }
 
 const estimate={
-  title:'支撑脚在滑，速度估计往哪边跑？',model:velocity,start:.565,
+  title:'支撑脚滑动对速度估计的影响',model:velocity,start:.565,
   x:'时间 / s',y:'基座前向速度 · m/s',
   inputs:[['bias','加速度偏置 / m·s⁻²',-.18,.18,.01,.08],['noise','假设的测量标准差 / m·s⁻¹',.01,.25,.01,.04],
     ['slip','足端前滑速度 / m·s⁻¹',0,.5,.01,.3],['guard','已知打滑时跳过更新 · 0 关 1 开',0,1,1,0]],
   presets:[['无滑移',{slip:0}],['跳过打滑帧',{guard:1}]],
   lines:[['truth','真实速度'],['imu','仅积分'],['hat','滤波后']],
   preview:{
-    title:'速度误差会让基座偏离多远？',camera:'left',
+    title:'速度误差累积形成的位置偏差',camera:'left',
     note:'把真实轨迹放在原点，用梯形法积分最近 0.5 s 的速度误差。正值表示估计位置超前。实验只给出前向速度，关节保持零位。',
     modes:['滤波后','仅积分','真实轨迹'],
     frame(r,mode,rows,i){
@@ -209,7 +209,7 @@ const estimate={
     !r.on?'摆动脚不提供静止约束，协方差随预测增长。':!r.used?'已用理想滑移标签拒绝观测。此时仍会积累偏置。':r.slide?'足向前滑，静止假设使估计的基座速度偏小。':'接触更新把速度拉向由腿部运动学推得的观测。']
 };
 const fusion={
-  title:'三个 σ 点怎样改变扭矩估计',model:ukfSeries,start:.5,
+  title:'用三个 σ 点估计扭矩',model:ukfSeries,start:.5,
   x:'测量轨迹进度',y:'单关节扭矩 · N·m',
   inputs:[['prior','先验均值 / N·m',0,9,.1,4],['sigma','先验标准差 / N·m',.2,4,.1,2],
     ['noise','测量标准差 / mrad',.2,12,.2,2]],
@@ -252,7 +252,7 @@ const mapping={
   presets:[['匹配比例',{scale:.8}],['接触锁定',{lock:1}],['目标过远',{length:.6,scale:1.45}]],
   lines:[['total','累计滑移'],['miss','支撑超距']],
   preview:{
-    title:'换成玄盾的腿长，支撑踝还能停在原处吗？',joint:'left_ankle_pitch',
+    title:'玄盾的支撑踝位移与基座补偿',joint:'left_ankle_pitch',
     note:'两侧髋、膝、踝取平面逆解，右髋俯仰反号。玄盾保持原尺寸，按限位后的关节角复算支撑踝轴心的前后移动量。第二种方式平移基座抵消这段移动。最低足部碰撞点贴地，未约束足底姿态或接触力。',
     modes:['沿用髋轨迹','锁定支撑踝前后位置'],prepare:b93Stride,
     frame(r,mode,frames,i){
@@ -289,13 +289,13 @@ const mapping={
 
 
 const transport={
-  model:timing,title:'同采样周期下，哪一帧赶上了控制？',x:'读取时刻 / ms',start:33/59,y:'读到的最新反馈年龄 · ms',
+  model:timing,title:'相同采样周期下的反馈到达时刻',x:'读取时刻 / ms',start:33/59,y:'读到的最新反馈年龄 · ms',
   inputs:[['can','CAN-FD 服务时间 / ms',.1,1.25,.05,.72],['ec','EtherCAT 服务时间 / ms',.1,1.25,.05,.25],
     ['spike','周期性额外阻塞 / ms',0,2,.05,.36],['drop','丢弃第 33 号样本 · 0 否 1 是',0,1,1,1]],
   presets:[['无干扰',{drop:0,spike:0}],['排队拥塞',{can:1.1,drop:0}],['交换耗时',{can:.25,ec:.72}]],
   lines:[['can','CAN-FD'],['ec','EtherCAT']],
   preview:{
-    title:'旧一拍的反馈，角度差多少？',joint:'left_knee_pitch',camera:'left',focus:[-.08,.1,.42],distance:1.92,
+    title:'反馈滞后一拍时的膝角误差',joint:'left_knee_pitch',camera:'left',focus:[-.08,.1,.42],distance:1.92,
     note:'给两条链路同一个测试信号。左膝从零位以 5 rad/s 匀速屈曲，每 1 ms 增加 5 mrad。按实际送达的样本号显示角度，反馈年龄乘角速度就是落后的角度。',
     modes:['CAN-FD 反馈','EtherCAT 反馈','读取时刻参考角'],
     frame(r,mode){
@@ -335,7 +335,7 @@ const fitting={
   presets:[['理想测量',{noise:0,gap:0}],['放大噪声',{noise:.25}],['明显回差',{gap:80}]],
   lines:[['u','电流折算'],['fit','拟合'],['truth','真值']],
   preview:{
-    title:'换向时，输出轴何时重新跟上？',joint:'left_shoulder_pitch',camera:'left',focus:[0,.15,1.09],distance:1.85,
+    title:'换向后输出轴的空行程',joint:'left_shoulder_pitch',camera:'left',focus:[0,.15,1.09],distance:1.85,
     note:'将回差实验的单轴角度映射到左肩俯仰。切到输入端，比较同一帧的手臂方向。齿隙来自滑块，力矩回归独立计算。',
     modes:['回差输出','折算输入'],
     frame(r,mode){
@@ -362,7 +362,7 @@ const fitting={
     '留出段 RMSE '+F(r.rmse,4)+' N·m。当前电流 '+F(r.amp)+' A。'+(Math.abs(r.v)<=.1?'近零速样本不参与回归。':'')+'角度回差独立演示，不进入力矩回归。']
 };
 const learn={
-  model:training,title:'看一次 PPO 更新，哪些样本还在影响策略？',x:'参数插值进度',start:.6,y:'同一批六个样本上的指标',
+  model:training,title:'一次 PPO 更新中各样本的贡献',x:'参数插值进度',start:.6,y:'同一批六个样本上的指标',
   inputs:[['shift','均值最终偏移',-.7,.7,.01,.32],['std','最终标准差',.15,1,.01,.36],
     ['clipSize','裁剪半宽 ε',.05,.4,.01,.2],['valueError','价值预测最终增量',-1,1,.05,.25]],
   presets:[['策略不动',{shift:0,std:.5}],['大步偏移',{shift:.63,std:.29}],['方差缩小',{shift:0,std:.15}]],
@@ -386,7 +386,7 @@ const learn={
     '绿色带内是允许区间。橙点所在样本的裁剪代理目标在该处对概率比的梯度为零。价值 MSE 为 '+F(r.loss)+'，策略目标为 '+F(r.surrogate)+'。']
 };
 const roll={
-  model:imagine,title:'沿想象轨迹反向走，梯度在哪一步累积？',x:'展开步 k',start:1,reverse:true,
+  model:imagine,title:'预测轨迹上的梯度回传',x:'展开步 k',start:1,reverse:true,
   y:'同一控制律下的状态误差',
   inputs:[['horizon','展开步数 H',2,24,1,10],['k','反馈系数 K',-.25,2,.05,1.1],['a','模型保留系数 a',.7,1.12,.01,.98]],
   presets:[['模型吻合',{a:.92}],['长时偏差',{horizon:20,k:.4,a:1.05}],['误差放大',{k:-.2,a:1.06}]],
@@ -424,10 +424,10 @@ const roll={
 const ref=(id)=>'https://arxiv.org/abs/'+id;
 const courses={
   estimation({chapter,p,eq,grid,experiment,refs,quiz}){
-    experiment('脚底滑了 35 个采样点，滤波器会相信谁？',estimate,
-      '设世界系前向速度先加速再减速，2 秒一个周期。100 Hz 采样，IMU 已转到世界系并补偿重力。时间轴停在第 2.26 秒。先看橙线累积的偏差，再点「跳过打滑帧」看蓝、绿线。调小测量标准差还能改善吗？');
+    experiment('连续 35 个采样点打滑时的速度估计',estimate,
+      '基座沿世界坐标系前向先加速再减速，周期 2 s，采样频率 100 Hz。IMU 读数已转换到世界坐标系，并扣除重力。第 2.26 秒的橙线显示累计偏差。选择「跳过打滑帧」，比较蓝线和绿线的差异，再调低测量标准差，检查估计误差。');
     p('无偏置时积分曲线与真值重合。默认偏置 +0.08 m/s² 持续 4 s，末端速度多出 0.32 m/s。前滑区间是 [2.10, 2.45) s。接触判据给出每秒前 0.65 s 为支撑。合成观测另加 0.015 sin(1.48k) m/s 的确定性扰动，滑块设置的是算法信任程度。');
-    chapter('theory','脚底静止为什么能测基座速度');
+    chapter('theory','利用足底静止约束估计基座速度');
     p('记 R 为机身到世界的旋转，r 为机身原点指向接触点的机身系向量，J 为它对腿关节的雅可比。对世界系足点位置求导，得到第一式。足点固定时左侧取零，移项得到第二式。');
     eq(tex`p_f=p+Rr(q),\qquad v_f=v+R\left(\omega\times r+J\dot q\right)`,
        tex`z_v=-R(\omega\times r+J\dot q)=v-v_f`);
@@ -437,29 +437,29 @@ const courses={
       \min_K (1-K)^2P^-+K^2R_v`,
        tex`K=\frac{P^-}{P^-+R_v},\quad \hat v^+=\hat v^-+K(z_v-\hat v^-),\quad P^+=(1-K)P^-`);
     p('例中初始方差 0.04，每步 Q = 0.000004，单位均为 (m/s)²。无可用接触时令 K = 0。常值偏置没有作为独立状态估计，曲线会在摆动段反复偏离。若姿态估计和速度观测共用陀螺仪，还要考虑噪声相关性。');
-    grid([['方法','怎么传播信息','在机器人哪里会用到'],
+    grid([['方法','信息传播方式','机器人应用'],
       ['KF','线性方程传播均值、协方差','上面的单轴速度实验'],
       ['EKF','在当前估计处取一阶雅可比','把足端几何和姿态写进非线性观测'],
       ['UKF','传播一组带权 σ 点，再计算矩','传感器特性有明显曲率'],
       ['InEKF','在李群上构造不变误差再线性化','把姿态、速度、位置和世界接触锚点放在一起']]);
     p('三维惯导传播可写成 Ṙ = R[ω−bɡ]×，v̇ = R(f−bₐ)+g。这里 f 是比力。把 R、v、p 和接触点组成扩展状态 X，可选右不变误差 η = X̂ X⁻¹。估计和真值一起右乘相同变换，η 保持不变。Hartley 等人的接触辅助滤波利用这类结构。只靠惯性与相对接触，在没有全球定位或外部航向参考时，不能恢复绝对世界位置与全局偏航。');
-    const u=chapter('ukf','把力矩送过非线性测量方程');
+    const u=chapter('ukf','力矩估计中的非线性观测');
     ukfLab(u,false);
     eq(tex`\bar y=\sum_i w_i h(x_i),\quad
        S=\sum_iw_i(h(x_i)-\bar y)^2+\sigma_z^2,\quad
        K=\frac{\sum_iw_i(x_i-\mu)(h(x_i)-\bar y)}{S}`,
        tex`\hat\tau^+=\mu+K(z-\bar y),\qquad P^+=\sigma^2-KSK^\top`);
     p('例如 μ = 4、σ = 2 N·m，h(μ) = 9.28 mrad，三点加权却得到 10.24 mrad。差值来自三次项的 0.02 × 3μσ²。EKF 用局部切线，σ 点法在这个例子中保留了这一项。');
-    chapter('practice','把滤波器放回步态日志');
+    chapter('practice','用步态日志检验滤波器');
     p('保留原始时间戳、左右触地标记、足点世界速度、创新和协方差。先标出脚跟着地、脚尖滚动、推离三个区间，再决定使用哪个接触点。实验的拒绝开关知道真实滑移时间，部署时要靠独立接触证据、创新统计和冗余传感器判断。');
     refs(['Hartley 等 · 接触辅助 InEKF',ref('1805.10410')],['Wan 与 van der Merwe · σ 点推导','https://groups.seas.harvard.edu/courses/cs281/papers/unscented.pdf'],
       ['无力矩传感器的 UKF 融合','read.html?paper=2402.18380'],['IMU 外参与坐标旋转','read.html?course=humanoid-imu#quaternion']);
     quiz(['测量方差减小，其他条件相同，K 怎么变？',['变大','变小','不变'],0,'K 的分母减小。观测有系统误差时反而可能更差。'],
-      ['足点前滑 0.2 m/s，仍按静止求基座速度，误差是多少？',['+0.2 m/s','−0.2 m/s','没有误差'],1,'静止公式遗漏了足点世界速度。']);
+      ['足点向前滑动 0.2 m/s，仍按足点静止估算基座速度。求估计值减真值的差。',['+0.2 m/s','−0.2 m/s','没有误差'],1,'静止公式遗漏了足点世界速度。']);
   },
   retarget({chapter,p,eq,grid,experiment,refs,quiz}){
-    experiment('腿缩短了 20%，支撑脚为什么向后滑？',mapping,
-      '左图为合成的人体步态，右图为平面两连杆机器人。机器人髋部轨迹按腿长比缩小，跟随髋部的脚点却可以单独缩放。先把时间拖到最后，再比较「匹配比例」和「接触锁定」。');
+    experiment('腿长缩短 20% 后的支撑脚滑移',mapping,
+      '左图是合成的人体步态，右图是平面双连杆机器人。髋部轨迹按腿长比缩放，足端相对髋部的轨迹可单独缩放。将时间轴拖到末帧，比较「匹配比例」与「接触锁定」下的足端位移。');
     p('一个支撑段里髋前进 0.34 m。默认根轨迹缩放 0.8，脚点相对髋部的缩放仍为 1，世界系脚点就后退 0.34 × 0.2 = 0.068 m。两段累计 136 mm。计算时用上一帧的支撑脚量到当前帧，换脚不产生虚假的跨脚距离。');
     p('点「接触锁定」，再把时间拖到最后，平面脚点的累计滑移降到零。玄盾的腿段长度和关节轴线与平面模型不同，照搬角度后，支撑踝仍会前后移动。再点「锁定支撑踝前后位置」，每一步都用基座平移抵消这个位移。这里只检查踝轴心的前向坐标，足底仍可能滚动或侧滑。');
     chapter('theory','从人体动作到关节空间');
@@ -477,7 +477,7 @@ const courses={
     eq(tex`\min_{\Delta q}\sum_j\|W_j(J_j\Delta q-e_j)\|^2+
        \lambda^2\|\Delta q\|^2\quad\text{受关节与步长边界约束}`);
     p('带权跟踪仍可能牺牲足点。必须固定时，检查约束相容性，将支撑任务写成等式，或显式记录松弛量。浮动基座有四元数时，用切空间增量积分。');
-    chapter('practice','沿 GMR 源码核对一次');
+    chapter('practice','GMR 源码中的重定向流程');
     grid([['检查处','操作','要保存的证据'],
       ['人体输入','确认 SMPL-X 姿态展开方式、单位和根坐标','静止 T 姿、单腿抬起、原地转身'],
       ['scale_human_data','对照 human_root_name 和 human_scale_table','缩放前后髋、踝、腕中心的间距'],
@@ -488,13 +488,13 @@ const courses={
     refs(['SMPL-X · 官方模型','https://smpl-x.is.tue.mpg.de/'],['GMR · 映射和求解源码','https://github.com/YanjieZe/GMR/blob/25f56db79ac411258b377b6d4ccba0c8ff3372ac/general_motion_retargeting/motion_retarget.py'],
       ['并联机构工作区','read.html?course=parallel-ankle#workspace'],['全身控制','read.html?course=wbc#lab']);
     quiz(['ρ = 0.8，s = 1，支撑期根前移 0.5 m，目标脚点漂多少？',['前移 0.1 m','后退 0.1 m','静止'],1,'世界系位移是 (ρ−s) × 0.5 m。'],
-      ['两腿段各 0.3 m，目标距离 0.65 m，至少剩多少误差？',['0','0.025 m','0.05 m'],2,'伸直时最大距离是 0.60 m。']);
+      ['大腿和小腿各长 0.3 m，目标距髋 0.65 m，求最小位置误差。',['0','0.025 m','0.05 m'],2,'伸直时最大距离是 0.60 m。']);
   },
   realtime({chapter,p,eq,grid,experiment,refs,quiz}){
-    experiment('1 kHz 循环为何读到上一拍？',transport,
-      '两条独立链路都在整数毫秒采样，过 0.05 ms 才可发送，在当拍的 0.90 ms 读取。对比同一段额外阻塞与丢包。点「交换耗时」，观察问题是否跟着参数走。');
+    experiment('1 kHz 控制循环中的反馈滞后',transport,
+      '两条独立链路均在整数毫秒采样，采样后 0.05 ms 可发送，控制器在采样后 0.90 ms 读取。两条链路经历相同的阻塞和丢包。选择「交换耗时」，比较各自读到的反馈时间戳。');
     p('两条链路都用先入先出队列演示端到端时序。每 20 帧第 14 号相位遇到额外阻塞，编号从 0 起。服务时间是手填的合成总耗时，不是具体硬件测速。模型不模拟逐位仲裁、错误重发、帧内转发或分布式时钟。');
-    chapter('theory','从采样到可读，拆开四个时刻');
+    chapter('theory','从采样到读取的四个时刻');
     p('第 k 帧的传感器采样时间记为 s，准备完成记为 r，上一个服务结束为 e。只有数据准备好且队列腾空才能开始。服务耗时为 C，控制读取时刻为 t。');
     eq(tex`b_k=\max(r_k,e_{k-1}),\quad e_k=b_k+C_k,\quad W_k=b_k-r_k`,
        tex`j=\max\{k:e_k\le t,\ k\text{ 已成功交付}\},\quad A(t)=t-s_j`);
@@ -512,14 +512,14 @@ const courses={
     refs(['Linux · SocketCAN','https://www.kernel.org/doc/html/latest/networking/can.html'],['ETG · EtherCAT 原理','https://www.ethercat.org/en/technology.html'],
       ['Linux · 绝对时间睡眠','https://man7.org/linux/man-pages/man2/clock_nanosleep.2.html'],['CAN-FD 负载计算','read.html?course=toolkit#can'],['运行时与看门狗','read.html?course=real-runtime']);
     quiz(['进入当拍控制时，上一拍采样的反馈年龄是多少？',['0.9 ms','1.9 ms','1 ms'],1,'两次采样相隔 1 ms，再加本拍读取前的 0.9 ms。'],
-      ['服务耗时长期为 1.1 ms，每毫秒来一帧且不合并，会出现什么？',['只多等 0.1 ms','等待时间不断积累','时间同步后队列消失'],1,'平均服务能力低于到达率。']);
+      ['单通道处理一帧需 1.1 ms，每毫秒到达一帧。若不丢帧、不合并，判断队列的变化。',['只多等 0.1 ms','等待时间不断积累','时间同步后队列消失'],1,'平均服务能力低于到达率。']);
   },
 
 
   identification({chapter,p,eq,grid,experiment,refs,quiz}){
-    experiment('电流变了，有多少是加速，有多少是摩擦？',fitting,
-      '先选「理想测量」，观察前一秒辨识出的参数能否预测后一秒。再增加噪声。角度图单独演示换向时的回差，力矩图对照电流测量与模型重建。数据均由页面生成。');
-    chapter('theory','先给力矩建立独立标尺');
+    experiment('从电流辨识惯量和摩擦',fitting,
+      '实验用前一秒的数据辨识参数，用后一秒的数据检验预测。比较「理想测量」与含噪测量的结果。角度图显示换向回差，力矩图对照电流换算值与模型预测值。所有数据均为合成数据。');
+    chapter('theory','力矩常数的独立标定');
     p('若用未标定电流同时拟合 Kt、惯量和摩擦，常会出现所有参数一起乘同一倍数仍成立的问题。先给电机轴一个独立已知的参考力矩 y，记录相同电流口径下的 i。对两者拟合直线。');
     eq(tex`y_j=K_t i_j+c+\epsilon_j,\quad
      \hat K_t=\frac{\sum(i_j-\bar i)(y_j-\bar y)}{\sum(i_j-\bar i)^2},\quad
@@ -534,7 +534,7 @@ const courses={
     p('回差图把输入折算到输出侧，假设空行程总宽为 δ。只要上一输出仍落在当前间隙内，输出就不动。超过边缘后由相应齿面带动。');
     eq(tex`y_k=\operatorname{clip}(y_{k-1},q_k-\delta/2,q_k+\delta/2)`);
     p('这个静态记忆模型没有描述弹性、冲击或摩擦。真实日志若只有单侧编码器和电流，观测到的换向滞后可能同时来自延迟、摩擦和变形。');
-    chapter('practice','查拟合残差，再决定是否加参数');
+    chapter('practice','根据残差选择模型参数');
     grid([['现象','先排查','可尝试的独立验证'],
       ['库仑项和黏性项相互抵消','只用了一个速度幅值，回归列近似共线','比较正负多个速度，检查奇异值'],
       ['速度过零时有力矩尖峰','编码器差分噪声、时间戳错位、静摩擦','对照独立速度源和两侧角差'],
@@ -542,13 +542,13 @@ const courses={
     p('实际数据建议直接对设计矩阵做 QR 或 SVD 最小二乘，查看秩和条件数。网页仅对固定激励的三列小系统解正规方程。若拟合残差随温度或运动方向系统变化，再评估分温区或不对称摩擦模型。');
     refs(['Modern Robotics · 传动与摩擦','https://modernrobotics.northwestern.edu/nu-gm-book-resource/8-9-actuation-gearing-and-friction/'],
       ['电机与关节参数辨识','read.html?course=actuator-sysid'],['BAM 换向回放','read.html?course=microduck-bam#replay'],['减速器选型','read.html?course=motor-sizing#lab']);
-    quiz(['只有正负同一幅值的恒速数据，能独立估计 F꜀ 和 B 吗？',['不能','能'],0,'这两列互为常数倍。'],
-      ['总空行程是 40 mrad，稳态完全换向时从一侧接触走到另一侧跨过多少？',['20 mrad','40 mrad','80 mrad'],1,'左右各 20 mrad，合计 40 mrad。']);
+    quiz(['只有正反向等速数据，且速率恒定，能独立估计 F꜀ 和 B 吗？',['不能','能'],0,'这两列互为常数倍。'],
+      ['总空行程 40 mrad。求换向时从一侧啮合到另一侧啮合的相对转角。',['20 mrad','40 mrad','80 mrad'],1,'左右各 20 mrad，合计 40 mrad。']);
   },
   'training-debug'({chapter,p,eq,grid,experiment,refs,quiz}){
-    experiment('概率比越界，PPO 一定会裁掉它吗？',learn,
-      '固定旧策略和六条样本，拖动时间轴让新策略从旧参数过渡到设定值。先看右边概率比，再看每行优势的符号。试试「大步偏移」和「方差缩小」。这里按参数插值，不运行优化器。');
-    chapter('theory','把 rollout 的奖励变成更新信号');
+    experiment('PPO 的裁剪条件与优势符号',learn,
+      '固定旧策略和六条样本。时间轴控制新策略参数在旧值与设定值之间插值，不执行优化器更新。切换「大步偏移」和「方差缩小」，对照各行的概率比和优势符号，判断裁剪在哪些样本上生效。');
+    chapter('theory','从采样奖励计算优势');
     p('用六步奖励 [0, −0.25, 0.05, 0.10, 0.25, 0.55] 与价值估计 [0.6, 0.5, 0.7, 0.5, 0.3, 0.2, 0]，取 γ = 0.99、λ = 0.95。最后一步真正终止，不自举。最后的优势就是 0.55 − 0.2 = 0.35。');
     eq(tex`\delta_t=r_t+\gamma(1-d_t)V_{t+1}-V_t,\qquad
        \hat A_t=\delta_t+\gamma\lambda(1-b_t)\hat A_{t+1}`);
@@ -561,7 +561,7 @@ const courses={
        +\frac{\sigma_0^2+(\mu_0-\mu_1)^2}{2\sigma_1^2}-\frac12,\quad
        \mathcal H=\tfrac12\log(2\pi e\sigma_1^2)`);
     p('这里计算的是未压缩高斯的解析 KL 与微分熵。微分熵可以为负。独立多轴联合 KL 是各轴之和，比较日志必须先确认求和或平均的口径。价值目标固定为旧 V 加优势，每一步预测都加上同一个插值增量 ΔV，图中价值 MSE 因而是 mean((ΔV−Â)²)。');
-    chapter('practice','遇到回报突然掉下去时');
+    chapter('practice','训练回报骤降的排查顺序');
     grid([['同时出现的变化','可验证假设','下一次对照'],
       ['KL 跳升，越界比例也升','网络更新过大或旧策略统计错位','固定同一批数据，更新前先查 r 是否接近 1，再减小更新幅度'],
       ['熵骤降，低速转向消失','探索缩小或命令采样漏掉转向','按命令分桶查覆盖率、动作标准差、站立奖励门限'],
@@ -572,17 +572,17 @@ const courses={
       ['均值平移但标准差固定，高斯熵怎么变？',['升高','不变','降低'],1,'未压缩高斯的熵只取决于标准差。']);
   },
   'world-model'({chapter,p,eq,grid,experiment,refs,quiz}){
-    experiment('预测只差一点，反传 20 步还能信吗？',roll,
-      '初始误差 x₀ = 1。先点「模型吻合」再播放，观察从末帧回传的橙色伴随量。再试「长时偏差」。两条曲线使用相同反馈系数，每条轨迹都由自己的预测状态生成动作。');
-    chapter('theory','Dreamer 的想象从哪里来');
+    experiment('模型偏差对 20 步反向传播的影响',roll,
+      '初始误差 x₀ = 1。比较「模型吻合」和「长时偏差」两种情况。橙线表示从末帧回传的伴随量。两条轨迹使用相同的反馈系数，各自根据预测状态计算动作。');
+    chapter('theory','Dreamer 在潜空间中预测轨迹');
     p('有观测时，循环状态空间模型 RSSM 让确定性记忆 h 汇总过去的状态和动作。先验 p 预测随机状态 z，后验 q 还会吸收当前观测 o。到了想象阶段，没有下一张真实图像，使用先验向前展开。');
     eq(tex`h_t=f(h_{t-1},z_{t-1},a_{t-1}),\qquad
        p(z_t|h_t),\qquad q(z_t|h_t,o_t)`);
     p('以 Dreamer 初代为例，表示学习利用观测、奖励预测和后验与先验的接近程度。策略在潜空间里产生动作，用预测回报与价值估计学习。不同版本的潜变量分布和策略梯度估计有差异。');
-    grid([['方法','训练信号从哪来','读代码时查哪一步'],
-      ['PlaNet','从像素学习潜在动力学，在线做规划','怎样把候选动作序列在潜空间展开'],
+    grid([['方法','训练信号','源码核查重点'],
+      ['PlaNet','从像素学习潜在动力学，在线做规划','候选动作序列在潜空间中的展开'],
       ['Dreamer 初代','通过潜空间想象学习行为和价值','想象起点、奖励头、价值自举和梯度路径'],
-      ['SuperMimic','从刚体仿真转移学习共享动力学，短时展开优化跟踪策略','参考动作如何进入策略、如何截断展开、去哪里检查真实仿真表现']]);
+      ['SuperMimic','利用刚体仿真的状态转移学习共享动力学，短时展开后优化跟踪策略','策略中的参考动作输入、展开截断位置和原仿真器上的评估结果']]);
     p('下面只保留可微转移和反馈策略，剥掉神经网络与采样。参考系统的保留系数固定 0.92，模型用 a。误差与控制量均已无量纲化。');
     eq(tex`u_k=-Kx_k,\quad x_{k+1}=a x_k+0.25u_k=\rho x_k,\qquad
        L=\tfrac12\sum_{k=1}^H x_k^2`);
@@ -590,7 +590,7 @@ const courses={
     eq(tex`\lambda_H=x_H,\quad \lambda_k=\mathbf1_{k>0}x_k+\rho\lambda_{k+1},\qquad
        \frac{dL}{dK}=\sum_{k=0}^{H-1}(-0.25x_k)\lambda_{k+1}`);
     p('H = 2 时，L = (ρ² + ρ⁴)/2，所以 dL/dK = −0.25(ρ + 2ρ³)。把模型 a 调为 1、K 调为 1，ρ = 0.75，拖到第 0 步可核对 −0.3984375。');
-    chapter('practice','把梯度正确和模型可信分开验');
+    chapter('practice','分别验证梯度和预测精度');
     p('先用中心差分核对同一个模型的反传，再用留出的参考轨迹比较多步误差。小的单步误差可能在接触切换处积累。把站立、摆动、触地和饱和分开，检查相同动作开环回放，再用同一策略做闭环对照。');
     eq(tex`g_{\rm fd}=\frac{L(K+\epsilon)-L(K-\epsilon)}{2\epsilon},\quad
        \Delta x_H=(a-0.25K)^H-(0.92-0.25K)^H`);

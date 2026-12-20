@@ -7,12 +7,12 @@
     },
     "2612.23596": {
       "file": "supervisualmimic.json",
-      "titleZh": "SuperVisualMimic：机器人看见矮墙后，怎样学会翻过去？",
+      "titleZh": "SuperVisualMimic · 视觉引导的人形机器人越障",
       "level": "fulltext"
     },
     "2610.25701": {
       "file": "development.json",
-      "titleZh": "从仰卧到行走：用婴幼儿运动发育量表训练人形机器人",
+      "titleZh": "人形机器人的起身与行走训练 · 四种运动发育量表对照",
       "level": "fulltext"
     },
     "2611.37799": {
@@ -42,7 +42,7 @@
     },
     "2612.03166": {
       "file": "papers-0.json",
-      "titleZh": "腿部连杆传动：为什么同一个关节的等效惯量会随姿态变化",
+      "titleZh": "腿部连杆几何对关节传动比和等效惯量的影响",
       "level": "fulltext"
     },
     "2612.01743": {
@@ -72,7 +72,7 @@
     },
     "2611.38538": {
       "file": "papers-0.json",
-      "titleZh": "先稳住再迈步：无足底力传感器时，抗推需要多快的外力估计",
+      "titleZh": "无足底力传感器的原地抗推恢复与外力估计时延",
       "level": "fulltext"
     },
     "2611.36684": {
@@ -82,7 +82,7 @@
     },
     "2611.34884": {
       "file": "papers-0.json",
-      "titleZh": "FineDex：把“用哪根手指怎样接触”变成可执行指令",
+      "titleZh": "FineDex 的手指接触指令与灵巧操作控制",
       "level": "fulltext"
     },
     "2611.32642": {
@@ -107,7 +107,7 @@
     },
     "2411.01349": {
       "file": "papers-0.json",
-      "titleZh": "扩散策略学习全身控制时，为什么示范多样性很重要",
+      "titleZh": "示范数量和多样性对全身控制扩散策略的影响",
       "level": "fulltext"
     },
     "2410.17450": {
@@ -122,7 +122,7 @@
     },
     "2410.03654": {
       "file": "papers-0.json",
-      "titleZh": "挑战地形行走：用本体历史推断地面发生了什么",
+      "titleZh": "基于本体观测历史的复杂地形盲走",
       "level": "fulltext"
     },
     "2409.18361": {
@@ -147,7 +147,7 @@
     },
     "2407.12189": {
       "file": "papers-0.json",
-      "titleZh": "轮式人形双向遥操作：位置模式与力模式为什么都需要",
+      "titleZh": "轮式人形机器人双向遥操作中的位置与力控制",
       "level": "fulltext"
     },
     "2407.00187": {
@@ -272,7 +272,7 @@
     },
     "2508.21043": {
       "file": "papers-0.json",
-      "titleZh": "HITTER：球轨迹规划与学习型全身击球如何分工",
+      "titleZh": "HITTER 的乒乓球轨迹规划与全身击球控制",
       "level": "fulltext"
     },
     "2508.14120": {
@@ -342,7 +342,7 @@
     },
     "2403.10506": {
       "file": "papers-1.json",
-      "titleZh": "HumanoidBench：怎样公平测试全身行走与操作",
+      "titleZh": "HumanoidBench 全身移动与操作仿真基准",
       "level": "fulltext"
     },
     "2612.07435": {
@@ -447,7 +447,7 @@
     },
     "2410.08212": {
       "file": "papers-1.json",
-      "titleZh": "在含障碍环境中学习双足行走：距离奖励能带来什么",
+      "titleZh": "基于障碍物距离奖励的双足行走与避障",
       "level": "fulltext"
     },
     "2409.08371": {
@@ -492,12 +492,12 @@
     },
     "2404.04249": {
       "file": "papers-1.json",
-      "titleZh": "人形机器人距离真实工作还有多远：从演示转向运营问题",
+      "titleZh": "人形机器人从单次演示到持续作业的部署条件",
       "level": "fulltext"
     },
     "2403.05868": {
       "file": "papers-1.json",
-      "titleZh": "状态估计如何影响人形行走策略：识别真正有用的估计量",
+      "titleZh": "人形机器人行走策略对状态估计量的敏感性",
       "level": "fulltext"
     },
     "2402.11221": {
@@ -507,7 +507,7 @@
     },
     "2512.21219": {
       "file": "papers-1.json",
-      "titleZh": "无线压力中心反馈：四个称重传感器怎样帮助单脚平衡",
+      "titleZh": "基于四点称重与无线压力中心反馈的单脚平衡控制",
       "level": "fulltext"
     },
     "2512.13093": {
@@ -867,7 +867,7 @@
     },
     "2510.11682": {
       "file": "papers-2.json",
-      "titleZh": "自视角世界模型：规划该接触什么，而不只避碰",
+      "titleZh": "第一视角世界模型在全身接触规划中的应用",
       "level": "fulltext"
     },
     "2510.08807": {
@@ -1022,7 +1022,7 @@
     },
     "2611.37025": {
       "file": "papers-3.json",
-      "titleZh": "IMPEL：先预测身体各部位何时参与任务",
+      "titleZh": "IMPEL 对全身各部位参与程度和手部接触状态的预测",
       "level": "fulltext"
     },
     "2611.35954": {
@@ -1152,7 +1152,7 @@
     },
     "2512.08952": {
       "file": "papers-3.json",
-      "titleZh": "何时提问：面向心理筛查对话的人形仿真学习",
+      "titleZh": "心理筛查对话中的提问时机与仿真训练",
       "level": "fulltext"
     },
     "2511.17373": {
@@ -1297,12 +1297,12 @@
     },
     "2612.05318": {
       "file": "papers-4.json",
-      "titleZh": "可微世界模型中的一阶梯度：怎样提升人形敏捷控制",
+      "titleZh": "人形敏捷控制中可微世界模型的一阶梯度质量",
       "level": "fulltext"
     },
     "2612.03747": {
       "file": "papers-4.json",
-      "titleZh": "自研人形 Sim2Real：哪些接口细节必须明确建模",
+      "titleZh": "Asimov 1 行走策略从仿真到实机的接口建模",
       "level": "fulltext"
     },
     "2612.02168": {
@@ -1317,7 +1317,7 @@
     },
     "2612.00188": {
       "file": "papers-4.json",
-      "titleZh": "耦合负载行走：为何手里一抓住东西，腿就走不动",
+      "titleZh": "手端载荷对行走速度的影响与全身协调控制",
       "level": "fulltext"
     },
     "2611.41507": {
@@ -1357,7 +1357,7 @@
     },
     "2412.05022": {
       "file": "papers-4.json",
-      "titleZh": "服务机器人怎样用易懂语言提高说明可理解性",
+      "titleZh": "Pepper 公共服务咨询中的简明语言与多语种切换",
       "level": "fulltext"
     },
     "2411.08389": {
@@ -1367,7 +1367,7 @@
     },
     "2411.03532": {
       "file": "papers-4.json",
-      "titleZh": "人形快速穿门：行为树、感知与全身控制怎样协作",
+      "titleZh": "Nadia 快速穿门的行为树、感知与全身控制",
       "level": "fulltext"
     },
     "2410.22000": {
@@ -1627,7 +1627,7 @@
     },
     "2612.01397": {
       "file": "papers-5.json",
-      "titleZh": "SOLE：用仿真落脚试验学习哪里真正踩得稳",
+      "titleZh": "SOLE 基于仿真落脚试验的地面支撑能力预测",
       "level": "fulltext"
     },
     "2611.41803": {
@@ -1927,289 +1927,289 @@
     },
     "2410.08650": {
       "file": "microduck.json",
-      "titleZh": "BAM 论文精读 · 为什么关节反向时会卡住",
+      "titleZh": "BAM · 关节换向与非对称摩擦",
       "level": "fulltext"
     }
   },
   "repos": {
     "isaac-sim/IsaacLab": {
       "file": "repos.json",
-      "titleZh": "Isaac Lab：读懂并行环境的一步",
+      "titleZh": "Isaac Lab · 并行环境的单步更新",
       "level": "source"
     },
     "google-deepmind/mujoco": {
       "file": "repos.json",
-      "titleZh": "MuJoCo：从控制量到下一步物理状态",
+      "titleZh": "MuJoCo · 广义力与状态积分",
       "level": "source"
     },
     "leggedrobotics/rsl_rl": {
       "file": "repos.json",
-      "titleZh": "RSL-RL：把 PPO 公式对应到 update",
+      "titleZh": "RSL-RL · PPO 目标与 update 实现",
       "level": "source"
     },
     "leggedrobotics/legged_gym": {
       "file": "repos.json",
-      "titleZh": "Legged Gym：速度跟踪任务怎样组成",
+      "titleZh": "Legged Gym · 速度跟踪任务与奖励配置",
       "level": "source"
     },
     "LeCAR-Lab/ASAP": {
       "file": "repos.json",
-      "titleZh": "ASAP：动作残差如何修正仿真实机差异",
+      "titleZh": "ASAP · 动作残差与仿真校正",
       "level": "source"
     },
     "LeCAR-Lab/HumanoidVerse": {
       "file": "repos.json",
-      "titleZh": "HumanoidVerse：多仿真器实验里的 PPO 主循环",
+      "titleZh": "HumanoidVerse · 多仿真器下的 PPO 训练循环",
       "level": "source"
     },
     "unitreerobotics/unitree_rl_lab": {
       "file": "repos.json",
-      "titleZh": "Unitree RL Lab：从任务配置读懂步态奖励",
+      "titleZh": "Unitree RL Lab · 步态奖励与任务配置",
       "level": "source"
     },
     "unitreerobotics/unitree_rl_gym": {
       "file": "repos.json",
-      "titleZh": "Unitree RL Gym：训练到 MuJoCo 的观测闭环",
+      "titleZh": "Unitree RL Gym · 训练与 MuJoCo 的观测对齐",
       "level": "source"
     },
     "roboterax/humanoid-gym": {
       "file": "repos.json",
-      "titleZh": "Humanoid-Gym：人形步态奖励与对称约束",
+      "titleZh": "Humanoid-Gym · 步态奖励与对称约束",
       "level": "source"
     },
     "YanjieZe/GMR": {
       "file": "repos.json",
-      "titleZh": "GMR：人体关键点如何变成机器人关节",
+      "titleZh": "GMR · 人体关键点到机器人关节角的映射",
       "level": "source"
     },
     "ZhengyiLuo/PHC": {
       "file": "repos.json",
-      "titleZh": "PHC：物理角色怎样跟踪人体动作",
+      "titleZh": "PHC · 物理仿真中的人体动作跟踪",
       "level": "source"
     },
     "vchoutas/smplx": {
       "file": "repos.json",
-      "titleZh": "SMPL-X：人体参数怎样生成关节与网格",
+      "titleZh": "SMPL-X · 人体参数、关节位置与网格",
       "level": "source"
     },
     "nghorbani/amass": {
       "file": "repos.json",
-      "titleZh": "AMASS：统一动作数据如何进入训练",
+      "titleZh": "AMASS · 动捕数据的采样与预处理",
       "level": "source"
     },
     "MarkFzp/act-plus-plus": {
       "file": "repos.json",
-      "titleZh": "ACT++：动作块、潜变量与行为克隆",
+      "titleZh": "ACT++ · 动作块、潜变量与行为克隆",
       "level": "source"
     },
     "MarkFzp/mobile-aloha": {
       "file": "repos.json",
-      "titleZh": "Mobile ALOHA：遥操作数据怎样采集",
+      "titleZh": "Mobile ALOHA · 双臂遥操作与轨迹录制",
       "level": "source"
     },
     "unitreerobotics/xr_teleoperate": {
       "file": "repos.json",
-      "titleZh": "XR Teleoperate：从头手位姿到双臂 IK",
+      "titleZh": "XR Teleoperate · 头手位姿与双臂逆运动学",
       "level": "source"
     },
     "OpenTeleVision/TeleVision": {
       "file": "repos.json",
-      "titleZh": "Open-TeleVision：主动视觉与位姿共享",
+      "titleZh": "Open-TeleVision · 主动视觉与位姿共享",
       "level": "source"
     },
     "YanjieZe/Humanoid-Teleoperation": {
       "file": "repos.json",
-      "titleZh": "Humanoid Teleoperation：重定向与采集的接口",
+      "titleZh": "Humanoid Teleoperation · 重定向与采集接口",
       "level": "source"
     },
     "unitreerobotics/unitree_sdk2": {
       "file": "repos.json",
-      "titleZh": "Unitree SDK2：底层命令的生产与消费",
+      "titleZh": "Unitree SDK2 · 低层状态与命令缓冲",
       "level": "source"
     },
     "unitreerobotics/unitree_ros2": {
       "file": "repos.json",
-      "titleZh": "Unitree ROS 2：消息回调与低层控制周期",
+      "titleZh": "Unitree ROS 2 · 消息回调与低层控制周期",
       "level": "source"
     },
     "unitreerobotics/unitree_mujoco": {
       "file": "repos.json",
-      "titleZh": "Unitree MuJoCo：用相同通信接口做 Sim2Sim",
+      "titleZh": "Unitree MuJoCo · Sim2Sim 通信接口",
       "level": "source"
     },
     "stack-of-tasks/pinocchio": {
       "file": "repos.json",
-      "titleZh": "Pinocchio：用雅可比迭代逆运动学",
+      "titleZh": "Pinocchio · 基于雅可比矩阵的迭代逆解",
       "level": "source"
     },
     "pollen-robotics/reachy2-sdk": {
       "file": "repos.json",
-      "titleZh": "Reachy 2 SDK：高层动作怎样交给机器人",
+      "titleZh": "Reachy 2 SDK · 动作请求与执行状态",
       "level": "source"
     },
     "huggingface/lerobot": {
       "file": "repos.json",
-      "titleZh": "LeRobot：从统一数据到动作块策略",
+      "titleZh": "LeRobot · 统一数据格式与动作块策略",
       "level": "source"
     },
     "NVIDIA/Isaac-GR00T": {
       "file": "repos.json",
-      "titleZh": "GR00T：多模态输入怎样进入动作模型",
+      "titleZh": "GR00T · 多模态输入与动作预测",
       "level": "source"
     },
     "facebookresearch/habitat-lab": {
       "file": "repos.json",
-      "titleZh": "Habitat-Lab：任务、环境与评测如何分层",
+      "titleZh": "Habitat-Lab · 任务、环境与评测接口",
       "level": "source"
     },
     "kscalelabs/ksim": {
       "file": "repos.json",
-      "titleZh": "Ksim：JAX 里的 PPO 输入与优势计算",
+      "titleZh": "Ksim · JAX 中的 PPO 输入与优势估计",
       "level": "source"
     },
     "carlosferrazza/humanoid-bench": {
       "file": "repos.json",
-      "titleZh": "HumanoidBench：全身任务怎样被公平评测",
+      "titleZh": "HumanoidBench · 全身任务的评测条件",
       "level": "source"
     },
     "HybridRobotics/supermimic": {
       "file": "repos.json",
-      "titleZh": "SuperMimic：世界模型与策略如何共同训练",
+      "titleZh": "SuperMimic · 世界模型与策略的联合训练",
       "level": "source"
     },
     "HybridRobotics/whole_body_tracking": {
       "file": "repos.json",
-      "titleZh": "BeyondMimic：参考动作、锚点与跟踪奖励",
+      "titleZh": "BeyondMimic · 参考动作、锚点与跟踪奖励",
       "level": "source"
     },
     "HorizonRobotics/HoloMotion": {
       "file": "repos.json",
-      "titleZh": "HoloMotion：从动作数据到跟踪与部署",
+      "titleZh": "HoloMotion · 动作处理、跟踪训练与部署",
       "level": "source"
     },
     "MarkFzp/humanplus": {
       "file": "repos.json",
-      "titleZh": "HumanPlus：跟随与模仿的两条学习链路",
+      "titleZh": "HumanPlus · 跟踪控制与模仿学习",
       "level": "source"
     },
     "erwincoumans/pybullet_robots": {
       "file": "repos.json",
-      "titleZh": "PyBullet Robots：机器人示例如何驱动仿真",
+      "titleZh": "PyBullet Robots · 仿真步进与控制示例",
       "level": "source"
     },
     "bulletphysics/bullet3": {
       "file": "repos.json",
-      "titleZh": "Bullet：物理角色环境与参考动作示例",
+      "titleZh": "Bullet · 物理角色环境与参考动作",
       "level": "source"
     },
     "google/brax": {
       "file": "repos.json",
-      "titleZh": "Brax：函数式物理与 PPO 损失",
+      "titleZh": "Brax · 函数式物理与 PPO 损失",
       "level": "source"
     },
     "isaac-sim/IsaacSim": {
       "file": "repos.json",
-      "titleZh": "Isaac Sim：仿真生命周期与机器人接口",
+      "titleZh": "Isaac Sim · 仿真生命周期与机器人接口",
       "level": "source"
     },
     "unitreerobotics/unitree_sdk2_python": {
       "file": "repos.json",
-      "titleZh": "Unitree SDK2 Python：回调、缓存与命令循环",
+      "titleZh": "Unitree SDK2 Python · 状态回调与命令发送",
       "level": "source"
     },
     "unitreerobotics/unitree_ros": {
       "file": "repos.json",
-      "titleZh": "Unitree ROS：Gazebo 关节控制器的数据流",
+      "titleZh": "Unitree ROS · Gazebo 关节控制器",
       "level": "source"
     },
     "BoosterRobotics/booster_robotics_sdk": {
       "file": "repos.json",
-      "titleZh": "Booster SDK：低层反馈与命令结构",
+      "titleZh": "Booster SDK · 低层命令字段与发送时序",
       "level": "source"
     },
     "BoosterRobotics/booster_gym": {
       "file": "repos.json",
-      "titleZh": "Booster Gym：T1 行走环境的状态与奖励",
+      "titleZh": "Booster Gym · T1 行走任务与状态奖励",
       "level": "source"
     },
     "ROBOTIS-GIT/ROBOTIS-OP3": {
       "file": "repos.json",
-      "titleZh": "ROBOTIS OP3：参数步态与运动模块",
+      "titleZh": "ROBOTIS OP3 · 参数化步态与运动模块",
       "level": "source"
     },
     "ROBOTIS-GIT/ROBOTIS-OP3-Common": {
       "file": "repos.json",
-      "titleZh": "OP3 Common：模型描述怎样决定运动链",
+      "titleZh": "OP3 Common · 模型描述与运动链",
       "level": "source"
     },
     "robotology/icub-main": {
       "file": "repos.json",
-      "titleZh": "iCub：运动学链与控制软件的边界",
+      "titleZh": "iCub · 运动学链与控制接口",
       "level": "source"
     },
     "robotology/icub-models": {
       "file": "repos.json",
-      "titleZh": "iCub Models：从 URDF 检查模型一致性",
+      "titleZh": "iCub Models · URDF 模型一致性检查",
       "level": "source"
     },
     "pollen-robotics/reachy2_core": {
       "file": "repos.json",
-      "titleZh": "Reachy Core：硬件接口、控制器与启动配置",
+      "titleZh": "Reachy Core · 硬件接口与控制器启动配置",
       "level": "source"
     },
     "gbionics/bipedal-locomotion-framework": {
       "file": "repos.json",
-      "titleZh": "双足行走框架：质心规划与 QP 逆运动学",
+      "titleZh": "双足行走框架 · 质心规划与二次规划逆解",
       "level": "source"
     },
     "pink-kinematics/pink": {
       "file": "repos.json",
-      "titleZh": "Pink：任务级 IK 如何变成二次规划",
+      "titleZh": "Pink · 微分逆运动学的二次规划形式",
       "level": "source"
     },
     "jrl-umi3218/mc_rtc": {
       "file": "repos.json",
-      "titleZh": "mc_rtc：全身任务怎样进入实时 QP",
+      "titleZh": "mc_rtc · 全身控制任务与实时优化",
       "level": "source"
     },
     "LeCAR-Lab/HDMI": {
       "file": "repos.json",
-      "titleZh": "HDMI：从人类交互视频到物理控制",
+      "titleZh": "HDMI · 人体交互视频与全身控制",
       "level": "source"
     },
     "ZhengyiLuo/SMPLSim": {
       "file": "repos.json",
-      "titleZh": "SMPLSim：人体模型如何进入物理仿真",
+      "titleZh": "SMPLSim · 人体骨架与仿真关节的映射",
       "level": "source"
     },
     "YanjieZe/Improved-3D-Diffusion-Policy": {
       "file": "repos.json",
-      "titleZh": "iDP3：点云条件怎样生成操作动作",
+      "titleZh": "iDP3 · 基于点云的动作扩散策略",
       "level": "source"
     },
     "qiayuanl/roto": {
       "file": "repos.json",
-      "titleZh": "Roto：把整段人体动作重定向到人形机器人",
+      "titleZh": "Roto · 人体动作序列的全身重定向",
       "level": "source"
     },
     "Rhoban/bam": {
       "file": "microduck.json",
-      "titleZh": "BAM 源码 · 从辨识参数到 MuJoCo 摩擦约束",
+      "titleZh": "BAM 源码 · 辨识参数与 MuJoCo 摩擦约束",
       "level": "source"
     },
     "pollen-robotics/microduck_rl": {
       "file": "microduck.json",
-      "titleZh": "MicroDuck RL · BAM 如何接进步态训练",
+      "titleZh": "MicroDuck RL · 步态训练中的 BAM 执行器模型",
       "level": "source"
     },
     "pollen-robotics/microduck": {
       "file": "microduck.json",
-      "titleZh": "MicroDuck 实机 · 从 ONNX 输出到舵机目标",
+      "titleZh": "MicroDuck 实机 · ONNX 输出与舵机目标",
       "level": "source"
     },
     "SuperVisualMimic/SuperVisualMimic": {
       "file": "supervisualmimic.json",
-      "titleZh": "SuperVisualMimic 源码：从深度图、世界模型到 ONNX 回放",
+      "titleZh": "SuperVisualMimic 源码 · 视觉编码、世界模型与 ONNX 回放",
       "level": "source"
     }
   }

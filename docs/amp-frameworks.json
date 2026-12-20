@@ -11,7 +11,7 @@
     "taskWeight": 0.7,
     "styleWeight": 0.3,
     "dtScale": false,
-    "intro": "先追一条右肘数据。它从仿真器读出，和另外 19 个关节的位置、速度及四个末端的位置拼成一帧；判别器读相邻两帧，Actor 另有自己的观测。走路的速度命令、周期奖励还由环境提供。",
+    "intro": "每帧包含右肘在内的 20 个关节的位置和速度，以及四个末端的位置。判别器接收相邻两帧，Actor 使用独立的策略观测。环境提供速度命令和周期奖励。",
     "entry": "在 TienKung-Lab 根目录，按 README 安装项目自带的 rsl_rl。先播放 walk 的专家动作并核对手脚，再用同一任务名训练。",
     "command": "python legged_lab/scripts/play_amp_animation.py --task=walk --num_envs=1\npython legged_lab/scripts/train.py --task=walk --logger=tensorboard --headless --num_envs=64",
     "entryLink": [
@@ -42,7 +42,7 @@
         ]
       },
       {
-        "title": "先打分，再把奖励交给 PPO",
+        "title": "从判别分数到 PPO 奖励",
         "body": [
           "判别器输出一个无界分数 d。最小二乘目标把专家推向 +1、策略推向 −1。风格曲线在 d=1 处最高，继续增大分数反而会降低奖励。walk 配置先把曲线乘 0.3，再用 0.7 作为任务奖励权重。这里的两个 0.3 来源不同，分别是风格缩放和混合后风格所占的比例。",
           "采样阶段调用 predict_amp_reward() 并关闭自动微分，混合奖励随 done 写入 rollout。注意回合边界：这个提交的环境 step() 内会 reset，runner 又调用当前状态读取函数作为 terminal_amp_states。移植时应缓存重置前特征，用一次人为终止核对，不能仅凭这个变量名判断拿到了末帧。"
@@ -54,7 +54,7 @@
             "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/legged_lab/envs/tienkung/walk_cfg.py#L330-L338"
           ],
           [
-            "分数如何变成奖励",
+            "分数到奖励的转换",
             "https://github.com/Open-X-Humanoid/TienKung-Lab/blob/e09a70b6b5144ba5d2dca64f891cb093a0c15ee0/rsl_rl/rsl_rl/modules/discriminator.py#L117-L141"
           ],
           [
@@ -68,7 +68,7 @@
         ]
       },
       {
-        "title": "读一次 AMPPPO.update()",
+        "title": "AMPPPO.update() 的更新顺序",
         "body": [
           "策略样本取自 AMP 回放缓冲，专家对由动作加载器采样。两边经过同一套特征归一化后送入 D。损失先算专家到 +1、策略到 −1 的均方误差，再在专家输入上惩罚判别器梯度的平方范数。梯度惩罚约束 D 对动作特征的敏感度。",
           "这个实现把策略、判别器主干和判别器输出层放进一个 Adam 的不同参数组；PPO 损失和判别器损失共同反向传播。策略仍通过 PPO 的概率比学习，采样时算出的奖励没有连回 D 的计算图。"
@@ -104,7 +104,7 @@
     "taskWeight": 0.6,
     "styleWeight": 0.4,
     "dtScale": true,
-    "intro": "从 roboparty_train 打开两个子模块。robolab 决定机器人观察哪三帧；rsl_rl 的 PPOAMP 决定怎么打分和优化。链接使用主仓库实际固定的两个提交。",
+    "intro": "roboparty_train 的两个子模块分别处理观测和训练。robolab 选取三帧观测，rsl_rl 中的 PPOAMP 负责评分和优化。链接指向主仓库固定的两个提交。",
     "entry": "递归获取子模块，按主仓库说明安装并激活 .venv-physx，准备 data/motions/rpo_amp 下的动作。以下选择 Isaac Sim 的 PhysX 后端；训练和回放使用分别注册的任务名。",
     "command": "python robolab/scripts/rsl_rl/train.py --task=RPO-AMP --num_envs=64 --viz=none physics=isaacsim_physx\npython robolab/scripts/rsl_rl/play.py --task=RPO-AMP-Play --num_envs=1 --checkpoint=latest --viz=kit physics=isaacsim_physx",
     "entryLink": [
@@ -189,7 +189,7 @@
     "taskWeight": 0.6,
     "styleWeight": 0.4,
     "dtScale": true,
-    "intro": "这里读 YiGongLily 为智元 X2 开源的训练实现。项目也有带深度相机的策略；本例选择 Rough AMP 任务，用本体观测追踪一次 PPOAMP 更新。这里的配置与实验归属社区项目。",
+    "intro": "本例采用 YiGongLily 开源的智元 X2 社区实现，按 Rough AMP 任务的本体观测追踪一次 PPOAMP 更新。项目还提供使用深度相机的策略，配置与本例不同。",
     "entry": "在项目根目录按 README 安装 Isaac Lab 和扩展，准备 x2_31dof/amp/walk_and_run 动作集。任务注册表把下列 ID 绑定到粗糙地形配置和对应的 PPO Runner。",
     "command": "python scripts/rsl_rl/train.py --task LeggedLab-Isaac-AMP-Rough-X2-v0 --num_envs 64",
     "entryLink": [
@@ -278,7 +278,7 @@
     "taskWeight": 1,
     "styleWeight": 2,
     "dtScale": false,
-    "intro": "robot_lab 管理仿真与舞蹈动作，skrl 负责训练。沿着 env.extras[\"amp_obs\"] 找下去，可以看到每一帧如何组成判别器样本，以及舞蹈跟踪奖励如何与风格奖励相加。",
+    "intro": "robot_lab 管理仿真与舞蹈动作，skrl 负责训练。判别器样本来自 env.extras[\"amp_obs\"]。训练时将舞蹈跟踪奖励与风格奖励按配置加权求和。",
     "entry": "在 robot_lab 根目录准备 Isaac Sim 环境和包含关节名、刚体名、姿态、速度及 fps 的动作 NPZ。下例使用 README 中的 skrl AMP 任务；训练结束后用同一任务和算法加载检查点。",
     "command": "UV_PROJECT_ENVIRONMENT=.venv-isaacsim uv run --extra isaacsim --extra skrl isaaclab train --rl_library skrl --task RobotLab-Isaac-G1-AMP-Dance-Direct-v0 --algorithm AMP --viz none\nUV_PROJECT_ENVIRONMENT=.venv-isaacsim uv run --extra isaacsim --extra skrl isaaclab play --rl_library skrl --task RobotLab-Isaac-G1-AMP-Dance-Direct-v0 --algorithm AMP --checkpoint latest --num_envs 4 --viz kit",
     "entryLink": [
@@ -316,7 +316,7 @@
         "title": "区分跟舞的任务奖励和像人的风格奖励",
         "body": [
           "环境按当前时间找舞蹈的参考姿态，计算关节、根和关键点等跟踪项。另一条路径由 D 给窗口打一个 logit ℓ，sigmoid(ℓ) 给出分类器的专家侧输出。skrl 用 −log(max(1−sigmoid(ℓ), 0.0001)) 算风格项，再用 task + 2×style 算 GAE。这里任务和风格系数直接相加。",
-          "当 ℓ=0 时，sigmoid 为 0.5，风格项约为 0.693；若任务奖励为 0.6，总奖励约为 1.986。这个算例也解释了为什么两边日志都叫 style_reward 时，数值可能差几十倍。"
+          "当 ℓ=0 时，sigmoid 为 0.5，风格项约为 0.693；若任务奖励为 0.6，总奖励约为 1.986。不同项目即使都记作 style_reward，奖励尺度也可能相差几十倍。"
         ],
         "code": "style = -log(max(1 - sigmoid(logit), 1e-4))\ncombined = task + 2 * style\nreturns, advantages = gae(rollout, combined)",
         "links": [

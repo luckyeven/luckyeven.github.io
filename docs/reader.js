@@ -1,9 +1,9 @@
-import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=pd1';
+import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=edit1';
 import {readerState,courseKey,isRead} from './study-state.js?v=eng2';
 import {paperDemo} from './paper-labs.js?v=eng1';
 import {prepareCode} from './code-view.js?v=b93';
-import {contractLab,gaitLab} from './b93-exercises.js';
-import {createLab} from './labs.js?v=b936';
+import {contractLab,gaitLab} from './b93-exercises.js?v=edit1';
+import {createLab} from './labs.js?v=edit1';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const type=params.has('course')?'course':params.has('paper')?'paper':'repo',key=params.get(type);
 const storeKey=courseKey(type,key);
@@ -26,26 +26,26 @@ async function renderEngineering(){
  const ctx={section,link,el,meta};
  if(['twin','toolkit','dynamics','retarget'].includes(key))meta.append(link('打开玄盾 3D','xuandun.html'));
  if(key==='beyondmimic-pd'){
-   const [m]=await Promise.all([import('./pd-course.js?v=pd1'),styles('pd-course'),styles('pd-transfer')]);
+   const [m]=await Promise.all([import('./pd-course.js?v=edit1'),styles('pd-course'),styles('pd-transfer')]);
    m.renderPD(ctx);
  }else if(key==='twin'){
-   const [m]=await Promise.all([import('./twin.js?v=b936'),styles('twin')]);
+   const [m]=await Promise.all([import('./twin.js?v=edit1'),styles('twin')]);
    await m.renderTwin(ctx);
  }else if(key==='toolkit'){
-   const [m]=await Promise.all([import('./toolkit.js?v=b93'),styles('toolkit')]);
+   const [m]=await Promise.all([import('./toolkit.js?v=edit1'),styles('toolkit')]);
    await m.renderToolkit(ctx);
    const rest=section('more-tools','其他工程工具');
    const bar=el('div',undefined,'related-cards');
    for(const a of toolkitLinks)if(!a.href.startsWith('read.html?course=toolkit'))bar.append(link(a.title,a.href));
    rest.append(bar);
  }else if(key==='faults'){
-   const [m]=await Promise.all([import('./diagnose.js?v=b936'),styles('diagnose')]);
+   const [m]=await Promise.all([import('./diagnose.js?v=edit1'),styles('diagnose')]);
    await m.renderFaults(ctx);
  }else if(['motor-sizing','dynamics','balance','wbc'].includes(key)){
-   const [m]=await Promise.all([import('./mechanics.js?v=b936'),styles('mechanics')]);
+   const [m]=await Promise.all([import('./mechanics.js?v=edit1'),styles('mechanics')]);
    await m.renderMechanics(key,ctx);
  }else{
-   const [m]=await Promise.all([import('./advanced.js?v=b936'),styles('advanced')]);
+   const [m]=await Promise.all([import('./advanced.js?v=edit1'),styles('advanced')]);
    await m.renderAdvanced(key,ctx);
  }
  const nav=section('engine-next','继续学习'),bar=el('div',undefined,'related-cards');
@@ -76,7 +76,7 @@ function symbolCheck(equations){
  const panel=section('simulation','读公式自测');
  const math=el('div',eq.tex,'math-display');math.dataset.tex=eq.tex;
  panel.append(math);
- paragraph(panel,'根据上面的式子，为每个符号选出它在这里的含义。');
+ paragraph(panel,'为公式中的每个符号选择对应含义。');
  const choices=pairs.map(([,meaning],i)=>({meaning,i}));
  for(let i=choices.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1));
@@ -92,13 +92,13 @@ function symbolCheck(equations){
    row.append(name,select,reply);panel.append(row);
    select.onchange=()=>{
      const ok=select.value===String(i);
-     reply.textContent=select.value===''?'':ok?'正确':'再想想';
+     reply.textContent=select.value===''?'':ok?'正确':'不匹配';
      const score=answers.filter((n,j)=>n.value===String(j)).length;
      results.textContent=score===pairs.length?'全部答对了。':'已答对 '+score+' / '+pairs.length+' 项';
    };
    return select;
  });
- panel.append(results,link('回看符号表和推导','#equations'));
+ panel.append(results,link('符号表与推导','#equations'));
 }
 function renderEquations(lesson){if(!lesson.equations?.length)return;const s=section('equations','公式');for(const [i,eq]of(lesson.equations||[]).entries()){const box=el('div',undefined,'equation-card');box.append(el('h3',eq.label||'核心关系式'),el('div',eq.origin||'简化模型','equation-origin'));const math=el('div',eq.tex,'math-display');math.dataset.tex=eq.tex;box.append(math);if(eq.symbols?.length){const table=el('table',undefined,'symbol-table'),head=el('thead'),tr=el('tr');tr.append(el('th','符号'),el('th','含义与单位'));head.append(tr);table.append(head);const body=el('tbody');for(const row of eq.symbols){const tr=el('tr'),td=el('td',row[0]);td.dataset.inlineMath=row[0];tr.append(td,el('td',row[1]));body.append(tr);}table.append(body);box.append(table);}const details=el('details',undefined,'formula-details');details.open=true;details.append(el('summary','推导步骤'));list(details,eq.steps,true);box.append(details);if(eq.example){const example=el('div',undefined,'worked-example');example.append(el('strong','算例'));paragraph(example,eq.example);box.append(example);}paragraph(box,eq.caution,'callout source-note');s.append(box);}}
 function renderCode(lesson,repoLesson,repo){const d=lesson.study?lesson:(repoLesson||lesson);if(!repo&&!d.code&&!d.files?.length&&!lesson.codeNotes)return;const s=section('code',type==='course'?'代码示例':'源码');if(repo&&type!=='repo'){s.append(repoLesson?link('打开 '+repo+' 的完整代码导读','read.html?repo='+encodeURIComponent(repo)):link('查看配套仓库 '+repo,'https://github.com/'+repo));}if(d.code){paragraph(s,d.code.context);const win=el('div',undefined,'code-window');win.append(el('div','示例 · '+(d.code.language||'Python'),'code-caption'));const pre=el('pre'),code=el('code',d.code.sample);pre.append(code);win.append(pre);s.append(win);if(d.code.explanation?.length){for(const item of d.code.explanation){const p=el('div',undefined,'repo-step');p.append(el('h3',item.line),el('p',item.text));s.append(p);}}}
@@ -146,22 +146,22 @@ function readProgress(){const total=document.documentElement.scrollHeight-innerH
 }
 async function main(){if(!key)throw Error('没有指定论文或仓库，请从研究目录打开中文解读。');if(special)return renderEngineering();
 if(type==='course'&&key==='rsl-rl'){
-  const {renderRslGuide}=await import('./rsl-guide.js?v=inline1');
+  const {renderRslGuide}=await import('./rsl-guide.js?v=edit1');
   await renderRslGuide({section, link});
   gaitLab(section('b93-window','玄盾 · 采样窗口与膝角变化'),'rsl');
   $('readingMeta').append(link('从观测到关节动作','read.html?course=policy-io#flow'));
-  const {addPractice}=await import('./gait.js?v=b936');
+  const {addPractice}=await import('./gait.js?v=edit1');
   addPractice(key,{section,link});
   showReader();
   return;
 }
-const index=type==='course'?null:await json('lessons/index.json?v=ank1');let lesson,row,repoLesson;
+const index=type==='course'?null:await json('lessons/index.json?v=edit1');let lesson,row,repoLesson;
 if(type==='course'&&key==='ppo-amp'){
-  lesson=await json('amp-course.json?v=frameworks1');
+  lesson=await json('amp-course.json?v=edit1');
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json?v=opt1':'deployment-course.json?v=eng1');
+  const courses=await json(isBook?'book-notes.json?v=edit1':'deployment-course.json?v=edit1');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -169,7 +169,7 @@ if(type==='course'&&key==='ppo-amp'){
 }else{
   const entry=index[type==='paper'?'papers':'repos'][key];
   if(!entry)throw Error('这条内容尚未收录，请返回目录重新选择。');
-  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=ank1'),json(type==='paper'?'papers.json?v=ank1':'repos.json?v=svm1')]);
+  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=edit1'),json(type==='paper'?'papers.json?v=edit1':'repos.json?v=svm1')]);
   lesson=all.find(x=>(x.id||x.repo)===key);
   row=catalog.find(x=>(x.id||x.repo)===key);
   if(lesson?.visualMimic==='paper')repoLesson=all.find(x=>x.repo===row?.repo);
@@ -209,7 +209,7 @@ if(isAmpCourse){
   $('readingMeta').append(jump,link('先读 PPO','read.html?paper=1707.06347'),link('策略优化器分组','read.html?course=book-math#optimizer-ppo'));
 }
 if(type==='course'&&['isaac-sim','isaac-lab','mujoco'].includes(key)){
-  const {renderSimWorkshop}=await import('./sim-workshop.js?v=b93');
+  const {renderSimWorkshop}=await import('./sim-workshop.js?v=edit1');
   await renderSimWorkshop(key,{section,link});
 }
 if(isAmpCourse){
@@ -217,54 +217,54 @@ if(isAmpCourse){
 }
 const isGaitCourse=type==='course'&&key==='train-gait';
 const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type==='repo'&&['unitreerobotics/unitree_rl_lab','LeCAR-Lab/HumanoidVerse','leggedrobotics/rsl_rl','isaac-sim/IsaacLab','unitreerobotics/unitree_mujoco'].includes(key));
-const readings=isGaitCourse?await json('gait-papers.json?v=svm1'):type==='paper'?await json('gait-papers.json?v=svm1').catch(()=>null):null;
+const readings=isGaitCourse?await json('gait-papers.json?v=edit1'):type==='paper'?await json('gait-papers.json?v=edit1').catch(()=>null):null;
 const reading=type==='paper'?readings?.[key]:null;
-const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=b936'):null;
+const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=edit1'):null;
 if((type==='course'&&key==='parallel-ankle')||(type==='paper'&&key==='closing-the-loop')){
   const style=el('link');style.rel='stylesheet';style.href='ankle.css?v=ank1';
   const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
   document.head.append(style);
-  const [{renderAnkle},records]=await Promise.all([import('./ankle-course.js?v=b936'),json('ankle-replay.json?v=ank1').catch(()=>null),ready]);
+  const [{renderAnkle},records]=await Promise.all([import('./ankle-course.js?v=edit1'),json('ankle-replay.json?v=ank1').catch(()=>null),ready]);
   renderAnkle({section,link,el,meta:$('readingMeta'),records,paper:type==='paper'});
 } else if(type==='course'&&key==='policy-io'){
   const style=el('link');style.rel='stylesheet';style.href='policy.css?v=obs1';
   const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
   document.head.append(style);
-  const [{renderPolicy}]=await Promise.all([import('./policy-course.js?v=b936'),ready]);
+  const [{renderPolicy}]=await Promise.all([import('./policy-course.js?v=edit1'),ready]);
   renderPolicy({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&key==='book-math'){
   const style=el('link');style.rel='stylesheet';style.href='optimizer.css?v=opt1';
   const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
   document.head.append(style);
-  const [{renderMath}]=await Promise.all([import('./math-course.js?v=b936'),ready]);
+  const [{renderMath}]=await Promise.all([import('./math-course.js?v=edit1'),ready]);
   renderMath({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&['first-order','bode'].includes(key)){
-  const {renderResponse}=await import('./response-course.js?v=b936');
+  const {renderResponse}=await import('./response-course.js?v=edit1');
   renderResponse(key,{section,link,el,meta:$('readingMeta')});
 } else if(lesson.visualMimic){
-  const {renderVisualMimic}=await import('./visual-mimic.js?v=svm1');
+  const {renderVisualMimic}=await import('./visual-mimic.js?v=edit1');
   renderVisualMimic(lesson.visualMimic,{section,link,el,meta:$('readingMeta')});
   renderCode(lesson,repoLesson,row.repo);
 } else if(lesson.development){
-  const {renderDevelopment}=await import('./development.js?v=dev1');
+  const {renderDevelopment}=await import('./development.js?v=edit1');
   renderDevelopment(lesson.development,{section,link,meta:$('readingMeta')});
 } else if(lesson.bam){
-  const [{renderBam},data]=await Promise.all([import('./bam.js?v=inline1'),json('bam-traces.json')]);
+  const [{renderBam},data]=await Promise.all([import('./bam.js?v=edit1'),json('bam-traces.json')]);
   renderBam(lesson.bam,data,{section,link,el,meta:$('readingMeta')});
   if(reading)gait.addReading(reading,readings,{section,link},key);
 } else if(isGaitCourse){
   $('readingMeta').append(link('行走论文索引','#gait-papers'),link('步态日志分析','#evaluation'));
   gait.renderGaitCourse(readings,{section,link});
 } else {
-const overview=lesson.problem?section('problem','研究问题'):null;if(overview)paragraph(overview,lesson.problem);if(overview&&lesson.readingLevel==='abstract')paragraph(overview,'方法概述据论文摘要整理。公式和实验为配套示例。','callout source-note');if(overview&&lesson.readingLevel==='unavailable')paragraph(overview,'原文待核对，此处列出背景资料。','callout source-note');
+const overview=lesson.problem?section('problem','研究背景'):null;if(overview)paragraph(overview,lesson.problem);if(overview&&lesson.readingLevel==='abstract')paragraph(overview,'方法概述据论文摘要整理。公式和实验为配套示例。','callout source-note');if(overview&&lesson.readingLevel==='unavailable')paragraph(overview,'原文尚未核实，以下仅列背景资料。','callout source-note');
 if(type==='course'&&key==='humanoid-imu'){
   const css=el('link');css.rel='stylesheet';css.href='imu.css?v=imuq1';
   const ready=new Promise(resolve=>{css.onload=css.onerror=resolve;});
   document.head.append(css);
-  const [{renderQuaternion}]=await Promise.all([import('./imu-course.js?v=b936'),ready]);
+  const [{renderQuaternion}]=await Promise.all([import('./imu-course.js?v=edit1'),ready]);
   renderQuaternion({section,link,el,meta:$('readingMeta')});
 }
-const studyReader=lesson.study?await import('./paper-reading.js?v=inline1'):null;
+const studyReader=lesson.study?await import('./paper-reading.js?v=edit1'):null;
 if(studyReader)studyReader.renderChapters(lesson,section);
 else {
 const method=section('method','方法');for(const item of lesson.method||[]){if(item.title)method.append(el('h3',item.title));paragraph(method,item.text);}
@@ -274,7 +274,7 @@ if(reading) {
   gait.addReading(reading,readings,{section,link},key);
 }
 if(isAmpCourse){
-  const [module,cases]=await Promise.all([import('./amp-frameworks.js?v=inline1'),json('amp-frameworks.json')]);
+  const [module,cases]=await Promise.all([import('./amp-frameworks.js?v=edit1'),json('amp-frameworks.json?v=edit1')]);
   module.renderAmpFrameworks({section,link},cases);
 }
 if(!reading?.useTopicEquation)renderEquations(lesson);
@@ -291,15 +291,15 @@ if(!isAmpCourse&&(lesson.equations?.length||reading)&&(reading||studyReader||isU
  if(reading?.useTopicEquation)simulation.querySelector('h2').id='equations';
  if(reading&&!studyReader){
    gait.lab(simulation,reading.topic);
-   const {exercises}=await import('./gait-exercises.js');
+   const {exercises}=await import('./gait-exercises.js?v=edit1');
    gait.addExercise(simulation,reading.topic,exercises);
  }
  if(isAcceptance){
-   const [m]=await Promise.all([import('./diagnose.js?v=b936'),styles('diagnose')]);
+   const [m]=await Promise.all([import('./diagnose.js?v=edit1'),styles('diagnose')]);
    $('readingMeta').append(link('双日志回放','#simulation'));
    m.renderCompare(simulation);
  }else if(isUkf){
-   const [m]=await Promise.all([import('./advanced.js?v=b936'),styles('advanced')]);
+   const [m]=await Promise.all([import('./advanced.js?v=edit1'),styles('advanced')]);
    m.ukfLab(simulation);
    simulation.append(link('状态估计与支撑脚校正','read.html?course=estimation#lab'));
  }else if(keepOriginal){
@@ -310,7 +310,7 @@ if(!isAmpCourse&&(lesson.equations?.length||reading)&&(reading||studyReader||isU
 }
 if(type==='paper'&&!reading&&!studyReader&&!isUkf&&!demos.length)symbolCheck(lesson.equations);
 const repo=type==='repo'?key:row.repo;
-if(type==='paper'&&repo&&index.repos[repo]){try{const rs=await json('lessons/'+index.repos[repo].file+'?v=inline1');repoLesson=rs.find(x=>x.repo===repo);}catch{}}
+if(type==='paper'&&repo&&index.repos[repo]){try{const rs=await json('lessons/'+index.repos[repo].file+'?v=edit1');repoLesson=rs.find(x=>x.repo===repo);}catch{}}
 renderCode(lesson,repoLesson,repo);
 if(type==='course'&&key==='export-policy'){
  const a=link('查看完整示例 verify_actor.py','examples/verify_actor.py?v=eng1');
@@ -322,10 +322,10 @@ if(type==='course'&&key==='export-policy'){
  c.append(link('在浏览器检查模型的输入与输出','read.html?course=toolkit#onnx'));
 }
 if (!$('article').querySelector('pre')) {
-  const exercises = await json('lesson-exercises.json?v=inline1').catch(()=>[]);
+  const exercises = await json('lesson-exercises.json?v=edit1').catch(()=>[]);
   const example = exercises.find(item=>item.ids.includes(key));
   if (example) {
-    const {listing} = await import('./gait.js?v=b936');
+    const {listing} = await import('./gait.js?v=edit1');
     const calculation = section('calculation',example.title);
     listing(calculation, 'Python 3 · 教学算例', example.sample);
     calculation.append(el('h3','运行结果'), el('samp',example.output,'example-result'));
@@ -334,9 +334,9 @@ if (!$('article').querySelector('pre')) {
 }
 if(isAmpCourse){
   const practice=$('code');
-  practice.append(el('h3','在 CPU 上跑一个单关节 PPO＋AMP'));
-  paragraph(practice,'专家是一段正弦摆动，两帧的角度和角速度组成一个四维判别器输入。策略输出力矩，任务奖励衡量角度跟踪。练习采用独立优化器和最小二乘风格奖励，方便逐步加断点。');
-  paragraph(practice,'在 ppo_optimizer.step() 和 d_optimizer.step() 各停一次。前者更新 actor、critic 和 log_std，后者只更新风格判别器。这个例子只有一层隐藏单元。想比较 Muon，可以用下方链接里的两层隐藏网络，单独切换中间的权重矩阵。');
+  practice.append(el('h3','单关节 PPO 与 AMP 的 CPU 练习'));
+  paragraph(practice,'专家是一段正弦摆动，两帧的角度和角速度组成一个四维判别器输入。策略输出力矩，任务奖励衡量角度跟踪。策略和判别器各用一个优化器，风格奖励采用最小二乘形式。');
+  paragraph(practice,'在 ppo_optimizer.step() 和 d_optimizer.step() 各停一次。前者更新 actor、critic 和 log_std，后者只更新风格判别器。这个例子只有一层隐藏单元。在下方的双隐藏层网络中，可以单独切换中间权重矩阵的优化器，比较 Muon 和 Adam。');
   practice.append(link('用 23 维策略对比 Adam 和 Muon','read.html?course=book-math#optimizer-ppo'));
   const download=link('下载单关节练习 ppo_amp_joint.py','examples/ppo_amp_joint.py');
   download.download='ppo_amp_joint.py';
@@ -345,7 +345,7 @@ if(isAmpCourse){
 }
 if(lesson.evidence||lesson.limitations){const evidence=section('evidence',lesson.evidence?'实验与局限':'局限');paragraph(evidence,lesson.evidence);if(lesson.evidence&&lesson.limitations)evidence.append(el('h3','局限'));paragraph(evidence,lesson.limitations,'callout source-note');}const practical=section('practical','工程实践');list(practical,lesson.practical,true);
 if(studyReader)studyReader.renderPractice(lesson.study,{section,link});
-if(type==='repo'){const papers=await json('papers.json?v=svm1');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
+if(type==='repo'){const papers=await json('papers.json?v=edit1');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
 if(type!=='paper')gait?.addPractice(key,{section,link});
 if(type==='course'&&['mujoco','actuator-sysid'].includes(key)){
   const links=el('div',undefined,'related-cards');
@@ -363,7 +363,7 @@ const sources=section('sources','来源'),ul=el('ul',undefined,'source-list');fo
 function showReader(){
   if((type==='paper'&&key==='2508.08241')||(type==='repo'&&key==='HybridRobotics/whole_body_tracking')||
      (type==='course'&&['book-feedback','policy-io','motor-sizing','dynamics','actuator-sysid'].includes(key))){
-    $('readingMeta').append(link('BeyondMimic · 推导 Kp 和 Kd','read.html?course=beyondmimic-pd'));
+    $('readingMeta').append(link('BeyondMimic · Kp 与 Kd 推导','read.html?course=beyondmimic-pd'));
   }
   const sample=$('article').querySelector('.b93-lesson,.transfer-body,.iq-scene');
   if(sample){
