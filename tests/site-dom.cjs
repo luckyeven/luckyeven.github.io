@@ -1,0 +1,120 @@
+// Offline navigation & lesson integration. See README for the development-only dependency.
+const {JSDOM}=require('jsdom');
+const {readFileSync}=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../docs');
+const katex=require('../docs/vendor/katex/katex.min.js');
+const byId=id=>document.getElementById(id);
+const all=selector=>[...document.querySelectorAll(selector)];
+const wait=ms=>new Promise(done=>setTimeout(done,ms));
+async function until(fn){
+  for(let i=0;i<120;i++){if(fn())return;await wait(10);}
+  assert.fail('等待超时 '+location.href+' '+byId('loading')?.textContent);
+}
+function install(page,query=''){
+  const dom=new JSDOM(readFileSync(path.join(root,page),'utf8'),{
+    url:'https://luckyeven.github.io/'+page+query,pretendToBeVisual:true
+  });
+  const w=dom.window;
+  Object.assign(globalThis,{window:w,document:w.document,location:w.location,history:w.history,
+    localStorage:w.localStorage,sessionStorage:w.sessionStorage,addEventListener:w.addEventListener.bind(w),
+    innerHeight:800,innerWidth:1280,scrollY:0,Option:w.Option,DOMParser:w.DOMParser,
+    Event:w.Event,CustomEvent:w.CustomEvent,HTMLElement:w.HTMLElement,HTMLInputElement:w.HTMLInputElement,
+    requestAnimationFrame:w.requestAnimationFrame.bind(w),cancelAnimationFrame:w.cancelAnimationFrame.bind(w),
+    ResizeObserver:class{observe(){}disconnect(){}},IntersectionObserver:class{observe(){}disconnect(){}unobserve(){}},
+    setInterval:()=>0
+  });
+  w.matchMedia=globalThis.matchMedia=()=>({matches:false,addEventListener(){}});
+  w.HTMLElement.prototype.scrollIntoView=w.scrollTo=()=>{};
+  w.HTMLCanvasElement.prototype.getContext=()=>null; // jsdom does not paint.
+  w.katex=globalThis.katex=katex;
+  const append=w.document.head.append.bind(w.document.head);
+  w.document.head.append=(...nodes)=>{
+    append(...nodes);
+    for(const n of nodes)if(n.tagName==='LINK')queueMicrotask(()=>n.onload?.());
+  };
+  globalThis.fetch=async url=>{
+    const p=new URL(url,w.location);
+    if(p.origin!==w.location.origin)return new Response('',{status:503});
+    try{return new Response(readFileSync(path.join(root,p.pathname.slice(1))));}
+    catch{return new Response('',{status:404});}
+  };
+  return w;
+}
+function unique(){
+  const ids=all('[id]').map(x=>x.id);
+  assert.deepEqual(ids.filter((id,i)=>ids.indexOf(id)!==i),[],location.href);
+}
+async function main(){
+  const {courses,experiments,tools,problems,topics}=await import('../docs/engineering.js');
+  const w=install('index.html');
+  await import('../docs/roadmap.js');
+  await import('../docs/portal.js');
+  await import('../docs/catalog-ui.js');
+  await until(()=>byId('sketch').querySelector('svg'));
+  unique();
+  assert.ok(+byId('paperCount').textContent>=386);
+  assert.ok(!byId('home').hidden);
+  const route=(url)=>{history.replaceState(null,'',url); w.dispatchEvent(new Event('popstate'));};
+  for(const [q,href] of [['Muon','book-math#muon'],['伯德图','bode#bode-lab'],['四元素','humanoid-imu#quaternion'],['ONNX','toolkit#onnx'],['2402.18380','paper=2402.18380']]){
+    byId('quickQuery').value=q;
+    byId('quickForm').requestSubmit();
+    assert.equal(location.hash,'#search');
+    assert.ok(all('#searchItems a').some(a=>a.href.endsWith(href)),q);
+  }
+  for(const [hash,id,items] of [['labs','labList',experiments],['cases','caseList',problems],['tools','toolList',tools]]){
+    route('/#'+hash);assert.ok(!byId(hash).hidden);assert.equal(byId(id).children.length,items.length);
+  }
+  route('/#papers');assert.ok(!byId('library').hidden);
+  route('/?view=papers&q=2402.18380#index');
+  assert.equal(byId('query').value,'2402.18380');
+  assert.ok(document.querySelector('#results [data-result="2402.18380"] .lesson-link'));
+  console.log('PASS · 首页、搜索、旧链接和研究目录');
+  w.close();
+
+  const pages=new Map();
+  for(const {href} of [...courses,...experiments,...tools,...problems,...topics]){
+    const [key,hash]=href.split('?')[1].split('#');
+    if(!pages.has(key))pages.set(key,new Set());
+    pages.get(key).add(hash);
+  }
+  pages.set('paper=2402.18380',['simulation']);
+  pages.set('paper=2612.06297',['equations','simulation']);
+  pages.set('paper=closing-the-loop',['deploy','mechanism']);
+  let i=0;
+  for(const [query,anchors] of pages){
+    const reader=install('read.html','?'+query);
+    await import('../docs/reader.js?case='+i++);
+    await until(()=>!byId('reader').hidden||byId('loading').querySelector('h2'));
+    assert.ok(!byId('reader').hidden,query+' '+byId('loading').textContent);
+    unique();
+    for(const id of anchors)assert.ok(byId(id),query+'#'+id);
+    const errors=all('.katex-error').map(n=>n.textContent);
+    assert.deepEqual(errors,[],query);
+    assert.ok(all('.katex').length>0||!all('[data-tex]').length,'公式 '+query);
+    if(query==='course=motor-sizing'){
+      all('#inertia button').at(-1).click();
+      assert.equal(all('#inertia b')[0].textContent,'0.187272');
+      const ratio=all('#inertia input')[0];
+      ratio.value=0;ratio.dispatchEvent(new Event('input'));
+      assert.equal(all('#inertia b')[0].textContent,'—');
+    }
+    if(query==='course=acceptance'){
+      const btn=all('#simulation button').find(b=>b.textContent.includes('25 / 60 ms'));
+      btn.click();
+      await until(()=>byId('simulation').textContent.includes('801 对 / 801'));
+      assert.match(byId('simulation').textContent,/首次分叉在 0\.03 s/);
+    }
+    if(query==='paper=2612.06297'){
+      const inputs=all('.symbol-choice select');
+      assert.ok(inputs.length>=2);
+      inputs.forEach((n,i)=>{n.value=String(i);n.dispatchEvent(new Event('change'));});
+      assert.match(byId('simulation').textContent,/全部答对/);
+    }
+    console.log('PASS · '+query+' · '+[...anchors].join(', '));
+    reader.close();
+  }
+  console.log('PASS · '+pages.size+' 个阅读入口');
+}
+main().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1);});

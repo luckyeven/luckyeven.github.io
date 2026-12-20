@@ -302,7 +302,7 @@
   {
     "id": "export-policy",
     "titleZh": "策略导出：PyTorch 与 ONNX 对齐",
-    "intro": "导出 ONNX 时一并保存观测顺序、归一化参数和动作缩放。用同一帧观测比较 PyTorch 与 ONNX 的输出。",
+    "intro": "用同一段观测逐帧对照 PyTorch 和 ONNX Runtime。先故意放进一对 NaN，看看为什么两个输出“相同”也可能不合格，再导出一个 23 关节教学网络做 64 帧离线验证。",
     "method": [
       {
         "title": "冻结推理入口",
@@ -313,11 +313,52 @@
         "text": "记录输入输出名、dtype、shape、关节排列、观测顺序、历史窗口和动作缩放。用静止、行走、转向、切模式样本做黄金输入输出。保留 checkpoint、ONNX 和配套配置版本。"
       },
       {
-        "title": "跨运行时比较",
-        "text": "用相同输入分别调用 PyTorch 和 ONNX Runtime。逐项比较输出、最大绝对误差以及解码后的目标角。若失败，从输入切片、归一化和输出映射逐层定位。"
+        "title": "先验收张量，再计算误差",
+        "text": "按配置检查每个输入输出的名字、形状和类型，确认每个数都是有限值，再用相同输入逐帧对照。NumPy 的 assert_allclose 默认允许同位置 NaN 相等，同号无穷大也可能被判为相等。即使关闭 equal_nan 也要先做 isfinite。不能用截断、静默转型或补零掩盖坏帧。"
+      },
+      {
+        "title": "从第一个失败位置往前找",
+        "text": "记录帧号、批次、关节名称或输入列号、两边原始值与误差界。输入先变就往前查单位、坐标系、归一化和历史。输入一致而原始动作先变，再对照推理入口、权重和中间层。动作一致但目标角不同，要核对默认角、缩放、限幅及输出顺序。"
+      },
+      {
+        "title": "准备同一段合成观测",
+        "text": "本页示例采用 23 关节。每帧按角速度 3、投影重力 3、相对位置 23、关节速度 23、上次动作 23、步态相位 1 的顺序拼成 76 维，五整帧由旧到新共 380 维。每 20 ms 更新一次，复位用第一帧填满历史。这和另一课的 29 关节、逐字段展开八帧是两种输入约定，不能互换。"
+      },
+      {
+        "title": "导出后再回放",
+        "text": "先运行下方 NumPy 反例。完整脚本 verify_actor.py 在 CPU 上导出 380 → 32 → 23 的合成前馈网络，隐藏层与输出用 tanh。逐帧执行固定批次 1 的推理，记录原始动作和解码目标角。两边共用相同的预处理与解码，不能据此验证实机的独立实现、延迟或闭环稳定性。"
       }
     ],
     "equations": [
+      {
+        "label": "逐关节误差界",
+        "tex": "|a_i^{\\mathrm{ORT}}-a_i^{\\mathrm{ref}}|\\le\\epsilon_{\\mathrm{abs}}+\\epsilon_{\\mathrm{rel}}|a_i^{\\mathrm{ref}}|",
+        "symbols": [
+          [
+            "a_i^{\\mathrm{ref}}",
+            "PyTorch 参考输出"
+          ],
+          [
+            "a_i^{\\mathrm{ORT}}",
+            "ONNX Runtime 输出"
+          ],
+          [
+            "\\epsilon_{\\mathrm{abs}}",
+            "绝对容差，和比较量同单位"
+          ],
+          [
+            "\\epsilon_{\\mathrm{rel}}",
+            "相对容差，无量纲"
+          ]
+        ],
+        "steps": [
+          "先确认输入和两侧输出都满足约定的形状、类型且数值有限。任一处不符立即停止。",
+          "以参考值的绝对值乘相对容差，加上绝对容差，逐项比较。零附近的误差主要由绝对容差约束。",
+          "比较解码后的目标角时换成弧度容差。示例两次均取绝对容差数值 10⁻⁵，相对容差 10⁻⁴，实际值应根据模型精度和用途确定。"
+        ],
+        "example": "参考动作 0.8，允许误差为 0.00001 + 0.0001 × 0.8 = 0.00009。测到 0.8002 时，误差 0.0002 已越界。",
+        "origin": "离线逐元素对照条件"
+      },
       {
         "label": "输出误差与动作解码",
         "tex": "e_\\infty=\\max_i|a_i^{\\rm torch}-a_i^{\\rm onnx}|,\\qquad q_{d,i}=q_{0,i}+\\alpha_i a_i",
@@ -348,12 +389,26 @@
       }
     ],
     "demo": "mapping",
-    "demoNote": "",
+    "demoNote": "这里先调一个动作分量，考察它怎样影响目标角。完整模型的实际多帧对照在下方 Python 脚本中运行。",
     "practical": [
-      "保存原始观测、预处理后的输入、网络动作和目标角。",
-      "导出后跑离线回放，并记录推理耗时分布与超时事件。"
+      "先运行 python3 verify_actor.py --self-test。只需 NumPy，检查 9 组错误能否全部被拒绝。",
+      "按完整脚本开头的依赖说明准备环境，运行 python3 verify_actor.py --export lesson.onnx。输出为 64 帧的最大动作差和目标角差，只有校验通过才写新文件。再用工具箱核对模型的输入输出名、类型与维度。",
+      "运行 python3 verify_actor.py --export faulty.onnx --inject nan，或把 nan 换成 swap。第 7 帧分别注入同位置 NaN 或调换两个膝关节输出。两次都应报错退出，拒绝写入。",
+      "迁移到自己模型时改用真实推理包装器、独立录制的观测和部署端解码。另测推理耗时分布、复位、异常观测和命令超时。"
     ],
     "sources": [
+      {
+        "label": "PyTorch 2.9 · ONNX 导出接口",
+        "url": "https://docs.pytorch.org/docs/2.9/onnx_export.html"
+      },
+      {
+        "label": "NumPy · assert_allclose 的 NaN 处理",
+        "url": "https://numpy.org/doc/stable/reference/generated/numpy.testing.assert_allclose.html"
+      },
+      {
+        "label": "在浏览器中读取 ONNX 接口",
+        "url": "read.html?course=toolkit#onnx"
+      },
       {
         "label": "ONNX Runtime Python API",
         "url": "https://onnxruntime.ai/docs/api/python/api_summary.html"
@@ -368,9 +423,9 @@
       }
     ],
     "code": {
-      "language": "PyTorch / ONNX Runtime",
-      "sample": "from numpy.testing import assert_allclose\nimport onnxruntime as ort\nimport torch\n\nactor.eval()\nwith torch.inference_mode():\n    expected = actor(torch.from_numpy(obs)).cpu().numpy()\nsession = ort.InferenceSession(\"policy.onnx\", providers=[\"CPUExecutionProvider\"])\nname = session.get_inputs()[0].name\nactual = session.run(None, {name: obs})[0]\nassert_allclose(actual, expected, rtol=1e-4, atol=1e-5)",
-      "context": "观测 obs 采用模型要求的批次形状与 dtype。示例针对单输入、单动作输出的前馈 actor，误差阈值按模型与部署精度校准。"
+      "language": "Python / NumPy · 不需要模型",
+      "context": "先运行这个小实验。第一组应通过，后两组都应指出第 7 帧的第 3 号关节。代码从 0 编号。完整的 verify_actor.py 另含真实导出与推理流程。",
+      "sample": "import numpy as np\n\ndef compare(frame, expected, actual):\n    for name, x in [(\"PyTorch\", expected), (\"ORT\", actual)]:\n        if x.shape != (1, 23) or x.dtype != np.float32:\n            raise ValueError(f\"帧 {frame} · {name} 形状或类型错误\")\n        bad = np.argwhere(~np.isfinite(x))\n        if bad.size:\n            _, joint = bad[0]\n            raise ValueError(f\"帧 {frame} · {name} 关节 {joint} 非有限\")\n    bad = np.argwhere(~np.isclose(actual, expected, rtol=1e-4, atol=1e-5))\n    if bad.size:\n        _, joint = bad[0]\n        raise ValueError(f\"帧 {frame} · 关节 {joint} 误差越界\")\n    return \"通过\"\n\nfor ref, got in [(0.8, 0.80001), (np.nan, np.nan), (0.8, 0.8002)]:\n    a = np.zeros((1, 23), dtype=np.float32)\n    b = a.copy()\n    a[0, 3], b[0, 3] = ref, got\n    try:\n        print(compare(7, a, b))\n    except ValueError as error:\n        print(error)  # 仅为展示下一组反例。部署验证遇错应停止。"
     }
   },
   {
@@ -952,6 +1007,14 @@
       {
         "title": "选择下层接口",
         "text": "现成机型走官方 SDK 与低层消息。自研机型可将 CAN/CAN-FD 或 EtherCAT 包成硬件接口，在上层复用同一策略契约。先用模拟或回环接口验证读写顺序，再接执行器。"
+      },
+      {
+        "title": "动作合法后还要检查目标",
+        "text": "网络输出没有超限，经过缩放和默认角偏置后仍可能越过关节行程。对并联机构还要检查耦合止挡、装配分支、正逆解残差、奇异性及驱动行程。若由 SDK 做 PR 到 AB 转换，须核对其边界与反馈定义，避免重复转换。"
+      },
+      {
+        "title": "在实际提交前再查时效",
+        "text": "以 G1 教学左踝为例，俯仰 30°、横滚 0° 能通过止挡检查，但 B 曲柄需要约 47.20°，已超过这套模型的 47° 上限。这个请求必须被拒绝。每次发包前按实际低层周期检查反馈年龄、驱动状态、控制权和复位代次。故障路径必须处理上一拍残留指令，不能只跳过一次发包。"
       }
     ],
     "equations": [
@@ -988,6 +1051,10 @@
     ],
     "sources": [
       {
+        "label": "并联踝反例 · 止挡通过，电机仍越界",
+        "url": "read.html?course=parallel-ankle#workspace"
+      },
+      {
         "label": "ROS 2 Control Controller Manager",
         "url": "https://control.ros.org/humble/doc/ros2_control/controller_manager/doc/userdoc.html"
       },
@@ -1006,8 +1073,8 @@
     ],
     "code": {
       "language": "运行时伪代码",
-      "sample": "snapshot = backend.read_latest_snapshot()\nif valid(snapshot) and authorized_to_move():\n    action = actor(build_observation(snapshot))\n    if finite(action) and within_limits(action):\n        backend.write_targets(decode(action))\n    else:\n        state_machine.request_fault()\nelse:\n    state_machine.request_fault()",
-      "context": "这是接口示意。驱动控制权、超时判定、状态转换和急停逻辑由机器人运行时实现。"
+      "sample": "def policy_tick():\n    try:\n        s = backend.read_latest_snapshot()\n        require(authorized_to_move() and fresh_valid_snapshot(s))\n        obs = build_observation(s)\n        require(matches_input_contract(obs) and finite(obs))\n        action = actor(obs)\n        require(matches_output_contract(action) and finite(action))\n        require(within_policy_limits(action))\n        target = decode(action)\n        require(finite(target) and joint_limits_ok(target))\n        require(coupled_workspace_ok(target, s))\n        # 按当前接口模式转换一次，并核对正向、零点、关节名及槽位。\n        command = map_to_interface(target, s)\n        require(finite(command) and actuator_limits_ok(command, s))\n        require(rate_power_and_thermal_limits_ok(command, s))\n        # 后端在提交处复查时效、控制权、急停、故障与复位代次。\n        require(backend.commit_if_current(command, s))\n    except Exception as error:\n        state_machine.fault_and_invalidate_pending_targets(error)\n        return",
+      "context": "控制流程伪代码。require 失败会抛出异常。每个接口的告警阈值、联动可行域和故障动作均由已验证的机型配置定义。异步低层还需独立看门狗、急停和最终发包前检查，不能依赖推理线程响应。"
     }
   },
   {

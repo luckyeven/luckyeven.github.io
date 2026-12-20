@@ -1,3 +1,5 @@
+import {parseCSV} from './csv.js?v=eng1';
+
 export const tau=2*Math.PI;
 export const db=a=>20*Math.log10(a);
 export function response(f,corner,delayMs=0,zeta=null,k=1){
@@ -187,18 +189,18 @@ export function trackingBandwidth(rows,dcGainDb){
 }
 export function analyze(csv,input={}){
   const o=options(input);
-  const lines=csv.trim().replace(/^\uFEFF/,'').split(/\r?\n/);
-  const cols=lines.shift().split(',').map(s=>s.trim());
+  const lines=parseCSV(csv,120001);
+  const cols=(lines.shift()||[]).map(s=>s.trim());
   const ids=['t_s','f_hz','command','measured'].map(k=>cols.indexOf(k));
-  if(ids.includes(-1)||new Set(cols).size!==cols.length)throw Error('表头应包含唯一的 t_s,f_hz,command,measured 四列。');
-  if(lines.length>120000)throw Error('请截取不超过 12 万行的完整频段。');
+  if(ids.includes(-1)||cols.includes('')||new Set(cols).size!==cols.length)throw Error('表头列名须非空、唯一，且包含 t_s,f_hz,command,measured。');
+  // Same decimal syntax as bode_sweep.py, including scientific notation.
+  const decimal=/^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/;
   let last=-Infinity,f0=0;const groups=[];
-  for(const [i,line] of lines.entries()){
-    if(!line.trim())continue;
-    const fields=line.split(',');
-    const row=ids.map(id=>fields[id]?.trim()?Number(fields[id]):NaN);
+  for(const [i,fields] of lines.entries()){
+    if(fields.length!==cols.length)throw Error('CSV 第 '+(i+2)+' 条记录的列数与表头不一致。');
+    const row=ids.map(id=>fields[id].trim()).map(x=>decimal.test(x)?Number(x):NaN);
     const [t,f]=row;
-    if(!row.every(Number.isFinite)||t<=last||f<=0)throw Error('第 '+(i+2)+' 行有空值、时间倒退或频率非正。');
+    if(!row.every(Number.isFinite)||t<=last||f<=0)throw Error('CSV 第 '+(i+2)+' 条记录有空值、非有限十进制数、时间未递增或频率非正。');
     if(f!==f0){
       if(f<f0)throw Error('频率应逐段递增，每个频点只保留一段连续记录。');
       if(groups.length>=300)throw Error('频段数超过 300。请使用定频分段记录。');

@@ -1,4 +1,4 @@
-import {tau,db,response,margins,analyze,synthetic,frequencies,wrapPhase} from './response-math.js?v=bode3';
+import {tau,db,response,margins,analyze,synthetic,frequencies,wrapPhase} from './response-math.js?v=eng1';
 import {table} from './gait.js?v=bam1';
 const num=(v,d=2)=>Number(v.toFixed(d)).toString();
 const colors=['#245ec0','#078270','#b65d1c','#7556bf'];

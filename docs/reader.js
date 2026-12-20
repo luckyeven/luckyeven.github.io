@@ -1,8 +1,53 @@
+import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=eng1';
+import {readerState,courseKey,isRead} from './study-state.js?v=eng1';
+import {paperDemo} from './paper-labs.js?v=eng1';
 import {prepareCode} from './code-view.js?v=bode3';
 import {createLab} from './labs.js?v=inline1';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const type=params.has('course')?'course':params.has('paper')?'paper':'repo',key=params.get(type);
-const storeKey=type+':'+key;
+const storeKey=courseKey(type,key);
+const special=type==='course'&&engineering.find(x=>x.id===key);
+let savePosition=()=>{};
+function styles(name){
+ const css=el('link');css.rel='stylesheet';css.href=name+'.css?v=eng1';
+ const ready=new Promise(resolve=>{css.onload=css.onerror=resolve;});
+ document.head.append(css);return ready;
+}
+async function renderEngineering(){
+ const p=engineering.indexOf(special),meta=$('readingMeta');
+ document.title=special.titleZh+' · 具身智能笔记';
+ $('readerTitle').textContent=special.titleZh;
+ $('originalTitle').textContent=special.question;
+ $('eyebrow').textContent=special.category;
+ $('lead').textContent=special.intro;
+ const panel=key==='toolkit'?'tools':key==='faults'?'cases':'labs';
+ $('back').href='./#'+panel;
+ const ctx={section,link,el,meta};
+ if(key==='twin'){
+   const [m]=await Promise.all([import('./twin.js?v=eng1'),styles('twin')]);
+   await m.renderTwin(ctx);
+ }else if(key==='toolkit'){
+   const [m]=await Promise.all([import('./toolkit.js?v=eng1'),styles('toolkit')]);
+   await m.renderToolkit(ctx);
+   const rest=section('more-tools','其他工程工具');
+   const bar=el('div',undefined,'related-cards');
+   for(const a of toolkitLinks)if(!a.href.startsWith('read.html?course=toolkit'))bar.append(link(a.title,a.href));
+   rest.append(bar);
+ }else if(key==='faults'){
+   const [m]=await Promise.all([import('./diagnose.js?v=eng1'),styles('diagnose')]);
+   await m.renderFaults(ctx);
+ }else if(['motor-sizing','dynamics','balance','wbc'].includes(key)){
+   const [m]=await Promise.all([import('./mechanics.js?v=eng1'),styles('mechanics')]);
+   await m.renderMechanics(key,ctx);
+ }else{
+   const [m]=await Promise.all([import('./advanced.js?v=eng1'),styles('advanced')]);
+   await m.renderAdvanced(key,ctx);
+ }
+ const nav=section('engine-next','继续学习'),bar=el('div',undefined,'related-cards');
+ for(const c of [engineering[p-1],engineering[p+1]])if(c)bar.append(link(c.titleZh,c.href));
+ bar.append(link('交互实验室','./#labs'),link('工程工具箱','./#tools'),link('故障排查','./#cases'));
+ nav.append(bar);showReader();
+}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function link(text,href){const e=el('a',text);if(href?.startsWith('#')){e.href=href;return e;}try{const u=new URL(href,location.href);if(['http:','https:'].includes(u.protocol))e.href=u.href;}catch{}if(e.origin!==location.origin){e.target='_blank';e.rel='noopener noreferrer';}return e;}
 function paragraph(parent,text,cls){if(!text)return;const e=el('p',text,cls);parent.append(e);return e;}
@@ -10,17 +55,65 @@ function list(parent,items,ordered=false){if(!items?.length)return;const e=el(or
 function section(id,title){const s=el('section');s.id=id;s.append(el('h2',title));$('article').append(s);const a=el('a',title);a.href='#'+id;$('toc').append(a);return s;}
 async function json(url){const r=await fetch(url,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('内容暂时无法载入');return r.json();}
 function readState(){try{return JSON.parse(localStorage.getItem('humanoid-radar-read-v1'))||{};}catch{return{};}}
-function markState(){const val=Boolean(readState()[storeKey]);$('markRead').textContent=val?'已读':'标记已读';$('markRead').setAttribute('aria-pressed',String(val));}
-$('markRead').addEventListener('click',()=>{const s=readState();if(s[storeKey])delete s[storeKey];else s[storeKey]=new Date().toISOString();try{localStorage.setItem('humanoid-radar-read-v1',JSON.stringify(s));}catch{}markState();});
+function markState(){const s=readState(), val=isRead(s,type,key);$('markRead').textContent=val?'已读':'标记已读';$('markRead').setAttribute('aria-pressed',String(val));}
+addEventListener('pageshow',e=>{if(e.persisted)markState();});
+addEventListener('storage',e=>{if(!e.key||e.key==='humanoid-radar-read-v1')markState();});
+$('markRead').addEventListener('click',()=>{const s=readState();if(storeKey==='course:parallel-ankle'&&s['paper:closing-the-loop']){s[storeKey]=s['paper:closing-the-loop'];delete s['paper:closing-the-loop'];}if(s[storeKey])delete s[storeKey];else s[storeKey]=new Date().toISOString();try{localStorage.setItem('humanoid-radar-read-v1',JSON.stringify(s));}catch{}markState();});
 try{if(localStorage.getItem('humanoid-radar-large')==='true')document.body.classList.add('reader-large');}catch{}
 $('font').addEventListener('click',()=>{document.body.classList.toggle('reader-large');try{localStorage.setItem('humanoid-radar-large',document.body.classList.contains('reader-large'));}catch{}$('font').setAttribute('aria-pressed',String(document.body.classList.contains('reader-large')));});
+// A formula-specific check keeps older #simulation links useful even without a matching animation.
+function symbolCheck(equations){
+ const eq=equations?.find(x=>x.symbols?.length>=2);
+ if(!eq)return;
+ const pairs=eq.symbols.filter(([symbol,meaning],i,all)=>symbol&&meaning&&
+    all.findIndex(x=>x[0]===symbol||x[1]===meaning)===i).slice(0,6);
+ if(pairs.length<2)return;
+ const panel=section('simulation','读公式自测');
+ const math=el('div',eq.tex,'math-display');math.dataset.tex=eq.tex;
+ panel.append(math);
+ paragraph(panel,'根据上面的式子，为每个符号选出它在这里的含义。');
+ const choices=pairs.map(([,meaning],i)=>({meaning,i}));
+ for(let i=choices.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [choices[i],choices[j]]=[choices[j],choices[i]];
+ }
+ const results=el('p');results.setAttribute('role','status');
+ const answers=pairs.map(([symbol],i)=>{
+   const row=el('label',undefined,'symbol-choice'),name=el('span',symbol),select=el('select');
+   name.dataset.inlineMath=symbol;
+   select.add(new Option('选择含义',''));
+   for(const {meaning,i:index} of choices)select.add(new Option(meaning,index));
+   const reply=el('span');
+   row.append(name,select,reply);panel.append(row);
+   select.onchange=()=>{
+     const ok=select.value===String(i);
+     reply.textContent=select.value===''?'':ok?'正确':'再想想';
+     const score=answers.filter((n,j)=>n.value===String(j)).length;
+     results.textContent=score===pairs.length?'全部答对了。':'已答对 '+score+' / '+pairs.length+' 项';
+   };
+   return select;
+ });
+ panel.append(results,link('回看符号表和推导','#equations'));
+}
 function renderEquations(lesson){if(!lesson.equations?.length)return;const s=section('equations','公式');for(const [i,eq]of(lesson.equations||[]).entries()){const box=el('div',undefined,'equation-card');box.append(el('h3',eq.label||'核心关系式'),el('div',eq.origin||'简化模型','equation-origin'));const math=el('div',eq.tex,'math-display');math.dataset.tex=eq.tex;box.append(math);if(eq.symbols?.length){const table=el('table',undefined,'symbol-table'),head=el('thead'),tr=el('tr');tr.append(el('th','符号'),el('th','含义与单位'));head.append(tr);table.append(head);const body=el('tbody');for(const row of eq.symbols){const tr=el('tr'),td=el('td',row[0]);td.dataset.inlineMath=row[0];tr.append(td,el('td',row[1]));body.append(tr);}table.append(body);box.append(table);}const details=el('details',undefined,'formula-details');details.open=true;details.append(el('summary','推导步骤'));list(details,eq.steps,true);box.append(details);if(eq.example){const example=el('div',undefined,'worked-example');example.append(el('strong','算例'));paragraph(example,eq.example);box.append(example);}paragraph(box,eq.caution,'callout source-note');s.append(box);}}
 function renderCode(lesson,repoLesson,repo){const d=lesson.study?lesson:(repoLesson||lesson);if(!repo&&!d.code&&!d.files?.length&&!lesson.codeNotes)return;const s=section('code',type==='course'?'代码示例':'源码');if(repo&&type!=='repo'){s.append(repoLesson?link('打开 '+repo+' 的完整代码导读','read.html?repo='+encodeURIComponent(repo)):link('查看配套仓库 '+repo,'https://github.com/'+repo));}if(d.code){paragraph(s,d.code.context);const win=el('div',undefined,'code-window');win.append(el('div','示例 · '+(d.code.language||'Python'),'code-caption'));const pre=el('pre'),code=el('code',d.code.sample);pre.append(code);win.append(pre);s.append(win);if(d.code.explanation?.length){for(const item of d.code.explanation){const p=el('div',undefined,'repo-step');p.append(el('h3',item.line),el('p',item.text));s.append(p);}}}
 if(d.files?.length){const map=el('div',undefined,'code-map');for(const f of d.files){const box=el('div',undefined,'code-file');box.append(link(f.path,f.url));if(type!=='repo'||!d.method?.some(step=>step.text===f.description))paragraph(box,f.description);if(f.functions?.length)paragraph(box,'函数与符号：'+f.functions.join('、'));if(f.sha)box.append(el('small','版本 '+f.sha.slice(0,12)));map.append(box);}s.append(map);}else if(lesson.codeNotes){paragraph(s,lesson.codeNotes);}
 }
 function mathRender(){if(!window.katex)return;for(const e of document.querySelectorAll('[data-tex]'))try{katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:false,strict:'ignore',trust:false});}catch{}for(const e of document.querySelectorAll('[data-inline-math]')){const t=e.dataset.inlineMath;if(/\\|_|\^|\{|=/.test(t))try{katex.render(t,e,{throwOnError:false,strict:'ignore',trust:false});}catch{}}}
-function readProgress(){const total=document.documentElement.scrollHeight-innerHeight;const pct=total>0?Math.max(0,Math.min(100,scrollY/total*100)):100;$('progress').style.width=pct+'%';$('readingPosition').textContent='阅读进度 '+Math.round(pct)+'%';let active;for(const s of $('article').children)if(s.getBoundingClientRect().top<190)active=s.id;for(const a of $('toc').children)a.setAttribute('aria-current',String(a.hash==='#'+active));}
-async function main(){if(!key)throw Error('没有指定论文或仓库，请从研究目录打开中文解读。');if(type==='course'&&key==='rsl-rl'){
+function readProgress(){const total=document.documentElement.scrollHeight-innerHeight;const pct=total>0?Math.max(0,Math.min(100,scrollY/total*100)):100;$('progress').style.width=pct+'%';$('readingPosition').textContent='阅读进度 '+Math.round(pct)+'%';let active;for(const s of $('article').children)if(s.getBoundingClientRect().top<190)active=s.id;savePosition(active);
+ for(const a of $('toc').children){
+   const selected=a.hash==='#'+active;
+   if(a.getAttribute('aria-current')===String(selected))continue;
+   a.setAttribute('aria-current',String(selected));
+   if(selected){
+     const r=a.getBoundingClientRect(),nav=$('toc'),b=nav.getBoundingClientRect();
+     if(r.top<b.top||r.bottom>b.bottom)nav.scrollTop+=r.top-b.top;
+     if(r.left<b.left||r.right>b.right)nav.scrollLeft+=r.left-b.left;
+   }
+ }
+}
+async function main(){if(!key)throw Error('没有指定论文或仓库，请从研究目录打开中文解读。');if(special)return renderEngineering();
+if(type==='course'&&key==='rsl-rl'){
   const {renderRslGuide}=await import('./rsl-guide.js?v=inline1');
   await renderRslGuide({section, link});
   $('readingMeta').append(link('从观测到关节动作','read.html?course=policy-io#flow'));
@@ -29,13 +122,13 @@ async function main(){if(!key)throw Error('没有指定论文或仓库，请从�
   showReader();
   return;
 }
-const index=await json('lessons/index.json?v=ank1');let lesson,row,repoLesson;
+const index=type==='course'?null:await json('lessons/index.json?v=ank1');let lesson,row,repoLesson;
 if(type==='course'&&key==='ppo-amp'){
   lesson=await json('amp-course.json?v=frameworks1');
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json?v=opt1':'deployment-course.json?v=ank1');
+  const courses=await json(isBook?'book-notes.json?v=opt1':'deployment-course.json?v=eng1');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -56,6 +149,16 @@ if(type==='course'&&['actuator-sysid','microduck-bam','humanoid-imu','mujoco'].i
 }
 if(type==='course'&&['mujoco','train-gait','policy-io','actuator-sysid','export-policy','real-runtime','robot-model'].includes(key)){
   $('readingMeta').append(link('并联踝部署','read.html?course=parallel-ankle#deploy'));
+}
+const also={
+ 'book-math':['training-debug'], 'robot-model':['dynamics','motor-sizing'], 'humanoid-imu':['estimation'],
+ 'real-runtime':['realtime','faults'], 'export-policy':['toolkit','twin'], 'policy-io':['twin','training-debug'],
+ 'actuator-sysid':['identification','motor-sizing'], 'mujoco':['twin','balance'], 'bode':['identification','twin'],
+ 'ppo-amp':['retarget','training-debug'], 'train-gait':['balance','wbc','world-model'], 'acceptance':['faults','twin']
+};
+if(type==='course')for(const id of also[key]||[]){
+ const c=engineering.find(c=>c.id===id);
+ $('readingMeta').append(link(c.titleZh,id==='toolkit'?'read.html?course=toolkit#onnx':c.href));
 }
 if(lesson.bookUrl)$('readingMeta').append(link('在线原书',lesson.bookUrl));
 if(type==='paper'&&row.authors)$('originalTitle').after(el('p',row.authors,'paper-authors'));
@@ -103,7 +206,7 @@ if((type==='course'&&key==='parallel-ankle')||(type==='paper'&&key==='closing-th
   const [{renderMath}]=await Promise.all([import('./math-course.js?v=obs1'),ready]);
   renderMath({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&['first-order','bode'].includes(key)){
-  const {renderResponse}=await import('./response-course.js?v=bode3');
+  const {renderResponse}=await import('./response-course.js?v=eng1');
   renderResponse(key,{section,link,el,meta:$('readingMeta')});
 } else if(lesson.visualMimic){
   const {renderVisualMimic}=await import('./visual-mimic.js?v=svm1');
@@ -142,26 +245,47 @@ if(isAmpCourse){
   module.renderAmpFrameworks({section,link},cases);
 }
 if(!reading?.useTopicEquation)renderEquations(lesson);
-if(!isAmpCourse&&(lesson.equations?.length||reading)){
-  const simulation=section('simulation',reading?.useTopicEquation?'公式与交互实验':'交互实验');
-  if(reading?.useTopicEquation)simulation.querySelector('h2').id='equations';
-  if(reading&&!studyReader){
-    gait.lab(simulation,reading.topic);
-    const {exercises}=await import('./gait-exercises.js');
-    gait.addExercise(simulation,reading.topic,exercises);
-  }
-  const demos=lesson.demos||[lesson.demo];
-  const keepOriginal=!reading||studyReader||(!reading.useTopicEquation&&(
-    lesson.demo!=='tracking'||['tracking','route','goal'].includes(reading.topic)));
-  if(keepOriginal){
-    if(lesson.demoNote)paragraph(simulation,lesson.demoNote,'callout source-note');
-    if(studyReader)studyReader.renderLab(simulation,lesson.study.tag);
-    if(lesson.study?.tag!=='supermimic')for(const demo of demos)simulation.append(createLab(demo));
-  }
+const isAcceptance=type==='course'&&key==='acceptance';
+const isUkf=type==='paper'&&key==='2402.18380';
+const demos=(lesson.demos||[lesson.demo]).filter(Boolean).map(demo=>
+ type==='paper'&&!studyReader?paperDemo(key,demo):demo).filter(Boolean);
+const keepOriginal=!reading||studyReader||(!reading.useTopicEquation&&(
+ lesson.demo!=='tracking'||['tracking','route','goal'].includes(reading.topic)));
+if(!isAmpCourse&&(lesson.equations?.length||reading)&&(reading||studyReader||isUkf||isAcceptance||demos.length)){
+ const simulation=section('simulation',isAcceptance?'双日志同步回放':reading?.useTopicEquation?'公式与交互实验':'交互实验');
+ if(reading?.useTopicEquation)simulation.querySelector('h2').id='equations';
+ if(reading&&!studyReader){
+   gait.lab(simulation,reading.topic);
+   const {exercises}=await import('./gait-exercises.js');
+   gait.addExercise(simulation,reading.topic,exercises);
+ }
+ if(isAcceptance){
+   const [m]=await Promise.all([import('./diagnose.js?v=eng1'),styles('diagnose')]);
+   $('readingMeta').append(link('双日志回放','#simulation'));
+   m.renderCompare(simulation);
+ }else if(isUkf){
+   const [m]=await Promise.all([import('./advanced.js?v=eng1'),styles('advanced')]);
+   m.ukfLab(simulation);
+   simulation.append(link('状态估计与支撑脚校正','read.html?course=estimation#lab'));
+ }else if(keepOriginal){
+   if(lesson.demoNote)paragraph(simulation,lesson.demoNote,'callout source-note');
+   if(studyReader)studyReader.renderLab(simulation,lesson.study.tag);
+   if(lesson.study?.tag!=='supermimic')for(const demo of demos)simulation.append(createLab(demo));
+ }
 }
+if(type==='paper'&&!reading&&!studyReader&&!isUkf&&!demos.length)symbolCheck(lesson.equations);
 const repo=type==='repo'?key:row.repo;
 if(type==='paper'&&repo&&index.repos[repo]){try{const rs=await json('lessons/'+index.repos[repo].file+'?v=inline1');repoLesson=rs.find(x=>x.repo===repo);}catch{}}
 renderCode(lesson,repoLesson,repo);
+if(type==='course'&&key==='export-policy'){
+ const a=link('查看完整示例 verify_actor.py','examples/verify_actor.py?v=eng1');
+ a.download='verify_actor.py';
+ const c=$('code');c.append(el('h3','用 64 帧教学数据复算'));
+ paragraph(c,'这里使用 23 个动作、5 帧合计 380 维观测的合成模型。它与前面 29 个动作的示例是两套接口，不能直接交换权重或输入。先用 NumPy 自测，再按脚本开头的依赖版本导出模型。');
+ c.append(el('pre','python3 verify_actor.py --self-test\npython3 verify_actor.py --export lesson.onnx\npython3 verify_actor.py --export faulty.onnx --inject nan','rsl-code'),a);
+ paragraph(c,'最后一条是故意注入的故障，应当在第 7 帧被拒绝。真实模型还要核对观测处理、关节顺序、动作缩放与饱和边界。');
+ c.append(link('在浏览器检查模型的输入与输出','read.html?course=toolkit#onnx'));
+}
 if (!$('article').querySelector('pre')) {
   const exercises = await json('lesson-exercises.json?v=inline1').catch(()=>[]);
   const example = exercises.find(item=>item.ids.includes(key));
@@ -202,6 +326,7 @@ const sources=section('sources','来源'),ul=el('ul',undefined,'source-list');fo
  navigation.append(links);
 }showReader();}
 function showReader(){
+  savePosition=readerState({type,key,back:$('back'),article:$('article'),title:$('readerTitle').textContent});
   prepareCode($('article'),key);
   for (const panel of $('article').querySelectorAll('figure.file-view[id],#calculation')) {
     const label = panel.id==='calculation' ? '计算示例' : panel.id==='workshop-files' ? '完整源码' :

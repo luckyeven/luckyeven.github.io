@@ -1,3 +1,5 @@
+import {courses,topics,experiments,tools,problems,normalize,indexRows,lookup} from './engineering.js?v=eng1';
+import {isRead} from './study-state.js?v=eng1';
 const $ = id => document.getElementById(id);
 let lessonIndex = {papers:{},repos:{}};
 const DAY = 86400000;
@@ -35,19 +37,22 @@ function cacheRead() {
 function cacheWrite() {
   try {localStorage.setItem('humanoid-radar-metrics-v1', JSON.stringify(Object.fromEntries(state.metrics)));} catch {}
 }
-function latestMetric() {
-  return Math.max(0, ...Array.from(state.metrics.values(), item => Date.parse(item.captured) || 0));
+const fresh=record=>Date.now()-(Date.parse(record?.captured)||0)<MAX_METRIC_AGE;
+function coverage(){
+  const values=state.repos.map(r=>state.metrics.get(r.repo));
+  const current=values.filter(fresh).length,missing=values.filter(x=>!x?.captured).length;
+  return '近 1 小时 '+current+' / '+values.length+' · 待更新 '+(values.length-current-missing)+' · 缺数据 '+missing;
 }
 function metricsHeader() {
-  const values = [...state.metrics.values()];
+  const values = [...state.metrics.values()].filter(fresh);
   const threshold = Date.now() - 30 * DAY;
   $('paperCount').textContent = state.papers.length;
   $('repoCount').textContent = state.repos.length;
   $('communityCount').textContent = state.communities.length;
   $('activeCount').textContent = values.length ? values.filter(record=>!record.data.archived && Date.parse(record.data.pushed_at) >= threshold).length + ' / ' + values.length : '—';
   $('metricState').textContent = state.status;
-  const latest = latestMetric();
-  $('metricTime').textContent = latest ? '最近更新 ' + stamp.format(latest) : '';
+  $('metricTime').textContent=coverage();
+  $('refresh').textContent=state.refreshing?'正在刷新':'刷新一批（最多 20 个）';
   $('refresh').disabled = state.refreshing;
 }
 function lessonAction(row, type) {
@@ -57,7 +62,7 @@ function lessonAction(row, type) {
   const box = node('div',undefined,'lesson-action');
   const a = node('a',type==='paper' ? '中文笔记' : '源码笔记','lesson-link');
   a.href='read.html?'+type+'='+encodeURIComponent(key);
-  let read=false;try{read=Boolean(JSON.parse(localStorage.getItem('humanoid-radar-read-v1') || '{}')[type+':'+key]);}catch{}
+  let read=false;try{read=isRead(JSON.parse(localStorage.getItem('humanoid-radar-read-v1') || '{}'),type,key);}catch{}
   box.append(a);
   if (read) box.append(node('span','已读','lesson-status lesson-read'));
   else if (entry.level==='abstract') box.append(node('span','摘要导读','lesson-status'));
@@ -82,7 +87,7 @@ function repoCard(row, detail = state.metrics.get(row.repo)) {
   }
   const pushed = snapshot.pushed_at?.slice(0,10) || '无日期';
   card.append(stats, node('small', ['推送 '+pushed, snapshot.license?.spdx_id && snapshot.license.spdx_id !== 'NOASSERTION' ? snapshot.license.spdx_id : '许可证未识别', snapshot.archived ? '已归档' : null].filter(Boolean).join(' · '), 'meta'));
-  if (detail.captured) card.append(node('small', '采集 '+stamp.format(Date.parse(detail.captured)), 'meta'));
+  if (detail.captured) card.append(node('small', (fresh(detail)?'采集 ':'历史快照 ')+stamp.format(Date.parse(detail.captured)), 'meta'));
   card.append(lessonAction(row,'repo'));
   return card;
 }
@@ -91,6 +96,8 @@ function paperCard(row) {
   const heading = node('h3');
   heading.append(link(row.title, row.url));
   card.append(node('div', [row.category,row.source,row.date].filter(Boolean).join(' · '), 'tag'), heading);
+  const zh=lessonIndex.papers[row.id]?.titleZh;
+  if(zh)card.append(node('strong',zh,'catalog-zh'));
   const description = row.summary || row.authors;
   if (description) card.append(node('p', description));
   if (row.summary && row.authors) {
@@ -108,8 +115,8 @@ function paperCard(row) {
 }
 function rankChart(rows) {
   const rank = node('div',undefined,'rank');
-  rank.append(node('h3','精选仓库 Stars 排名'));
-  const top = [...rows].filter(row=>state.metrics.has(row.repo)).sort((a,b)=>star(b)-star(a)).slice(0,5);
+  rank.append(node('h3','Stars 排名 · 仅含近 1 小时数据'));
+  const top = [...rows].filter(row=>fresh(state.metrics.get(row.repo))).sort((a,b)=>star(b)-star(a)).slice(0,5);
   for (const row of top) {
     const item = link(row.repo.split('/').pop(), 'https://github.com/'+row.repo);
     const bar = node('span', undefined, 'track');
@@ -135,6 +142,7 @@ function selectCategory(category) {
   state.page = 12;
   renderTopics();
   render();
+  remember();
 }
 
 function renderTopics() {
@@ -163,9 +171,9 @@ function render() {
   main.replaceChildren();
   let rows = isRemote ? state.remote : state[state.view].filter(row => {
     const lesson = lessonIndex[state.view]?.[row.id || row.repo];
-    const haystack = [row.id,row.repo,row.title,row.description,row.summary,row.category,row.authors,row.kind,row.date,lesson?.titleZh].join(' ').toLowerCase();
+    const haystack = [row.id,row.repo,row.title,row.description,row.summary,row.category,row.authors,row.kind,row.date,lesson?.titleZh].map(normalize).join('|');
     const facet = state.view==='papers' ? row.date.slice(0,4) : row.kind;
-    return (!category || row.category===category) && (!kind || facet===kind) && query.every(word=>haystack.includes(word));
+    return (!category || row.category===category) && (!kind || facet===kind) && query.every(word=>haystack.includes(normalize(word)));
   });
   if (!isRemote) {
     rows.sort((a,b) => {
@@ -184,7 +192,7 @@ function render() {
       const value = row => state.metrics.get(row.repo)?.data[field];
       return sort === 'push' ? (Date.parse(value(b)) || 0) - (Date.parse(value(a)) || 0) : (value(b) ?? -1)-(value(a) ?? -1);
     });
-    if (state.view === 'repos' && !query.length && !category && sort==='stars' && state.metrics.size) main.append(rankChart(rows));
+    if (state.view === 'repos' && !query.length && !category && sort==='stars' && [...state.metrics.values()].some(fresh)) main.append(rankChart(rows));
   }
   const type = isRemote ? state.remoteSource : state.view;
   function cardGrid(items) {
@@ -193,8 +201,22 @@ function render() {
       if (type==='papers') grid.append(paperCard(row));
       else if (type==='communities') grid.append(communityCard(row));
       else grid.append(repoCard(row,isRemote ? {data:row.snapshot,captured:row.captured} : undefined));
+      grid.lastElementChild.dataset.result=row.id || row.repo || row.url;
+      grid.lastElementChild.tabIndex=-1;
     }
     return grid;
+  }
+  const suggestions=$('courseMatches');suggestions.hidden=true;
+  const q=query.join(' ');
+  if(!isRemote&&q){
+    const hits=lookup(localGuides,q);
+    if(hits.length){
+      suggestions.hidden=false;
+      const see=node('a','全站搜索 →');see.href='?q='+encodeURIComponent(q)+'#search';
+      suggestions.replaceChildren(node('strong','站内教学 · '+hits.length),...hits.slice(0,4).map(r=>{
+        const a=node('a',r.title);a.href=r.href;return a;
+      }),see);
+    }
   }
   const grouped = !isRemote && sort==='category' && !category;
   if (grouped) {
@@ -221,11 +243,11 @@ function render() {
       main.append(group);
     }
   } else if (rows.length) main.append(cardGrid(rows.slice(0,state.page)));
-  if (!rows.length && !isRemote) main.append(node('p','没有匹配的条目。','card'));
+  if (!rows.length && !isRemote) main.append(node('p',suggestions.hidden?'当前分类没有匹配的条目。':'当前分类未命中，可打开上方站内教学。','card'));
   $('more').hidden = grouped || rows.length <= state.page;
   $('status').textContent = isRemote
     ? (state.busy ? '正在检索…' : state.remoteError || (state.discovered ? '在线发现 · '+rows.length+' 条结果' : '使用英文关键词搜索论文或仓库。'))
-    : rows.length + ' 条结果' + (category ? ' · '+category : '') + (state.view==='repos' && state.failures ? ' · '+state.failures+' 个仓库刷新失败' : '');
+    : ({papers:'研究资料',repos:'开源代码',communities:'社区'})[type]+' · '+rows.length + ' 条结果' + (category ? ' · '+category : '') + (state.view==='repos' && state.failures ? ' · '+state.failures+' 个仓库刷新失败' : '');
 }
 function switchView(view, preserveQuery=false) {
   state.view = view;
@@ -251,6 +273,7 @@ function switchView(view, preserveQuery=false) {
   for (const [key,label] of sorts[view] || []) $('sort').append(new Option(label,key));
   renderTopics();
   render();
+  remember();
 }
 function compactRepo(data) {
   const fields = ['full_name','html_url','stargazers_count','forks_count','open_issues_count','pushed_at','archived','license'];
@@ -280,10 +303,14 @@ async function refresh(force = false) {
   }
   await Promise.all(Array.from({length:Math.min(5,missing.length)},worker));
   state.failures = failures+missing.length-cursor;
-  state.status = limited ? 'GitHub 限流' : state.failures ? (state.failures===missing.length ? '更新失败' : '部分已更新') : '刚刚已更新';
+  state.status = (limited?'GitHub 限流 · ':'')+'本批已更新 '+(missing.length-state.failures)+' / '+missing.length;
   state.refreshing = false;
   cacheWrite();
-  render();
+  if(state.view==='repos'){
+    const focused=$('results').contains(document.activeElement)?document.activeElement.closest('[data-result]')?.dataset.result:null;
+    render();
+    if(focused)focusCard(focused,false);
+  }else metricsHeader();
 }
 $('discovery').addEventListener('submit',async event=>{
   event.preventDefault();
@@ -326,9 +353,52 @@ $('discovery').addEventListener('submit',async event=>{
     render();
   }
 });
-for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click',()=>switchView(button.dataset.view));
-for (const id of ['query','kind','sort']) $(id).addEventListener(id==='query'?'input':'change',()=>{state.page=12;render();});
-$('more').addEventListener('click',()=>{state.page+=12;render();});
+const localGuides=indexRows([...experiments,...tools,...problems,...topics,
+  ...courses.map(c=>({href:c.href,title:c.titleZh,desc:c.intro,tags:c.keywords})),
+  ...Array.from(document.querySelectorAll('#training-chain h4 a')).map(a=>({title:a.textContent,desc:a.closest('article').querySelector('p')?.textContent,href:a.getAttribute('href')}))
+]);
+
+let restoring=false,ready=false;
+function remember(){
+ if(restoring||!ready||$('library').hidden)return;
+ const p=new URLSearchParams({view:state.view});
+ if($('query').value)p.set('q',$('query').value.trim());
+ if(state.category)p.set('direction',state.category);
+ if($('kind').value)p.set('filter',$('kind').value);
+ if($('sort').value)p.set('sort',$('sort').value);
+ if(state.page>12)p.set('n',state.page);
+ history.replaceState(null,'',location.pathname+'?'+p+'#index');
+}
+function focusCard(key,scroll=true){
+ const card=[...$('results').querySelectorAll('[data-result]')].find(c=>c.dataset.result===key);
+ if(!card)return;
+ if(scroll)card.scrollIntoView({block:'center'});
+ (card.querySelector('.lesson-link')||card).focus({preventScroll:true});
+}
+function restoreCatalog(){
+ if(!ready||$('library').hidden)return;
+ restoring=true;
+ const p=new URLSearchParams(location.search);
+ const hash=location.hash.slice(1);
+ const view=['papers','communities','repos'].includes(hash)?hash:p.get('view');
+ const tab=['papers','communities','repos','discover'].includes(view)?view:'papers';
+ $('query').value=(p.get('q')||'').slice(0,100);
+ switchView(tab,true);
+ for(const [field,param] of [['kind','filter'],['sort','sort']]){
+    if([...$(field).options].some(o=>o.value===p.get(param)))$(field).value=p.get(param);
+ }
+ state.page=Math.max(12,Math.min(1000,parseInt(p.get('n'),10)||12));
+ if(categories.includes(p.get('direction')))state.category=p.get('direction');
+ renderTopics();render();restoring=false;
+ if(p.get('focus'))requestAnimationFrame(()=>focusCard(p.get('focus')));
+ if(tab==='repos'&&!p.get('focus'))refresh();
+}
+document.addEventListener('notes-library',restoreCatalog);
+for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click',()=>{
+ switchView(button.dataset.view);if(state.view==='repos')refresh();
+});
+for (const id of ['query','kind','sort']) $(id).addEventListener(id==='query'?'input':'change',()=>{state.page=12;render();remember();});
+$('more').addEventListener('click',()=>{state.page+=12;render();remember();});
 $('refresh').addEventListener('click',()=>refresh(true));
 $('provider').addEventListener('change',()=>{$('remoteQuery').placeholder='例如 '+defaults[$('provider').value];});
 async function loadCatalog(name) {
@@ -350,12 +420,21 @@ for (const row of state.repos) {
   else if (row.snapshot) state.metrics.set(row.repo,{data:row.snapshot,captured:row.captured});
 }
 state.status = state.metrics.size ? '已载入采集数据' : '暂无可用指标';
-for (const action of document.querySelectorAll('[data-nav]')) action.addEventListener('click',()=>{
-  switchView(action.dataset.nav);
-  if (action.tagName==='BUTTON') $('index').scrollIntoView({block:'start'});
-});
-switchView(location.hash==='#repos' ? 'repos' : 'papers',true);
+ready=true;
+metricsHeader();restoreCatalog();
+document.dispatchEvent(new CustomEvent('notes-catalog',{detail:{papers:state.papers,repos:state.repos,communities:state.communities,lessons:lessonIndex}}));
 if (catalogs.some(item=>item.status==='rejected')) $('status').textContent='部分目录加载失败，请重新打开页面。';
-refresh();
-setInterval(()=>{if (!document.hidden) refresh();}, REFRESH);
-document.addEventListener('visibilitychange',()=>{if (!document.hidden) refresh();});
+function refreshVisible(){if(!document.hidden&&!$('library').hidden&&state.view==='repos')refresh();}
+setInterval(refreshVisible,REFRESH);
+document.addEventListener('visibilitychange',refreshVisible);
+
+function updateReadStatus(){
+  if($('library').hidden||!['papers','repos'].includes(state.view))return;
+  const paper=state.view==='papers';
+  for(const box of $('results').querySelectorAll('.lesson-action')){
+    const id=box.closest('[data-result]')?.dataset.result;
+    if(id)box.replaceWith(lessonAction(paper?{id}:{repo:id},paper?'paper':'repo'));
+  }
+}
+addEventListener('pageshow',e=>{if(e.persisted)updateReadStatus();});
+addEventListener('storage',e=>{if(!e.key||e.key==='humanoid-radar-read-v1')updateReadStatus();});

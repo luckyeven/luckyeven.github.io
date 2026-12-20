@@ -1,7 +1,9 @@
 // Node 18+; import exact browser module via data URL (works without package.json).
 import fs from 'node:fs';
-const source=fs.readFileSync(new URL('../response-math.js',import.meta.url),'utf8');
-const m=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const asModule=text=>'data:text/javascript;base64,'+Buffer.from(text).toString('base64');
+const load=name=>fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
+const source=load('response-math.js').replace(/\.\/csv\.js(?:\?v=[\w-]+)?/,asModule(load('csv.js')));
+const m=await import(asModule(source));
 const job=JSON.parse(fs.readFileSync(0,'utf8'));
 try{
   if(job.op==='synthetic')console.log(JSON.stringify({csv:m.synthetic(...job.args)}));

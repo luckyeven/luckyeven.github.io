@@ -1,5 +1,5 @@
 import {table,cards,listing} from './gait.js?v=bam1';
-import {stepLab,filterLab,bodeLab,phaseLab,marginLab,sweepLab,strideLab,selfTest} from './response-labs.js?v=bode3';
+import {stepLab,filterLab,bodeLab,phaseLab,marginLab,sweepLab,strideLab,selfTest} from './response-labs.js?v=eng1';
 const math=String.raw;
 const step='read.html?course=first-order';
 const bode='read.html?course=bode';

@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -36,6 +37,52 @@ def from_csv(s):
 
 
 class Cross(unittest.TestCase):
+    def parse_file(self, text):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder)/"sweep.csv"
+            file.write_bytes(text.encode('utf-8'))
+            return b.analyze(b.read(file), **OPTS)
+
+    def test_quoted_imports(self):
+        rows = list(b.example(60))
+        plain = to_csv(rows)
+        quoted_header = '"t_s","f_hz","command","measured"\n' + plain.split('\n',1)[1]
+        s = io.StringIO()
+        writer = csv.writer(s, quoting=csv.QUOTE_ALL, lineterminator='\r\n')
+        writer.writerow(['note','command','f_hz','t_s','measured','flag'])
+        for i,(t,f,c,m) in enumerate(rows):
+            writer.writerow(['motor "A",\r\n\r\ncheck' if not i else '', c, f, f'{t:.12e}', m, ''])
+        for tag, text in [('header',quoted_header),('all','\ufeff \r\n'+s.getvalue()),
+                          ('mac',plain.replace('\n','\r'))]:
+            with self.subTest(tag=tag):
+                py = self.parse_file(text)
+                out = js(dict(csv=text,options=OPTS))
+                self.assertNotIn('error',out)
+                for result in (py,out['result']):
+                    self.assertEqual(len(result['rows']),12)
+                    self.assertEqual(result['delay']['status'],'identified')
+                    self.assertAlmostEqual(result['delay']['ms'],60,delta=.001)
+                    self.assertAlmostEqual(result['rows'][-1]['phase'],-1158.6900675,delta=.01)
+
+    def test_strict_imports(self):
+        # A well-formed sweep except for one deliberate change, so rejection
+        # cannot be explained by a short group or a fit failure.
+        text = to_csv(b.example(5,frequencies=[50]))
+        header,first,tail = text.split('\n',2)
+        rest = first.split(',',1)[1]
+        for bad in ['"0"junk,'+rest, '0x0,'+rest, '0_0,'+rest, '1e999,'+rest,
+                    '"" ,'+rest, '"",'+rest, 'NaN,'+rest, ',,,', first+',', '0,'+rest.split(',',1)[1]]:
+            with self.subTest(row=bad):
+                data = header+'\n'+bad+'\n'+tail
+                with self.assertRaises(ValueError):
+                    self.parse_file(data)
+                self.assertIn('error',js(dict(csv=data,options=OPTS)))
+        for data in [text+'"\n', text.replace('t_s','t_s,t_s',1),
+                     text.replace('t_s','t_s,',1), text.replace('t_s','"t_s',1)]:
+            with self.assertRaises(ValueError):
+                self.parse_file(data)
+            self.assertIn('error',js(dict(csv=data,options=OPTS)))
+
     def cross(self,rows,opts):
         rows=list(rows)
         py=b.analyze(rows,**opts)

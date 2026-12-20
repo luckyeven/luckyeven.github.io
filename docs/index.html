@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="按技术方向检索人形机器人论文、开源代码与技术社区。">
+<meta name="description" content="人形机器人互动课程与工程工具。从关节选型、强化学习到实机部署，动手比较仿真、扫频与训练日志，查阅论文和源码。">
 <meta name="theme-color" content="#eaf0ff">
 <title>具身智能笔记</title>
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
@@ -11,26 +11,59 @@
 <link rel="stylesheet" href="reader.css">
 <link rel="stylesheet" href="danmaku.css?v=reading2">
 <link rel="stylesheet" href="roadmap.css?v=book-notes">
-<script type="module" src="roadmap.js?v=ank1"></script>
-<script type="module" src="catalog-ui.js?v=inline1"></script>
+<script type="module" src="roadmap.js?v=eng1"></script>
+<script type="module" src="portal.js?v=eng1"></script>
+<script type="module" src="catalog-ui.js?v=eng1"></script>
 <script type="module" src="danmaku.js?v=reading2"></script>
+<link rel="stylesheet" href="experience.css?v=eng1">
+<script src="theme.js?v=eng1"></script>
 </head>
 <body>
 <header class="header"><div class="wrap head glass">
 <div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a class="brand-title" href="./">具身智能笔记</a></div>
-<nav aria-label="站点导航"><a href="#roadmap">学习路线</a><a href="#training-chain">训练到真机</a><a href="#book-shelf">教材与笔记</a><a href="#index">资料库</a></nav>
-
+<nav aria-label="站点导航"><a href="#home">首页</a><a href="#roadmap">学习路线</a><a href="#labs">实验室</a><a href="#tools">工具箱</a><a href="#cases">故障排查</a><a href="#index">资料库</a></nav>
+<div class="head-actions"><button id="showSearch" type="button" aria-label="全站搜索" title="全站搜索 (/)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button type="button" class="theme-toggle" aria-label="切换深色模式">◐</button></div>
 </div></header>
 <main class="wrap">
-<section class="intro" aria-labelledby="title">
-<div><h1 id="title">具身智能笔记</h1><p>人形机器人控制、强化学习与实机部署。</p></div>
+<section id="home" class="front" aria-labelledby="title">
+<div class="intro glass">
+<div class="intro-copy"><p class="kicker">HUMANOID ROBOTICS</p><h1 id="title">具身智能笔记</h1>
+<p class="tagline">从单个关节到全身控制，边调参数，边看机器人怎样响应。</p>
+<form class="finder" id="quickForm" role="search"><input aria-label="搜索全站内容" id="quickQuery" type="search" maxlength="100" autocomplete="off" placeholder="搜索课程、实验、论文或故障现象"><button type="submit">搜索</button></form>
+<div class="samples"><a href="read.html?course=bode#sweep">扫频分析</a><a href="read.html?course=humanoid-imu#quaternion">四元数</a><a href="read.html?course=parallel-ankle#mechanism">并联踝</a><a href="read.html?course=book-math#muon">Muon</a></div>
 <div class="counts" aria-label="目录收录数量">
 <button data-nav="papers"><strong id="paperCount">—</strong><span>篇研究资料</span></button>
 <button data-nav="repos"><strong id="repoCount">—</strong><span>个仓库</span></button>
 <button data-nav="communities"><strong id="communityCount">—</strong><span>个社区入口</span></button>
 </div>
+</div>
+<aside class="bench" aria-label="左膝跟踪演示"><div id="sketch"></div><div class="bench-info">
+<div class="eyeline">左膝 · 轨迹预览</div><strong id="kneeAngle">—</strong>
+<svg viewBox="0 0 182 75" id="previewPlot" role="img" aria-label="一周期目标轨迹与延迟轨迹"><path d="M2 14H180M2 38H180M2 62H180" fill="none" stroke="currentColor" opacity=".12"/><path id="goal" fill="none" stroke="#049480" stroke-width="2" stroke-dasharray="4 3"/><path id="actual" fill="none" stroke="currentColor" stroke-width="2.5"/><circle id="dot" r="4.5" fill="#ef7927" stroke="white"/></svg>
+<small>虚线为目标，实线延后 40 ms</small>
+<button id="preview" type="button">播放一周期</button><a href="read.html?course=twin#lab">进入虚拟机器人 →</a></div></aside>
+</div>
+<div id="lastStudy" hidden></div>
+<div class="home-title"><h2>按任务开始</h2><a href="#labs">全部交互实验 →</a></div>
+<div class="gateways" id="gateways"></div>
+<div class="home-split">
+<div class="route glass"><div class="home-title"><h2>学习路线</h2><a href="#roadmap">看完整路线 →</a></div>
+<div class="switch-row" id="chooseRole"></div><div id="suggestions"></div></div>
+<section class="route glass"><div class="home-title"><h2>最近更新</h2></div>
+<ul class="releases">
+<li><time>12.20</time><a href="read.html?course=twin#lab">虚拟机器人与双日志对照</a></li>
+<li><time>12.20</time><a href="#tools">工程工具箱与本地文件检查</a></li>
+<li><time>12.20</time><a href="#cases">七种训练与部署故障回放</a></li>
+<li><time>12.20</time><a href="read.html?course=export-policy#code">ONNX 校验与扫频数据导入修正</a></li>
+<li><time>12.19</time><a href="read.html?paper=closing-the-loop#study">Closing the loop · G1 推杆踝精读</a></li>
+</ul></section></div>
 </section>
-<section id="roadmap" class="route glass" aria-labelledby="routeTitle"><div class="route-head"><div><h2 id="routeTitle">从零学习人形机器人</h2></div><output id="routeProgress" aria-live="polite"></output></div><div id="routeStages"></div></section>
+<div id="course-nav" class="switch-row" hidden><a href="#roadmap">学习路线</a><a href="#training-chain">训练到真机</a><a href="#book-shelf">教材与笔记</a><a href="#sim2real">Sim2Real</a></div>
+<section class="route glass" id="labs" hidden><div class="route-head"><div><h2>交互实验室</h2><p>选择实验，直接打开动画与参数面板。每个实验都能单独分享。</p></div></div><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
+<section class="route glass" id="tools" hidden><div class="route-head"><div><h2>机器人工具箱</h2><p>在浏览器本地计算。检查本地文件时，文件内容不会上传。</p></div></div><div id="toolList" class="gates"></div></section>
+<section class="route glass" id="cases" hidden><div class="route-head"><div><h2>工程故障排查</h2><p>从症状定位异常。每个案例都用可重复的合成数据演示排查方法。</p></div></div><div class="gates" id="caseList"></div></section>
+
+<section id="roadmap" class="route glass" aria-labelledby="routeTitle"><div class="route-head"><div><h2 id="routeTitle">从零学习人形机器人</h2></div><output id="routeProgress" aria-live="polite"></output></div><div class="switch-row" id="routeRole"></div><div id="rolePath"></div><div id="routeStages"></div></section>
 <section id="book-shelf" class="route glass" aria-labelledby="book-title"><div class="route-head"><div><h2 id="book-title">在线教材与中文笔记</h2></div></div>
 <section class="route-phase"><h3>数学与机器人建模</h3><div class="route-stages">
 <article class="route-card"><h4>Mathematics for Machine Learning</h4><p class="book-author">Deisenroth、Faisal、Ong</p><p>从三帧膝关节数据推到反向传播，动手比较 Adam、AdamW 和 Muon，再用 23 维策略复算一次 PPO 更新。</p><ul><li><a href="read.html?course=book-math">中文精讲</a></li><li><a href="read.html?course=book-math#descent">梯度下降动画</a></li><li><a href="read.html?course=book-math#optimizers">Adam 与 AdamW</a></li><li><a href="read.html?course=book-math#muon">Muon 矩阵实验</a></li><li><a href="https://mml-book.com" target="_blank" rel="noopener noreferrer">在线原书</a></li></ul></article>
@@ -47,6 +80,7 @@
 </div></section>
 </section>
 <section id="training-chain" class="route glass" aria-labelledby="chain-title"><div class="route-head"><div><h2 id="chain-title">训练到真机</h2><p>准备模型，用 Isaac Lab 训练，在 MuJoCo 验证，再接入真机运行时。</p></div></div>
+<section class="route-phase"><h3>工程进阶课</h3><div class="gates" id="newCourses"></div></section>
 <section class="route-phase"><h3>模型与仿真</h3><div class="route-stages">
 <article class="route-card"><h4><a href="read.html?course=robot-model">机器人模型与关节映射</a></h4><p>把 URDF、USD、MJCF 和电机反馈中的关节逐个对应起来，在表里写明轴向、零位和单位。</p></article>
 <article class="route-card"><h4><a href="read.html?course=isaac-sim">Isaac Sim：从 URDF 到第一条关节曲线</a></h4><p>用同一份髋膝 URDF 练习导入、关节映射和 PD 阶跃，记录第一条可与 MuJoCo 对照的曲线。</p></article>
@@ -86,13 +120,15 @@
 <article class="route-card"><h3>缩小仿真差距</h3><p>域随机化训练策略适应一组可能的动力学。ASAP 则用真实轨迹学习动作修正，再在补偿后的仿真中微调策略。</p><ul><li><a href="read.html?paper=2404.05695">Humanoid-Gym 中文精读</a></li><li><a href="read.html?repo=LeCAR-Lab%2FASAP">ASAP 源码导读</a></li><li><a href="https://arxiv.org/abs/2502.01143">ASAP 原论文</a></li></ul></article>
 </div></section>
 
-<section class="learning-banner" aria-label="资料库"><div><h2>资料库</h2></div></section>
+<section class="route glass" id="search" hidden><div class="home-title"><h2>全站搜索</h2><a href="#index">分类浏览资料库 →</a></div>
+<form class="finder" id="findForm" role="search"><input type="search" id="findQuery" maxlength="100" autocomplete="off" aria-label="搜索课程、工具和资料" placeholder="例如四元数、伯德图、膝关节抖动、PPO"><button type="submit">搜索</button></form><div id="searchFilters" class="switch-row"></div><p id="searchInfo" role="status"></p><div id="searchItems"></div><button type="button" id="showMore" class="outline more" hidden>继续显示</button></section>
+<div id="library" hidden><section class="learning-banner" aria-label="资料库"><div><h2>资料库</h2><a id="allSearch" href="#search">搜索全站内容</a></div></section>
 <div class="layout">
 <aside class="glass sidebar" aria-labelledby="topics-heading"><h2 id="topics-heading">研究方向</h2><div id="topics" class="topic-grid"></div></aside>
 <section class="workspace glass" id="index" aria-label="研究索引">
-<div class="tabs" aria-label="切换目录"><button data-view="papers" aria-pressed="true">研究论文</button><button data-view="repos" aria-pressed="false">开源代码</button><button data-view="communities" aria-pressed="false">论坛与社区</button><button data-view="discover" aria-pressed="false">在线发现</button></div>
+<div class="tabs" aria-label="切换目录"><button data-view="papers" aria-pressed="true">研究资料</button><button data-view="repos" aria-pressed="false">开源代码</button><button data-view="communities" aria-pressed="false">论坛与社区</button><button data-view="discover" aria-pressed="false">在线发现</button></div>
 <div class="toolbar" id="toolbar">
-<label class="search"><span class="sr">检索目录</span><input id="query" type="search" placeholder="搜索论文标题、关键词或作者" autocomplete="off"></label>
+<label class="search"><span class="sr">检索目录</span><input id="query" type="search" maxlength="100" placeholder="搜索论文标题、关键词或作者" autocomplete="off"></label>
 <label><span class="sr">筛选类型</span><select id="kind" hidden></select></label>
 <label><span class="sr">排序依据</span><select id="sort"></select></label>
 </div>
@@ -103,17 +139,18 @@
 </form>
 <div id="githubPanel" class="github-panel" hidden>
 <div><strong id="metricState">等待加载</strong><small id="metricTime"></small></div>
-<div><span>近 30 天有推送</span><strong id="activeCount">—</strong></div>
+<div><span>新数据中近 30 天有推送</span><strong id="activeCount">—</strong></div>
 <button class="outline" id="refresh">刷新指标</button>
 </div>
 <div class="status" id="status" role="status">正在加载目录…</div>
-<section id="results" aria-label="索引结果"></section>
+<div id="courseMatches" hidden></div><section id="results" aria-label="索引结果"></section>
 <button id="more" class="outline more" hidden>显示更多</button>
 </section>
 </div>
 <section id="sources" class="sources glass"><h2>数据来源</h2>
 <p>研究目录收录 arXiv 论文和标明出处的技术文章。在线检索使用 <a href="https://api.crossref.org/">Crossref</a> 和 <a href="https://github.com/search">GitHub</a>。仓库数据来自 <a href="https://docs.github.com/en/rest/repos/repos#get-a-repository">GitHub API</a>，开放事项包含未关闭的 PR。</p>
 </section>
+</div>
 </main><footer class="wrap">具身智能笔记 · <a href="./#sources">数据来源</a></footer>
 </body>
 </html>

@@ -5,6 +5,7 @@ import argparse
 import csv
 import json
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -43,22 +44,48 @@ def example(delay_ms=5, fs=1000, frequencies=FREQUENCIES, harmonic=.001):
         start += n
 
 
+DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def _lines(file):
+    """和网页一样，跳过空白行，保留引号内的换行，拒绝未引用字段里的双引号。"""
+    quoted = False
+    for n, line in enumerate(file, 1):
+        if not quoted and not line.strip():
+            continue
+        # csv.reader(strict=True) 仍把无引号字段中的双引号当普通字符。
+        # 连续两个引号会切换两次状态，其实际转义由 csv.reader 处理。
+        if '"' in line:
+            for m in re.finditer('"', line):
+                i = m.start()
+                if not quoted and i and line[i-1] not in ',"':
+                    raise ValueError(f"CSV 第 {n} 行的引号位置错误")
+                quoted = not quoted
+        yield line
+
+
 def read(path):
     with path.open(encoding="utf-8-sig", newline="") as file:
-        reader = csv.reader(file)
-        cols = [s.strip() for s in next(reader, [])]
-        if not set(FIELDS) <= set(cols) or len(set(cols)) != len(cols):
-            raise ValueError("缺少唯一列 " + ", ".join(FIELDS))
-        ids = [cols.index(k) for k in FIELDS]
-        for i, row in enumerate(reader, 2):
-            if i > 120001:
-                raise ValueError("请截取不超过 12 万行的完整频段")
-            if not row or all(not v.strip() for v in row):
-                continue
-            try:
-                yield [float(row[j]) for j in ids]
-            except (IndexError, ValueError) as e:
-                raise ValueError(f"第 {i} 行存在空值或非数值") from e
+        reader = csv.reader(_lines(file), strict=True)
+        try:
+            cols = [s.strip() for s in next(reader, [])]
+            if not set(FIELDS) <= set(cols) or "" in cols or len(set(cols)) != len(cols):
+                raise ValueError("表头列名须非空、唯一，且包含 " + ", ".join(FIELDS))
+            ids = [cols.index(k) for k in FIELDS]
+            for i, row in enumerate(reader, 2):
+                if i > 120001:
+                    raise ValueError("请截取不超过 12 万行的完整频段")
+                if len(row) != len(cols):
+                    raise ValueError(f"CSV 第 {i} 条记录的列数与表头不一致")
+                values = [row[j].strip() for j in ids]
+                if not all(DECIMAL.fullmatch(s) for s in values):
+                    raise ValueError(f"CSV 第 {i} 条记录有空值或非十进制数")
+                values = [float(s) for s in values]
+                if not all(math.isfinite(x) for x in values):
+                    raise ValueError(f"CSV 第 {i} 条记录存在非有限数值")
+                yield values
+        except csv.Error as exc:
+            raise ValueError(f"CSV 格式错误，请核对引号和字段长度 ({exc})") from exc
 
 
 def fit(t, z, f, min_amplitude=1e-10):
