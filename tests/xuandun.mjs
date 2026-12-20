@@ -51,3 +51,46 @@ test('B93 preview follows the educational coordinates, keeps neck neutral and do
  assert.equal(clipped,1);assert.equal(pose[3],joints[3].upper);assert.equal(q[9],92*RAD);
  assert.deepEqual(pose.slice(-2),[0,0]);
 });
+
+import {motion as embedded,xml as bundledXML,preview} from '../docs/b93-data.js';
+import {createSampler} from '../docs/b93-model.js';
+
+test('startup bundle matches both source gaits, the URDF and every preview link',()=>{
+  assert.deepEqual(embedded,motion);
+  assert.equal(bundledXML,xml.replaceAll('\r\n','\n'));
+  const bytes=Buffer.from(preview,'base64');
+  assert.deepEqual(bytes,file('model/motion.bin'));
+  const light=decodeChunk(Uint8Array.from(gunzipSync(bytes)).buffer);
+  const full=Array.from({length:chunks},(_,i)=>decodeChunk(
+    Uint8Array.from(gunzipSync(file('model/preview-'+i+'.bin'))).buffer
+  )).flat();
+  assert.equal(light.length,full.length);
+  function bounds({vertices}){
+    const b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+    for(let n=0;n<vertices.length;n++){
+      const i=n%3;
+      b[i]=Math.min(b[i],vertices[n]);b[i+3]=Math.max(b[i+3],vertices[n]);
+    }
+    return b;
+  }
+  light.forEach((g,i)=>{
+    assert.deepEqual(bounds(g),bounds(full[i]));
+    assert.ok(g.indices.every(n=>n*3<g.vertices.length));
+  });
+});
+
+test('walk and run keep the original frames and join without velocity steps',()=>{
+  const evaluate=createSampler(), state=poseFromFrame(), h=1e-7;
+  for(const clip of [embedded.walk,embedded.run]){
+    const n=clip.frames.length;
+    for(let k=0;k<n;k++){
+      const p=k/n, row=sample(clip,p), left=sample(clip,p-h), right=sample(clip,p+h);
+      assert.strictEqual(evaluate(clip,p,state),state);
+      for(let i=0;i<37;i++){
+        assert.ok(Math.abs(row[i]-clip.frames[k][i])<1e-10);
+        assert.ok(Math.abs((right[i]+left[i]-2*row[i])/h)<.015);
+        if(i<31)assert.ok(Math.abs(row[i]*RAD-state.q[i])<1e-12);
+      }
+    }
+  }
+});

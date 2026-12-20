@@ -1,11 +1,5 @@
 // The public model uses metres, radians, Z up, X forward. No left/right sign guessing.
 export const RAD = Math.PI / 180;
-export const rootURL = new URL('./model/', import.meta.url);
-export async function get(path) {
-  const r = await fetch(new URL(path, rootURL));
-  if (!r.ok) throw Error(path + ' HTTP ' + r.status);
-  return r;
-}
 const vector = (node, key, fallback = '0 0 0') => {
   const v = (node?.getAttribute(key) || fallback).trim().split(/\s+/).map(Number);
   if (!v.every(Number.isFinite)) throw Error(key);
@@ -36,20 +30,56 @@ export function parse(xml) {
   if (joints.length!==31 || links.length!==32 || !joints.every(j=>j.lower<=0 && j.upper>=0 && Math.abs(Math.hypot(...j.axis)-1)<1e-5)) throw Error('模型版本不匹配');
   return {links,joints,mass:links.reduce((sum,l)=>sum+l.mass,0)};
 }
-export async function loadModel() {
-  return parse(await (await get('xuandun_b93.urdf')).text());
+// Joint descriptions, clips and startup geometry are versioned together.
+function playbackData(){
+  return import('./b93-data.js?v=5').catch(async()=>{
+    // A failed dynamic import is cached by URL for the page lifetime.
+    await new Promise(resolve=>setTimeout(resolve,450));
+    return import('./b93-data.js?v=5&retry=1');
+  });
 }
-let movement;
-export async function loadMovement(joints) {
-  if (!movement) movement = await (await get('../motion.json')).json();
-  if (joints.some((j,i)=>j.name!==movement.joints[i])) throw Error('动作顺序与模型不同');
-  return movement;
+function checkOrder(joints,motion){
+  if(joints.length!==motion.joints.length || joints.some((j,i)=>j.name!==motion.joints[i]))
+    throw Error('关节表与动作版本不匹配');
 }
-export function sample(clip, phase) {
-  const f = clip.frames, pos = (phase - Math.floor(phase)) * f.length, i = Math.min(f.length-1, Math.floor(pos));
-  return f[i].map((v,j)=>v+(f[(i+1)%f.length][j]-v)*(pos-i));
+// Compatibility for tabs still using the previous page script during deployment.
+export async function loadMovement(joints){
+  const {motion}=await playbackData();
+  checkOrder(joints,motion);
+  return motion;
+}
+export async function loadModel(){
+  const {xml,motion,preview}=await playbackData();
+  const model=parse(xml);
+  checkOrder(model.joints,motion);
+  return {...model,motion,preview};
+}
+// Periodic Catmull-Rom, as in the source B93 action. The input rows contain
+// 31 angles (deg), 3 base offsets (mm) and 3 root Euler angles (deg).
+export function sample(clip,phase,out=new Float64Array(37)) {
+  const f=clip.frames, n=f.length, pos=(phase-Math.floor(phase))*n;
+  const i=Math.min(n-1,Math.floor(pos)),a=pos-i;
+  const p=f[(i+n-1)%n],q=f[i],r=f[(i+1)%n],s=f[(i+2)%n];
+  for(let j=0;j<37;j++){
+    const x=p[j],y=q[j],z=r[j],w=s[j];
+    out[j]=y+.5*a*(z-x+a*(2*x-5*y+4*z-w+a*(3*(y-z)+w-x)));
+  }
+  return out;
 }
 export function poseFromFrame(row) {
-  return row ? {q:row.slice(0,31).map(d=>d*RAD), move:row.slice(31,34).map(x=>x/1000), rot:row.slice(34).map(d=>d*RAD)} :
-    {q:Array(31).fill(0),move:[0,0,0],rot:[0,0,0]};
+  const state={q:Array(31).fill(0),move:[0,0,0],rot:[0,0,0]};
+  return row?applyRow(row,state):state;
+}
+function applyRow(row,state){
+  for(let i=0;i<31;i++)state.q[i]=row[i]*RAD;
+  for(let i=0;i<3;i++){
+    state.move[i]=row[i+31]*.001;
+    state.rot[i]=row[i+34]*RAD;
+  }
+  return state;
+}
+// One sampler per viewer. The scratch row is never exposed to other players.
+export function createSampler(){
+  const row=new Float64Array(37);
+  return (clip,phase,state)=>applyRow(sample(clip,phase,row),state);
 }

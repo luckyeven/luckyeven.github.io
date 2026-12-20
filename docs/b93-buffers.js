@@ -46,7 +46,7 @@ async function fetchChunk(i){
 }
 async function build(){
   // Bound the number of open transfers on slow or multiplexed connections.
-  let next=0, done=0;
+  let next=0;
   const records=[];
   async function worker(){
     while(next<chunks){
@@ -57,9 +57,6 @@ async function build(){
         job.catch(()=>slices.delete(i));
       }
       records[i]=await slices.get(i);
-      done++;
-      const hint=document.querySelector('#hint');
-      if(hint)hint.textContent='三维模型 '+done+' / '+chunks;
     }
   }
   await Promise.all(Array.from({length:3},worker));
@@ -71,4 +68,11 @@ export function loadGeometry(){
     pending.catch(()=>{pending=undefined;});
   }
   return pending;
+}
+
+// Embedded preview is independent of all seven high-detail requests.
+export async function decodePreview(value){
+  const raw=Uint8Array.from(atob(value),c=>c.charCodeAt(0));
+  const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return decodeChunk(await new Response(stream).arrayBuffer());
 }

@@ -16,7 +16,7 @@
 
 - `model/preview-*.bin` 是按 URDF visual 顺序分片并行读取的 gzip 显示缓存。顶点位置保留 float32，硬边拆点，三角索引用差分编码。分片格式见 `b93-buffers.js`，测试逐三角形与 STL 比对。页面用本地 Three.js 0.180.0 与 OrbitControls（MIT，见 `vendor/three/LICENSE`），需要 WebGL 2 和 DecompressionStream。加载失败时显示同模型静态图。
 - `motion.json` 为玄盾动作周期采样，依次为 31 项关节角（度）、根部位移（毫米）与 XYZ 欧拉角（度），每步原地重放。不要把这些预览帧直接发到电机。
-- 更新模型需同步刷新显示缓存、ZIP 与动作数据，并复跑 `node --test tests/xuandun.mjs`。MuJoCo 离线复查见 [练习说明](docs/examples/sim_workshop/README.md)。
+- 更新模型需同步刷新显示缓存、ZIP 与动作数据。浏览器启动时使用 `b93-data.js` 内置的 URDF、步态和轻量外形，随后在后台细化。点击行走或慢跑无需再请求动作文件。修改 `docs/model/motion.bin`、`docs/model/xuandun_b93.urdf` 或 `docs/motion.json` 后先运行 `node scripts/pack-b93.mjs` 重新打包，再复跑 `node --test tests/xuandun.mjs`。MuJoCo 离线复查见 [练习说明](docs/examples/sim_workshop/README.md)。
 
 ## 工程实验与维护
 

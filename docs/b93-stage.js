@@ -1,12 +1,11 @@
 import * as T from './vendor/three/core.js';
-import {loadGeometry} from './b93-buffers.js?v=3';
+import {loadGeometry,decodePreview} from './b93-buffers.js?v=5';
 
-async function readGeometry(count) {
-  const records=await loadGeometry();
+function buildGeometry(records,count) {
   if(records.length!==count)throw Error('显示模型和关节表的版本不同');
   return records.map(({vertices,indices})=>{
     const geo=new T.BufferGeometry();
-    geo.setAttribute('position', new T.BufferAttribute(vertices,3));
+    geo.setAttribute('position',new T.BufferAttribute(vertices,3));
     geo.setIndex(new T.BufferAttribute(indices,1));
     geo.computeVertexNormals();
     return geo;
@@ -36,10 +35,13 @@ function ground(scene) {
   }
 }
 export async function mount(container,model,{small=false,onPick,onLost}={}) {
-  const gl = new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+  const gl = new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
   const canvas=gl.domElement;
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault(); onLost?.();});
-  const meshes=await readGeometry(model.links.reduce((n,l)=>n+l.visuals.length,0));
+  const count=model.links.reduce((n,l)=>n+l.visuals.length,0);
+  const preview=model.preview??(await import('./b93-data.js?v=5')).preview;
+  const lightweight=buildGeometry(await decodePreview(preview),count);
+  let meshes=null;
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(29,1,.05,24);
   camera.up.set(0,0,1);
   const rig=new T.Group(), links=new Map(), joints=[], display=[], boxes=[], dots=[];
@@ -57,7 +59,7 @@ export async function mount(container,model,{small=false,onPick,onLost}={}) {
     const owner=model.joints.findIndex(j=>j.child===l.name);
     if (owner<0) rig.add(group);
     for(const v of l.visuals) {
-      const m=new T.Mesh(meshes[next++],paint(v));
+      const m=new T.Mesh(lightweight[next++],paint(v));
       locate(m,v);m.scale.fromArray(v.scale);
       m.userData={owner,base:m.material.emissive.clone()};group.add(m); display.push(m);
     }
@@ -66,13 +68,13 @@ export async function mount(container,model,{small=false,onPick,onLost}={}) {
       locate(box,b);box.userData={owner};group.add(box); boxes.push(box);
     }
   }
-  const dotGeo=new T.SphereGeometry(.012,16,12);
+  const dotGeo=new T.SphereGeometry(.012,12,8);
   model.joints.forEach((j,i)=>{
     const pivot=new T.Group();
     locate(pivot,j);links.get(j.parent).add(pivot);
     const body=links.get(j.child); pivot.add(body);
     joints.push({body,axis:new T.Vector3(...j.axis).normalize()});
-    const dot=new T.Mesh(dotGeo,new T.MeshBasicMaterial({color:0x33c9fb,depthTest:false}));
+    const dot=new T.Mesh(dotGeo,new T.MeshBasicMaterial({color:0x33c9fb,depthTest:false,transparent:true,depthWrite:false}));
     dot.renderOrder=5; dot.userData={owner:i};pivot.add(dot);dots.push(dot);
   });
   container.prepend(canvas);
@@ -81,11 +83,71 @@ export async function mount(container,model,{small=false,onPick,onLost}={}) {
   const orbit=new T.OrbitControls(camera,canvas);
   orbit.enablePan=!small; orbit.enableZoom=!small; orbit.minDistance=.5;orbit.maxDistance=9;
   orbit.maxPolarAngle=Math.PI*.92;
-  let queued=false;
+  // Controller events coalesce into one draw. Playback is already in RAF:
+  // render the current pose in that callback instead of scheduling a second one.
+  let queued=0,playing=false;
   function draw(){
-    if(queued)return;
-    queued=true;
-    requestAnimationFrame(()=>{queued=false;gl.render(scene,camera);});
+    if(queued || playing)return;
+    queued=requestAnimationFrame(()=>{queued=0;gl.render(scene,camera);});
+  }
+  const context=gl.getContext();
+  const debug=context.getExtension('WEBGL_debug_renderer_info');
+  const software=!!debug && /SwiftShader|llvmpipe|software|WARP/i.test(context.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+  let slow=software,previous=0,debt=0,detail=true;
+  canvas.dataset.detail='motion';
+  let width=0,height=0;
+  function resolution(){
+    if(!width || !height)return;
+    const ratio=Math.min(devicePixelRatio||1,small?2:1.85);
+    const pixelBudget=slow?135000:780000;
+    const scale=playing ? Math.min(ratio,Math.sqrt(pixelBudget/(width*height))) : ratio;
+    if(canvas.width!==Math.floor(width*scale)||canvas.height!==Math.floor(height*scale))
+      gl.setDrawingBufferSize(width,height,scale);
+  }
+  function adapt(){
+    const low=!meshes || (playing && slow);
+    if(detail===low)return;
+    detail=low;
+    const chosen=low?lightweight:meshes;
+    for(let i=0;i<display.length;i++)display[i].geometry=chosen[i];
+    canvas.dataset.detail=low?'motion':'full';
+  }
+  // The full buffers can arrive much later. Never block the player or
+  // reset a user's camera, phase or sliders during this refinement.
+  async function refine(){
+    try{
+      const records=await loadGeometry();
+      const high=[];
+      for(let i=0;i<count;i+=8){
+        if(playing && slow)await new Promise(r=>setTimeout(r,40));
+        else await new Promise(r=>requestAnimationFrame(r));
+        const batch=records.slice(i,i+8);
+        high.push(...buildGeometry(batch,batch.length));
+      }
+      if(high.length!==count)throw Error('高清网格数与模型不符');
+      meshes=high;
+      adapt();draw();
+    }catch(error){
+      console.warn('高清细节暂不可用，继续使用轻量模型',error);
+    }
+  }
+  function setPlaying(on){
+    if(playing===on)return;
+    playing=on;previous=0;debt=0;
+    if(on){
+      cancelAnimationFrame(queued);queued=0;
+    }
+    resolution();adapt();draw();
+  }
+  function renderFrame(now){
+    if(!playing)setPlaying(true);
+    if(!slow && previous){
+      const dt=now-previous;
+      // Ignore isolated long tasks. Switch only on sustained missed frames.
+      debt=Math.max(0,debt+(dt>24?1:-1));
+      if(debt>=4){slow=true;resolution();}
+    }
+    previous=now;adapt();gl.render(scene,camera);
   }
   orbit.addEventListener('change',draw);
   let distance=4;
@@ -99,8 +161,7 @@ export async function mount(container,model,{small=false,onPick,onLost}={}) {
   function resize() {
     const w=container.clientWidth,h=container.clientHeight;
     if(!w || !h)return;
-    gl.setPixelRatio(Math.min(devicePixelRatio||1,small?2:1.85));
-    gl.setSize(w,h,false);
+    width=w;height=h;resolution();
     camera.aspect=w/h;camera.updateProjectionMatrix();
     const d=Math.max(3.94,(small?2.95:2.58)/camera.aspect);
     camera.position.sub(orbit.target).multiplyScalar(d/distance).add(orbit.target);
@@ -123,11 +184,11 @@ export async function mount(container,model,{small=false,onPick,onLost}={}) {
     });
     draw();
   }
-  function pose({q,move=[0,0,0],rot=[0,0,0]}) {
+  function pose({q,move=[0,0,0],rot=[0,0,0]},time) {
     rig.position.set(.03+move[0],move[1],1.055+move[2]);
     rig.rotation.set(...rot,'ZYX');
     joints.forEach(({body,axis},i)=>body.quaternion.setFromAxisAngle(axis,q[i]));
-    draw();
+    if(time===undefined)draw();else renderFrame(time);
   }
   if(onPick){
     let from;
@@ -143,7 +204,8 @@ export async function mount(container,model,{small=false,onPick,onLost}={}) {
   }
   const observer=new ResizeObserver(resize);
   resize();view();focus();observer.observe(container);
-  return {pose,focus,view,canvas,zoom(factor){
+  refine();
+  return {pose,focus,view,canvas,setPlaying,zoom(factor){
     const offset=camera.position.clone().sub(orbit.target);
     camera.position.copy(offset.multiplyScalar(factor)).add(orbit.target); orbit.update();
   }};

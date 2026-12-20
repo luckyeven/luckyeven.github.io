@@ -1,5 +1,4 @@
-import {loadGeometry} from './b93-buffers.js?v=3';
-import {RAD,loadModel,loadMovement,poseFromFrame,sample} from './b93-model.js';
+import {RAD,loadModel,poseFromFrame,createSampler} from './b93-model.js?v=5';
 import {jointLabel} from './b93-names.js';
 
 const $=id=>document.getElementById(id);
@@ -17,22 +16,44 @@ function make(tag,label){
   const node=document.createElement(tag);node.textContent=label;return node;
 }
 async function main(){
-  const viewReady=Promise.all([import('./b93-stage.js?v=3'),loadGeometry()]);
+  // Keep the very first tap, even while the model module is in flight.
+  let first=params.get('pose');
+  const tabs=[...document.querySelectorAll('[data-pose]')];
+  for(const b of tabs)b.onclick=()=>{
+    first=b.dataset.pose;
+    buttons('pose',first);
+    $('hint').textContent=first==='stand'?'正在准备模型':'模型就绪后自动播放';
+  };
+  const viewReady=import('./b93-stage.js?v=5');
   viewReady.catch(()=>{});
   const model=await loadModel();
-  const {links,joints}=model;
+  const {links,joints,motion}=model;
   $('meta').textContent=joints.length+' 关节 · '+links.length+' 连杆 · '+model.mass.toFixed(2)+' kg（模型）';
   let engine, selected=-1,group=-1,mode='body',rows=[],state=poseFromFrame();
-  let kind='stand',active=false,phase=0,raf=0,last=0,motion,request=0;
-  function refresh(){
-    engine?.pose(state);
+  let kind='stand',active=false,phase=0,raf=0,last=0,request=0;
+  const evaluate=createSampler();
+  let lastReadout=-Infinity;
+  function controls(){
     for(const {input,output,i} of rows){
+      const label=labelAngle(state.q[i]);
+      if(output.value!==label)output.value=label;
       input.value=state.q[i]/RAD;
-      output.value=labelAngle(state.q[i]);
+    }
+    if(motion?.[kind]){
+      $('time').value=phase*1000;
+      $('elapsed').textContent=(phase*motion[kind].period).toFixed(2)+' s · '+Math.round(phase*100)+'%';
+    }
+  }
+  function refresh(now){
+    engine?.pose(state,now);
+    if(now===undefined || now-lastReadout>=80){
+      controls();lastReadout=now??-Infinity;
     }
   }
   function pause(){
-    cancelAnimationFrame(raf);active=false;$('play').textContent='播放';
+    cancelAnimationFrame(raf);
+    if(active){engine?.setPlaying(false);controls();}
+    active=false;lastReadout=-Infinity;$('play').textContent='播放';
   }
   function edit(i,angle){
     pause();request++;kind='custom';
@@ -81,35 +102,35 @@ async function main(){
   groups.forEach(([title,re])=>{
     const btn=make('button',title);btn.onclick=()=>select(joints.findIndex(j=>re.test(j.name)));$('regions').append(btn);
   });
-  function seek(fraction){
+  function seek(fraction,now){
     phase=fraction;
-    state=poseFromFrame(sample(motion[kind],phase));
-    $('time').value=phase*1000;
-    $('elapsed').textContent=(phase*motion[kind].period).toFixed(2)+' s · '+Math.round(phase*100)+'%';
-    refresh();
+    evaluate(motion[kind],phase,state);
+    refresh(now);
   }
   function tick(t){
     if(!active)return;
-    const delta=Math.max(0,t-last)*Number($('rate').value)/1000;last=t;
-    seek((phase+delta/motion[kind].period)%1);raf=requestAnimationFrame(tick);
+    const delta=last===null?0:Math.max(0,t-last)*Number($('rate').value)/1000;
+    last=t;
+    seek((phase+delta/motion[kind].period)%1,t);raf=requestAnimationFrame(tick);
   }
   function play(){
     if(!motion?.[kind])return;
-    pause();active=true;last=performance.now();$('play').textContent='暂停';raf=requestAnimationFrame(tick);
+    cancelAnimationFrame(raf);
+    active=true;last=null;$('play').textContent='暂停';raf=requestAnimationFrame(tick);
   }
-  async function preset(name){
-    const id=++request;
-    pause();kind=name;phase=0;buttons('pose',name);
-    $('play').disabled=$('time').disabled=true;$('time').value=0;
-    if(kind==='stand'){$('elapsed').textContent='零位';state=poseFromFrame();refresh();return;}
-    $('elapsed').textContent='载入中…';
-    try{motion=await loadMovement(joints);}
-    catch{if(id===request){preset('stand');$('elapsed').textContent='载入失败';}return;}
-    if(id!==request)return;
-    $('play').disabled=$('time').disabled=false;seek(0);play();
+  function preset(name){
+    request++;
+    if(name==='stand'){
+      pause();kind=name;phase=0;buttons('pose',name);
+      $('play').disabled=$('time').disabled=true;
+      $('time').value=0;$('elapsed').textContent='零位';
+      state=poseFromFrame();refresh();return;
+    }
+    kind=name;phase=0;lastReadout=-Infinity;buttons('pose',name);
+    $('play').disabled=$('time').disabled=false;play();
   }
   $('play').onclick=()=>active?pause():play();
-  $('time').oninput=()=>{pause();seek($('time').valueAsNumber/1000);};
+  $('time').oninput=()=>{const t=$('time').valueAsNumber/1000;pause();seek(t);};
   $('reset').onclick=()=>preset('stand');
   for(const b of document.querySelectorAll('[data-pose]'))b.onclick=()=>preset(b.dataset.pose);
   for(const b of document.querySelectorAll('[data-camera]'))b.onclick=()=>engine?.view(b.dataset.camera);
@@ -152,11 +173,11 @@ async function main(){
     document.querySelectorAll('[data-mode],[data-camera],.view-actions button').forEach(b=>b.disabled=true);
   }
   try{
-    const [{mount}]=await viewReady;
+    const {mount}=await viewReady;
     engine=await mount($('stage'),model,{onPick:select,onLost:unavailable});
     engine.focus(selected,mode);refresh();$('stage').classList.add('is-ready');
     $('locator').hidden=false;$('hint').textContent='拖动旋转 · 点选关节';
-    if(!request && ['walk','run'].includes(params.get('pose')))preset(params.get('pose'));
+    if(!request && ['walk','run'].includes(first))preset(first);
   }catch(e){console.warn('三维模型未载入',e);unavailable();}
 }
 main().catch(e=>{
