@@ -3,6 +3,7 @@
 import {normalize,courseURL} from './engineering.js?v=atlas1';
 import {jointLabel,jointNames} from './b93-names.js?v=guide3';
 import {regionGuide} from './anatomy.js?v=atlas1';
+import {clips} from './motions/catalog.js';
 
 // Intentionally narrow synonyms. A single-letter search must not turn into
 // dozens of matches inside a long string of normalized TeX commands.
@@ -64,6 +65,10 @@ export function bodyRows(names){
   });
 }
 const isCourse=href=>/^read\.html\?course=/.test(href);
+const studio='motions.html';
+const series={fight:'格斗',patrol:'特警姿态',dive:'前后扑地',rise:'倒地起身'};
+const motionTags={boxing:'拳击',kick:'飞踢',flow:'拳击 组合拳',show:'特技演出'};
+const clipTags={'show-spin':'助跑飞踢 助跑回旋踢','show-body':'腹勾拳','show-charge':'连续冲撞'};
 export function catalogIndex(entries,chapters={},names=jointNames){
   const map=new Map();
   function add(row){
@@ -85,10 +90,16 @@ export function catalogIndex(entries,chapters={},names=jointNames){
       }
       return;
     }
-    map.set(href,{...row,page:course?page:href,courseTitle,words,kinds:new Set([kind]),needle:key(title),
+    map.set(href,{...row,page:course?page:row.page||href,courseTitle,words,kinds:new Set([kind]),needle:key(title),
       heading:kind==='章节'?title:'',parts:key(headings),expression:key(formula),alias:key(tag),term:key(row.joint)});
   }
   entries.forEach(add);
+  add({href:studio,title:'玄盾动作室 · 格斗系列',kind:'玄盾',tags:'双机对练 B93 动作库',
+    desc:`格斗 ${clips.filter(c=>c.series==='fight').length} 段 · 共 ${clips.length} 段动作 · 支持连播和下载有声 MP4`});
+  for(const {id,title,group,series:category} of clips){
+    add({href:studio+'?clip='+encodeURIComponent(id),page:studio,kind:'玄盾',title,
+      desc:'玄盾动作室 · '+series[category],tags:[motionTags[group],clipTags[id]].join(' ')});
+  }
   for(const [id,[title,sections]] of Object.entries(chapters)){
     add({href:courseURL(id),title,kind:'课程'});
     for(const [hash,t,headings,formula] of sections){

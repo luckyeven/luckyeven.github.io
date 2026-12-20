@@ -54,6 +54,11 @@ body{line-height:1.6}
 .machine-label b{font-size:1.1rem}
 .machine-label b span{font:650 .92rem ui-monospace,monospace;color:var(--blue);letter-spacing:.02em}
 .machine-label small,.model-hint{font-size:.78rem;color:var(--muted)}
+.motion-link{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;min-height:38px;border:1px solid var(--edge);border-radius:12px;background:var(--surface);color:var(--blue);font-size:.83rem;font-weight:630;text-decoration:none}
+.motion-link:hover,.motion-link:focus-visible{border-color:currentColor}
+.machine-label .motion-link{pointer-events:auto;justify-self:start;margin-top:8px}
+.lab-intro .motion-link{margin-left:auto}
+@media(max-width:570px){.lab-intro #meta{order:1;flex-basis:100%}}
 .open-lab{right:23px;border-radius:12px;width:38px;height:38px;background:var(--surface);color:var(--ink);display:grid;place-items:center;border:1px solid var(--edge)}
 .open-lab:hover{color:var(--blue);border-color:currentColor}
 .model-bar{position:absolute;bottom:17px;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between;gap:8px}

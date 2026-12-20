@@ -50,6 +50,10 @@ function renderGroup(group,filter,terms){
     if(href!==row.href&&!more.has(href))more.set(href,label);
   };
   if(row.joint)for(const [label,href] of row.related)add(href,label);
+  if(group.href==='motions.html'){
+    for(const clip of group.others)add(clip.href,clip.title);
+    add(group.href,'全部动作');
+  }
   if(course){
     const candidates=[group.match,...group.others];
     // A matching chapter may double as a lab. Keep its original destination

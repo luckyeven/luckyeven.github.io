@@ -22,10 +22,10 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
   }
 }
 </script>
-<link rel="stylesheet" href="notebook.min.css?v=b248d35a47">
+<link rel="stylesheet" href="notebook.min.css?v=412c227040">
 <link rel="stylesheet" href="surface.min.css?v=84828e0eed">
 <script defer src="theme.js?v=guide2"></script>
-<script type="module" src="notebook.min.js?v=64b3aa83b2"></script>
+<script type="module" src="notebook.min.js?v=d4beafcaa8"></script>
 </head>
 <body class="portal">
 <header class="header"><div class="wrap head glass">
@@ -54,7 +54,8 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <div class="hero-actions"><a id="partViewer" class="primary" href="xuandun.html?joint=left_knee_pitch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7 12 2l9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10"/></svg>调节关节</a><a id="partPhysics" class="secondary" href="physics.html?joint=left_knee_pitch">进入物理实验 <span aria-hidden="true">→</span></a></div>
 </div>
 <section class="robot-preview" aria-label="玄盾三维预览">
-<div class="machine-label"><b>玄盾 <span>B93</span></b><small>31 自由度 · URDF</small></div>
+<div class="machine-label"><b>玄盾 <span>B93</span></b><small>31 自由度 · URDF</small>
+<a class="motion-link" href="motions.html" aria-label="进入玄盾动作室，观看格斗系列双机对练"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1 11 6 2 11Z"/></svg>动作室</a></div>
 <div class="pose-view">
 <button id="resetView" type="button" title="重置视角" aria-label="重置视角" disabled><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1.8 6M4 5v6h6"/></svg></button>
 <a class="open-lab" href="xuandun.html" aria-label="展开玄盾三维实验" title="展开三维实验"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></a>
@@ -78,6 +79,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <div class="switch-row" id="chooseRole"></div><div id="suggestions"></div></div>
 <section class="route glass"><div class="home-title"><h2>最近更新</h2></div>
 <ul class="releases">
+<li><time>新</time><a href="motions.html">玄盾动作室 · 12 段格斗对练与 9 段单机动作</a></li>
 <li><time>新</time><a href="#roadmap">分阶段自测与学习进度</a></li>
 <li><time>新</time><a href="read.html?course=beyondmimic-pd#choice">过阻尼与负载 · G1 左膝对照</a></li>
 <li><time>新</time><a href="physics.html">MuJoCo · 关节响应与接触实验</a></li>

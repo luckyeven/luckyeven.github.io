@@ -10,6 +10,12 @@
 - 课程进度和 20 道阶段自测的作答记录保存在当前浏览器。分享阶段或自测链接不会传递个人进度。
 - 更新课程标题、小节或公式后运行 `node scripts/pack-search.cjs`，提交生成的 `docs/search-index.json`。用 `node scripts/pack-search.cjs --check` 检查索引是否与正文一致。`node --test tests/search.mjs tests/study-stages.mjs` 覆盖搜索与学习路线，安装 jsdom 后用 `node tests/catalog-filters.cjs` 检查资料库。
 
+## 玄盾动作室
+
+[打开动作室](https://luckyeven.github.io/motions.html) 默认循环播放「格斗」系列的 12 段双机对练。另有特警姿态、前后扑地和倒地起身，各 3 段。搜索标题或使用 `motions.html?clip=show-body` 可直达单段。页面复用站内 B93 模型，按需请求动作及声音。下载单段使用浏览器的 H.264 编码能力，页面底部可直接下载 [45 秒有声合集](https://luckyeven.github.io/motions/fight.mp4)。动作只供三维演示。
+
+网页源文件在 `docs/motions.html` 和 `docs/motions/`。部署已提交的文件无需动画工程。更新动作时用 `node scripts/pack-motions.cjs ../B93-motion-studio/data` 导入动画工程中的 scene.gz 与 sfx，再运行 `node scripts/pack-notes.cjs` 更新站内搜索。合集从同批片段合成后单独替换。运行 `node tests/motions.cjs http://127.0.0.1:8947/` 检查已启动的站点，需要 Edge、playwright-core 和 FFmpeg。
+
 ## 手机布局和加载
 
 - `docs/frost.css` 管理毛玻璃和移动端控件，`docs/study-reader.css` 管理章节、公式列表与正文。浏览器选择减少透明度时，浮层使用实色背景。

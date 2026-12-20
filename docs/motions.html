@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>玄盾 B93 动作室 · 人形机器人笔记</title>
+<meta name="description" content="玄盾 3D 动作库，包含格斗双机对练、特警姿态、前后扑地和倒地起身。支持切换视角、慢放、逐帧观察和导出有声视频。">
+<link rel="icon" href="shifeng.jpg" type="image/jpeg">
+<link rel="stylesheet" href="motions/style.css">
+<link rel="modulepreload" href="vendor/three/core.js">
+<link rel="modulepreload" href="b93-data.js?v=5">
+<script type="module" src="motions/main.js"></script>
+</head>
+<body>
+<main id="studio">
+<header>
+  <a class="back" href="./" aria-label="回到人形机器人笔记首页" title="人形机器人笔记"><svg viewBox="0 0 24 24" width="19" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <div class="word"><svg aria-hidden="true" viewBox="0 0 44 44" width="39"><path d="m3 14 10-10h18l10 10-4 15-15 12L7 29z" fill="#164bdb"/><path d="M3 14h38l-6 10-13 4-13-4z" fill="#0e2653"/><path d="m10 17 12 3 12-3-3 4-9 2-9-2Z" fill="#eaf9ff"/><path d="m15 6-5 6h24l-5-6Z" fill="#729fff"/></svg>
+    <strong>玄盾</strong><span>B93</span><i></i><h1>动作室</h1></div>
+  <div class="links" inert>
+    <button id="hd" type="button" title="切换模型精度" aria-pressed="false">高清</button>
+    <button type="button" id="impact" aria-pressed="true" title="切换双机对练与单机原速">双机对练</button>
+    <button type="button" id="sfx" aria-label="开启合成音效" aria-pressed="false" title="开启合成音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="wave" d="m16 9 6 6m0-6-6 6"/></svg></button>
+    <button type="button" id="save" aria-label="导出原速数据" title="导出原始时间、31 个关节角与 6 个基座分量的 CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>CSV</span></button>
+    <button type="button" id="movie" title="下载当前动作与视角，含音效，正常速度" aria-label="下载有声 MP4"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><b>下载</b>MP4</button>
+    <button type="button" id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+  </div>
+</header>
+<div class="deck">
+  <aside><div class="library"><strong>动作库</strong><span id="count"></span><button disabled id="all" title="从头依次播放全部动作">全部播放 ▷</button></div>
+    <div id="list"></div>
+  </aside>
+  <section class="player">
+    <div id="viewport">
+      <canvas id="scene" aria-label="玄盾 B93 三维动作预览"></canvas>
+      <div class="waiting" id="loading" role="status"><span>正在载入玄盾与动作…</span></div>
+    </div>
+    <div class="deck-controls" inert>
+      <div class="stagebar">
+        <span id="name"></span>
+        <div hidden><div id="type"></div><div id="cue"></div><div id="hits"></div></div>
+        <div class="chain"><button id="linkup" hidden aria-pressed="false">连播起身</button>
+          <select id="roll" aria-label="起身方向" hidden><option value="rise-right">右翻</option><option value="rise-left">左翻</option></select>
+        </div>
+        <div class="views"><button data-view="auto" title="还原推荐机位">推荐</button><button data-view="front">正面</button><button data-view="side">侧面</button><button data-view="back">背面</button></div>
+      </div>
+      <div class="line"><div id="track"><span></span></div><div id="dots"></div><input id="seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="动作进度"></div>
+      <div class="controls">
+        <div class="buttons">
+        <button id="prev" aria-label="上一段" title="上一段"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+        <button id="play" aria-label="暂停" title="暂停或播放 · 空格"><svg viewBox="0 0 24 24"><path id="sym" d="M7 5v14m10-14v14"/></svg></button>
+        <button id="next" aria-label="下一段" title="下一段"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button></div>
+        <div class="time"><strong id="now">0.00</strong><span id="duration">/ 0.00 s</span></div>
+        <div class="right"><select id="speed" aria-label="播放速度"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1.0×</option><option value="1.5">1.5×</option></select>
+        <select id="mode" aria-label="播放方式"><option value="sequence">顺序播放</option><option value="focus">组合连播</option><option value="group">系列循环</option><option value="repeat">单段循环</option><option value="once">单次播放</option></select></div>
+      </div>
+    </div>
+  </section>
+</div>
+<footer><a id="reel" href="motions/fight.mp4" download="玄盾_格斗系列.mp4">↓ 格斗合集 · 45 秒</a><span class="keys"><kbd>空格</kbd> 播放 / 暂停　<kbd>←</kbd> <kbd>→</kbd> 逐帧</span><span>动画演示 · 仅供观察</span></footer>
+<div id="notice" role="status" hidden></div>
+<dialog id="exporting">
+  <strong id="movieName"></strong>
+  <div class="exportinfo"><span>正在生成有声 MP4</span><output id="percent">0%</output></div>
+  <progress id="progress" value="0" max="100"></progress>
+  <button id="cancelMovie">取消</button>
+</dialog>
+</main>
+</body></html>

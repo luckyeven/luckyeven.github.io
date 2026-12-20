@@ -6,6 +6,7 @@ import {courses,experiments,tools,topics,problems} from '../docs/engineering.js'
 import {lessons} from '../docs/study-path.js';
 import {model} from './helpers/b93.mjs';
 import {lessonsB93} from '../docs/b93-path.js';
+import {clips} from '../docs/motions/catalog.js';
 
 const {joints,courses:chapters}=JSON.parse(readFileSync(new URL('../docs/search-index.json',import.meta.url)));
 const entries=[...lessonsB93,...experiments.map(e=>({...e,kind:'实验'})),
@@ -14,6 +15,25 @@ const entries=[...lessonsB93,...experiments.map(e=>({...e,kind:'实验'})),
 const index=catalogIndex(entries,chapters,joints);
 const match=q=>findGroups(index,q)[0]?.match;
 const hits=g=>[g.match,...g.others].map(r=>r.href);
+
+test('动作室按片段名直达，格斗系列合并到一个入口，章节索引未到时也可搜',()=>{
+  const fight=clips.filter(c=>c.series==='fight');
+  assert.equal(fight.length,12);
+  for(const data of [catalogIndex(entries),index]){
+    for(const word of ['动作室','格斗','双机对练']){
+      assert.equal(findGroups(data,word)[0].match.href,'motions.html');
+    }
+    const results=findGroups(data,'格斗').filter(g=>g.href==='motions.html');
+    assert.equal(results.length,1);
+    assert.deepEqual(hits(results[0]),['motions.html',...fight.map(c=>'motions.html?clip='+c.id)]);
+    for(const {title,id} of clips){
+      assert.equal(findGroups(data,title)[0]?.match.href,'motions.html?clip='+id,title);
+    }
+  }
+  for(const [term,id] of [['蛮牛冲撞','show-shoulder'],['连续冲撞','show-charge'],['勾拳','show-body'],['回旋踢','show-spin']]){
+    assert.equal(match(term).href,'motions.html?clip='+id);
+  }
+});
 
 test('章节搜索索引覆盖路线与每个实际小节，课程聚合保留所有命中目标',()=>{
   assert.deepEqual(Object.keys(chapters),lessons.map(l=>l.id));
