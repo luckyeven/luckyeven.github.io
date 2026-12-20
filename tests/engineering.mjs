@@ -7,9 +7,10 @@ import {paperDemo} from '../docs/paper-labs.js';
 const rows=indexRows([...experiments,...tools,...topics,...problems]);
 test('教学入口均有站内目标，交互实验无重复',()=>{
   assert.equal(new Set(courses.map(x=>x.id)).size,13);
-  assert.equal(new Set(experiments.map(x=>x.href)).size,26);
+  assert.equal(new Set(experiments.map(x=>x.href)).size,27);
   assert.equal(problems.length,7);
-  for(const row of [...courses,...rows])assert.match(row.href,/^read\.html\?course=[a-z0-9-]+#[a-z0-9-]+$/);
+  assert.equal(experiments.filter(x=>x.href==='xuandun.html').length,1);
+  for(const row of [...courses,...rows].filter(r=>r.href!=='xuandun.html'))assert.match(row.href,/^read\.html\?course=[a-z0-9-]+#[a-z0-9-]+$/);
 });
 test('检索兼容别名、大小写、多个检索词并保留同一入口的不同用法',()=>{
   for(const [q,path] of [

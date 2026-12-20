@@ -1,6 +1,8 @@
 // node --test tests/toolkit.mjs  (Node.js 22.7+)
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {jointLabel} from '../docs/b93-names.js';
 import {frame,bus,inspectModel,parseModel,inspectOnnx,sampleOnnx,policyCheck,samplePpo,readPpo,ppoStats} from '../docs/toolkit-math.js';
 
 const conf={mode:'brs',idBits:11,nominal:1000,data:5000,stuff:'min',txCount:6,rxCount:6,txBytes:8,rxBytes:8,hz:1000};
@@ -38,6 +40,36 @@ test('DLC 取整、CRC 分界、仲裁速率与输入保护',()=>{
 // Only the DOM surface used by inspectModel. The browser's DOMParser owns syntax checks.
 const tag=(localName,attrs={},...children)=>({localName,children,getAttribute:k=>attrs[k]??null,
   getElementsByTagName:k=>children.flatMap(n=>[...(n.localName===k?[n]:[]),...n.getElementsByTagName(k)])});
+test('玄盾 B93 的公开 URDF 含 31 个可按中文查找的转动关节',()=>{
+  const xml=readFileSync(new URL('../docs/model/xuandun_b93.urdf',import.meta.url),'utf8');
+  const names=Array.from(xml.matchAll(/<joint\b[^>]*\bname="([^"]+)"/g),m=>m[1]);
+  assert.equal(names.length,31);
+  assert.equal(new Set(names.map(jointLabel)).size,31);
+  for(const name of names)assert.match(jointLabel(name),/^[左右腰颈].+(?:俯仰|偏航|横滚)$/);
+  assert.equal(jointLabel('left_knee_pitch'),'左膝俯仰');
+  assert.equal(jointLabel('custom_axis'),'custom_axis');
+  assert.equal(xml.match(/<joint\b[^>]*\btype="revolute"/g).length,31);
+  assert.equal(xml.match(/<link\b/g).length,32);
+});
+test('URDF 读取关节参数，仅在所有连杆质量有效时汇总',()=>{
+  const link=(name,value)=>tag('link',{name},tag('inertial',{},tag('mass',{value})));
+  const knee=tag('joint',{name:'left_knee_pitch',type:'revolute'},
+    tag('parent',{link:'L_HIP_Y_S'}),tag('child',{link:'L_SHANK'}),
+    tag('axis',{xyz:'-0.104528463041 0.994521895392 0'}),
+    tag('limit',{lower:'0',upper:'1.57079632679',velocity:'6.28318530718',effort:'60'}));
+  const pair=value=>inspectModel(tag('robot',{name:'knee_test'},link('L_HIP_Y_S','1.2'),link('L_SHANK',value),knee));
+  const r=pair('2.3'),j=r.joints[0];
+  assert.equal(r.name,'knee_test');
+  assert.equal(r.linkCount,2);
+  assert.equal(r.mass,3.5);
+  assert.deepEqual(r.warnings,[]);
+  assert.deepEqual(j.notes,[]);
+  assert.deepEqual([j.parent,j.child],['L_HIP_Y_S','L_SHANK']);
+  assert.deepEqual(j.bounds,[0,1.57079632679]);
+  assert.equal(j.velocity,6.28318530718);
+  assert.equal(j.effort,60);
+  for(const bad of [undefined,'-0.1','1e999','NaN'])assert.equal(pair(bad).mass,null);
+});
 test('URDF 排除 transmission，区别 continuous / revolute，检查轴、名称和区间',()=>{
   const joint=(type,name,xyz,lower,upper)=>tag('joint',{name,type},tag('parent',{link:'a'}),tag('child',{link:'b'}),
     tag('axis',{xyz}),tag('limit',{lower,upper,velocity:'8',effort:'10'}));
@@ -56,6 +88,9 @@ test('MJCF 仅计 worldbody 下关节，处理角度、关闭限位和自由关�
     tag('joint',{type:'slide',name:'z',range:'0 1'}),
     tag('joint',{name:'r',range:'0 1',limited:'false'})))));
   assert.equal(r.joints.length,4);
+  assert.equal(r.mass,null);
+  assert.equal(r.linkCount,null);
+  assert.equal(r.joints[1].velocity,null);
   assert.equal(r.warnings.length,1);
   assert.deepEqual(r.joints[1].bounds,[-Math.PI/2,Math.PI/2]);
   assert.deepEqual(r.joints[2].bounds,[0,1]);

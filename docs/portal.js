@@ -1,4 +1,4 @@
-import {courses,topics,tools,experiments,problems,courseURL,indexRows,lookup} from './engineering.js?v=eng1';
+import {courses,topics,tools,experiments,problems,courseURL,indexRows,lookup} from './engineering.js?v=b93';
 import {recent,saveReturn} from './study-state.js?v=eng2';
 
 const $=id=>document.getElementById(id);
@@ -16,6 +16,7 @@ function switches(root,options,active,apply){
  }));
 }
 const symbols=[
+ 'M16 3 29 10v13l-13 7-13-7V10zM3 10l13 7 13-7M16 17v13',
  'M4 23h24M7 23V12l9-7 9 7v11M12 23v-7h8v7',
  'M4 23h24M6 20l5-9 6 6 9-12M19 5h7v7',
  'M6 25l11-11M18 13l-1-6 6-3-1 5 5-1-3 6-6-1M4 27l2-2',
@@ -28,7 +29,7 @@ function badge(i){
  svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');p.setAttribute('d',symbols[i]);svg.append(p);box.append(svg);return box;
 }
 for(const [i,[title,desc,href]] of [
- ['训练到真机','环境、策略与部署','#training-chain'],['交互实验室','调参并观察响应','#labs'],
+ ['玄盾 3D','模型与关节限位','xuandun.html'],['训练到真机','环境、策略与部署','#training-chain'],['交互实验室','调参并观察响应','#labs'],
  ['工程工具箱','检查模型与日志','#tools'],['故障排查','对照七组异常','#cases'],['教材与笔记','公式推导与原书','#book-shelf']
 ].entries()){
  const a=link(href,undefined,'portal-tile');
@@ -150,9 +151,23 @@ $('showMore').onclick=()=>{count+=14;showResults();};
 $('showSearch').onclick=()=>{if($('search').hidden)openFinder();else $('findQuery').focus();};
 $('allSearch').onclick=e=>{e.preventDefault();e.stopPropagation();openFinder($('query').value.trim());};
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('search').hidden){go('#home');$('showSearch').focus();return;}
  if(e.key==='/'&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.target.closest('input,textarea,select,[contenteditable]')){
    e.preventDefault();$('showSearch').click();
  }
+});
+const toggle=document.querySelector('.nav-toggle');
+function showNav(open){
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.setAttribute('aria-label',open?'收起导航':'展开导航');
+  $('navLinks').classList.toggle('is-open',open);
+}
+toggle.onclick=()=>showNav(toggle.getAttribute('aria-expanded')!=='true');
+document.addEventListener('click',e=>{
+ if(!toggle.contains(e.target))showNav(false);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true'){showNav(false);toggle.focus();}
 });
 const routeIds=['roadmap','training-chain','book-shelf','sim2real'];
 const panes=['home','labs','tools','cases','search','library',...routeIds];
@@ -168,6 +183,10 @@ function route(){
  }
  const p=new URLSearchParams(location.search);
  if(tab==='home')resume();
+ const selected=document.querySelector('.head nav [aria-current=true]');
+ if(selected && selected.parentNode.scrollWidth>selected.parentNode.clientWidth){
+   selected.parentNode.scrollLeft=selected.offsetLeft-selected.parentNode.offsetLeft-20;
+ }
  if(tab==='labs')laboratory(p.get('lab'));
  if(tab==='search'){
    count=Math.max(14,Math.min(1000,parseInt(p.get('n'),10)||14));

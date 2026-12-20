@@ -1,7 +1,7 @@
-import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=eng1';
+import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=b93';
 import {readerState,courseKey,isRead} from './study-state.js?v=eng2';
 import {paperDemo} from './paper-labs.js?v=eng1';
-import {prepareCode} from './code-view.js?v=bode3';
+import {prepareCode} from './code-view.js?v=b93';
 import {createLab} from './labs.js?v=inline1';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const type=params.has('course')?'course':params.has('paper')?'paper':'repo',key=params.get(type);
@@ -9,7 +9,7 @@ const storeKey=courseKey(type,key);
 const special=type==='course'&&engineering.find(x=>x.id===key);
 let savePosition=()=>{};
 function styles(name){
- const css=el('link');css.rel='stylesheet';css.href=name+'.css?v=eng1';
+ const css=el('link');css.rel='stylesheet';css.href=name+'.css?v=b93';
  const ready=new Promise(resolve=>{css.onload=css.onerror=resolve;});
  document.head.append(css);return ready;
 }
@@ -23,11 +23,12 @@ async function renderEngineering(){
  const panel=key==='toolkit'?'tools':key==='faults'?'cases':'labs';
  $('back').href='./#'+panel;
  const ctx={section,link,el,meta};
+ if(['twin','toolkit','dynamics','retarget'].includes(key))meta.append(link('打开玄盾 3D','xuandun.html'));
  if(key==='twin'){
-   const [m]=await Promise.all([import('./twin.js?v=eng1'),styles('twin')]);
+   const [m]=await Promise.all([import('./twin.js?v=b93'),styles('twin')]);
    await m.renderTwin(ctx);
  }else if(key==='toolkit'){
-   const [m]=await Promise.all([import('./toolkit.js?v=eng1'),styles('toolkit')]);
+   const [m]=await Promise.all([import('./toolkit.js?v=b93'),styles('toolkit')]);
    await m.renderToolkit(ctx);
    const rest=section('more-tools','其他工程工具');
    const bar=el('div',undefined,'related-cards');
@@ -203,7 +204,7 @@ if(isAmpCourse){
   $('readingMeta').append(jump,link('先读 PPO','read.html?paper=1707.06347'),link('策略优化器分组','read.html?course=book-math#optimizer-ppo'));
 }
 if(type==='course'&&['isaac-sim','isaac-lab','mujoco'].includes(key)){
-  const {renderSimWorkshop}=await import('./sim-workshop.js?v=inline1');
+  const {renderSimWorkshop}=await import('./sim-workshop.js?v=b93');
   await renderSimWorkshop(key,{section,link});
 }
 if(isAmpCourse){
@@ -224,7 +225,7 @@ if((type==='course'&&key==='parallel-ankle')||(type==='paper'&&key==='closing-th
   const style=el('link');style.rel='stylesheet';style.href='policy.css?v=obs1';
   const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
   document.head.append(style);
-  const [{renderPolicy}]=await Promise.all([import('./policy-course.js?v=obs1'),ready]);
+  const [{renderPolicy}]=await Promise.all([import('./policy-course.js?v=b93'),ready]);
   renderPolicy({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&key==='book-math'){
   const style=el('link');style.rel='stylesheet';style.href='optimizer.css?v=opt1';

@@ -1,3 +1,4 @@
+import {comparison} from './b93-transfer.js';
 import {names,fields,q0,start,tick,span,offset,locate,encode,model,bias,forward} from './policy-math.js?v=obs1';
 import {poseFigure} from './policy-figure.js?v=obs1';
 
@@ -93,7 +94,9 @@ export function mountPolicy({flow,inputs,trace,neuron,output,debug}){
   const avatar=box('pt-pose'),person=poseFigure(),poseLabel=el('strong');
   const angle=button('侧视',()=>{view=view?0:.87;angle.textContent=view?'斜前视':'侧视';drawPose();});
   const top=box('pt-heading');top.append(poseLabel,angle);
-  avatar.append(top,person.svg,el('small','橙色为所选关节 · 青虚线为目标'));
+  const legendB93=el('small','橙色为所选关节 · 青虚线为目标');
+  avatar.append(top,person.svg,legendB93);
+  const sendPose=comparison(person.svg,angle,legendB93);
   const stripes=box('pt-fields'),rowHead=box('pt-heading');
   const historyCaption=el('small');rowHead.append(el('strong','六项观测'),historyCaption);stripes.append(rowHead);
   const groups=fields.map(([key,name,n,color],k)=>{
@@ -222,6 +225,7 @@ export function mountPolicy({flow,inputs,trace,neuron,output,debug}){
   }
   function drawPose(){
     const q=stage===6?r.q_next:stage===5?r.steps[sub].afterQ:S.q;
+    sendPose(q,j);
     person.draw({q,target:r.target,j,roll:S.roll,pitch:S.pitch,view});
     angle.textContent=view?'斜前视':'侧视';
     poseLabel.textContent=names[j]+' '+f(q[j])+' rad';

@@ -14,7 +14,7 @@ html[data-theme=dark] .tk-panel{
 }
 .tk-panel *{box-sizing:border-box;min-width:0}
 .tk-panel .tk-bar{display:flex;flex-wrap:wrap;gap:.42rem;align-items:center}
-.tk-panel button,.tk-panel select,.tk-panel input[type=number],.tk-panel textarea{
+.tk-panel button,.tk-panel select,.tk-panel input[type=number],.tk-panel input[type=search],.tk-panel textarea{
   color:var(--tk-ink);background:var(--tk-base);border:1px solid var(--tk-border);border-radius:10px;
   min-height:2.4rem;padding:.46rem .62rem;line-height:1.45;max-width:100%
 }
@@ -46,6 +46,29 @@ html[data-theme=dark] .tk-panel{
 .tk-panel .tk-scroll th{position:sticky;top:0;z-index:1;color:var(--tk-muted);background:var(--tk-glass);font-weight:650}
 .tk-panel .tk-scroll tr:last-child td{border-bottom:0}
 .tk-panel .tk-scroll .tk-flag td{background:var(--tk-warnbg);color:var(--tk-alert)}
+.tk-source summary{color:var(--tk-blue);cursor:pointer;width:fit-content;font-size:.93em}
+.tk-source[open] summary{margin-bottom:.55rem}
+.tk-model-title,.tk-joint-filter{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;justify-content:space-between}
+.tk-model-title .tk-bar{font-size:.9em;gap:.5rem .9rem}
+.tk-model-title a,.tk-joint a{color:var(--tk-blue);text-decoration:underline;text-underline-offset:.21em}
+.tk-joint-filter input[type=search]{flex:1 1 14rem;font-size:.93em}
+.tk-joint-filter input[type=checkbox]{order:-1;margin:0}
+.tk-rows{container-type:inline-size}
+.tk-rows .tk-scroll table{table-layout:fixed}
+.tk-rows .tk-scroll th:nth-child(3){width:24%}
+.tk-rows .tk-scroll td{white-space:normal;overflow-wrap:anywhere}
+.tk-joint{display:grid;gap:.12rem}
+.tk-joint a{font-weight:650}
+.tk-joint .tk-issue{color:var(--tk-alert);font-weight:600}
+@container (max-width:36rem){
+  .tk-rows .tk-scroll :is(table,tbody){display:block}
+  .tk-rows .tk-scroll thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .tk-rows .tk-scroll tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,36%)}
+  .tk-rows .tk-scroll tbody td:first-child{grid-column:1/-1;border:0;padding-bottom:.22rem}
+  .tk-rows .tk-scroll td:nth-child(2):last-child{grid-column:1/-1}
+  .tk-rows .tk-scroll td:nth-child(3){text-align:right}
+  .tk-joint .tk-bar{justify-content:space-between}
+}
 .tk-meter,.tk-chart{display:grid;gap:.42rem;background:var(--tk-base);padding:.62rem .78rem;border:1px solid var(--tk-border);border-radius:12px}
 .tk-parts,.tk-legend,.tk-chart-head{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .86rem}
 .tk-parts{position:relative;height:1.1rem;border-radius:6px;gap:0;overflow:hidden;flex-wrap:nowrap}
@@ -71,5 +94,5 @@ html[data-theme=dark] .tk-panel{
   .tk-panel button{padding:.44rem .5rem}
   .tk-chart,.tk-meter{padding:.6rem}
   .tk-panel .tk-scroll :is(td,th){padding:.44rem .56rem}
-  .tk-panel select,.tk-panel input[type=number],.tk-panel textarea{font-size:16px}
+  .tk-panel select,.tk-panel input[type=number],.tk-panel input[type=search],.tk-panel textarea{font-size:16px}
 }

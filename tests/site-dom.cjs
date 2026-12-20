@@ -63,7 +63,7 @@ async function main(){
   assert.ok(+byId('paperCount').textContent>=386);
   assert.ok(!byId('home').hidden);
   const route=(url)=>{history.replaceState(null,'',url); w.dispatchEvent(new Event('popstate'));};
-  for(const [q,href] of [['Muon','book-math#muon'],['伯德图','bode#bode-lab'],['四元素','humanoid-imu#quaternion'],['ONNX','toolkit#onnx'],['2402.18380','paper=2402.18380']]){
+  for(const [q,href] of [['玄盾 URDF','xuandun.html'],['Muon','book-math#muon'],['伯德图','bode#bode-lab'],['四元素','humanoid-imu#quaternion'],['ONNX','toolkit#onnx'],['2402.18380','paper=2402.18380']]){
     byId('quickQuery').value=q;
     byId('quickForm').requestSubmit();
     assert.equal(location.hash,'#search');
@@ -81,6 +81,12 @@ async function main(){
 
   const pages=new Map();
   for(const {href} of [...courses,...experiments,...tools,...problems,...topics]){
+    if(href==='xuandun.html'){
+      const lab=install(href);
+      for(const id of ['stage','regions','reset','sliders','time','play'])assert.ok(byId(id));
+      assert.ok(document.querySelector('a[download][href="model/xuandun_b93.zip"]'));
+      lab.close();continue;
+    }
     const [key,hash]=href.split('?')[1].split('#');
     if(!pages.has(key))pages.set(key,new Set());
     pages.get(key).add(hash);

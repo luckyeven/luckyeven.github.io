@@ -44,6 +44,7 @@ export const problems=[
  ['ankle','并联踝运动方向反了','核对装配分支、符号和槽位','AB PR 脚踝']
 ].map(([key,...rest])=>item(['faults#'+key,...rest]));
 export const experiments=[
+ {title:'玄盾 B93 · 三维关节实验',href:'xuandun.html',desc:'转动 31 个关节，回放步态，查看碰撞体与关节限位。',tags:'玄盾 玄盾机器人 xuandun b93 URDF 3D 三维 模型 下载 mesh 关节 机器人 步行 慢跑',category:'建模与控制'},
  ...courses.slice(0,11).map(c=>({...item([c.id+'#lab',c.titleZh,c.question,c.keywords]),category:c.category})),
  ...[
  ['policy-io#flow','观测到动作','跟完 8 帧历史与 29 个输出','观测编码 command 768','策略训练'],

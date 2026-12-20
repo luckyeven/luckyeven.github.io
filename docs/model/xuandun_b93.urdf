@@ -1,0 +1,1526 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="xuandun_b93">
+  <!-- B93 educational model in SI units. Simplified visual meshes. Joint limits are simulation values only. -->
+  <link name="BASE_S">
+    <inertial>
+      <origin xyz="-0.00483805002311 6.75598650257e-05 0.0272780658222" rpy="0 0 0" />
+      <mass value="6.09119775233" />
+      <inertia ixx="0.0429440878876" ixy="-6.71641845327e-05" ixz="0.000251898315667" iyy="0.0380481001571" iyz="-9.46357910032e-06" izz="0.0360451658946" />
+    </inertial>
+    <visual name="BASE_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/BASE_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="BASE_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="BASE_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/BASE_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="BASE_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="BASE_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/BASE_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="BASE_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="BASE_S_c0">
+      <origin xyz="-0.005 0 0.031" rpy="0 0 0" />
+      <geometry>
+        <box size="0.172 0.176 0.16" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_HIP_P_S">
+    <inertial>
+      <origin xyz="-0.000241345209853 0.0813761160651 -0.0860123167184" rpy="0 0 0" />
+      <mass value="2.13644254489" />
+      <inertia ixx="0.00802486012584" ixy="2.59962297638e-05" ixz="-7.3431771517e-05" iyy="0.00733586969585" iyz="0.00137667598301" izz="0.00515717396566" />
+    </inertial>
+    <visual name="L_HIP_P_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_HIP_P_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_HIP_P_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="L_HIP_P_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_HIP_P_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_HIP_P_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="L_HIP_P_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_HIP_P_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_HIP_P_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="L_HIP_P_S_c0">
+      <origin xyz="-0.001 0.0915 -0.061" rpy="0 0 0" />
+      <geometry>
+        <box size="0.132 0.084 0.115" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_HIP_R_S">
+    <inertial>
+      <origin xyz="0.012118545313 0.000731454095377 -0.0763167403922" rpy="0 0 0" />
+      <mass value="1.84318139443" />
+      <inertia ixx="0.00562477575133" ixy="-1.67192757992e-05" ixz="-0.00083256270803" iyy="0.00675943566776" iyz="3.27483650447e-05" izz="0.00510419722355" />
+    </inertial>
+    <visual name="L_HIP_R_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_HIP_R_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_HIP_R_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="L_HIP_R_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_HIP_R_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_HIP_R_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="L_HIP_R_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_HIP_R_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_HIP_R_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="L_HIP_R_S_c0">
+      <origin xyz="0 -0.0005 -0.076" rpy="0 0 0.10471975512" />
+      <geometry>
+        <box size="0.127 0.127 0.093" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_HIP_Y_S">
+    <inertial>
+      <origin xyz="0.00730328126155 0.00268634928493 -0.129426966756" rpy="0 0 0" />
+      <mass value="6.11960991068" />
+      <inertia ixx="0.0585439402441" ixy="-0.000854550701249" ixz="-0.00784158692853" iyy="0.064323051554" iyz="0.00132230937615" izz="0.0270497116343" />
+    </inertial>
+    <visual name="L_HIP_Y_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_HIP_Y_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_HIP_Y_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="L_HIP_Y_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_HIP_Y_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_HIP_Y_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="L_HIP_Y_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_HIP_Y_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_HIP_Y_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <visual name="L_HIP_Y_S_alloy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_HIP_Y_S_alloy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_HIP_Y_S_alloy">
+        <color rgba="0.309803921569 0.349019607843 0.403921568627 1" />
+      </material>
+    </visual>
+    <collision name="L_HIP_Y_S_c0">
+      <origin xyz="-0.006 0.0005 -0.125" rpy="0 0.0523598775598 0.10471975512" />
+      <geometry>
+        <box size="0.159 0.135 0.212" />
+      </geometry>
+    </collision>
+    <collision name="L_HIP_Y_S_c1">
+      <origin xyz="-0.012 0.0035 -0.245" rpy="0 0 0.10471975512" />
+      <geometry>
+        <box size="0.12 0.115 0.07" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_SHANK">
+    <inertial>
+      <origin xyz="0.0144695260798 0.0266115311128 -0.261727943744" rpy="0 0 0" />
+      <mass value="5.85081399701" />
+      <inertia ixx="0.115343340383" ixy="0.00022194596243" ixz="-0.00681858469965" iyy="0.117279333924" iyz="0.00265397263077" izz="0.0175619200728" />
+    </inertial>
+    <visual name="L_SHANK_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_SHANK_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_SHANK_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="L_SHANK_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_SHANK_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_SHANK_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <visual name="L_SHANK_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_SHANK_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_SHANK_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <collision name="L_SHANK_c0">
+      <origin xyz="0.007133315597 0.013915618525 -0.1625" rpy="0.0488692190558 0.0174532925199 0.10471975512" />
+      <geometry>
+        <box size="0.136 0.124 0.217" />
+      </geometry>
+    </collision>
+    <collision name="L_SHANK_c1">
+      <origin xyz="-0.002866684403 0.022915618525 -0.3825" rpy="0.0349065850399 0.0349065850399 0.10471975512" />
+      <geometry>
+        <box size="0.106 0.098 0.205" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_GIMBAL">
+    <inertial>
+      <origin xyz="0.00224044617176 0.000235566775158 7.34275154707e-08" rpy="0 0 0" />
+      <mass value="0.210479523974" />
+      <inertia ixx="5.95007773877e-05" ixy="1.83439100072e-06" ixz="-2.37420522918e-10" iyy="4.22451283976e-05" iyz="4.64089909766e-10" izz="9.32348376083e-05" />
+    </inertial>
+    <visual name="L_GIMBAL_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_GIMBAL_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_GIMBAL_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="L_FOOT">
+    <inertial>
+      <origin xyz="0.0156351015252 0.0016455733104 -0.041267245448" rpy="0 0 0" />
+      <mass value="1.10989629171" />
+      <inertia ixx="0.00141304275744" ixy="-0.000344722692033" ixz="0.000230866197626" iyy="0.0046583848327" iyz="2.42675219257e-05" izz="0.00485839970552" />
+    </inertial>
+    <visual name="L_FOOT_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_FOOT_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_FOOT_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="L_FOOT_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_FOOT_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_FOOT_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="L_FOOT_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_FOOT_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_FOOT_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="L_FOOT_c0">
+      <origin xyz="-0.0574397956749 -0.00603717007089 -0.062577311933" rpy="0 0 0.104719754892" />
+      <geometry>
+        <box size="0.0503126691808 0.0794997639762 0.012" />
+      </geometry>
+    </collision>
+    <collision name="L_FOOT_c1">
+      <origin xyz="0.0641312863041 0.00674081905998 -0.062577311933" rpy="0 0 0.104719754892" />
+      <geometry>
+        <box size="0.0891472847059 0.0881625693604 0.012" />
+      </geometry>
+    </collision>
+    <collision name="L_FOOT_c2">
+      <origin xyz="0.0159123503263 0.00167245540866 -0.030577311933" rpy="0 0 0.104719754892" />
+      <geometry>
+        <box size="0.211 0.093 0.052" />
+      </geometry>
+    </collision>
+    <collision name="L_FOOT_c3">
+      <origin xyz="0.00198904379078 0.000209056926082 0.006422688067" rpy="0 0 0.104719754892" />
+      <geometry>
+        <box size="0.098 0.085 0.026" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_HIP_P_S">
+    <inertial>
+      <origin xyz="-3.77656572789e-05 -0.0814111732587 -0.0859819369818" rpy="0 0 0" />
+      <mass value="2.13491040585" />
+      <inertia ixx="0.00801006605799" ixy="-2.74919859998e-05" ixz="-7.59045208141e-05" iyy="0.00729163419798" iyz="-0.0013878520094" izz="0.00508780695315" />
+    </inertial>
+    <visual name="R_HIP_P_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_HIP_P_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_HIP_P_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="R_HIP_P_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_HIP_P_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_HIP_P_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="R_HIP_P_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_HIP_P_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_HIP_P_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="R_HIP_P_S_c0">
+      <origin xyz="-0.001 -0.0915 -0.061" rpy="0 0 0" />
+      <geometry>
+        <box size="0.132 0.084 0.115" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_HIP_R_S">
+    <inertial>
+      <origin xyz="0.0121209962533 -0.000642952653838 -0.076315293209" rpy="0 0 0" />
+      <mass value="1.84331197382" />
+      <inertia ixx="0.00562516233417" ixy="1.0798981473e-05" ixz="-0.000832582407202" iyy="0.00675955597995" iyz="-3.30758172737e-05" izz="0.00510459115272" />
+    </inertial>
+    <visual name="R_HIP_R_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_HIP_R_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_HIP_R_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="R_HIP_R_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_HIP_R_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_HIP_R_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <visual name="R_HIP_R_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_HIP_R_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_HIP_R_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <collision name="R_HIP_R_S_c0">
+      <origin xyz="0 0.0005 -0.076" rpy="0 0 -0.10471975512" />
+      <geometry>
+        <box size="0.127 0.127 0.093" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_HIP_Y_S">
+    <inertial>
+      <origin xyz="0.00706979819512 -0.00325130556183 -0.129248765624" rpy="0 0 0" />
+      <mass value="6.13719788257" />
+      <inertia ixx="0.0585919829434" ixy="0.00081360837816" ixz="-0.00783087964894" iyy="0.0645435447784" iyz="-0.00105638996166" izz="0.0271149068734" />
+    </inertial>
+    <visual name="R_HIP_Y_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_HIP_Y_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_HIP_Y_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="R_HIP_Y_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_HIP_Y_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_HIP_Y_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="R_HIP_Y_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_HIP_Y_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_HIP_Y_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <visual name="R_HIP_Y_S_alloy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_HIP_Y_S_alloy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_HIP_Y_S_alloy">
+        <color rgba="0.309803921569 0.349019607843 0.403921568627 1" />
+      </material>
+    </visual>
+    <collision name="R_HIP_Y_S_c0">
+      <origin xyz="-0.006 -0.0005 -0.125" rpy="0 0.0523598775598 -0.10471975512" />
+      <geometry>
+        <box size="0.159 0.135 0.212" />
+      </geometry>
+    </collision>
+    <collision name="R_HIP_Y_S_c1">
+      <origin xyz="-0.012 -0.0035 -0.245" rpy="0 0 -0.10471975512" />
+      <geometry>
+        <box size="0.12 0.115 0.07" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_SHANK">
+    <inertial>
+      <origin xyz="0.0144582201886 -0.0266760876218 -0.261831139097" rpy="0 0 0" />
+      <mass value="5.85295522509" />
+      <inertia ixx="0.115298483941" ixy="-0.000223187303489" ixz="-0.00680631921437" iyy="0.117218247979" iyz="-0.00263732149903" izz="0.0175694144662" />
+    </inertial>
+    <visual name="R_SHANK_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_SHANK_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_SHANK_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="R_SHANK_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_SHANK_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_SHANK_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <visual name="R_SHANK_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_SHANK_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_SHANK_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <collision name="R_SHANK_c0">
+      <origin xyz="0.007133315597 -0.013915618525 -0.1625" rpy="-0.0488692190558 0.0174532925199 -0.10471975512" />
+      <geometry>
+        <box size="0.136 0.124 0.217" />
+      </geometry>
+    </collision>
+    <collision name="R_SHANK_c1">
+      <origin xyz="-0.002866684403 -0.022915618525 -0.3825" rpy="-0.0349065850399 0.0349065850399 -0.10471975512" />
+      <geometry>
+        <box size="0.106 0.098 0.205" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_GIMBAL">
+    <inertial>
+      <origin xyz="0.00224077356904 -0.000235524080086 8.587105918e-08" rpy="0 0 0" />
+      <mass value="0.210479523974" />
+      <inertia ixx="5.9500822741e-05" ixy="-1.83414734943e-06" ixz="-3.11304357255e-10" iyy="4.22444888788e-05" iyz="2.9603764832e-10" izz="9.3234288792e-05" />
+    </inertial>
+    <visual name="R_GIMBAL_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_GIMBAL_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_GIMBAL_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="R_FOOT">
+    <inertial>
+      <origin xyz="0.0156363741214 -0.00164106232685 -0.0412672965366" rpy="0 0 0" />
+      <mass value="1.10990519179" />
+      <inertia ixx="0.00141312887172" ixy="0.000345065886046" ixz="0.000230867886822" iyy="0.00465840514824" iyz="-2.42685642171e-05" izz="0.00485851457253" />
+    </inertial>
+    <visual name="R_FOOT_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_FOOT_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_FOOT_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="R_FOOT_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_FOOT_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_FOOT_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="R_FOOT_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_FOOT_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_FOOT_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="R_FOOT_c0">
+      <origin xyz="-0.0574397956749 0.00603717007089 -0.062577311933" rpy="0 0 -0.104719754892" />
+      <geometry>
+        <box size="0.0503126691808 0.0794997639762 0.012" />
+      </geometry>
+    </collision>
+    <collision name="R_FOOT_c1">
+      <origin xyz="0.0641313584769 -0.00674013238226 -0.062577311933" rpy="0 0 -0.104719754892" />
+      <geometry>
+        <box size="0.0891472847059 0.088162579646 0.012" />
+      </geometry>
+    </collision>
+    <collision name="R_FOOT_c2">
+      <origin xyz="0.0159123503263 -0.00167245540866 -0.030577311933" rpy="0 0 -0.104719754892" />
+      <geometry>
+        <box size="0.211 0.093 0.052" />
+      </geometry>
+    </collision>
+    <collision name="R_FOOT_c3">
+      <origin xyz="0.00198904379078 -0.000209056926082 0.006422688067" rpy="0 0 -0.104719754892" />
+      <geometry>
+        <box size="0.098 0.085 0.026" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="AXREV_WAIST_YAW">
+    <inertial>
+      <origin xyz="0.00456789494659 -0.000150315247618 0.0405948005731" rpy="0 0 0" />
+      <mass value="2.38728041321" />
+      <inertia ixx="0.0113233170726" ixy="-2.26171135603e-06" ixz="2.46880511712e-05" iyy="0.00383735323693" iyz="2.07344188022e-06" izz="0.0112739332175" />
+    </inertial>
+    <visual name="AXREV_WAIST_YAW_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/AXREV_WAIST_YAW_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="AXREV_WAIST_YAW_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="AXREV_WAIST_YAW_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/AXREV_WAIST_YAW_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="AXREV_WAIST_YAW_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <visual name="AXREV_WAIST_YAW_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/AXREV_WAIST_YAW_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="AXREV_WAIST_YAW_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <collision name="AXREV_WAIST_YAW_c0">
+      <origin xyz="-0.001 0 0.0059499" rpy="0 0 0" />
+      <geometry>
+        <box size="0.115 0.168 0.074" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="AXREV_WAIST_ROLL">
+    <inertial>
+      <origin xyz="4.59949746345e-09 3.03199725547e-07 6.18357054449e-09" rpy="0 0 0" />
+      <mass value="0.0800732014937" />
+      <inertia ixx="1.42469094951e-05" ixy="1.06459345485e-11" ixz="5.83418271139e-12" iyy="1.38502988529e-05" iyz="-9.55644832031e-11" izz="2.58870483254e-05" />
+    </inertial>
+    <visual name="AXREV_WAIST_ROLL_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/AXREV_WAIST_ROLL_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="AXREV_WAIST_ROLL_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="WAIST_P_S">
+    <inertial>
+      <origin xyz="-0.0398451696377 0.000126217063192 0.0889682801681" rpy="0 0 0" />
+      <mass value="11.2160870326" />
+      <inertia ixx="0.130608025874" ixy="0.000125537846438" ixz="-0.000513251360944" iyy="0.129627543935" iyz="-0.000124072518355" izz="0.136457304452" />
+    </inertial>
+    <visual name="WAIST_P_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/WAIST_P_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="WAIST_P_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="WAIST_P_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/WAIST_P_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="WAIST_P_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="WAIST_P_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/WAIST_P_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="WAIST_P_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <visual name="WAIST_P_S_blue">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/WAIST_P_S_blue.stl" scale="1 1 1" />
+      </geometry>
+      <material name="WAIST_P_S_blue">
+        <color rgba="0.078431372549 0.392156862745 1 1" />
+      </material>
+    </visual>
+    <visual name="WAIST_P_S_red">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/WAIST_P_S_red.stl" scale="1 1 1" />
+      </geometry>
+      <material name="WAIST_P_S_red">
+        <color rgba="1 0.078431372549 0.078431372549 1" />
+      </material>
+    </visual>
+    <collision name="WAIST_P_S_c0">
+      <origin xyz="-0.016 0 0.097949946" rpy="0 0 0" />
+      <geometry>
+        <box size="0.249 0.281 0.162" />
+      </geometry>
+    </collision>
+    <collision name="WAIST_P_S_c1">
+      <origin xyz="-0.022 0 0.212949946" rpy="0 0 0" />
+      <geometry>
+        <box size="0.178 0.201 0.065" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_SHOULDER_P_S">
+    <inertial>
+      <origin xyz="-0.0200148828184 0.0706471867544 0.0317226319961" rpy="0 0 0" />
+      <mass value="1.62723120397" />
+      <inertia ixx="0.00750907235594" ixy="-0.000114300662249" ixz="-0.000564368747994" iyy="0.00799546560832" iyz="-0.00175859791954" izz="0.00880056945218" />
+    </inertial>
+    <visual name="L_SHOULDER_P_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_SHOULDER_P_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_SHOULDER_P_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="L_SHOULDER_P_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_SHOULDER_P_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_SHOULDER_P_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="L_SHOULDER_P_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_SHOULDER_P_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_SHOULDER_P_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="L_SHOULDER_P_S_c0">
+      <origin xyz="-0.0023 0.09478 0.0591299" rpy="0 0 0" />
+      <geometry>
+        <box size="0.175 0.139 0.102" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_SHOULDER_R_S">
+    <inertial>
+      <origin xyz="0.00355786479071 0.0337119175523 -0.0812516729658" rpy="0 0 0" />
+      <mass value="1.60476145745" />
+      <inertia ixx="0.00615546504136" ixy="2.90225677309e-05" ixz="-0.000583348929457" iyy="0.00646662592884" iyz="0.00010168894028" izz="0.00371466861849" />
+    </inertial>
+    <visual name="L_SHOULDER_R_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_SHOULDER_R_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_SHOULDER_R_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="L_SHOULDER_R_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_SHOULDER_R_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_SHOULDER_R_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <visual name="L_SHOULDER_R_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_SHOULDER_R_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_SHOULDER_R_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <collision name="L_SHOULDER_R_S_c0">
+      <origin xyz="-0.00629999449 0.040004500019 -0.07101220022" rpy="0.191986217719 0.0698131700798 0" />
+      <geometry>
+        <box size="0.112 0.095 0.13" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_SHOULDER_Y_S">
+    <inertial>
+      <origin xyz="-0.00162092704899 0.00449163712177 -0.0688656386106" rpy="0 0 0" />
+      <mass value="1.99969719768" />
+      <inertia ixx="0.00812874025851" ixy="6.08640237668e-05" ixz="-1.4038465498e-05" iyy="0.00800482681382" iyz="-0.000511713376174" izz="0.00373205616603" />
+    </inertial>
+    <visual name="L_SHOULDER_Y_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_SHOULDER_Y_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_SHOULDER_Y_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="L_SHOULDER_Y_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_SHOULDER_Y_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_SHOULDER_Y_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="L_SHOULDER_Y_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_SHOULDER_Y_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_SHOULDER_Y_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="L_SHOULDER_Y_S_c0">
+      <origin xyz="-0.000633795076 0.015088319425 -0.061865828478" rpy="0.191986217719 0.0174532925199 0" />
+      <geometry>
+        <box size="0.1 0.087 0.126" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_ELBOW_Y_S">
+    <inertial>
+      <origin xyz="0.0121493931265 0.0275268273325 -0.0770288413765" rpy="0 0 0" />
+      <mass value="1.35617136392" />
+      <inertia ixx="0.00423939994739" ixy="-1.76415910272e-05" ixz="0.000529225722508" iyy="0.00410204431337" iyz="-0.000136069406942" izz="0.00303187365899" />
+    </inertial>
+    <visual name="L_ELBOW_Y_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_ELBOW_Y_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_ELBOW_Y_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="L_ELBOW_Y_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_ELBOW_Y_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_ELBOW_Y_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="L_ELBOW_Y_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_ELBOW_Y_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_ELBOW_Y_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="L_ELBOW_Y_S_c0">
+      <origin xyz="0.00695854846 0.018865798484 -0.064603489612" rpy="0.191986217719 -0.13962634016 0" />
+      <geometry>
+        <box size="0.098 0.103 0.135" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_WRIST_R_S">
+    <inertial>
+      <origin xyz="0.013415739963 0.014412478766 -0.0406208423301" rpy="0 0 0" />
+      <mass value="0.505389260953" />
+      <inertia ixx="0.000659137861364" ixy="-2.26011946704e-05" ixz="2.47487062426e-05" iyy="0.000554498653083" iyz="4.19658200116e-05" izz="0.000502788673162" />
+    </inertial>
+    <visual name="L_WRIST_R_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_WRIST_R_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_WRIST_R_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="L_WRIST_R_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_WRIST_R_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_WRIST_R_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="L_WRIST_R_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_WRIST_R_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_WRIST_R_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="L_WRIST_R_S_c0">
+      <origin xyz="0.007163257615 0.013892579551 -0.043534286239" rpy="0.174532925199 -0.209439510239 0" />
+      <geometry>
+        <box size="0.072 0.073 0.083" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_WRIST_P_S">
+    <inertial>
+      <origin xyz="0.0161695135757 0.0262114385718 -0.043217511137" rpy="0 0 0" />
+      <mass value="0.444117618605" />
+      <inertia ixx="0.000485057898767" ixy="-5.29694287358e-05" ixz="5.22195635737e-05" iyy="0.000511636437849" iyz="0.000107016263609" izz="0.000407102547537" />
+    </inertial>
+    <visual name="L_WRIST_P_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_WRIST_P_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_WRIST_P_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="L_WRIST_P_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_WRIST_P_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_WRIST_P_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="L_WRIST_P_S_c0">
+      <origin xyz="0.009276572107 0.039941838315 -0.03955971712" rpy="0 0 0" />
+      <geometry>
+        <box size="0.058 0.057 0.046" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="L_WRIST_Y_S">
+    <inertial>
+      <origin xyz="-0.0195021540412 0.0294492183415 -0.0921732765221" rpy="0 0 0" />
+      <mass value="1.29138971345" />
+      <inertia ixx="0.00564671301377" ixy="-5.37969108097e-06" ixz="0.000187024789008" iyy="0.0059155821468" iyz="0.00111380819877" izz="0.00145080334531" />
+    </inertial>
+    <visual name="L_WRIST_Y_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_WRIST_Y_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_WRIST_Y_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <visual name="L_WRIST_Y_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/L_WRIST_Y_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="L_WRIST_Y_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <collision name="L_WRIST_Y_S_c0">
+      <origin xyz="-0.019023772772 0.032199551277 -0.097459813309" rpy="0.13962634016 -0.0698131700798 0" />
+      <geometry>
+        <box size="0.074 0.074 0.086" />
+      </geometry>
+    </collision>
+    <collision name="L_WRIST_Y_S_c1">
+      <origin xyz="-0.011023772772 0.043199551277 -0.169459813309" rpy="0.13962634016 -0.0349065850399 0" />
+      <geometry>
+        <box size="0.096 0.052 0.093" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_SHOULDER_P_S">
+    <inertial>
+      <origin xyz="-0.0194782775885 -0.070937255426 0.0313262529782" rpy="0 0 0" />
+      <mass value="1.62928127423" />
+      <inertia ixx="0.00755776087958" ixy="1.67372368886e-05" ixz="-0.000544676284993" iyy="0.00802085186354" iyz="0.00179847424361" izz="0.00878347790566" />
+    </inertial>
+    <visual name="R_SHOULDER_P_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_SHOULDER_P_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_SHOULDER_P_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="R_SHOULDER_P_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_SHOULDER_P_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_SHOULDER_P_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="R_SHOULDER_P_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_SHOULDER_P_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_SHOULDER_P_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="R_SHOULDER_P_S_c0">
+      <origin xyz="-0.0023 -0.09478 0.0591299" rpy="0 0 0" />
+      <geometry>
+        <box size="0.175 0.139 0.102" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_SHOULDER_R_S">
+    <inertial>
+      <origin xyz="0.0040021769942 -0.0325723276599 -0.0806188495316" rpy="0 0 0" />
+      <mass value="1.63887715422" />
+      <inertia ixx="0.00639698390866" ixy="-4.12413021747e-05" ixz="-0.000606618888017" iyy="0.00661008947143" iyz="-0.00020423871286" izz="0.00391065360924" />
+    </inertial>
+    <visual name="R_SHOULDER_R_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_SHOULDER_R_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_SHOULDER_R_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="R_SHOULDER_R_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_SHOULDER_R_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_SHOULDER_R_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <visual name="R_SHOULDER_R_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_SHOULDER_R_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_SHOULDER_R_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <collision name="R_SHOULDER_R_S_c0">
+      <origin xyz="-0.00629999449 -0.040004500019 -0.07101220022" rpy="-0.191986217719 0.0698131700798 0" />
+      <geometry>
+        <box size="0.112 0.095 0.13" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_SHOULDER_Y_S">
+    <inertial>
+      <origin xyz="-0.00107207257901 -0.00470363470177 -0.0687826095186" rpy="0 0 0" />
+      <mass value="1.98126320087" />
+      <inertia ixx="0.0080504658688" ixy="-6.19187958758e-05" ixz="-4.15976739535e-05" iyy="0.00788828091053" iyz="0.000487001222042" izz="0.00365279535205" />
+    </inertial>
+    <visual name="R_SHOULDER_Y_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_SHOULDER_Y_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_SHOULDER_Y_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="R_SHOULDER_Y_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_SHOULDER_Y_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_SHOULDER_Y_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="R_SHOULDER_Y_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_SHOULDER_Y_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_SHOULDER_Y_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="R_SHOULDER_Y_S_c0">
+      <origin xyz="-0.000633772512 -0.015088168406 -0.061865560179" rpy="-0.191986217719 0.0174532925199 0" />
+      <geometry>
+        <box size="0.1 0.087 0.126" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_ELBOW_Y_S">
+    <inertial>
+      <origin xyz="0.0125026493411 -0.0280921637793 -0.0770916431697" rpy="0 0 0" />
+      <mass value="1.35308245571" />
+      <inertia ixx="0.00419743774051" ixy="8.57623214852e-06" ixz="0.000497551476179" iyy="0.00406672002007" iyz="0.000132207390605" izz="0.00299361459777" />
+    </inertial>
+    <visual name="R_ELBOW_Y_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_ELBOW_Y_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_ELBOW_Y_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="R_ELBOW_Y_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_ELBOW_Y_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_ELBOW_Y_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="R_ELBOW_Y_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_ELBOW_Y_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_ELBOW_Y_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="R_ELBOW_Y_S_c0">
+      <origin xyz="0.006998421141 -0.018766952447 -0.064114673687" rpy="-0.191986217719 -0.13962634016 0" />
+      <geometry>
+        <box size="0.098 0.103 0.135" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_WRIST_R_S">
+    <inertial>
+      <origin xyz="0.0141627598051 -0.0144873612454 -0.041858881663" rpy="0 0 0" />
+      <mass value="0.510122817386" />
+      <inertia ixx="0.000698974875654" ixy="4.93777890953e-05" ixz="3.62209609921e-05" iyy="0.000589550620849" iyz="-8.16971698903e-05" izz="0.000506497475098" />
+    </inertial>
+    <visual name="R_WRIST_R_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_WRIST_R_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_WRIST_R_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="R_WRIST_R_S_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_WRIST_R_S_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_WRIST_R_S_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="R_WRIST_R_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_WRIST_R_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_WRIST_R_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="R_WRIST_R_S_c0">
+      <origin xyz="0.007203130196 -0.013793786116 -0.043045488584" rpy="-0.174532925199 -0.209439510239 0" />
+      <geometry>
+        <box size="0.072 0.073 0.083" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_WRIST_P_S">
+    <inertial>
+      <origin xyz="0.0158330441611 -0.0256017089113 -0.0432682904177" rpy="0 0 0" />
+      <mass value="0.44285598686" />
+      <inertia ixx="0.000479194055231" ixy="4.34111058452e-05" ixz="5.36334686869e-05" iyy="0.000503238360907" iyz="-0.000107081899042" izz="0.000394841122217" />
+    </inertial>
+    <visual name="R_WRIST_P_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_WRIST_P_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_WRIST_P_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="R_WRIST_P_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_WRIST_P_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_WRIST_P_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="R_WRIST_P_S_c0">
+      <origin xyz="0.009316444687 -0.03984304488 -0.039070919466" rpy="0 0 0" />
+      <geometry>
+        <box size="0.058 0.057 0.046" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R_WRIST_Y_S">
+    <inertial>
+      <origin xyz="-0.0195019664614 -0.0294511207051 -0.0921733222755" rpy="0 0 0" />
+      <mass value="1.29138946875" />
+      <inertia ixx="0.00564656425675" ixy="5.36832933205e-06" ixz="0.000187002849248" iyy="0.00591557480921" iyz="-0.00111357601584" izz="0.00145066062104" />
+    </inertial>
+    <visual name="R_WRIST_Y_S_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_WRIST_Y_S_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_WRIST_Y_S_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <visual name="R_WRIST_Y_S_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R_WRIST_Y_S_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R_WRIST_Y_S_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <collision name="R_WRIST_Y_S_c0">
+      <origin xyz="-0.018983900191 -0.032100757842 -0.096971015654" rpy="-0.13962634016 -0.0698131700798 0" />
+      <geometry>
+        <box size="0.074 0.074 0.086" />
+      </geometry>
+    </collision>
+    <collision name="R_WRIST_Y_S_c1">
+      <origin xyz="-0.010983900191 -0.043100757842 -0.168971015654" rpy="-0.13962634016 -0.0349065850399 0" />
+      <geometry>
+        <box size="0.096 0.052 0.093" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="R09_NECK_YAW_YOKE">
+    <inertial>
+      <origin xyz="2.60234588604e-07 1.70842679581e-06 -0.0103654273395" rpy="0 0 0" />
+      <mass value="0.0359154501415" />
+      <inertia ixx="7.37856212812e-06" ixy="-1.15278553476e-12" ixz="5.02009025438e-11" iyy="2.67106650472e-06" iyz="-6.44538089614e-10" izz="7.36992910126e-06" />
+    </inertial>
+    <visual name="R09_NECK_YAW_YOKE_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R09_NECK_YAW_YOKE_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R09_NECK_YAW_YOKE_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="R09_NECK_PLATFORM">
+    <inertial>
+      <origin xyz="0.0266027435805 0.000301802278977 0.0481516132754" rpy="0 0 0" />
+      <mass value="1.4456573532" />
+      <inertia ixx="0.00663198024883" ixy="-2.01178986634e-05" ixz="0.00111567301824" iyy="0.00928662809423" iyz="7.69387307252e-06" izz="0.0116920761295" />
+    </inertial>
+    <visual name="R09_NECK_PLATFORM_navy">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R09_NECK_PLATFORM_navy.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R09_NECK_PLATFORM_navy">
+        <color rgba="0.117647058824 0.164705882353 0.227450980392 1" />
+      </material>
+    </visual>
+    <visual name="R09_NECK_PLATFORM_graphite">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R09_NECK_PLATFORM_graphite.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R09_NECK_PLATFORM_graphite">
+        <color rgba="0.176470588235 0.188235294118 0.203921568627 1" />
+      </material>
+    </visual>
+    <visual name="R09_NECK_PLATFORM_glass">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R09_NECK_PLATFORM_glass.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R09_NECK_PLATFORM_glass">
+        <color rgba="0.0313725490196 0.0509803921569 0.0823529411765 1" />
+      </material>
+    </visual>
+    <visual name="R09_NECK_PLATFORM_gunmetal">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/R09_NECK_PLATFORM_gunmetal.stl" scale="1 1 1" />
+      </geometry>
+      <material name="R09_NECK_PLATFORM_gunmetal">
+        <color rgba="0.192156862745 0.219607843137 0.258823529412 1" />
+      </material>
+    </visual>
+    <collision name="R09_NECK_PLATFORM_c0">
+      <origin xyz="0.0197 0 0.065949946" rpy="0 0 0" />
+      <geometry>
+        <box size="0.218 0.177 0.132" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_hip_pitch" type="revolute">
+    <parent link="BASE_S" />
+    <child link="L_HIP_P_S" />
+    <origin xyz="0 0.0425 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.32645023152" upper="0.523598775598" effort="60" velocity="6.28318530718" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="left_hip_roll" type="revolute">
+    <parent link="L_HIP_P_S" />
+    <child link="L_HIP_R_S" />
+    <origin xyz="0 0.09 -0.106" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.209439510239" upper="0.959931088597" effort="60" velocity="6.28318530718" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="left_hip_yaw" type="revolute">
+    <parent link="L_HIP_R_S" />
+    <child link="L_HIP_Y_S" />
+    <origin xyz="0 0 -0.103" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.610865238198" upper="0.610865238198" effort="33" velocity="10.471975512" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="left_knee_pitch" type="revolute">
+    <parent link="L_HIP_Y_S" />
+    <child link="L_SHANK" />
+    <origin xyz="-0.028133315597 0.004584381475 -0.2385" rpy="0 0 0" />
+    <axis xyz="-0.104528463041 0.994521895392 0" />
+    <limit lower="0" upper="1.57079632679" effort="60" velocity="6.28318530718" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="left_ankle_pitch" type="revolute">
+    <parent link="L_SHANK" />
+    <child link="L_GIMBAL" />
+    <origin xyz="-0.009347882417 0.026755140677 -0.538922688067" rpy="0 0 0" />
+    <axis xyz="-0.104528463041 0.994521895392 0" />
+    <limit lower="-0.591230284113" upper="0.261799387799" effort="28.9255562966" velocity="1.93451380275" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="left_ankle_roll" type="revolute">
+    <parent link="L_GIMBAL" />
+    <child link="L_FOOT" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0.994521895392 0.104528463041 0" />
+    <limit lower="-0.125663706144" upper="0.125663706144" effort="16.2881457675" velocity="3.45005207462" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_hip_pitch" type="revolute">
+    <parent link="BASE_S" />
+    <child link="R_HIP_P_S" />
+    <origin xyz="0 -0.0425 0" rpy="0 0 0" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-0.523598775598" upper="1.32645023152" effort="60" velocity="6.28318530718" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_hip_roll" type="revolute">
+    <parent link="R_HIP_P_S" />
+    <child link="R_HIP_R_S" />
+    <origin xyz="0 -0.09 -0.106" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.959931088597" upper="0.209439510239" effort="60" velocity="6.28318530718" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_hip_yaw" type="revolute">
+    <parent link="R_HIP_R_S" />
+    <child link="R_HIP_Y_S" />
+    <origin xyz="0 0 -0.103" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.610865238198" upper="0.610865238198" effort="33" velocity="10.471975512" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_knee_pitch" type="revolute">
+    <parent link="R_HIP_Y_S" />
+    <child link="R_SHANK" />
+    <origin xyz="-0.028133315597 -0.004584381475 -0.2385" rpy="0 0 0" />
+    <axis xyz="0.104528463041 0.994521895392 0" />
+    <limit lower="0" upper="1.57079632679" effort="60" velocity="6.28318530718" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_ankle_pitch" type="revolute">
+    <parent link="R_SHANK" />
+    <child link="R_GIMBAL" />
+    <origin xyz="-0.009347882417 -0.026755140677 -0.538922688067" rpy="0 0 0" />
+    <axis xyz="0.104528463041 0.994521895392 0" />
+    <limit lower="-0.591230284113" upper="0.261799387799" effort="28.9255559741" velocity="1.93451378293" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_ankle_roll" type="revolute">
+    <parent link="R_GIMBAL" />
+    <child link="R_FOOT" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0.994521895392 -0.104528463041 0" />
+    <limit lower="-0.125663706144" upper="0.125663706144" effort="16.2881458068" velocity="3.45005210325" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="waist_yaw" type="revolute">
+    <parent link="BASE_S" />
+    <child link="AXREV_WAIST_YAW" />
+    <origin xyz="-0.006 0 0.1560501" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.209439510239" upper="0.209439510239" effort="25" velocity="8.37758040957" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="waist_roll" type="revolute">
+    <parent link="AXREV_WAIST_YAW" />
+    <child link="AXREV_WAIST_ROLL" />
+    <origin xyz="0 0 0.075999954" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.13962634016" upper="0.13962634016" effort="23.5498005918" velocity="2.78724519578" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="waist_pitch" type="revolute">
+    <parent link="AXREV_WAIST_ROLL" />
+    <child link="WAIST_P_S" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.13962634016" upper="0.13962634016" effort="22.7313882067" velocity="3.129282246" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="left_shoulder_pitch" type="revolute">
+    <parent link="WAIST_P_S" />
+    <child link="L_SHOULDER_P_S" />
+    <origin xyz="-0.0137 0.14822 0.077820046" rpy="0 0 0" />
+    <axis xyz="0 0.996194728953 0.0871553899959" />
+    <limit lower="-1.65108147239" upper="0.582939970166" effort="25" velocity="8.37758040957" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="left_shoulder_roll" type="revolute">
+    <parent link="L_SHOULDER_P_S" />
+    <child link="L_SHOULDER_R_S" />
+    <origin xyz="-5.51000000115e-09 0.058775499981 0.00514210022" rpy="0 0 0" />
+    <axis xyz="0.996778878425 0.00698976900298 -0.0798937460341" />
+    <limit lower="-0.0767944870878" upper="1.49400183971" effort="25" velocity="8.37758040957" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="left_shoulder_yaw" type="revolute">
+    <parent link="L_SHOULDER_R_S" />
+    <child link="L_SHOULDER_Y_S" />
+    <origin xyz="-0.011666199414 0.038916180594 -0.142146371742" rpy="0 0 0" />
+    <axis xyz="0.0796991149942 -0.197378348986 0.977082308928" />
+    <limit lower="-1.0471975512" upper="1.0471975512" effort="25" velocity="8.37758040957" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="left_elbow_yaw" type="revolute">
+    <parent link="L_SHOULDER_Y_S" />
+    <child link="L_ELBOW_Y_S" />
+    <origin xyz="-0.000592343536 0.026222520941 -0.130262338866" rpy="0 0 0" />
+    <axis xyz="0.0089397160002 0.980302469022 0.197299647004" />
+    <limit lower="-1.57079632679" upper="0" effort="25" velocity="8.37758040957" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="left_wrist_roll" type="revolute">
+    <parent link="L_ELBOW_Y_S" />
+    <child link="L_WRIST_R_S" />
+    <origin xyz="0.021795290845 0.024973218933 -0.125069203373" rpy="0 0 0" />
+    <axis xyz="0.244126453958 0.189197592968 -0.951108061838" />
+    <limit lower="-1.57079632679" upper="1.57079632679" effort="25" velocity="8.37758040957" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="left_wrist_pitch" type="revolute">
+    <parent link="L_WRIST_R_S" />
+    <child link="L_WRIST_P_S" />
+    <origin xyz="0.012886685508 -0.011049258764 -0.061974569119" rpy="0 0 0" />
+    <axis xyz="0.0765609459978 0.973961491972 0.213395017994" />
+    <limit lower="-0.610865238198" upper="0.610865238198" effort="6" velocity="10.471975512" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="left_wrist_yaw" type="revolute">
+    <parent link="L_WRIST_P_S" />
+    <child link="L_WRIST_Y_S" />
+    <origin xyz="-0.000699655121 0.035742287038 -0.055099903811" rpy="0 0 0" />
+    <axis xyz="0.993004358221 -0.0937781900208 0.0717495340159" />
+    <limit lower="-0.785398163397" upper="0.785398163397" effort="6" velocity="10.471975512" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_shoulder_pitch" type="revolute">
+    <parent link="WAIST_P_S" />
+    <child link="R_SHOULDER_P_S" />
+    <origin xyz="-0.0137 -0.14822 0.077820046" rpy="0 0 0" />
+    <axis xyz="0 0.996194728953 -0.0871553899959" />
+    <limit lower="-1.65108147239" upper="0.582939970166" effort="25" velocity="8.37758040957" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_shoulder_roll" type="revolute">
+    <parent link="R_SHOULDER_P_S" />
+    <child link="R_SHOULDER_R_S" />
+    <origin xyz="-5.51000000115e-09 -0.058775499981 0.00514210022" rpy="0 0 0" />
+    <axis xyz="0.996778878425 -0.00698976900298 -0.0798937460341" />
+    <limit lower="-1.49400183971" upper="0.0767944870878" effort="25" velocity="8.37758040957" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_shoulder_yaw" type="revolute">
+    <parent link="R_SHOULDER_R_S" />
+    <child link="R_SHOULDER_Y_S" />
+    <origin xyz="-0.011666221978 -0.038916331613 -0.142146640041" rpy="0 0 0" />
+    <axis xyz="0.0796991149942 0.197378348986 0.977082308928" />
+    <limit lower="-1.0471975512" upper="1.0471975512" effort="25" velocity="8.37758040957" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_elbow_yaw" type="revolute">
+    <parent link="R_SHOULDER_Y_S" />
+    <child link="R_ELBOW_Y_S" />
+    <origin xyz="-0.000632193653 -0.026321215959 -0.130750886492" rpy="0 0 0" />
+    <axis xyz="-0.0089397160002 0.980302469022 -0.197299647004" />
+    <limit lower="-1.57079632679" upper="0" effort="25" velocity="8.37758040957" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_wrist_roll" type="revolute">
+    <parent link="R_ELBOW_Y_S" />
+    <child link="R_WRIST_R_S" />
+    <origin xyz="0.021795290945 -0.024973166331 -0.125069185103" rpy="0 0 0" />
+    <axis xyz="0.244126453958 -0.189197592968 -0.951108061838" />
+    <limit lower="-1.57079632679" upper="1.57079632679" effort="25" velocity="8.37758040957" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_wrist_pitch" type="revolute">
+    <parent link="R_WRIST_R_S" />
+    <child link="R_WRIST_P_S" />
+    <origin xyz="0.012886685509 0.011049258764 -0.061974569118" rpy="0 0 0" />
+    <axis xyz="-0.0765609459978 0.973961491972 -0.213395017994" />
+    <limit lower="-0.610865238198" upper="0.610865238198" effort="6" velocity="10.471975512" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="right_wrist_yaw" type="revolute">
+    <parent link="R_WRIST_P_S" />
+    <child link="R_WRIST_Y_S" />
+    <origin xyz="-0.000699655122 -0.035742287038 -0.055099903812" rpy="0 0 0" />
+    <axis xyz="0.993004358221 0.0937781900208 0.0717495340159" />
+    <limit lower="-0.785398163397" upper="0.785398163397" effort="6" velocity="10.471975512" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="neck_yaw" type="revolute">
+    <parent link="WAIST_P_S" />
+    <child link="R09_NECK_YAW_YOKE" />
+    <origin xyz="-0.0137 0 0.302" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.279252680319" upper="0.279252680319" effort="2.20450562386" velocity="5.45987025865" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <joint name="neck_pitch" type="revolute">
+    <parent link="R09_NECK_YAW_YOKE" />
+    <child link="R09_NECK_PLATFORM" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.13962634016" upper="0.13962634016" effort="1.72847478532" velocity="7.439305456" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <mujoco>
+    <compiler strippath="false" discardvisual="false" fusestatic="false" inertiafromgeom="false" />
+  </mujoco>
+</robot>

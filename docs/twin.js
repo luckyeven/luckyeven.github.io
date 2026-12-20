@@ -1,3 +1,4 @@
+import {comparison} from './b93-transfer.js';
 import {DEG,pose,transmission} from './ankle-math.js?v=ank1';
 import {poseFigure} from './policy-figure.js?v=obs1';
 import {cards} from './gait.js?v=svm1';
@@ -126,7 +127,8 @@ export function renderTwin({section,link,el,meta}){
   const dof=select('轴数',[[29,'29 轴'],[23,'23 轴']],29,v=>adjust({dof:v}));
   const choose=select('查看关节',[],j,v=>{j=v;redraw();});
   const selectors=box('bar');
-  selectors.append(dof,choose,button('转动视角',()=>{view=(view+1)%4;draw();}));
+  const turnView=button('转动视角',()=>{view=(view+1)%4;draw();});
+  selectors.append(dof,choose,turnView);
   const feet=box('feet');
   const feetRead=['左脚','右脚'].map(name=>{
     const unit=box('foot'),dots=box('pads'),title=el('b'),note=el('small'),pads=[];
@@ -139,6 +141,7 @@ export function renderTwin({section,link,el,meta}){
     };
   });
   left.append(selectors,figure.svg,feet);
+  const sendPose=comparison(figure.svg,turnView);
   const angleRead=stats(['策略目标','送入 PD','实际角度','驱动力矩'],'legend');
   const metrics=stats(['目标误差 RMS','力矩饱和率','最大切向速率']);
   const flags=el('span',undefined,'tw-flag'),trace=el('small');
@@ -311,6 +314,7 @@ export function renderTwin({section,link,el,meta}){
   }
   function draw(){
     const {order,c,R,D,rows}=run,r=rows[k],n=order.length,i=order.indexOf(j),d=r.decision;
+    sendPose(r.q,j);
     figure.draw({q:r.q,target:r.target,j,view:view*PI2/4});
     const tag=figure.svg.querySelector('text');if(tag)tag.textContent='q['+i+']';
     figure.svg.setAttribute('aria-label','固定骨盆台架，橙点为'+names[j]+'，青线为延迟后目标。');

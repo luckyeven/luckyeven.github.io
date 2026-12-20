@@ -156,21 +156,17 @@ function exampleLinks(article) {
 function workshop(article, key) {
   const area = article.querySelector('#workshop');
   if (!area) return;
-  const files = ['bench_leg.urdf','contract.py','isaac_leg.py','training.py','mujoco_leg.py',
+  const files = ['xuandun.py','bench_leg.urdf','contract.py','isaac_leg.py','training.py','mujoco_leg.py',
     'free_contact.py','humanoid_task.py','robot.example.json'].map(name=>({name, path:'examples/sim_workshop/'+name}));
   for (const name of ['inspect_joints.py','lab_pulse.py','lab_shapes.py','mj_first_step.py']) {
     files.push({name, path:'examples/sim_basics/'+name});
   }
-  const first = {'isaac-sim':'bench_leg.urdf', 'isaac-lab':'training.py', mujoco:'mujoco_leg.py'}[key];
+  files.unshift({name:'xuandun_b93.urdf',path:'model/xuandun_b93.urdf'});
+  const first = {'isaac-sim':'xuandun_b93.urdf', 'isaac-lab':'training.py', mujoco:'xuandun.py'}[key];
   const choices = [files.find(f=>f.name===first), ...files.filter(f=>f.name!==first)];
   const {figure,open} = fileView(choices,'完整源码', key==='isaac-lab'?'train':undefined);
   figure.id = 'workshop-files';
-  const archive = area.querySelector('a[download]');
   area.append(figure);
-  if (archive) {
-    archive.textContent = '保存工程和参考模型（ZIP）';
-    area.append(archive);
-  }
   for (const anchor of exampleLinks(article)) {
     const path = anchor.pathname.slice(1);
     if (!files.some(f=>f.path===path)) continue;

@@ -45,19 +45,6 @@ export function bus(config){
   return {tx,rx,period,used,load:used/period,headroom:period-used,ceiling:1e6/used};
 }
 
-export const urdfExample=`<robot name="leg">
-  <link name="thigh"/><link name="shin"/><link name="foot"/>
-  <joint name="knee" type="revolute">
-    <parent link="thigh"/><child link="shin"/>
-    <axis xyz="0 1 0"/>
-    <limit lower="-0.28" upper="2.3" effort="180" velocity="6"/>
-  </joint>
-  <joint name="ankle" type="revolute">
-    <parent link="shin"/><child link="foot"/>
-    <axis xyz="0 0 0"/>
-    <limit lower="0.3" upper="-0.7" effort="60" velocity="8"/>
-  </joint>
-</robot>`;
 export const mjcfExample=`<mujoco model="leg">
   <compiler angle="degree"/>
   <worldbody>
@@ -97,11 +84,19 @@ export function inspectModel(root){
   const degrees=!urdf&&(attr(compiler,'angle')??'degree')==='degree';
   const auto=attr(compiler,'autolimits')!=='false';
   const names=new Set(),links=new Set();
+  let mass=0;
   if(urdf){
     for(const n of all(root,'link')){
       const name=attr(n,'name');
-      if(!name||links.has(name))warnings.push('连杆命名缺失或重复，请核对 link。');
+      if(!name||links.has(name)){
+        warnings.push('连杆命名缺失或重复，请核对 link。');
+        mass=NaN;
+      }
       links.add(name);
+      // Omit the total if even one inertial mass is missing or invalid.
+      const inertial=one(n,'inertial');
+      const m=inertial?number(attr(one(inertial,'mass'),'value')):NaN;
+      mass+=m>=0?m:NaN;
     }
     nodes.push(...all(root,'joint'));
   }else{
@@ -123,12 +118,12 @@ export function inspectModel(root){
     else if(names.has(name))notes.push('名称重复');
     names.add(name);
     if(!supported.includes(type))notes.push('缺少类型或类型未知');
+    const parent=urdf?attr(one(n,'parent'),'link'):null,child=urdf?attr(one(n,'child'),'link'):null;
     if(urdf){
-      const from=attr(one(n,'parent'),'link'),to=attr(one(n,'child'),'link');
-      if(!from||!to||!links.has(from)||!links.has(to)||from===to)notes.push('父子连杆未声明、缺失或相同');
+      if(!parent||!child||!links.has(parent)||!links.has(child)||parent===child)notes.push('父子连杆未声明、缺失或相同');
       if(one(n,'mimic'))notes.push('mimic 从动关节，需核对映射');
     }
-    let axis='—',range='—',bounds=null;
+    let axis='—',range='—',bounds=null,velocity=null,effort=null;
     if(['revolute','continuous','prismatic','planar','hinge','slide'].includes(type)){
       const axisNode=urdf?one(n,'axis'):n;
       const raw=attr(axisNode,urdf?'xyz':'axis');
@@ -147,10 +142,10 @@ export function inspectModel(root){
         else bounds=[a,b];
       }else range='连续转动';
       if(type!=='continuous'||limit){
-        for(const k of ['velocity','effort']){
-          const val=number(attr(limit,k));
-          if(!Number.isFinite(val)||val<=0)notes.push(k+' 缺失或非正');
-        }
+        velocity=number(attr(limit,'velocity'));
+        effort=number(attr(limit,'effort'));
+        if(!Number.isFinite(velocity)||velocity<=0)notes.push('velocity 缺失或非正');
+        if(!Number.isFinite(effort)||effort<=0)notes.push('effort 缺失或非正');
       }
     }
     if(!urdf){
@@ -174,9 +169,10 @@ export function inspectModel(root){
       bounds=bounds.map(x=>x*scale);
       range=bounds.map(x=>Number(x.toPrecision(5))).join(' … ')+(linear?' m':' rad');
     }
-    return {name,type,axis,range,bounds,notes};
+    return {name,type,parent,child,axis,range,bounds,velocity,effort,notes};
   });
-  return {format:urdf?'URDF':'MJCF',joints,warnings};
+  return {format:urdf?'URDF':'MJCF',name:attr(root,urdf?'name':'model'),joints,warnings,
+    linkCount:urdf?links.size:null,mass:links.size&&Number.isFinite(mass)?mass:null};
 }
 
 // ONNX IR 8, opset 13. Slice(obs, starts=[0], ends=[23], axes=[1]).

@@ -1,0 +1,161 @@
+import {RAD,loadModel,loadMovement,poseFromFrame,sample} from './b93-model.js';
+import {jointLabel} from './b93-names.js';
+
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const groups=[
+  ['左腿',/^left_(hip|knee|ankle)/],['右腿',/^right_(hip|knee|ankle)/],
+  ['左臂',/^left_(shoulder|elbow|wrist)/],['右臂',/^right_(shoulder|elbow|wrist)/],
+  ['腰部',/^waist/],['颈部',/^neck/]
+];
+const labelAngle=q=>Number((q/RAD).toFixed(1))+'°';
+function buttons(data,active){
+  for(const b of document.querySelectorAll('[data-'+data+']'))b.setAttribute('aria-pressed',String(b.dataset[data]===active));
+}
+function make(tag,label){
+  const node=document.createElement(tag);node.textContent=label;return node;
+}
+async function main(){
+  const model=await loadModel();
+  const {links,joints}=model;
+  $('meta').textContent=joints.length+' 关节 · '+links.length+' 连杆 · '+model.mass.toFixed(2)+' kg（模型）';
+  let engine, selected=-1,group=-1,mode='body',rows=[],state=poseFromFrame();
+  let kind='stand',active=false,phase=0,raf=0,last=0,motion,request=0;
+  function refresh(){
+    engine?.pose(state);
+    for(const {input,output,i} of rows){
+      input.value=state.q[i]/RAD;
+      output.value=labelAngle(state.q[i]);
+    }
+  }
+  function pause(){
+    cancelAnimationFrame(raf);active=false;$('play').textContent='播放';
+  }
+  function edit(i,angle){
+    pause();request++;kind='custom';
+    $('play').disabled=$('time').disabled=true;
+    $('time').value=0;$('elapsed').textContent='手动姿态';
+    buttons('pose','');
+    const j=joints[i];state.q[i]=Math.min(j.upper,Math.max(j.lower,angle*RAD));
+    select(i);refresh();
+  }
+  function pickGroup(index){
+    group=index;rows=[];
+    const list=document.createDocumentFragment();
+    [...$('regions').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===group)));
+    joints.forEach((j,i)=>{
+      if(!groups[group][1].test(j.name))return;
+      const root=make('div',''),b=make('button',jointLabel(j.name)),input=make('input',''),output=make('output','');
+      root.className='channel';b.title=j.name;b.onclick=()=>select(i);
+      Object.assign(input,{type:'range',min:(j.lower/RAD).toFixed(6),max:(j.upper/RAD).toFixed(6),step:'any',value:state.q[i]/RAD});
+      input.setAttribute('aria-label',jointLabel(j.name)+'角度');
+      input.onfocus=()=>select(i);
+      input.oninput=()=>edit(i,input.valueAsNumber);
+      input.onkeydown=e=>{
+        if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+        e.preventDefault();edit(i,state.q[i]/RAD+(e.shiftKey?5:1)*(['ArrowRight','ArrowUp'].includes(e.key)?1:-1));
+      };
+      output.value=labelAngle(state.q[i]);root.append(b,input,output);list.append(root);
+      rows.push({root,input,output,i});
+    });
+    $('sliders').replaceChildren(list);
+  }
+  function select(i){
+    if(selected===i)return;
+    selected=i;const j=joints[i],index=groups.findIndex(([,re])=>re.test(j.name));
+    if(index!==group)pickGroup(index);
+    for(const r of rows)r.root.classList.toggle('chosen',r.i===i);
+    $('axis-name').textContent=$('locator').textContent=jointLabel(j.name);
+    $('axis-id').textContent=j.name;
+    $('values').replaceChildren(...[
+      ['位置范围',labelAngle(j.lower)+' 至 '+labelAngle(j.upper)],
+      ['轴向 · 局部坐标',j.axis.map(v=>+v.toFixed(3)).join(' / ')],
+      ['力矩上限',+j.effort.toFixed(2)+' N·m'],['速度上限',+j.velocity.toFixed(2)+' rad/s'],
+      ['父连杆',j.parent],['子连杆',j.child]
+    ].map(([label,v])=>{const row=make('div','');row.append(make('dt',label),make('dd',v));return row;}));
+    engine?.focus(i,mode);
+  }
+  groups.forEach(([title,re])=>{
+    const btn=make('button',title);btn.onclick=()=>select(joints.findIndex(j=>re.test(j.name)));$('regions').append(btn);
+  });
+  function seek(fraction){
+    phase=fraction;
+    state=poseFromFrame(sample(motion[kind],phase));
+    $('time').value=phase*1000;
+    $('elapsed').textContent=(phase*motion[kind].period).toFixed(2)+' s · '+Math.round(phase*100)+'%';
+    refresh();
+  }
+  function tick(t){
+    if(!active)return;
+    const delta=Math.max(0,t-last)*Number($('rate').value)/1000;last=t;
+    seek((phase+delta/motion[kind].period)%1);raf=requestAnimationFrame(tick);
+  }
+  function play(){
+    if(!motion?.[kind])return;
+    pause();active=true;last=performance.now();$('play').textContent='暂停';raf=requestAnimationFrame(tick);
+  }
+  async function preset(name){
+    const id=++request;
+    pause();kind=name;phase=0;buttons('pose',name);
+    $('play').disabled=$('time').disabled=true;$('time').value=0;
+    if(kind==='stand'){$('elapsed').textContent='零位';state=poseFromFrame();refresh();return;}
+    $('elapsed').textContent='载入中…';
+    try{motion=await loadMovement(joints);}
+    catch{if(id===request){preset('stand');$('elapsed').textContent='载入失败';}return;}
+    if(id!==request)return;
+    $('play').disabled=$('time').disabled=false;seek(0);play();
+  }
+  $('play').onclick=()=>active?pause():play();
+  $('time').oninput=()=>{pause();seek($('time').valueAsNumber/1000);};
+  $('reset').onclick=()=>preset('stand');
+  for(const b of document.querySelectorAll('[data-pose]'))b.onclick=()=>preset(b.dataset.pose);
+  for(const b of document.querySelectorAll('[data-camera]'))b.onclick=()=>engine?.view(b.dataset.camera);
+  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
+    mode=b.dataset.mode;buttons('mode',mode);engine?.focus(selected,mode);
+    $('tip').textContent=mode==='collision'?'简化碰撞盒仅展示覆盖范围，不执行实时碰撞检测。':
+      mode==='axes'?'蓝点标记关节原点，橙点标记当前关节。点选关节可切换到对应分组。':'点选机身或拖动滑块，查看单个关节的运动。';
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  $('zoomIn').onclick=()=>engine?.zoom(.82);$('zoomOut').onclick=()=>engine?.zoom(1.22);
+  $('share').onclick=async()=>{
+    const u=new URL('xuandun.html',location.href);
+    u.searchParams.set('joint',joints[selected].name);u.searchParams.set('mode',mode);
+    if(kind!=='stand'){
+      const snapshot=[...state.q,...state.move,...state.rot].map(x=>+x.toFixed(6));
+      u.searchParams.set('frame',snapshot.join(','));
+    }
+    try{await navigator.clipboard.writeText(u.href);$('share').textContent='已复制姿态';}
+    catch{window.prompt('当前关节与姿态链接',u.href);}
+    setTimeout(()=>{$('share').textContent='复制链接';},1800);
+  };
+  const requested=joints.findIndex(j=>j.name===params.get('joint'));
+  select(requested<0?3:requested);
+  if(['axes','collision'].includes(params.get('mode')))document.querySelector('[data-mode="'+params.get('mode')+'"]').click();
+  if(params.has('frame')){
+    const a=params.get('frame').split(',').map(Number);
+    if(a.length===37&&a.every(Number.isFinite)&&a.slice(31).every(x=>Math.abs(x)<.5)){
+      state={q:a.slice(0,31),move:a.slice(31,34),rot:a.slice(34)};
+      state.q.forEach((x,i)=>state.q[i]=Math.max(joints[i].lower,Math.min(joints[i].upper,x)));
+      edit(selected,state.q[selected]/RAD);
+    }
+  }
+  function unavailable(){
+    pause();engine=null;
+    $('stage').classList.remove('is-ready');$('locator').hidden=true;
+    $('hint').textContent='静态预览 · 可查看模型参数';
+    $('tip').textContent='三维视图暂不可用。可切换关节查看参数，或下载模型。';
+    document.querySelectorAll('[data-mode],[data-camera],.view-actions button').forEach(b=>b.disabled=true);
+  }
+  try{
+    const {mount}=await import('./b93-stage.js');
+    engine=await mount($('stage'),model,{onPick:select,onLost:unavailable});
+    engine.focus(selected,mode);refresh();$('stage').classList.add('is-ready');
+    $('locator').hidden=false;$('hint').textContent='拖动旋转 · 点选关节';
+    if(!request && ['walk','run'].includes(params.get('pose')))preset(params.get('pose'));
+  }catch(e){console.warn('三维模型未载入',e);unavailable();}
+}
+main().catch(e=>{
+  console.warn(e);$('hint').textContent='模型未载入';
+  const retry=make('button','重新加载');retry.onclick=()=>location.reload();
+  $('sliders').replaceChildren(retry);$('tip').textContent='请检查网络，或下载 URDF 在本机查看。';
+});

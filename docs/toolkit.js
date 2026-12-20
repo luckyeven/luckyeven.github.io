@@ -1,4 +1,5 @@
-import {bus,parseModel,mjcfExample,urdfExample,sampleOnnx,inspectOnnx,policyCheck,maxOnnxBytes,samplePpo,readPpo,ppoStats} from './toolkit-math.js?v=eng1';
+import {bus,parseModel,mjcfExample,sampleOnnx,inspectOnnx,policyCheck,maxOnnxBytes,samplePpo,readPpo,ppoStats} from './toolkit-math.js?v=b93';
+import {jointLabel} from './b93-names.js';
 
 const fmt=(n,d=2)=>Math.abs(n)>=1e6||n!==0&&Math.abs(n)<10**(-d)?n.toExponential(2):Number(n.toFixed(d)).toString();
 function node(tag,label,cls){
@@ -43,7 +44,9 @@ function grid(headers,rows){
   for(const {cells,warn} of rows){
     const row=node('tr');
     if(warn)row.className='tk-flag';
-    for(const cell of cells)row.append(node('td',cell));
+    for(const cell of cells){
+      const td=node('td');td.append(cell);row.append(td);
+    }
     body.append(row);
   }
   tab.append(head,body);
@@ -68,17 +71,41 @@ function picker(label,accept,limit,out,ready,invalidate=()=>{}){
   };
   return {control:group('file',input,open),cancel:()=>ticket++};
 }
-function editor(title,demoA,demoB,accept,out,run,invalidate){
+function editor(title,demoA,demoB,accept,out,run,{invalidate=()=>{},fold}={}){
   const box=node('textarea');
   box.rows=7;box.spellcheck=false;box.setAttribute('aria-label',title);
-  const load=s=>{box.value=s;run(s);};
-  const pick=picker('选本地文件',accept,2*1024*1024,out,bytes=>load(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),invalidate);
-  const preset=([label,s])=>button(label,()=>{pick.cancel();load(s);});
-  box.oninput=()=>{pick.cancel();out.replaceChildren(report('内容已修改，重新检查后再看读数。'));};
-  const launch=button('检查当前内容',()=>{pick.cancel();run(box.value);},true);
-  const bar=group('bar',launch,pick.control,preset(demoA),preset(demoB));
-  const hint=node('small','仅读取本地 UTF-8 文本，最大 2 MiB。可直接粘贴。');
-  load(demoA[1]);return group('editor',bar,box,hint);
+  let ticket=0,original=null;
+  const reset=()=>{ticket++;invalidate();};
+  const inspect=()=>run(box.value,original===box.value);
+  function load(text,builtin=false){
+    box.value=text;box.scrollTop=box.scrollLeft=0;
+    original=builtin?box.value:null;
+    inspect();
+  }
+  const pick=picker('选本地文件',accept,2*1024*1024,out,bytes=>load(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),reset);
+  function cancel(){pick.cancel();reset();}
+  async function preset([label,source]){
+    cancel();
+    if(typeof source==='string'){load(source);return;}
+    // A late response must never replace a local file, edits, or a different preset.
+    const active=ticket;
+    out.replaceChildren(report('正在'+label+'…'));
+    try{
+      const text=await source();
+      if(active===ticket)load(text,true);
+    }catch{
+      if(active===ticket)out.replaceChildren(report(label+'失败。可重试、选择本地文件或粘贴 XML。',true));
+    }
+  }
+  box.oninput=()=>{cancel();out.replaceChildren(report('内容已修改，请重新检查。'));};
+  const launch=button('检查当前内容',()=>{cancel();inspect();},true);
+  const a=button(demoA[0],()=>preset(demoA),!!fold),b=button(demoB[0],()=>preset(demoB));
+  const hint=node('small','可粘贴或选择 UTF-8 文本，最大 2 MiB。文件仅在本机解析。');
+  preset(demoA);
+  if(!fold)return group('editor',group('bar',launch,pick.control,a,b),box,hint);
+  const details=node('details',undefined,'source');
+  details.append(node('summary',fold),group('editor',box,group('bar',launch,hint)));
+  return group('editor',group('bar',a,pick.control,b),details);
 }
 
 function canLab(){
@@ -134,24 +161,79 @@ function canLab(){
   return group('panel',bar,fields,out);
 }
 
+const b93File='./model/xuandun_b93.urdf';
+async function readB93(){
+  const response=await fetch(b93File,{signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error('无法载入玄盾模型');
+  return response.text();
+}
+function jointRow(x,builtin,urdf){
+  const label=builtin?Object.assign(node('a',jointLabel(x.name)),{
+    href:'./xuandun.html?joint='+encodeURIComponent(x.name),title:'在三维模型中查看'+jointLabel(x.name)
+  }):node('strong',x.name||'未命名');
+  const info=group('joint',group('bar',label,node('small',x.type||'未指定类型')));
+  if(builtin)info.append(node('span',x.name));
+  if(urdf)info.append(node('small',(x.parent||'？')+' → '+(x.child||'？')));
+  if(x.notes.length)info.append(node('strong',x.notes.join('。'),'issue'));
+
+  const position=group('joint');
+  if(x.bounds&&x.type!=='prismatic'&&x.type!=='slide'){
+    const degrees=x.bounds.map(v=>fmt(v*180/Math.PI,2)+'°');
+    position.append(node('strong',degrees.join(' … ')),node('span',x.range));
+  }else position.append(node('strong',x.range));
+  if(x.axis!=='—'){
+    const axis=builtin?x.axis.trim().split(/\s+/).map(n=>fmt(Number(n),4)).join(' '):x.axis;
+    position.append(Object.assign(node('small','轴 '+axis),{title:x.axis}));
+  }
+  const cells=[info,position];
+  if(urdf){
+    const linear=x.type==='prismatic';
+    const value=(v,unit)=>Number.isFinite(v)?fmt(v,3)+' '+unit:'—';
+    cells.push(group('joint',node('span',value(x.velocity,linear?'m/s':'rad/s')),
+      node('span',value(x.effort,linear?'N':'N·m'))));
+  }
+  return {cells,warn:x.notes.length>0};
+}
 function modelLab(){
   const out=group('out');
-  const run=source=>render(out,()=>{
-    const {joints,warnings,format}=parseModel(source);
-    const trouble=joints.filter(x=>x.notes.length),rows=group('rows'),only=Object.assign(node('input'),{type:'checkbox'});
-    const filter=field('只看待核对项',only);filter.classList.add('tk-filter');
+  const run=(source,builtin)=>render(out,()=>{
+    const {joints,warnings,format,name,linkCount,mass}=parseModel(source);
+    const urdf=format==='URDF';
+    if(builtin&&(!urdf||name!=='xuandun_b93'||joints.length!==31))throw Error('玄盾 B93 模型文件不完整，请重新载入。');
+    const title=group('model-title',node('strong',(builtin?'玄盾 B93':name||'未命名模型')+' · '+format));
+    if(builtin)title.append(group('bar',
+      Object.assign(node('a','三维查看'),{href:'./xuandun.html'}),
+      Object.assign(node('a','下载 URDF'),{href:b93File,download:''}),
+      Object.assign(node('a','下载含网格 ZIP'),{href:'./model/xuandun_b93.zip',download:''})));
+
+    const trouble=joints.filter(x=>x.notes.length),rows=group('rows');
+    const only=Object.assign(node('input'),{type:'checkbox',disabled:!trouble.length});
+    const filter=field('只看待核对项（'+trouble.length+'）',only);filter.classList.add('tk-filter');
+    const search=Object.assign(node('input'),{type:'search',placeholder:builtin?'搜索左膝、ankle 或连杆名':urdf?'搜索关节或连杆':'搜索关节'});
+    search.setAttribute('aria-label',urdf?'搜索关节或连杆':'搜索关节');
+    const count=node('small');count.setAttribute('role','status');
+    const headers=urdf?['关节及父子连杆','位置区间及局部轴','速度及力矩 / 力']:['关节及类型','位置区间及局部轴'];
     function list(){
-      const shown=only.checked?trouble:joints;
-      if(!shown.length){rows.replaceChildren(node('small','当前筛选无条目。'));return;}
-      rows.replaceChildren(grid(['名称','类型','局部轴','位置范围','待核对项'],shown.map(x=>({
-        cells:[x.name||'未命名',x.type||'未指定',x.axis,x.range,x.notes.join('。')||'—'],warn:x.notes.length>0}))));
+      const q=search.value.trim().toLowerCase();
+      const shown=(only.checked?trouble:joints).filter(x=>[x.name,x.parent,x.child,builtin?jointLabel(x.name):'']
+        .some(value=>value?.toLowerCase().includes(q)));
+      count.textContent=shown.length+' / '+joints.length;
+      if(!shown.length){rows.replaceChildren(node('small','没有符合条件的关节。'));return;}
+      rows.replaceChildren(grid(headers,shown.map(x=>jointRow(x,builtin,urdf))));
     }
-    only.onchange=list;list();
-    return [stats(['模型',format],['声明关节',joints.length],['显式区间',joints.filter(x=>x.bounds).length],['待核对关节',trouble.length]),
-      report([...warnings,trouble.length?'已标出待核对项。先查名称和轴向，再查限位。':'在已检查的关节声明中未发现明显矛盾。'].join(' '),warnings.length>0||trouble.length>0),
-      filter,rows];
+    only.onchange=search.oninput=list;list();
+    const summary=stats(['声明关节',joints.length],['显式区间',joints.filter(x=>x.bounds).length],
+      urdf?['连杆',linkCount]:['待核对关节',trouble.length],
+      urdf?['质量合计',mass===null?'未完整声明':fmt(mass,3)+' kg']:['模型提示',warnings.length]);
+    const message=warnings.slice();
+    if(trouble.length)message.push('已标出 '+trouble.length+' 个待核对关节。');
+    else if(!warnings.length)message.push('关节声明检查未发现明显矛盾。');
+    if(name==='xuandun_b93')message.push('玄盾的限位、速度和力矩是仿真参数，实机需另行标定。');
+    return [title,summary,report(message.join(' '),warnings.length>0||trouble.length>0),
+      group('joint-filter',search,filter,count),rows];
   });
-  const area=editor('URDF 或 MJCF 文本',['URDF · 故障例',urdfExample],['MJCF · 角度换算',mjcfExample],'.urdf,.xml,.mjcf',out,run);
+  const area=editor('URDF 或 MJCF 文本',['载入玄盾 B93',readB93],['MJCF 示例',mjcfExample],
+    '.urdf,.xml,.mjcf',out,run,{fold:'编辑或粘贴 XML'});
   return group('panel',area,out);
 }
 
@@ -244,8 +326,7 @@ function ppoLab(){
   const out=group('out'),threshold=numeric(.015,.000001,1e6,'any');
   let parsed=null;
   function run(s){parsed=null;render(out,()=>{parsed=readPpo(s);return ppoDisplay(parsed,threshold.valueAsNumber);});}
-  const entry=editor('训练指标 CSV',['KL 突升',samplePpo()],['平稳更新',samplePpo(false)],'.csv,text/csv',out,run,()=>{parsed=null;});
-  entry.addEventListener('input',()=>{parsed=null;});
+  const entry=editor('训练指标 CSV',['KL 突升',samplePpo()],['平稳更新',samplePpo(false)],'.csv,text/csv',out,run,{invalidate:()=>{parsed=null;}});
   threshold.onchange=()=>{if(parsed)render(out,()=>ppoDisplay(parsed,threshold.valueAsNumber));};
   return group('panel',field('KL 提醒阈值',threshold),entry,out);
 }
@@ -266,8 +347,8 @@ export function renderToolkit({section,link,el,meta}){
       '开启 BRS 时，按相同采样点比例近似，把 BRS 和 CRC 分隔符合计为一个标称位加一个高速位。标称段等效 30 或 49 位，高速段含 ESI、DLC、数据和带固定填充的 CRC 内容。实际切换发生在位内。关闭 BRS 后全帧使用标称速率。',
       '动态填充段从帧头到经典帧的 CRC 序列末或 FD 数据区末。对 n 位按 ⌊(n−1)/4⌋ 估计保守附加量，优先把前缀允许的填充分给慢段。10% 档按段估算，供典型值试算。未计错误帧、重传和其他流量。占用率低于 100% 仍须验证每个 ID 的最坏响应时间。聚合示例需要双端协议支持。'
     ],[['CiA · CAN FD 与 BRS','https://can-cia.org/can-knowledge/can-fd-the-basic-idea'],['Linux · 帧头、CRC 与填充','https://github.com/torvalds/linux/blob/v6.13/include/linux/can/length.h'],['总线时间轴','read.html?course=realtime#lab'],['运行时与反馈超时','read.html?course=real-runtime']]);
-  part('model','把 URDF 和 MJCF 的关节声明放在同一张表里',
-    '先修复例子中的踝关节。把零向量改成 0 1 0，再将上下界改成 −0.7 和 0.3，输入时使用半角减号。点「检查当前内容」。然后切到 MJCF，看角度怎样换算成弧度。',modelLab,[
+  part('model','检查玄盾 B93 的 31 个关节',
+    '搜索「膝」对照左右膝的局部轴，点关节名在三维模型中查看。也可以载入自己的 URDF 或 MJCF，编辑 XML 后点「检查当前内容」。',modelLab,[
       '检查关节重名、局部轴、位置上下界和 URDF 的父子连杆引用。表中标出的非单位向量、非正速度和力矩等项目需要工程复核，有些解析器会补默认值。URDF 的 continuous 没有硬位置区间。MJCF 的 limited、autolimits 和 compiler angle 会影响范围含义。若 compiler 未指定角度单位，MJCF 按度读取。横移关节仍以米显示。',
       '这里只读取显式 XML，不访问网格或其他路径，不展开 Xacro、include、类继承或复制结构。默认轴只供未继承时参考。表的顺序来自文件声明，不代表策略、仿真或总线顺序。声明数包括固定、从动或自由关节，不能直接作为动作维数。连杆树、惯量、碰撞、传动和闭环还要在对应解析器中编译验证。'
     ],[['URDF · 关节解析源码','https://github.com/ros/urdfdom/blob/master/urdf_parser/src/joint.cpp'],['MuJoCo · 关节定义','https://mujoco.readthedocs.io/en/stable/XMLreference.html#body-joint'],['检查并联工作空间','read.html?course=parallel-ankle#mechanism']]);

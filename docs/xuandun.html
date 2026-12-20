@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf0ff">
+<meta name="description" content="在线操控玄盾 B93 人形机器人的 31 个关节。查看运动链、碰撞几何与仿真限位，下载可在 MuJoCo 中加载的 URDF 和网格。">
+<title>玄盾 B93 · 三维关节实验｜具身智能笔记</title>
+<link rel="icon" href="shifeng.jpg" type="image/jpeg">
+<link rel="stylesheet" href="glass.css?v=inline1">
+<link rel="stylesheet" href="experience.css?v=eng1">
+<link rel="stylesheet" href="studio.css?v=b93">
+<link rel="stylesheet" href="xuandun.css">
+<script src="theme.js?v=eng1"></script>
+<script type="module" src="xuandun.js"></script>
+</head>
+<body class="lab-page">
+<header class="wrap lab-header">
+<a href="./" class="secondary">← 具身智能笔记</a>
+<div class="head-actions"><a class="primary" href="model/xuandun_b93.zip" download>下载 URDF <svg width="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 1v12m-5-5 5 5 5-5M3 13v4h14v-4"/></svg></a><button type="button" class="theme-toggle" aria-label="切换深色模式">◐</button></div>
+</header>
+<main class="wrap">
+<div class="lab-intro"><h1>玄盾 <span>B93</span></h1><div id="meta">三维关节实验</div></div>
+<div class="workstation">
+<section class="lab-machine" aria-label="三维预览与步态控制">
+<div class="stage-box">
+<div id="stage" class="b-stage"><img class="standin" src="b93.webp" alt="玄盾 B93 整机预览"></div>
+<div class="mode pose-tabs" aria-label="显示内容"><button data-mode="body" aria-pressed="true">实体</button><button data-mode="axes" aria-pressed="false">关节</button><button data-mode="collision" aria-pressed="false">碰撞体</button></div>
+<div class="view-actions"><button id="zoomIn" aria-label="放大视图">＋</button><button id="zoomOut" aria-label="缩小视图">−</button></div>
+<div class="locator" id="locator" hidden></div>
+<div class="cam pose-tabs" aria-label="固定相机"><button data-camera="angle">前侧</button><button data-camera="front">正面</button><button data-camera="left">左侧</button><button data-camera="back">背面</button></div>
+<span id="hint" role="status">正在载入三维模型…</span>
+</div>
+<div class="transport">
+<div class="lab-line">
+<div class="pose-tabs" aria-label="动作"><button data-pose="stand" aria-pressed="true">零位</button><button data-pose="walk" aria-pressed="false">行走</button><button data-pose="run" aria-pressed="false">慢跑</button></div>
+<button id="play" disabled>播放</button>
+<select id="rate" aria-label="回放速度"><option value=".25">0.25 倍速</option><option value=".5">0.5 倍速</option><option value="1" selected>1 倍速</option></select>
+</div>
+<label class="scrub"><input id="time" type="range" disabled min="0" max="1000" value="0" aria-label="步态周期进度"><output id="elapsed">零位</output></label>
+</div>
+</section>
+<section class="inspector" aria-label="关节面板">
+<div class="panel-title"><h2>关节面板</h2><button id="reset">全部归零</button></div>
+<div class="regions" id="regions" aria-label="关节分组"></div>
+<div id="sliders"></div>
+<div id="readout">
+<div class="panel-title"><b id="axis-name">关节参数</b><button id="share">复制链接</button></div>
+<code id="axis-id"></code>
+<dl id="values"></dl>
+<p id="tip">点选机身或拖动滑块，查看单个关节的运动。</p>
+</div>
+</section>
+</div>
+<div class="about-model">
+<section><h2>读懂这台模型</h2>
+<p>蓝色高亮标记所选关节的子连杆，橙点标记转轴原点。切到「碰撞体」可看到用于仿真的简化几何。左、右按机器人自身方向区分。</p>
+<p>关节位置取自 URDF，角度按各轴正方向显示。步态为运动学演示。并联机构用等效输出轴表示，单轴范围无法排除组合自碰撞。模型质量、力矩与速度参数仅供仿真学习。</p>
+</section>
+<section><h2>继续实验</h2>
+<a href="read.html?course=toolkit#model">核对 31 轴参数 <span>→</span></a>
+<a href="read.html?course=mujoco#workshop">在 MuJoCo 里复现屈膝 <span>→</span></a>
+<a href="read.html?course=twin#lab">对照简化台架的延迟与反馈 <span>→</span></a>
+</section></div>
+</main>
+</body>
+</html>
