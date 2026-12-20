@@ -100,12 +100,32 @@ function renderCode(lesson,repoLesson,repo){const d=lesson.study?lesson:(repoLes
 if(d.files?.length){const map=el('div',undefined,'code-map');for(const f of d.files){const box=el('div',undefined,'code-file');box.append(link(f.path,f.url));if(type!=='repo'||!d.method?.some(step=>step.text===f.description))paragraph(box,f.description);if(f.functions?.length)paragraph(box,'函数与符号：'+f.functions.join('、'));if(f.sha)box.append(el('small','版本 '+f.sha.slice(0,12)));map.append(box);}s.append(map);}else if(lesson.codeNotes){paragraph(s,lesson.codeNotes);}
 }
 function mathRender(){if(!window.katex)return;for(const e of document.querySelectorAll('[data-tex]'))try{katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:false,strict:'ignore',trust:false});}catch{}for(const e of document.querySelectorAll('[data-inline-math]')){const t=e.dataset.inlineMath;if(/\\|_|\^|\{|=/.test(t))try{katex.render(t,e,{throwOnError:false,strict:'ignore',trust:false});}catch{}}}
+// Focusing a control can center it in the viewport, leaving the previous
+// section under the sticky header. Remember the section the reader used.
+let usingSection=null;
+function followScroll(){usingSection=null;}
+for(const name of ['wheel','touchmove','hashchange'])window.addEventListener(name,followScroll,{passive:true});
+window.addEventListener('keydown',event=>{
+ if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key))followScroll();
+});
+$('toc').addEventListener('click',followScroll);
+function trackControl(event){
+ if(!event.target.closest('button,input,select,textarea,summary'))return;
+ const section=event.target.closest('#article > section');
+ if(section?.id){usingSection=section;readProgress();}
+}
+for(const name of ['click','change','input'])$('article').addEventListener(name,trackControl,true);
 function readProgress(){const total=document.documentElement.scrollHeight-innerHeight;const pct=total>0?Math.max(0,Math.min(100,scrollY/total*100)):100;$('progress').style.width=pct+'%';$('readingPosition').textContent='阅读进度 '+Math.round(pct)+'%';
  const requested=location.hash.slice(1);
  let active;
  for(const s of $('article').children){
    const top=s.getBoundingClientRect().top;
    if(top<190||s.id===requested&&top<Math.min(310,innerHeight*.45))active=s.id;
+ }
+ if(usingSection){
+   const r=usingSection.getBoundingClientRect();
+   if(r.bottom>100&&r.top<innerHeight)active=usingSection.id;
+   else followScroll();
  }
  savePosition(active);
  for(const a of $('toc').children){
