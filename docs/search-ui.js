@@ -1,4 +1,4 @@
-import {catalogIndex,findGroups} from './search-engine.js?v=guide2';
+import {catalogIndex,findGroups} from './search-engine.js?v=guide3';
 
 const $=id=>document.getElementById(id);
 function elem(tag,cls,text){
@@ -111,13 +111,13 @@ export function attachSearch(entries,go){
   let pageSize=14,filter='全部',matches=[],textLast=null,recentList=recentQueries();
   let index=catalogIndex(entries);
   function build(){
-    index=catalogIndex(records,chapters?.courses??{},chapters?.joints??[]);
+    index=catalogIndex(records,chapters?.courses);
     textLast=null;
     if(!root.hidden)display(false);
   }
   function ensureSections(){
     if(sections)return;
-    sections=fetch('search-index.json?v=guide2',{signal:AbortSignal.timeout(18000)})
+    sections=fetch('search-index.json?v=guide2',{signal:AbortSignal.timeout?.(18000)})
       .then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();})
       .then(data=>{chapters=data;build();})
       .catch(()=>{failed=true;if(!root.hidden)display(false);});
@@ -180,8 +180,10 @@ export function attachSearch(entries,go){
       b.append(elem('span','facet-count',size));b.setAttribute('aria-pressed',String(kind===filter));return b;
     }));
     if(selected)[...facets.children].find(b=>b.dataset.facet===selected)?.focus({preventScroll:true});
-    status.textContent=(q?rows.length+' 条结果':'常用实验')+
-      (failed?' · 章节索引暂时不可用':!chapters?' · 正在载入章节':!complete?' · 资料载入中':'');
+    const showCount=rows.length>0||(settled&&!failed);
+    const count=!q?'常用实验':showCount?rows.length+' 条结果':'';
+    const loading=failed?'章节索引暂时不可用':!chapters?'正在载入课程小节':!complete?'正在载入资料':'';
+    status.textContent=[count,loading].filter(Boolean).join(' · ');
     if(write){
       const params=new URLSearchParams();
       if(q)params.set('q',q);
@@ -191,7 +193,7 @@ export function attachSearch(entries,go){
     }
     hints.hidden=!!q&&(rows.length>0||!settled);
     results.replaceChildren(...rows.slice(0,pageSize).map(group=>renderGroup(group,filter,q)));
-    if(!rows.length&&settled){
+    if(!rows.length&&settled&&!failed){
       const none=elem('div','found-empty');
       none.append(elem('strong','','没有匹配的结果'),elem('p','','可输入课程小节、公式符号或关节名，例如「ωₙ」「left_knee_pitch」。'));
       results.append(none);

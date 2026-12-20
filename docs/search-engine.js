@@ -1,7 +1,7 @@
 // The small, always-available index includes the learning map and 31 joint
 // identifiers. The generated chapter table is only requested on the search page.
 import {normalize,courseURL} from './engineering.js?v=atlas1';
-import {jointLabel} from './b93-names.js';
+import {jointLabel,jointNames} from './b93-names.js?v=guide3';
 import {regionGuide} from './anatomy.js?v=atlas1';
 
 // Intentionally narrow synonyms. A single-letter search must not turn into
@@ -64,7 +64,7 @@ export function bodyRows(names){
   });
 }
 const isCourse=href=>/^read\.html\?course=/.test(href);
-export function catalogIndex(entries,chapters={},names=[]){
+export function catalogIndex(entries,chapters={},names=jointNames){
   const map=new Map();
   function add(row){
     const {href,title,desc='',kind,tags='',headings='',formula=''}=row;

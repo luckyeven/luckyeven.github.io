@@ -1,6 +1,6 @@
 import {pathsB93,lessonsB93} from './b93-path.js?v=edit1';
 import {courses,topics,tools,experiments,problems,courseURL} from './engineering.js?v=atlas1';
-import {attachSearch} from './search-ui.js?v=guide2';
+import {attachSearch} from './search-ui.js?v=guide3';
 import {recent,saveReturn} from './study-state.js?v=eng2';
 
 const $=id=>document.getElementById(id);

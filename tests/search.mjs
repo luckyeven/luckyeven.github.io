@@ -46,6 +46,9 @@ test('符号、公式、别名与旧入口',()=>{
 
 test('关节中英文名称与 B93 一一对应，整机、工程和物理页保留同一关节名',()=>{
   assert.deepEqual(joints,model.joints.map(j=>j.name));
+  const initial=catalogIndex(entries);
+  assert.deepEqual(initial.filter(r=>r.joint).map(r=>r.joint).sort(),joints.slice().sort());
+  assert.equal(findGroups(initial,'左膝')[0].match.joint,'left_knee_pitch');
   for(const row of bodyRows(joints)){
     for(const q of [row.title,row.joint,row.joint.replaceAll('_',' '),row.joint.toUpperCase()]){
       assert.equal(match(q)?.href,'xuandun.html?joint='+row.joint,q);

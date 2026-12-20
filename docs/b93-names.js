@@ -13,6 +13,8 @@ for(const [part,label] of Object.entries(limb)){
   labels.set('left_'+part,'左'+label);
   labels.set('right_'+part,'右'+label);
 }
+// Display lookup only. Joint vector order comes from the model.
+export const jointNames=Object.freeze([...labels.keys()]);
 export function jointLabel(name){
   return labels.get(name)??name??'';
 }
