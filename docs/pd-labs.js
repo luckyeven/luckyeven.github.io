@@ -1,4 +1,4 @@
-import {groups,gains,step,reflected,scale} from './pd-math.js';
+import {groups,gains,step,reflected,scale,tuning,responseMetrics} from './pd-math.js?v=step2';
 
 const DEG=Math.PI/180;
 const box=(host,source)=>{
@@ -52,7 +52,7 @@ function player($,draw,duration,start){
       if(!entries.at(-1).isIntersecting&&next)pause();
     }).observe(play.closest('.pd-box'));
   }
-  return {refresh:()=>seek(pos),replay:()=>{
+  return {refresh:()=>seek(pos),scrub:x=>{preview=false;pause();seek(x);},replay:()=>{
     pause();
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)seek(start);
     else{seek(0);run();}
@@ -105,101 +105,239 @@ const pendulum=`<svg viewBox="0 0 210 190" role="img" aria-label="旋转关节�
   <text x="196" y="51" text-anchor="end" font-size="12" fill="var(--pd-warm)">目标 20°</text>
 </svg>`;
 
+
+
+
+function adjust(name,title,unit){
+  return `<div class="pd-axis">
+    <label for="pd-edit-${name}">${title}<small>${unit}</small></label>
+    <input aria-label="${title}" class="pd-edit-${name}" id="pd-edit-${name}" type="number" inputmode="decimal" step="any" min="0">
+    <input aria-label="滑动调整${title}" type="range" class="pd-${name==='kp'||name==='kd'?name+'-range':name}" min="0" step="any">
+  </div>`;
+}
+
 export function responseLab(host){
   const $=box(host,`
+    <div class="pd-toolhead">
+      <div class="pd-pair" role="group" aria-label="选择调节量">
+        <button type="button" data-pair="design">频率与阻尼</button>
+        <button type="button" data-pair="gains">Kp 与 Kd</button>
+      </div>
+      <select aria-label="G1 关节组">
+        ${groups.map((g,i)=>`<option value="${i}">G1 · ${g.name}</option>`).join('')}
+        <option value="custom">自填折算惯量</option>
+      </select>
+      <button class="pd-btn pd-reset" type="button">重置</button>
+    </div>
+    <div class="pd-tune">
+      <div class="pd-adjust" data-for="design">
+        ${adjust('f','自然频率 fₙ','Hz')+adjust('z','阻尼比 ζ','')}
+      </div>
+      <div class="pd-adjust" data-for="gains" hidden>
+        ${adjust('kp','Kp','N·m/rad')+adjust('kd','Kd','N·m·s/rad')}
+      </div>
+      <div class="pd-derived" data-for="design">
+        <span>Kp <b class="pd-kp"></b> <small>N·m/rad</small></span>
+        <span>Kd <b class="pd-kd"></b> <small>N·m·s/rad</small></span>
+      </div>
+      <div class="pd-derived" data-for="gains" hidden>
+        <span>fₙ <b class="pd-hz"></b> Hz</span>
+        <span>ζ <b class="pd-zeta"></b></span>
+      </div>
+      <div class="pd-jline"><span></span>
+        <label hidden>J <input type="number" class="pd-j" aria-label="自填关节侧折算惯量" step="any" min=".000001" max="10" value=".025101925"> kg·m²</label>
+        <span>ωₙ <b class="pd-omega"></b> rad/s</span>
+      </div>
+      <div class="pd-invalid" role="alert"></div>
+    </div>
     <div class="pd-presets" role="group" aria-label="阻尼比对照">
-      <button class="pd-btn" data-z="0.35">欠阻尼 0.35</button>
-      <button class="pd-btn" data-z="1">临界 1</button>
-      <button class="pd-btn" data-z="2">论文取值 2</button>
-      <button class="pd-btn pd-reset">恢复 G1 膝</button>
+      <button type="button" class="pd-btn" data-z="0.35">欠阻尼 0.35</button>
+      <button type="button" class="pd-btn" data-z="1">临界 1</button>
+      <button type="button" class="pd-btn" data-z="2">过阻尼 2</button>
+      <span class="pd-regime"></span>
     </div>
     <div class="pd-display">
       <div class="pd-rotor">${pendulum}</div>
       <div class="pd-plot">
-        <svg viewBox="0 0 430 176" role="img" aria-label="零初速单轴响应，横轴时间，纵轴角度">
+        <svg viewBox="0 0 430 176" role="img" aria-label="角度随时间变化，蓝线为当前关节，绿虚线为同频率的临界阻尼，橙色线为目标角">
           <g class="pd-ticks"></g>
-          <path class="pd-line" stroke="var(--blue)" stroke-width="2.6" fill="none"/>
+          <path class="pd-line" stroke="var(--blue)" stroke-width="2.9" fill="none"/>
+          <path class="pd-baseline" stroke="var(--pd-green)" stroke-width="2.1" stroke-dasharray="6 4" fill="none"/>
           <path class="pd-guide" stroke="currentColor" stroke-dasharray="2 3" opacity=".6"/>
+          <circle class="pd-refpin" r="4.5" stroke="var(--surface)" stroke-width="2" fill="var(--pd-green)"/>
           <circle class="pd-pin" r="5.3" stroke="var(--surface)" stroke-width="2" fill="var(--blue)"/>
         </svg>
-        <div class="pd-legend"><span>实际角度</span><span>目标角度</span><b></b></div>
+        <div class="pd-legend"><span>当前</span><span>同频临界</span><span>目标 20°</span></div>
       </div>
     </div>
     ${transport('关节响应')}
+    <div class="pd-performance">
+      <div>首次到 18° <b class="pd-t90"></b></div>
+      <div>临界时 <b class="pd-compare"></b></div>
+      <div>超调 <b class="pd-over"></b></div>
+    </div>
+    <div class="pd-insight"></div>
     <div class="pd-bars">
       <div>${bar('p','P 回正')+bar('d','D 制动')+bar('sum','合力矩')}</div>
       <div class="pd-state"><b></b><span></span><small>力矩单位 N·m，向右为正</small></div>
     </div>
-    <div class="pd-controls">
-      <label class="pd-model">关节侧惯量 J
-        <select aria-label="G1 关节组">
-        ${groups.map((g,i)=>`<option value="${i}">G1 · ${g.name}</option>`).join('')}
-        <option value="custom">自填折算惯量</option>
-        </select>
-      </label>
-      ${knob('自然频率 fₙ','pd-f',3,25,.5,10)}
-      ${knob('阻尼比 ζ','pd-z',.2,3,.05,2)}
-    </div>
-    <div class="pd-jline"><span></span>
-      <label hidden>J <input type="number" class="pd-j" aria-label="自填关节侧折算惯量" step="any" min=".000001" max="10" value=".025101925"> kg·m²</label>
-    </div>
-    <div class="pd-stats">
-      <div><small>ωₙ · rad/s</small><b class="pd-omega"></b></div>
-      <div><small>Kp · N·m/rad</small><b class="pd-kp"></b></div>
-      <div><small>Kd · N·m·s/rad</small><b class="pd-kd"></b></div>
-    </div>
-    <div class="pd-warning" role="status"></div>
-    <div class="pd-insight"></div>`);
-  let J,kp,kd,span;
-  const target=20*DEG,x=u=>35+379*u,y=q=>148-4.2*q/DEG;
-  const sample=t=>step(J,kp,kd,target,t);
+    <div class="pd-warning" role="status"></div>`);
+  const shell=$('.pd-toolhead').parentElement;
+  shell.classList.add('pd-response');
+  const target=20*DEG,defaultJ=groups[0].J;
+  const keys=['f','z','kp','kd'],input={},range={};
+  for(const name of keys){
+    input[name]=$('.pd-edit-'+name);
+    range[name]=input[name].nextElementSibling;
+  }
+  let mode='design',values,span,peakAngle,group;
+  const x=u=>35+379*u,y=q=>148-130*q/DEG/peakAngle;
+  const sample=(t,baseline=false)=>step(values.J,values.kp,baseline?values.critical:values.kd,target,t);
+  const ms=t=>compact(t*1000,1)+' ms';
   function draw(u){
     const t=u*span,{q,p,d,v,tau}=sample(t);
-    $('.pd-stamp').textContent=Math.round(t*1000)+' ms';
+    $('.pd-stamp').textContent=ms(t);
     $('.pd-angle').textContent=fmt(q/DEG,1)+'°';
     $('.pd-shaft').setAttribute('transform','rotate('+(-q/DEG)+' 75 36)');
     $('.pd-guide').setAttribute('d',`M${x(u)} 9V148`);
-    $('.pd-pin').setAttribute('cx',x(u));$('.pd-pin').setAttribute('cy',y(q));
-    const domain=Math.max(kp*target,Math.abs(d),Math.abs(p),Math.abs(tau));
+    for(const [name,angle] of [['.pd-pin',q],['.pd-refpin',sample(t,true).q]]){
+      $(name).setAttribute('cx',x(u));$(name).setAttribute('cy',y(angle));
+    }
+    const initial=values.kp*target,domain=Math.max(initial,Math.abs(d),Math.abs(p),Math.abs(tau));
     force($,'p',p,domain);force($,'d',d,domain);force($,'sum',tau,domain);
-    const small=Math.abs(p)+Math.abs(d)<.001*kp*target;
+    const small=Math.abs(p)<.001*initial&&Math.abs(v)<.001*target*values.omega;
     $('.pd-state b').textContent=small?'已接近静止':!u?'刚收到指令':q>target?'越过了目标':v*tau<0?'正在减速':'正在加速';
-    $('.pd-state span').textContent=small?'位置误差和速度都很小。':!u?'速度为零，D 项还没有出力。':q>target?'P 项反向，指向目标位置。':v*tau<0?'合力矩和速度方向相反。':'合力矩沿运动方向推动关节。';
+    $('.pd-state span').textContent=small?'位置误差和速度都很小。':!u?'初速为零，D 项也为零。':q>target?'P 项反向，指向目标位置。':v*tau<0?'合力矩和速度方向相反。':'合力矩沿运动方向推动关节。';
+    const warning=group&&initial>group.effort?
+      `起步 ${compact(initial,1)} N·m，超出仿真上限 ±${group.effort} N·m。当前帧${Math.abs(tau)>group.effort?'仍超限':'在限内'}，曲线未限幅。`:'';
+    if($('.pd-warning').textContent!==warning)$('.pd-warning').textContent=warning;
   }
   const clock=player($,draw,()=>span*10000,.1);
-  function compute(){
-    const g=groups[$('select').value],input=$('.pd-j');
-    const hz=read($,'.pd-f',' Hz'),z=read($,'.pd-z','',2);
-    input.parentElement.hidden=!!g;
-    if(!g&&(!input.value||!input.validity.valid)){
-      $('.pd-warning').textContent='请填 0.000001 到 10 之间的惯量。图和结果保留上次有效值。';return;
+
+  const chart=$('.pd-plot svg');
+  function seek(e){
+    const rect=chart.getBoundingClientRect();
+    clock.scrub(((e.clientX-rect.left)/rect.width*430-35)/379);
+  }
+  chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);seek(e);};
+  chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId))seek(e);};
+  function graph(){
+    const {J,kp,kd,critical,z,f}=values;
+    const current=responseMetrics(J,kp,kd),base=responseMetrics(J,kp,critical);
+    span=Math.max(Math.min(.4,10/f),4/f,1.6*current.t90);
+    peakAngle=current.overshoot>50?40:30;
+    const ticks=Array.from({length:peakAngle/10+1},(_,i)=>{
+      const n=i*10;
+      return `<text x="26" y="${y(n*DEG)+4}" text-anchor="end">${n}°</text>
+        <path d="M35 ${y(n*DEG)}H414" stroke="${n===20?'var(--pd-warm)':'var(--edge)'}" stroke-width="${n===20?1.7:1}" stroke-dasharray="${n===20?'6 4':'none'}"/>`;
+    });
+    $('.pd-ticks').innerHTML=ticks.join('')+[0,.25,.5,.75,1].map(u=>`<text x="${x(u)}" y="168" text-anchor="${u===1?'end':'middle'}">${+(u*span*1000).toFixed(span<.1?1:0)}${u===1?' ms':''}</text>`).join('');
+    for(const name of ['.pd-line','.pd-baseline']){
+      const ref=name==='.pd-baseline';
+      $(name).setAttribute('d',Array.from({length:501},(_,i)=>`${i?'L':'M'}${x(i/500).toFixed(2)} ${y(sample(span*i/500,ref).q).toFixed(2)}`).join(''));
     }
-    J=g?g.J:input.valueAsNumber;
-    const data=gains(J,hz,z);
-    kp=data.kp;kd=data.kd;
-    span=Math.ceil(Math.max(.4,Math.min(2,4/hz*Math.max(1,z/2)))*20)/20;
-    $('.pd-jline span').textContent=g?g.model+'　J = '+J.toFixed(9)+' kg·m²':'';
-    $('.pd-omega').textContent=fmt(data.omega,3);
-    $('.pd-kp').textContent=compact(kp,5);$('.pd-kd').textContent=compact(kd,5);
-    for(const b of $('.pd-presets').querySelectorAll('[data-z]'))b.setAttribute('aria-pressed',+b.dataset.z===z);
-    const ticks=[0,10,20,30].map(n=>`<text x="26" y="${y(n*DEG)+4}" text-anchor="end">${n}°</text>
-      <path d="M35 ${y(n*DEG)}H414" stroke="${n===20?'var(--pd-warm)':'var(--edge)'}" stroke-width="${n===20?1.7:1}" stroke-dasharray="${n===20?'6 4':'none'}"/>`);
-    $('.pd-ticks').innerHTML=ticks.join('')+[0,.25,.5,.75,1].map(u=>`<text x="${x(u)}" y="168" text-anchor="${u===1?'end':'middle'}">${Math.round(u*span*1000)}${u===1?' ms':''}</text>`).join('');
-    $('.pd-line').setAttribute('d',Array.from({length:501},(_,i)=>`${i?'L':'M'}${x(i/500).toFixed(2)} ${y(sample(span*i/500).q).toFixed(2)}`).join(''));
-    $('.pd-legend b').textContent=z===1?'临界阻尼':z<1?'欠阻尼':'过阻尼';
-    $('.pd-insight').textContent=z<1?'理论首峰超过目标约 '+fmt(100*Math.exp(-Math.PI*z/Math.sqrt(1-z*z)),1)+'%。拖到峰顶看，速度刚好归零，P 项已反向。':
-      z===1?'初速为零时，临界阻尼是相同自然频率下最快的无超调响应。':'过阻尼响应后段由衰减较慢的分量主导。与「临界 1」对照，末段趋近目标的时间更长。';
-    $('.pd-warning').textContent=g&&kp*target>g.effort?`起步需要 ${fmt(kp*target,1)} N·m，超过该组仿真上限 ${g.effort} N·m。图中未限幅，真实响应会不同。`:'';
+    $('.pd-t90').textContent=ms(current.t90);
+    $('.pd-compare').textContent=ms(base.t90);
+    const nearCritical=z!==1&&Math.abs(z-1)<.00005;
+    $('.pd-over').textContent=z<1&&current.overshoot<.1?'< 0.1%':fmt(current.overshoot,1)+'%';
+    $('.pd-regime').textContent=nearCritical?'接近临界':z===0?'无阻尼':z===1?'临界阻尼':z<1?'欠阻尼':'过阻尼';
+    const ratio=current.t90/base.t90;
+    $('.pd-insight').textContent=nearCritical?'阻尼比非常接近 1，当前曲线与临界曲线几乎重合。点击「临界 1」可按精确的临界阻尼计算。':z===0?'Kd 为零，关节在 0° 到 40° 之间反复摆动。':
+      z===1?'两条曲线重合。相同自然频率下，这是从静止出发最快的无超调响应。':
+      z<1?'关节先到达 18°，随后越过目标。首次到达目标附近和稳定下来是两个时刻。':
+      `从静止到目标角的 90%，耗时约为临界阻尼的 ${fmt(ratio)} 倍。两者均无超调，过阻尼的尾段更慢。`;
     clock.refresh();
   }
-  for(const id of ['.pd-j','.pd-f','.pd-z','select'])$(id).oninput=compute;
+
+  // Controls are a view of full-precision state. Switching the editable pair
+  // never reads the formatted value or the browser's rounded range thumb back.
+  function reflect(active){
+    const {J,f,z,kp,kd,omega,critical}=values;
+    const fTop=Math.max(30,Math.ceil(f)),zTop=Math.max(4,Math.ceil(z));
+    const kMax=J*(2*Math.PI*30)**2;
+    const ranges={f:[Math.min(.5,f),fTop],z:[0,zTop],
+      kp:[Math.min(kp,Math.max(J*Math.PI**2,(kd/200)**2/J)),Math.max(kp,kMax)],
+      kd:[0,Math.max(kd,4*critical)]};
+    for(const key of keys){
+      const r=range[key],n=input[key];
+      if(n!==active)n.value=String(+values[key].toPrecision(10));
+      n.title=String(values[key]);
+      n.removeAttribute('aria-invalid');
+      if(r!==active){
+        [r.min,r.max]=ranges[key];
+        r.value=values[key];
+      }
+      r.setAttribute('aria-valuetext',n.value+(key==='f'?' Hz':''));
+    }
+    $('.pd-j').removeAttribute('aria-invalid');
+    $('.pd-invalid').textContent='';
+    $('.pd-jline span').textContent=group?'J = '+J.toFixed(9)+' kg·m²':'';
+    $('.pd-omega').textContent=compact(omega,3);
+    $('.pd-zeta').title=String(z);
+    $('.pd-kp').textContent=compact(kp,5);$('.pd-kd').textContent=compact(kd,5);
+    $('.pd-hz').textContent=compact(f,4);$('.pd-zeta').textContent=compact(z,4);
+    for(const b of $('.pd-presets').querySelectorAll('[data-z]'))b.setAttribute('aria-pressed',Math.abs(+b.dataset.z-z)<1e-10);
+    for(const b of $('.pd-pair').children)b.setAttribute('aria-pressed',b.dataset.pair===mode);
+    for(const panel of shell.querySelectorAll('[data-for]'))panel.hidden=panel.dataset.for!==mode;
+  }
+  function invalid(field,text){
+    field.setAttribute('aria-invalid','true');
+    $('.pd-invalid').textContent=text+' 图中保留上次有效值。';
+  }
+  function compute(key='',active=null,reset=false){
+    const g=groups[$('select').value],j=$('.pd-j');
+    j.parentElement.hidden=!!g;
+    const J=g?g.J:j.valueAsNumber;
+    if(!Number.isFinite(J)||J<.000001||J>10)return invalid(j,'惯量范围为 0.000001 到 10 kg·m²。');
+    // Updating either member only changes that member. The other remains exact.
+    let {f,z,kp,kd}=reset?{f:10,z:2}:values;
+    if(key){
+      let v=active.valueAsNumber;
+      if(active===range[key])v=key==='f'?+v.toFixed(1):key==='z'?+v.toFixed(2):+v.toPrecision(5);
+      if(!Number.isFinite(v)||v<0||((key==='kp'||key==='f')&&v===0))
+        return invalid(active,key==='kp'||key==='f'?'请输入大于零的数值。':'请输入非负数。');
+      if(key==='kp')kp=v;
+      if(key==='kd')kd=v;
+      if(key==='f')f=v;
+      if(key==='z')z=v;
+    }
+    if(mode==='design')({kp,kd}=gains(J,f,z));
+    else if(key==='z')kd=2*z*Math.sqrt(J*kp);
+    else ({hz:f,zeta:z}=tuning(J,kp,kd));
+    if(!(f>=.1&&f<=1000&&z>=0&&z<=100.0000001))
+      return invalid(active||j,'演示范围为 0.1 至 1000 Hz，阻尼比 0 至 100。请调整输入。');
+    values={J,f,z,kp,kd,omega:2*Math.PI*f,critical:2*J*(2*Math.PI*f)};
+    group=g;
+    reflect(active);graph();
+  }
+  for(const key of keys){
+    const n=input[key],r=range[key];
+    n.oninput=()=>compute(key,n);
+
+    n.onblur=()=>{if(!n.hasAttribute('aria-invalid'))n.value=String(+values[key].toPrecision(10));};
+    r.oninput=()=>compute(key,r);
+    r.onchange=()=>{if(!$('.pd-invalid').textContent)reflect();};
+  }
+  $('.pd-j').oninput=()=>compute();
+  $('select').oninput=()=>compute();
+  for(const b of $('.pd-pair').children)b.onclick=()=>{
+    mode=b.dataset.pair;
+    if($('.pd-j').hasAttribute('aria-invalid')){
+      $('select').value=group?String(groups.indexOf(group)):'custom';
+      $('.pd-j').parentElement.hidden=!!group;
+      if(!group)$('.pd-j').value=String(values.J);
+    }
+    reflect();
+  };
   for(const b of $('.pd-presets').querySelectorAll('[data-z]'))b.onclick=()=>{
-    $('.pd-z').value=b.dataset.z;compute();clock.replay();
+    range.z.value=b.dataset.z;
+    compute('z',range.z);clock.replay();
   };
   $('.pd-reset').onclick=()=>{
-    $('select').value='0';$('.pd-f').value=10;$('.pd-z').value=2;compute();clock.replay();
+    mode='design';$('select').value='0';$('.pd-j').value=defaultJ;
+    compute('',null,true);clock.replay();
   };
-  compute();
+  compute('',null,true);
 }
 
 export function gearLab(host){

@@ -50,3 +50,26 @@ export function step(J,kp,kd,target,t){
   const q=target*(1-e),v=target*dq,p=kp*target*e,d=-kd*v;
   return {q,v,p,d,tau:p+d};
 }
+
+// Recover closed-loop natural frequency and damping at a fixed reflected inertia.
+export function tuning(J,kp,kd){
+  positive(J,kp);nonnegative(kd);
+  const omega=Math.sqrt(kp/J),critical=2*J*omega;
+  const ratio=kd/critical;
+  return {omega,hz:omega/(2*Math.PI),critical,zeta:Math.abs(ratio-1)<1e-14?1:ratio};
+}
+
+// Search only the first increasing branch. Normalized time x = ωₙ t avoids
+// depending on the animation duration or sampling frequency.
+export function responseMetrics(J,kp,kd){
+  const {omega,zeta}=tuning(J,kp,kd);
+  const beta=zeta<1?Math.sqrt((1-zeta)*(1+zeta)):0;
+  const overshoot=beta?100*Math.exp(-Math.PI*zeta/beta):0;
+  let lo=0,hi=beta?Math.min(4,Math.PI/beta):6*(1+zeta);
+  for(let n=0;n<52;n++){
+    const mid=(lo+hi)/2;
+    if(step(1,1,2*zeta,1,mid).q<.9)lo=mid;
+    else hi=mid;
+  }
+  return {overshoot,t90:hi/omega};
+}

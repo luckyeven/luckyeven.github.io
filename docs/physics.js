@@ -1,7 +1,10 @@
-import {loadModel,RAD} from './b93-model.js?v=6';
+import {joints,links,mass} from './axis-data.js';
+import {quickSolve} from './physics-axis.js';
+import {shapes} from './physics-shapes.js';
+import {RAD} from './b93-model.js?v=6';
 import {defaults,standing,mountPoint,holdGains} from './physics-core.js?v=lab1';
 import {jointLabel} from './b93-names.js';
-import {sceneViewer,traceChart} from './physics-view.js?v=lab1';
+import {sceneViewer,traceChart} from './physics-view.js?v=fast1';
 
 const $=id=>document.getElementById(id);
 const url=new URL(location.href);
@@ -26,15 +29,33 @@ const metrics={
 };
 const n=(v,d=1)=>Number(v.toFixed(d)).toString().replace('-','−');
 const err=(run)=>Math.abs(run.samples.at(-1).q-run.target)/RAD;
-const peakSlip=run=>Math.max(...run.samples.map(r=>r.slip??0))*1000;
+const peakSlip=run=>run.peakSlip??Math.max(...run.samples.map(r=>r.slip??0))*1000;
 let robot,viewer,worker,ready=false,sequence=0,queued=false,busy=false,requestTick;
 let c,joint,primary,secondary,referenceLaw,referenceMode='friction',referenceMu=.65;
 let playing=0,last=0,at=0,frame=0,preview=false;
 const graph=traceChart($('chart'),t=>{if(primary){preview=false;pause();show(t);}});
 const setStatus=(msg,ok=false)=>{$('stat').textContent=msg;$('stat').dataset.ok=String(ok);};
+let offline=false,engineProgress='准备中',contactRecord;
+function pending(){
+  const source=primary?.quick?'单轴速算':primary?.recorded?'默认回放':'';
+  const progress=offline?'引擎离线':engineProgress;
+  setStatus([source,'MuJoCo '+progress].filter(Boolean).join(' · '));
+  $('engine-note').hidden=false;
+  $('engine-retry').hidden=!offline;
+  $('engine-note').querySelector('span').textContent=offline
+    ?'完整引擎未载入，单轴速算仍可使用。'
+    :source?'引擎就绪后自动复算当前参数，复算完成即可导出。':'下载期间可以先调整实验参数。';
+}
 function hideError(){$('error').hidden=true;}
 function fail(error,terminal){
-  console.warn(error);pause();clearTimeout(requestTick);
+  console.warn(error);
+  if(terminal&&robot){
+    worker?.terminate();ready=false;busy=false;queued=true;offline=true;
+    pending();
+    if(!primary)$('comparison-note').textContent='本组参数需要完整引擎，请重试。';
+    return;
+  }
+  pause();clearTimeout(requestTick);
   setStatus(terminal?'引擎载入失败':'参数未能求解');
   if(terminal)worker?.terminate();
   $('comparison-note').textContent='暂无计算结果。';
@@ -128,16 +149,40 @@ function queue(){
   $('chart').replaceChildren();$('readings').replaceChildren();
   for(const id of ['play','restart','csv','timeline'])$(id).disabled=true;
   $('time').textContent='—';
-  $('comparison-note').textContent=ready?'正在计算两组响应…':'正在载入仿真引擎，约 1.76 MB。可以先调整参数。';
+  hideError();
+  $('comparison-note').textContent=ready?'正在计算两组响应…':'正在载入完整引擎。';
   $('main-key').textContent='本次';$('ref-key').textContent='对照';$('mark-key').hidden=true;
-  if(!ready)return;
-  hideError();setStatus('正在计算两组响应');
+  if(!ready){
+    pending();
+    if(c.mode==='joint'){
+      const run=quickSolve(c),reference=quickSolve(comparative());
+      if(run&&reference)accepted({run,reference},true);
+      else $('comparison-note').textContent='当前工况超出速算范围，等待 MuJoCo 求解。';
+    }else if(c.strategy==='lock'&&c.mu===standing.mu&&c.push===standing.push&&
+             c.pulse===standing.pulse&&referenceMode==='friction'&&referenceMu===.65){
+      const token=sequence;
+      contactRecord??=fetch('./model/physics-contact.bin?v=fast1').then(async r=>{
+        if(!r.ok)throw Error('无默认记录');
+        const ds=r.body.pipeThrough(new DecompressionStream('gzip'));
+        return new Response(ds).json();
+      });
+      contactRecord.then(pair=>{
+        if(token!==sequence||ready||busy)return;
+        if(JSON.stringify(pair.run.config)!==JSON.stringify(c)||
+          JSON.stringify(pair.reference.config)!==JSON.stringify(comparative()))return;
+        pair.run.recorded=true;
+        accepted(pair,true);
+      }).catch(()=>{contactRecord=null;});
+    }else $('comparison-note').textContent='已记录当前设置，等待 MuJoCo 求解。';
+    return;
+  }
+  setStatus('正在计算两组响应');
   clearTimeout(requestTick);requestTick=setTimeout(send,110);
 }
 function send(){
   if(!ready||busy||!queued)return;
   busy=true;queued=false;
-  $('comparison-note').textContent='正在计算两组响应…';
+  if(!primary)$('comparison-note').textContent='正在计算两组响应…';
   worker.postMessage({id:sequence,main:c,comparison:comparative()});
 }
 function plot(){
@@ -164,20 +209,28 @@ function summary(){
     $('comparison-note').innerHTML=`峰值滑速 <b>${n(peakSlip(a))} / ${n(peakSlip(b))} mm/s</b>，最大骨盆倾角 ${n(a.peakTilt/RAD,2)}° / ${n(b.peakTilt/RAD,2)}°。${cut?cut+'，各自统计到截止帧。':'两组均计算至 2 s。'}`;
   }
 }
-function accepted({run,reference}){
+function accepted({run,reference},early=false){
+  const keepTime=!!primary&&!early;
   primary=run;secondary=reference;
-  for(const id of ['play','restart','csv','timeline'])$(id).disabled=false;
+  for(const id of ['play','restart','timeline'])$(id).disabled=false;
+  $('csv').disabled=early;
   $('timeline').max=run.samples.length-1;
-  frame=0;plot();summary();
+  frame=keepTime?Math.min(Math.round(at/run.samples[1].t),run.samples.length-1):0;
+  plot();summary();
   const labels=c.mode==='joint'?['当前角度','角速度','输出力矩']:['滑速','骨盆倾角','竖向反力'];
   $('readings').innerHTML=labels.map(name=>'<span>'+name+'<b></b></span>').join('');
-  setStatus('MuJoCo '+run.version+' · '+run.dofs+' 自由度 · '+n(run.mass,2)+' kg',true);
-  preview=true;show(c.mode==='joint'?.16:.4);
+  if(early)pending();
+  else{
+    $('engine-note').hidden=true;
+    setStatus('MuJoCo '+run.version+' · '+run.dofs+' 自由度 · '+n(run.mass,2)+' kg',true);
+  }
+  if(!keepTime)preview=true;
+  show(keepTime?Math.min(at,run.samples.at(-1).t):c.mode==='joint'?.16:.4);
 }
 function show(t,now){
   if(!primary)return;
   const rows=primary.samples;
-  frame=t>=rows.at(-1).t?rows.length-1:Math.min(rows.length-2,Math.round(t/.005));
+  frame=t>=rows.at(-1).t?rows.length-1:Math.min(rows.length-2,Math.round(t/rows[1].t));
   const row=rows[frame];
   at=t;
   $('time').textContent=row.t.toFixed(3)+' s';$('timeline').value=frame;
@@ -223,8 +276,7 @@ function csv(){
   a.download='B93-'+(bench?c.joint:'contact')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 async function init(){
-  startEngine();
-  robot=await loadModel();
+  robot={joints,mass,links:links.map((l,i)=>({...l,boxes:shapes[i]}))};
   viewer=sceneViewer(robot,j=>{if(c.mode==='joint'&&j!==c.joint)setup('joint',j);});
   setup(url.searchParams.get('mode')==='contact'?'contact':'joint',url.searchParams.get('joint'));
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(c.mode!==b.dataset.mode)setup(b.dataset.mode,joint.name);});
@@ -235,16 +287,21 @@ async function init(){
   $('csv').onclick=csv;
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
   if(reduced)$('rate').value='.25';
+  $('engine-retry').onclick=startEngine;
+  startEngine();
 }
 function startEngine(){
-  worker=new Worker(new URL('./physics-worker.js?v=lab2',import.meta.url),{type:'module'});
+  offline=false;engineProgress='准备中';pending();
+  try{worker=new Worker(new URL('./physics-engine.js?v=fast1',import.meta.url),{type:'module'});}
+  catch(e){fail(e,true);return;}
   worker.onerror=()=>fail('worker',true);
   worker.onmessage=({data})=>{
     if(data.progress!==undefined){
-      setStatus(data.progress===100?'校验并启动 MuJoCo':(data.retry?'重试分片':'载入 MuJoCo')+' · '+data.progress+'%');
+      engineProgress=data.progress===100?'校验中':(data.retry?'重试 ':'')+data.progress+'%';
+      pending();
       return;
     }
-    if(data.ready){ready=true;setStatus('正在计算两组响应');send();return;}
+    if(data.ready){ready=true;engineProgress='计算中';pending();send();return;}
     busy=false;
     if(data.error&&!data.id){fail(data.error,true);return;}
     if(data.id===sequence){

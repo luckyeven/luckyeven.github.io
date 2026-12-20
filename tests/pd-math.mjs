@@ -44,3 +44,29 @@ test('matching J in the tuning and the plant preserves angles, not torque',()=>{
   assert.throws(()=>gains(-1));assert.throws(()=>step(1,1,-1,.2,0));
   assert.throws(()=>reflected(1,0));assert.throws(()=>scale(139,0));
 });
+
+import {tuning,responseMetrics} from '../docs/pd-math.js';
+test('bidirectional tuning preserves both parameter pairs and physical scaling',()=>{
+  for(const {J} of groups)for(const f of [3,8.329,10,25])for(const z of [0,.35,1,2,3]){
+    const {kp,kd}=gains(J,f,z);
+    const t=tuning(J,kp,kd);
+    near(t.hz,f);near(t.zeta,z);near(t.critical,2*Math.sqrt(J*kp));
+    const twice=tuning(2*J,kp,kd);
+    near(twice.hz,f/Math.SQRT2);near(twice.zeta,z/Math.SQRT2);
+  }
+  assert.throws(()=>tuning(1,0,3));
+  assert.throws(()=>tuning(1,2,-1));
+});
+test('first passage to 90% and overshoot agree with the continuous solution',()=>{
+  for(const z of [0,.1,.35,.99999,1,1.00001,2,3,10,50]){
+    const {kp,kd}=gains(.01234,7,z);
+    const {t90,overshoot}=responseMetrics(.01234,kp,kd);
+    near(step(.01234,kp,kd,1,t90).q,.9);
+    assert.ok(step(.01234,kp,kd,1,t90*.9999).q<.9);
+    if(z<1)near(overshoot,Math.exp(-Math.PI*z/Math.sqrt(1-z*z))*100);
+    else assert.equal(overshoot,0);
+  }
+  near(responseMetrics(1,1,2).t90,3.889720169867429);
+  near(responseMetrics(1,1,0).t90,Math.acos(.1));
+  assert.ok(responseMetrics(1,1,4).t90>responseMetrics(1,1,2).t90);
+});

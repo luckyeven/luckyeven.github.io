@@ -1,6 +1,6 @@
-import {forward,basePosition,sub} from './b93-fk.js';
+import {forward,basePosition,sub,boxCorners} from './b93-fk.js';
 import {euler} from './b93-lesson.js';
-import {poseFromFrame} from './b93-model.js?v=6';
+import {poseFromFrame,loadModel} from './b93-model.js?v=6';
 
 function stroke(start,v,scale,label,color){
   return {start,end:start.map((x,i)=>x+v[i]*scale),label,color};
@@ -12,30 +12,56 @@ function forces(row,load){
   if(row.cop)list.push(stroke(row.cop,[row.fx,0,row.fz],.00054,'地面 '+Math.round(row.fz)+' N','#008975'));
   return list;
 }
+// The first frame uses the actual B93 collision boxes. No WebGL, meshes or
+// solver downloads are needed to explore a joint and its response.
 function projector(node,model){
-  const ns='http://www.w3.org/2000/svg';
-  const svg=document.createElementNS(ns,'svg');
-  svg.setAttribute('viewBox','0 0 400 400');svg.setAttribute('aria-label','运动链投影');svg.setAttribute('role','img');
-  const line=(a,b,color,w)=>{
-    const n=document.createElementNS(ns,'line');
-    for(const [key,value] of Object.entries({x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,'stroke-width':w,'stroke-linecap':'round'}))n.setAttribute(key,value);
-    svg.append(n);
-  };
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 400 400');
+  svg.setAttribute('role','img');svg.setAttribute('aria-label','玄盾碰撞体投影');
   node.replaceChildren(svg);
-  return (pose,active,view,arrows)=>{
+  const faces=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];
+  const owners=new Map(model.joints.map((j,i)=>[j.child,i]));
+  const boxes=model.links.flatMap(l=>l.boxes.map(b=>[l.name,owners.get(l.name),b]));
+  const palette=['#7589a1','#506680','#2a405c','#455b76','#344d6c','#637995'];
+  const picked=['#5288ef','#477bdf','#2356be','#3770df','#2359c2','#3272df'];
+  const paths=[];
+  function line(a,b,color,width){
+    const n=document.createElementNS(ns,'line');
+    for(const [k,v] of Object.entries({x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,'stroke-width':width,'stroke-linecap':'round'}))n.setAttribute(k,v);
+    svg.append(n);
+  }
+  let last=0;
+  return (pose,active,view,arrows,now)=>{
+    if(now&&now-last<40)return;
+    last=now||0;
     const q=Object.fromEntries(model.joints.map((j,i)=>[j.name,pose.q[i]]));
     const ref=forward(model,q,pose.rot,pose.move);
-    const angle=view==='front'?0:view==='angle'?.62:Math.PI/2;
-    const xy=([x,y,z])=>[200+176*(y*Math.cos(angle)-x*Math.sin(angle)),361-176*z];
-    svg.replaceChildren();line([24,361],[376,361],'var(--muted)',1);
-    for(const [i,j] of model.joints.entries()){
-      const p=ref.links[j.child].p;
-      line(xy(ref.links[j.parent].p),xy(p),i===active?'#f78925':'#4571a5',8);
-      line(xy(p),xy(p),i===active?'#f78925':'#7facdd',11);
+    const angle=view==='front'?0:view==='left'?Math.PI/2:.61,cs=Math.cos(angle),sn=Math.sin(angle);
+    const xy=([x,y,z])=>[200+183*(y*cs-x*sn),366-183*z+16*(x*cs+y*sn),x*cs+y*sn+.087*z];
+    const polys=[];
+    for(const [name,i,box] of boxes){
+      const corners=boxCorners(ref.links[name],box).map(xy);
+      for(const [side,f] of faces.entries()){
+        const p=f.map(j=>corners[j]),[a,b,c]=p;
+        if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<.01)continue;
+        const path=p.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');
+        polys.push([p.reduce((s,v)=>s+v[2],0),path,(i===active?picked:palette)[side]]);
+      }
     }
-    for(const {start,end,color} of arrows)line(xy(start),xy(end),color,5);
+    svg.replaceChildren();
+    line([66,366],[334,366],'#93a9c4',1);
+    polys.sort((a,b)=>a[0]-b[0]).forEach(([,points,fill],i)=>{
+      const polygon=paths[i]??=document.createElementNS(ns,'polygon');
+      polygon.setAttribute('points',points);polygon.setAttribute('fill',fill);
+      svg.append(polygon);
+    });
+    for(const {start,end,color} of arrows)line(xy(start),xy(end),color,4);
+    if(active>=0){
+      const p=xy(ref.joints[model.joints[active].name].p);
+      line(p,p,'white',13);line(p,p,'#f78925',9);
+    }
     const t=document.createElementNS(ns,'text');
-    t.textContent='关节投影 · WebGL 不可用';t.setAttribute('x','200');t.setAttribute('y','391');t.setAttribute('text-anchor','middle');t.setAttribute('fill','currentColor');svg.append(t);
+    t.textContent='B93 · 碰撞体投影';t.setAttribute('x','200');t.setAttribute('y','391');t.setAttribute('text-anchor','middle');t.setAttribute('fill','currentColor');svg.append(t);
   };
 }
 
@@ -63,12 +89,18 @@ export function sceneViewer(model,choose,onChange){
     box.disabled=true;cameras[0].disabled=true;
     view(camera==='detail'?'left':camera);
   }
+  // Interactive projection remains available throughout the WebGL download.
+  fallback=projector(node,model);
+  box.disabled=true;cameras[0].disabled=true;
   async function start(){
     try{
       if(!window.WebGL2RenderingContext){fallbackNow();return;}
-      const {mount}=await import('./b93-stage.js?v=atlas1');
-      engine=await mount(node,model,{lesson:true,onLost:fallbackNow,onPick:i=>choose(model.joints[i].name)});
-      node.querySelector('img')?.remove();
+      const [{mount},full]=await Promise.all([import('./b93-stage.js?v=atlas1'),loadModel()]);
+      if(full.joints.some((j,i)=>j.name!==model.joints[i]?.name))throw Error('运动树版本不一致');
+      engine=await mount(node,full,{lesson:true,onLost:fallbackNow,onPick:i=>choose(model.joints[i].name)});
+      fallback=null;
+      node.querySelector('svg')?.remove();
+      box.disabled=false;cameras[0].disabled=false;
       engine.focus(active,mode);engine.layers({forces:arrows});
       view(camera);engine.pose(pose);
     }catch(e){console.warn('三维显示不可用',e);fallbackNow();}
@@ -92,7 +124,7 @@ export function sceneViewer(model,choose,onChange){
       if(id===active)return;
       active=id;
       cameras[0].hidden=id<0;
-      view(id<0||fallback?'left':'detail');
+      view(id<0?'left':'detail');
       engine?.focus(id,mode);
     },
     idle(){engine?.setPlaying(false);},
@@ -107,7 +139,7 @@ export function sceneViewer(model,choose,onChange){
       }
       arrows=forces(row,config.load);
       engine?.layers({forces:arrows});engine?.pose(pose,now);
-      fallback?.(pose,active,camera,arrows);
+      fallback?.(pose,active,camera,arrows,now);
     }
   };
 }

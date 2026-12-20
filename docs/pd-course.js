@@ -1,5 +1,6 @@
-import {gains,groups,scale} from './pd-math.js';
-import {gearLab,responseLab,actionLab} from './pd-labs.js?v=edit1';
+import {gains,groups,scale} from './pd-math.js?v=step2';
+import {loadLab} from './pd-load.js?v=step2';
+import {gearLab,responseLab,actionLab} from './pd-labs.js?v=step2';
 import {mountTransfer} from './pd-transfer.js?v=edit1';
 
 const paper='https://arxiv.org/html/2508.08241v4';
@@ -25,17 +26,41 @@ export function renderPD({section,link,el,meta}){
     const d=el('details');
     d.append(el('summary',title),el('p',text));s.append(d);
   }
-  meta.append(link('计算器与慢放','#lab'),link('G1 手算与代码','#g1'),link('原论文与配置','#sources'));
-  chapter('lab','20° 阶跃响应');
-  p('Kp 表示每弧度位置误差对应的回正力矩，Kd 表示每单位角速度误差对应的阻尼力矩。BeyondMimic 根据关节侧折算惯量 J、自然角频率 ωₙ 和阻尼比 ζ 计算这两个增益。');
-  equation(tex`\boxed{K_p=J\omega_n^2}\qquad\boxed{K_d=2\zeta J\omega_n}`,true);
-  p('蓝杆绕固定轴转动，虚线标出相对起始姿态的目标角。切到「欠阻尼 0.35」慢放，关节越过目标时 P 项反向，直到转速降到零，D 项才变为零。');
+  meta.append(link('调增益看动画','#lab'),link('过阻尼与负载','#choice'),link('G1 参数表','#g1'),link('论文与配置','#sources'));
+  chapter('lab','关节从 0° 转到 20°');
+  p('先固定 10 Hz，依次点「欠阻尼 0.35」「临界 1」「过阻尼 2」。蓝线跟随当前参数，绿虚线始终按同一自然频率下的临界阻尼计算。拖动曲线，可停在任一时刻看关节角度和力矩。');
   responseLab(s);
-  p('动画以 0.1 倍速播放。模型只计驱动折算惯量，忽略重力、摩擦、限幅和延迟。切换关节时，Kp 和 Kd 随惯量同比变化，所以角度曲线重合，所需力矩不同。文末的玄盾实验另计小腿和足部的惯量。');
-  cards(['跳到带小腿的对照','#transfer'],['查 G1 全身各组的数值','#g1']);
+  p('首次到 18° 表示完成了 90% 的行程。欠阻尼时关节可能很早就经过 18°，随后超过目标再折返。要比较停稳的快慢，还要看曲线最后一次离开允许误差带的时刻。');
+  h('两种调法，四个量');
+  p('「频率与阻尼」适合先定动作快慢和超调程度。「Kp 与 Kd」适合读已有配置。给定转动惯量 J，只需要输入一对数，另一对就能算出来。');
+  equation(tex`K_p=J(2\pi f_n)^2,\qquad K_d=2\zeta J(2\pi f_n)`,true);
+  equation(tex`f_n=\frac{1}{2\pi}\sqrt{\frac{K_p}{J}},\qquad \zeta=\frac{K_d}{2\sqrt{JK_p}}`);
+  p('试着重置后切到「Kp 与 Kd」，只把 Kd 从 6.3088 改到 3.1544。自然频率仍是 10 Hz，阻尼比从 2 降到约 1。起步瞬间角速度为零，两次的力矩相同。区别出现在关节动起来之后，较小的 Kd 让它更快接近目标。');
+  detail('动画的计算范围','单轴从静止起步，目标速度单独设为零，播放速度为真实时间的 0.1 倍。使用连续方程的解析解，忽略重力、摩擦、限幅和延迟。G1 预设只计驱动折算惯量。手填 J 时按给定的总惯量计算。');
+
+  chapter('choice','BeyondMimic 选用过阻尼的原因');
+  p('把电机装到膝盖上，输出轴还要带动小腿和脚。BeyondMimic 用电机和减速器折算到关节侧的惯量来算增益，少计了这些连杆的惯量。作者把设计阻尼比设为 2，给这部分负载留出余量。');
+  h('空载时要付出的代价');
+  p('在上面的理想单轴里，10 Hz、ζ = 1 时约 62 ms 到达 18°。把 ζ 提到 2 后约需 141 ms。两者从静止起步都不会冲过 20°，但后者在运动中施加了更大的制动力矩，靠近目标时有一段明显的慢收尾。');
+  detail('过阻尼的慢收尾','过阻尼有一快一慢两个衰减过程。ζ = 2 时，慢项的衰减速率为 (2 − √3)ωₙ，约为 0.268ωₙ。10 Hz 下，慢项每约 59 ms 才衰减到原来的 1/e。继续增大 Kd 会把这段尾巴拖得更长。');
+  h('同一组增益装上小腿之后');
+  p('下面两套控制器的 Kp 都是 99.10 N·m/rad。蓝虚线用 Kd ≈ 3.1544，绿实线用 Kd ≈ 6.3088。调节总惯量时，两个控制器都保持各自的增益。');
+  loadLab(s);
+  p('选「4 倍惯量」。原本临界的蓝线变成欠阻尼，超调约 16.3%。绿线刚好变成临界阻尼。再选「G1 左膝」，两条线都会越过目标，程度相差很大。');
+  h('从惯量算出这段余量');
+  p('记计算增益用的驱动惯量为 Jₐ，下游连杆惯量为 Jₗ。固定其余关节，暂时忽略地面接触。实际转动惯量变为两者之和，增益仍按 Jₐ 设定。');
+  equation(tex`m=\frac{J_a+J_l}{J_a},\qquad f_{\rm eff}=\frac{f_n}{\sqrt m},\qquad \zeta_{\rm eff}=\frac{\zeta}{\sqrt m}`);
+  p('总惯量增至 4 倍时，临界阻尼系数随惯量的平方根增至 2 倍。Kd 没变，实际阻尼比就减半。设计 ζ = 2 时，这个单轴模型在 m = 4 处跨过临界点。');
+  note('论文表 S4 的 G1 左膝取 Jₐ ≈ 0.02510、Jₗ ≈ 0.1115 kg·m²。总惯量约为驱动惯量的 5.44 倍，10 Hz 降到约 4.29 Hz。设计 ζ = 1 和 2 时，有效阻尼比分别约为 0.43 和 0.86，对应的理论超调约为 22.5% 和 0.53%。这些数值来自单轴推算，实机还受姿态、支撑和相邻关节运动影响。');
+  h('频率与阻尼比分别决定什么');
+  p('固定 J 和阻尼比，把 10 Hz 调到 20 Hz，Kp 会增至 4 倍，Kd 增至 2 倍。理想响应的时间缩短一半，超调百分比不变。但 20° 阶跃的起步力矩会从约 34.6 增至 138.4 N·m，已接近这组关节 139 N·m 的仿真上限。');
+  p('论文对比了 5、10 和 25 Hz。10 Hz 的全局跟踪表现最好。25 Hz 的局部姿态误差略低，但实机出现了高频振荡和明显的减速箱噪声。这个对比用来选频率，不能据此推断所有机器人都适合 ζ = 2。');
+  detail('阻尼继续增大的影响','速度测量带有噪声时，同样的速度误差乘上更大的 Kd，会产生更大的力矩波动。反馈有延迟时，控制器还可能在关节已经换向后继续使用旧速度。可在玄盾物理实验室固定 Kp，分别对比 0 ms 与 40 ms 的延迟。');
+  cards(['回到增益动画','#lab'],['玄盾左膝 · 延迟与限幅','physics.html?joint=left_knee_pitch'],['论文中的惯量与阻尼选择',paper+'#Sx5.SSx1.SSSx5'],['表 S4 · 下游惯量',paper+'#Sx5.T4']);
 
   chapter('torque','从位置误差到关节力矩');
   h('位置误差与速度误差');
+  p('Kp 衡量偏离目标 1 rad 时的回正力矩，Kd 衡量速度相差 1 rad/s 时的反馈力矩。把它们拆开看，就能解释动画里的两根力矩条为什么有时方向相反。');
   p('记实际角度为 q，目标角度为 q*。按线性扭簧的关系，回正力矩与角度误差成正比。定义误差为目标角减实际角，正增益 Kp 就能保证力矩指向目标。');
   equation(tex`e=q^\star-q,\qquad \tau_P=K_p e`);
   p('关节经过目标位置时，P 项为零，关节仍可能因惯性继续转动。D 项根据速度误差施加力矩。目标速度为零时，D 项始终与运动方向相反。');
@@ -76,12 +101,12 @@ export function renderPD({section,link,el,meta}){
   equation(tex`e=A\cos(\omega_n t),\qquad\ddot e=-\omega_n^2 e`);
   p('对照无阻尼误差方程可得 Kp/J = ωₙ²。惯量不变时，频率加倍需要四倍的刚度。');
   equation(tex`\omega_n=2\pi f_n,\qquad K_p=J\omega_n^2`,true);
-  p('每秒 fₙ 圈是 Hz，每圈有 2π 弧度，所以要先乘 2π。若把 10 直接当成 10 rad/s，Kp 就只有正确值的约 1/39.48，Kd 只有约 1/6.28。');
+  p('频率 fₙ 表示每秒的周期数，每个周期的相位变化是 2π 弧度，所以要先乘 2π。若把 10 直接当成 10 rad/s，Kp 就只有正确值的约 1/39.48，Kd 只有约 1/6.28。');
   h('临界阻尼与速度增益');
   p('对常系数方程试一个指数解。指数函数每求一次导数只多乘一个 s，原来的微分方程就变成了关于 s 的二次方程。');
   equation(tex`e=e_0\exp(st)\quad\Rightarrow\quad Js^2+K_ds+K_p=0`);
   equation(tex`s_{1,2}=\frac{-K_d\pm\sqrt{K_d^2-4JK_p}}{2J}`);
-  p('根号里的数小于零时，两个根带有虚部，误差一边衰减一边振荡。等于零时，两个实根重合，恰好处于振荡与不振荡的分界。把判别式设为零，取正根，得到临界阻尼。');
+  p('在 Kd 为正的条件下，根号里的数小于零时，两个根带有虚部，误差一边衰减一边振荡。等于零时，两个实根重合，恰好处于振荡与不振荡的分界。把判别式设为零，取正根，得到临界阻尼。');
   equation(tex`K_{d,\rm crit}=2\sqrt{JK_p}=2J\omega_n`);
   p('阻尼比 ζ 就是实际阻尼与临界阻尼的比值。因此 Kd 里出现的 2 来自二次方程的判别式，和电机有几台无关。频率加倍时，临界阻尼只加倍。');
   equation(tex`\zeta=\frac{K_d}{K_{d,\rm crit}}\quad\Rightarrow\quad K_d=2\zeta J\omega_n`,true);
@@ -102,19 +127,6 @@ export function renderPD({section,link,el,meta}){
   equation(tex`t_p=\frac{\pi}{\omega_d},\qquad M_p=\exp\!\left(\frac{-\pi\zeta}{\sqrt{1-\zeta^2}}\right)`,false,peaks);
   peaks.append(el('p','选 10 Hz 和 ζ = 0.35，首峰约在 53 ms，超调约 30.9%。于是角度达到 20° × 1.309 ≈ 26.2°。临界和过阻尼的静止阶跃没有这样的峰。'));
   s.append(peaks);
-
-  chapter('choice','10 Hz 与阻尼比 2 的选取依据');
-  p('这两个数是作者在 G1 上的设计选择。论文补充实验比较了 5、10、25 Hz。10 Hz 的全局跟踪表现最好。25 Hz 的局部姿态误差略低，但作者观察到明显的高频振荡和减速箱噪声。');
-  h('下游负载对实际阻尼比的影响');
-  p('计算增益时用的是 Jₐ，也就是刚算出的 armature。装上连杆后，若暂时固定其余关节并忽略接触，实际要带动的惯量还要加上下游部分 Jₗ。仍使用原来的增益，代回自然频率和阻尼比的定义。');
-  equation(tex`J_{\rm tot}=J_a+J_l,\qquad r=\sqrt{J_a/J_{\rm tot}}`);
-  equation(tex`\begin{aligned}
-    f_{\rm eff}&=\frac1{2\pi}\sqrt{\frac{K_p}{J_{\rm tot}}}=r f_n\\
-    \zeta_{\rm eff}&=\frac{K_d}{2\sqrt{K_pJ_{\rm tot}}}=r\zeta
-  \end{aligned}`);
-  p('以表 S4 左膝为例，驱动折算惯量约 0.02510，下游惯量约 0.1115 kg·m²。两个量相加得到 0.13660，比例 r 约为 0.429。于是这个简化模型里，10 Hz 变成约 4.29 Hz，阻尼比 2 降到约 0.86。若起初选 1，带载后就只剩约 0.43。');
-  note('作者把设计阻尼比取为 2，为未计入的连杆惯量留出余量。实际阻尼比还随关节、姿态和支撑条件变化。');
-  cards(['论文中的增益对照实验',paper+'#Sx5.SSx2.SSSx2'],['表 S4 · 下游惯量',paper+'#Sx5.T4']);
 
   chapter('g1','G1 膝关节算例与源码对照');
   p('从配置取 J = 0.025101925 kg·m²、fₙ = 10 Hz、ζ = 2。中途保留精度，到最后再四舍五入。');

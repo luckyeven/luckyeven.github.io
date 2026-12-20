@@ -16,7 +16,25 @@
 - [工程中心](https://luckyeven.github.io/engineering.html#parallel)提供关节编号、驱动表、四组连杆几何、两版模型记录和 [MJCF 模型包](https://luckyeven.github.io/model/xuandun_b93_mjcf.zip)。分解视图按运动树展开 32 个刚体。并联计算采用零位分支，单独核对杆长和雅可比，训练模型仍使用等效输出坐标。仿真记录无法证明实物能完成相同动作。
 - `python scripts/pack-engineering.py` 从仓库文件核对运动树并重打 MJCF 包。更新项目数据时追加 B93 原始导出目录参数，脚本只选取公开的工程字段。执行 `node --test tests/*.mjs` 检查模型、课程和计算。静态缓存仅收录 `docs/atlas-cache.js` 中按地址和 SHA-256 核对的模型与引擎资源。更新这些分片时用提交版本的字节重算摘要。缓存写入失败时浏览器仍能直接加载资源。
 
+## 物理实验室首次加载
+
+默认单轴实验先在浏览器里按锁轴惯量、重力和软限位实时速算。超出速算范围时等待完整引擎。双足实验只为默认参数提供已记录的 20 ms 间隔回放。切换工况后隐藏过期轨迹。完整 MuJoCo 在后台启动，复算最新设置，保留播放位置并开放 CSV。三维模型到达之前显示随关节运动的 B93 碰撞体投影。
+
+`scripts/physics-page.html`、`docs/physics.css`、`docs/physics.js` 和 `docs/physics-worker.js` 是可编辑源文件。更新后重新打包，避免直接编辑生成的 `docs/physics.html` 和 `docs/physics-engine.js`。使用 Node 22、esbuild 0.25.11。更换引擎时另见 [压缩与校验说明](docs/vendor/mujoco/README.md)。
+
+```sh
+node scripts/pack-axis.mjs
+node scripts/pack-lab.cjs
+node scripts/pack-lab.cjs --check
+node --test tests/*.mjs
+```
+
+冷启动复测需要 playwright-core 和 Edge。运行 `node scripts/bench-lab.cjs 3 both joint`，第四个参数可以指定旧版 docs 目录。将第二个参数换成 slow 可测 0.2 Mbps。限速服务覆盖工作线程里的下载。手机模拟为 390×844、1.6 Mbps、每请求延迟 150 ms、主线程 4 倍降速。对照提交 `8e852bf` 的三次冷启动中位数，首次可播放从 13.37 s 降到 1.07 s，完整 MuJoCo 首次结果从 13.37 s 降到 9.93 s。公网和实体手机耗时因环境而异。
+
 ## BeyondMimic 关节增益
+
+[增益双向计算与同步动画](https://luckyeven.github.io/read.html?course=beyondmimic-pd#lab)可以直接调节一对参数，另一对随之换算。[过阻尼与负载](https://luckyeven.github.io/read.html?course=beyondmimic-pd#choice)在固定两组增益的条件下改变下游惯量，计算见 `docs/pd-load.js`。
+
 
 [独立课程与动画](https://luckyeven.github.io/read.html?course=beyondmimic-pd)对应 `docs/pd-course.js`。官方 G1 分组、反射惯量、动作尺度和解析阶跃在 `pd-math.js`，交互演示在 `pd-labs.js`。玄盾 B93 带载对照在 `pd-transfer.js`，URDF 提供连杆惯量，驱动惯量为单独的教学假设。测试见 `tests/pd-*.mjs`。
 

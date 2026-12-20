@@ -1,0 +1,13 @@
+.pd-load .load-label,.load-picks,.load-slider{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.pd-load .load-label{justify-content:space-between;font-size:.98rem;margin-bottom:10px}
+.pd-load output{color:var(--blue);font-weight:700;font-variant-numeric:tabular-nums}
+.pd-load .load-slider{margin-top:9px;font-size:.83rem;color:var(--muted)}
+.load-slider input{min-width:105px;flex:1;accent-color:var(--blue)}
+.pd-load .load-curves{display:block;width:100%;margin:6px 0 10px;color:var(--muted);max-height:290px}
+.load-answers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.load-answers div{padding:8px 12px;background:var(--tab);border-radius:12px;color:var(--muted);font-size:.83rem;display:grid;gap:2px;font-variant-numeric:tabular-nums}
+.load-answers strong{color:var(--ink);font-size:1rem}
+.load-answers div span:first-child:before{content:'';display:inline-block;width:20px;vertical-align:middle;margin-right:7px;border-top:3px dashed var(--blue)}
+.load-answers div+div span:first-child:before{border-top:3px solid var(--pd-green)}
+.pd-load .load-text{margin:.85em 0 0;font-size:.9rem;line-height:1.6}
+@media(max-width:500px){.load-answers div{padding:8px;font-size:.75rem}.load-answers strong{font-size:.82rem}.pd-load .load-picks .pd-btn{padding:6px 8px;font-size:.79rem}}

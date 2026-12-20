@@ -16,7 +16,14 @@ const assets = {
   "vendor/mujoco/core-4.2.0-4.bin": "17971557bc9fbd28008992b97a0782ce05c5510dbd6e10cf783252850cb447bd",
   "vendor/mujoco/core-4.2.0-5.bin": "0072a30dfa4ba97a042918a248ba508bc91041752b468043209803ab89c2e304",
   "vendor/mujoco/mujoco.js": "88af15faefc8ea1d6c985383c91d99a894a55d0766d53e7619ae80343edbae3b",
-  "vendor/three/core.js": "462d64d1279264f13f18e9326d87c10df629be83f7bcd2acf18c461aaaa12968"
+  "vendor/three/core.js": "462d64d1279264f13f18e9326d87c10df629be83f7bcd2acf18c461aaaa12968",
+  "vendor/mujoco/lite-4.2.0-0.bin": "acfe0a9b1951c0496b804f9efdb075ebe54a9569db0249aef7f096cd1f390e98",
+  "vendor/mujoco/lite-4.2.0-1.bin": "8c50c5db3aa7cdca5383dbe50265dd32ae91378129e52cea1ca3cb2f7c9f4788",
+  "vendor/mujoco/lite-4.2.0-2.bin": "d69ccd97f7fb73abdedafcf999854975ce1e8b7ceb79ebf7ab01c07144dcbd80",
+  "vendor/mujoco/lite-4.2.0-3.bin": "ab9a77a25f6318a56246f66810afdc240b17a70b1608edd2c587f4b00ebd89b4",
+  "vendor/mujoco/lite-4.2.0-4.bin": "00bf97394bd933cb1ec9c05d54e717d47712ab4f2b929d42486865f3e0de5bb8",
+  "vendor/mujoco/lite-4.2.0-5.bin": "90bd8e0e05f774d26a5c4053e01f4b9c292f254c268640b0183e918e73115579",
+  "vendor/mujoco/xz-decompress.js": "64f5f69573fecdee6271ccaef56f0267ea3c9b9670137cd2167255f03b8ef71f"
 };
 const base = self.registration.scope;
 const prefix = 'atlas-b93-' + new URL(base).pathname + '-';

@@ -13,3 +13,16 @@ for (let i = 0; i < 6; i++) {
   fs.writeFileSync('core-4.2.0-'+i+'.bin',data.subarray(Math.floor(data.length*i/6),Math.floor(data.length*(i+1)/6)));
 }
 ```
+
+## Compact browser transport
+
+The six `lite-4.2.0-N.bin` files concatenate to one XZ stream using LZMA2, a 1 MiB dictionary and CRC32. Each part is 217,052 bytes. The decoded 6,143,410-byte engine is identical to the original distribution, including its name section. Its SHA-256 is `669b7978dacb5b958e9dcacf5fd4b89993538122179dec818dbee8afd436f44a`. The original gzip files remain available for fallback.
+
+Run `python scripts/pack-xz.py` and `node --test tests/physics-xz.mjs` from the repository root to rebuild the compact files and verify both formats. The XZ stream and decoder total 1,322,764 bytes before HTTP compression, saving 434,859 bytes over the gzip stream. This comparison covers engine delivery only.
+
+The stream decoder is [xz-decompress 0.2.3](https://registry.npmjs.org/xz-decompress/-/xz-decompress-0.2.3.tgz) (MIT, [notices](XZ-LICENSE.txt)). Archive SHA-1 `30347af971a6130eb98152a88bf9e79116853022`. To reproduce the ESM adapter, read `package/dist/package/xz-decompress.min.js` from that archive and apply these substitutions, preserving the original copyright header and embedded decoder.
+
+```js
+const esm = source.replace('!function(A,I)', 'const xzNS={};\n!function(A,I)')
+  .replace('}(this,', '}(xzNS,') + '\nexport const {XzReadableStream}=xzNS["xz-decompress"];\n';
+```

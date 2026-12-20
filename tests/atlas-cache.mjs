@@ -7,9 +7,9 @@ const asset=p=>new URL('../docs/'+p,import.meta.url);
 test('静态缓存只收录指定版本的公共模型和仿真资源，逐项核对内容',()=>{
   const source=readFileSync(asset('atlas-cache.js'),'utf8');
   const entries=JSON.parse(source.match(/const assets = (\{[^;]+\});/)[1]);
-  assert.equal(Object.keys(entries).length,16);
+  assert.equal(Object.keys(entries).length,23);
   for(const [key,sha] of Object.entries(entries)){
-    assert.match(key,/^(b93-data\.js\?v=5|vendor\/three\/core\.js|vendor\/mujoco\/(mujoco\.js|core-4\.2\.0-[0-5]\.bin)|model\/preview-[0-6]\.bin)$/);
+    assert.match(key,/^(b93-data\.js\?v=5|vendor\/three\/core\.js|vendor\/mujoco\/(mujoco\.js|xz-decompress\.js|(?:lite|core)-4\.2\.0-[0-5]\.bin)|model\/preview-[0-6]\.bin)$/);
     const file=asset(key);
     const raw=readFileSync(file);
     const bytes=file.pathname.endsWith('.js')?raw.toString('utf8').replace(/\r\n/g,'\n'):raw;

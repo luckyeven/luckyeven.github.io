@@ -11,7 +11,7 @@ const storeKey=courseKey(type,key);
 const special=type==='course'&&engineering.find(x=>x.id===key);
 let savePosition=()=>{};
 function styles(name){
- const css=el('link');css.rel='stylesheet';css.href=name+'.css?v=b93';
+ const css=el('link');css.rel='stylesheet';css.href=name+'.css?v='+(name.startsWith('pd-')?'step2':'b93');
  const ready=new Promise(resolve=>{css.onload=css.onerror=resolve;});
  document.head.append(css);return ready;
 }
@@ -27,7 +27,7 @@ async function renderEngineering(){
  const ctx={section,link,el,meta};
  if(['twin','toolkit','dynamics','retarget'].includes(key))meta.append(link('打开玄盾 3D','xuandun.html'));
  if(key==='beyondmimic-pd'){
-   const [m]=await Promise.all([import('./pd-course.js?v=edit1'),styles('pd-course'),styles('pd-transfer')]);
+   const [m]=await Promise.all([import('./pd-course.js?v=step2'),styles('pd-course'),styles('pd-load'),styles('pd-transfer')]);
    m.renderPD(ctx);
  }else if(key==='twin'){
    const [m]=await Promise.all([import('./twin.js?v=edit1'),styles('twin')]);
