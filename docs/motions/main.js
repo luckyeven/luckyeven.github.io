@@ -2,7 +2,7 @@ import {audioSource,trackKey,makeMovie} from './movie.js';
 import {lookup,toDisplay} from './impact.js';
 import {mount} from './scene.js';
 import {loadModel} from '../b93-model.js';
-import {library} from './library.js?v=rise2';
+import {library} from './library.js?v=rise3';
 const $=name=>document.getElementById(name);
 // The original motion groups still drive the camera, contact timing and export.
 const seriesOf=c=>c.series;

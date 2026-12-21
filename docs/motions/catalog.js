@@ -22,4 +22,4 @@ export const clips=[
   {"id":"rise-right","title":"仰卧右翻起身","group":"rise","series":"rise"},
   {"id":"rise-left","title":"仰卧左翻起身","group":"rise","series":"rise"}
 ];
-export const revision="0831cca5d96c";
+export const revision="7ddad550875f";

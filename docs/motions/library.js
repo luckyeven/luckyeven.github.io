@@ -1,14 +1,23 @@
-import {clips,revision} from './catalog.js?v=rise2';
+import {clips,revision} from './catalog.js?v=rise3';
 
 async function fetchPack(name,version){
   const url=new URL('./data/'+name+'.bin?v='+version,import.meta.url);
   for(let i=0;i<2;i++){
     const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),30000);
+    // Time out a stalled transfer, not a slow connection still receiving frames.
+    let timer;
+    function progress(){
+      clearTimeout(timer);
+      timer=setTimeout(()=>controller.abort(),30000);
+    }
+    progress();
     try{
       const res=await fetch(url,{signal:controller.signal,cache:i?'reload':'default'});
       if(!res.ok)throw Error('HTTP '+res.status);
-      const decoded=res.body.pipeThrough(new DecompressionStream('gzip'));
+      const activity=new TransformStream({transform(chunk,sink){
+        progress();sink.enqueue(chunk);
+      }});
+      const decoded=res.body.pipeThrough(activity).pipeThrough(new DecompressionStream('gzip'));
       return await new Response(decoded).json();
     }catch(error){
       if(i)throw error;
@@ -27,7 +36,10 @@ export async function library(){
   function load(item){
     const key=item.packet;
     if(!cache.has(key)){
-      const task=fetchPack(key,files[key]).then(bundle=>{
+      // The player splices synchronously. Expose a dive only after the
+      // matching recoveries are ready, even when a prefetch is in progress.
+      const linked=item.group!=='dive'?[]:item.id==='dive-back'?['rise-right','rise-left']:['rise-front'];
+      const task=Promise.all([fetchPack(key,files[key]),...linked.map(id=>load(byId.get(id)))]).then(([bundle])=>{
         if(!bundle.clips.some(c=>c.id===item.id))throw Error('动作文件不匹配');
         for(const c of bundle.clips){
           c.flights??=c.flight?[c.flight]:[];

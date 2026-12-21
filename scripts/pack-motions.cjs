@@ -25,19 +25,27 @@ for(const name of ['xuandun_b93.urdf',...Array.from({length:7},(_,i)=>'preview-'
 const {clips,joints,base,hulls}=JSON.parse(gunzipSync(read('scene.gz')));
 // The get-ups come from a separate 50 Hz source. A normal studio rebuild
 // should keep the most recent import even when the reference data is absent.
-const ground=path.join(folder,'data/ground.bin');
+const riseIds=clips.filter(c=>c.group==='rise').map(c=>c.id);
 const imported=process.argv.includes('--rise-stdin')?JSON.parse(fs.readFileSync(0,'utf8')):
-  fs.existsSync(ground)?JSON.parse(gunzipSync(fs.readFileSync(ground))):null;
-const rises=new Map(imported?.clips.filter(c=>c.group==='rise'&&c.sourceSha256).map(c=>[c.id,c]));
-if(rises.size)assert.deepEqual([...rises.keys()],clips.filter(c=>c.group==='rise').map(c=>c.id));
+  riseIds.reduce((all,id)=>{
+    const file=path.join(folder,'data',id+'.bin');
+    assert(fs.existsSync(file),'Run pack-rises.py to import the 50 Hz get-ups');
+    const part=JSON.parse(gunzipSync(fs.readFileSync(file)));
+    all.clips.push(...part.clips);
+    Object.assign(all.sfx,part.sfx);
+    return all;
+  },{clips:[],sfx:{}});
+const rises=new Map(imported.clips.filter(c=>c.group==='rise'&&c.sourceSha256).map(c=>[c.id,c]));
+assert.deepEqual([...rises.keys()].sort(),riseIds.slice().sort());
+for(const id of riseIds)assert(imported.sfx[id],id+' audio missing');
 const catalog=[],files={},meta=[],packets=new Map();
 for(const original of clips){
   const c=rises.get(original.id)??original;
   const {id,title,group,fps,period,glyph}=c,series=c.fx?'fight':group;
   assert(/^[a-z0-9-]+$/.test(id));
   catalog.push({id,title,group,series});
-  // These six clips share the optional fall-to-stand splice.
-  const packet=['rise','dive'].includes(group)?'ground':id;
+  // A direct get-up link should not download the other five ground sequences.
+  const packet=id;
   meta.push({id,fps,period,glyph,packet,seconds:c.fx?(c.fx.clock.length-1)/fps:period});
   if(!packets.has(packet))packets.set(packet,{clips:[],sfx:{}});
   const bundle=packets.get(packet);

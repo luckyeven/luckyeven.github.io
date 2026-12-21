@@ -103,6 +103,15 @@ async function phone(browser){
   await p.tap('[data-series=fight] h3 button');
   await ready(p,'show-spin');
   assert.equal(await p.inputValue('#mode'),'group');
+  fetched.length=0;
+  await p.goto(entry+'?clip=rise-front&paused=1');
+  await ready(p,'rise-front');
+  assert.deepEqual(fetched.filter(f=>f.endsWith('.bin')).map(f=>f.split('/').pop()),['index.bin','rise-front.bin']);
+  await p.tap('[data-clip=dive-back]');
+  await ready(p,'dive-back');
+  await p.tap('#linkup');
+  await p.selectOption('#roll','rise-left');
+  assert.equal(await p.evaluate(()=>studio.clip.recovery.id),'rise-left');
   console.log('Mobile direct clip, deferred assets, five widths and HD passed');
   await p.close();
 }
