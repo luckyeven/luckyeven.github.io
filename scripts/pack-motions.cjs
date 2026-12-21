@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {gzipSync,gunzipSync}=require('node:zlib');
 const {createHash}=require('node:crypto');
-const source=path.resolve(process.argv.slice(2).find(arg=>arg!=='--check')||path.join(__dirname,'../../B93-motion-studio/data'));
+const source=path.resolve(process.argv.slice(2).find(arg=>!arg.startsWith('--'))||path.join(__dirname,'../../B93-motion-studio/data'));
 const root=path.resolve(__dirname,'../docs'),folder=path.join(root,'motions');
 const read=name=>fs.readFileSync(path.join(source,name));
 const hash=b=>createHash('sha256').update(b).digest('hex').slice(0,12);
@@ -23,8 +23,16 @@ for(const name of ['xuandun_b93.urdf',...Array.from({length:7},(_,i)=>'preview-'
   assert.equal(normalize(site),normalize(read(name)),name+' needs a matching site model');
 }
 const {clips,joints,base,hulls}=JSON.parse(gunzipSync(read('scene.gz')));
+// The get-ups come from a separate 50 Hz source. A normal studio rebuild
+// should keep the most recent import even when the reference data is absent.
+const ground=path.join(folder,'data/ground.bin');
+const imported=process.argv.includes('--rise-stdin')?JSON.parse(fs.readFileSync(0,'utf8')):
+  fs.existsSync(ground)?JSON.parse(gunzipSync(fs.readFileSync(ground))):null;
+const rises=new Map(imported?.clips.filter(c=>c.group==='rise'&&c.sourceSha256).map(c=>[c.id,c]));
+if(rises.size)assert.deepEqual([...rises.keys()],clips.filter(c=>c.group==='rise').map(c=>c.id));
 const catalog=[],files={},meta=[],packets=new Map();
-for(const c of clips){
+for(const original of clips){
+  const c=rises.get(original.id)??original;
   const {id,title,group,fps,period,glyph}=c,series=c.fx?'fight':group;
   assert(/^[a-z0-9-]+$/.test(id));
   catalog.push({id,title,group,series});
@@ -34,7 +42,7 @@ for(const c of clips){
   if(!packets.has(packet))packets.set(packet,{clips:[],sfx:{}});
   const bundle=packets.get(packet);
   bundle.clips.push(c);
-  for(const key of c.fx?[id,id+'-fx']:[id])bundle.sfx[key]=read('sfx/'+key+'.aac').toString('base64');
+  for(const key of c.fx?[id,id+'-fx']:[id])bundle.sfx[key]=rises.has(key)?imported.sfx[key]:read('sfx/'+key+'.aac').toString('base64');
 }
 assert.equal(new Set(catalog.map(c=>c.id)).size,clips.length);
 if(!check)fs.mkdirSync(path.join(folder,'data'),{recursive:true});

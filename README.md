@@ -16,6 +16,8 @@
 
 网页源文件在 `docs/motions.html` 和 `docs/motions/`。部署已提交的文件无需动画工程。更新动作时用 `node scripts/pack-motions.cjs ../B93-motion-studio/data` 导入动画工程中的 scene.gz 与 sfx，再运行 `node scripts/pack-notes.cjs` 更新站内搜索。合集从同批片段合成后单独替换。运行 `node tests/motions.cjs http://127.0.0.1:8947/` 检查已启动的站点，需要 Edge、playwright-core 和 FFmpeg。
 
+三段倒地起身单独从 `../supermimic/data/b93_rise_v2` 导入。运行 `python scripts/pack-rises.py`，需要同级的 B93-motion-studio、NumPy、SciPy 1.14 以上和 FFmpeg，可用 `FFMPEG` 环境变量指定可执行文件。加上 `--check` 可在同一环境中核对生成结果。常规打包会保留已导入的起身动作。单段播放和 CSV 保留原始 50 帧/秒，前扑或后倒接起身时才按扑地动作的 60 帧/秒对齐方向、姿势和时间。
+
 ## 手机布局和加载
 
 - `docs/frost.css` 管理毛玻璃和移动端控件，`docs/study-reader.css` 管理章节、公式列表与正文。浏览器选择减少透明度时，浮层使用实色背景。

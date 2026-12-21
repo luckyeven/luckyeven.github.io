@@ -43,10 +43,33 @@ async function playback(browser){
   await ready(page,ids[11]);
   await page.evaluate(()=>{studio.show(studio.clip.frames.length-2);studio.play(true)});
   await ready(page,ids[0]);
-  await page.locator('[data-clip=dive-back]').click();
-  await ready(page,'dive-back');
-  await page.click('#linkup');
-  assert(await page.evaluate(()=>studio.clip.recovery.id==='rise-right'&&parseFloat(document.querySelector('#duration').textContent.slice(1))>10));
+  const rises=await page.evaluate(()=>studio.data.clips.filter(c=>c.group==='rise')
+    .map(c=>[c.id,c.fps,c.frames.length,c.look.length,c.period]));
+  assert.deepEqual(rises,[
+    ['rise-front',50,346,346,6.9],['rise-right',50,493,493,9.84],['rise-left',50,493,493,9.84]
+  ]);
+  for(const [dive,rise] of [['dive-front','rise-front'],['dive-turn','rise-front'],
+    ['dive-back','rise-right'],['dive-back','rise-left']]){
+    await page.locator('[data-clip='+dive+']').click();
+    await ready(page,dive);
+    await page.click('#linkup');
+    if(dive==='dive-back')await page.selectOption('#roll',rise);
+    const linked=await page.evaluate(()=>{
+      studio.play(false);
+      const c=studio.clip,rig=studio.engine.scene.getObjectByName('xuandun-attacker');
+      let q,maxTurn=0;
+      for(let i=c.joinFrame;i<=c.joinFrame+c.fps;i++){
+        studio.engine.pose(c,i);
+        if(q)maxTurn=Math.max(maxTurn,q.angleTo(rig.quaternion));
+        q=rig.quaternion.clone();
+      }
+      studio.show(c.frames.length-1);
+      return [c.recovery.id,c.look.length===c.frames.length,maxTurn<.1,
+        Math.abs((c.frames.length-1-c.joinFrame)/c.fps-c.recovery.period)<1/c.fps,
+        document.querySelector('#name').textContent===c.recovery.title];
+    });
+    assert.deepEqual(linked,[rise,true,true,true,true],dive);
+  }
   await page.locator('[data-clip=boxing-straight]').click();
   await ready(page,'boxing-straight');
   assert.deepEqual(errors,[]);

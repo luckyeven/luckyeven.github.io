@@ -2,7 +2,7 @@ import {audioSource,trackKey,makeMovie} from './movie.js';
 import {lookup,toDisplay} from './impact.js';
 import {mount} from './scene.js';
 import {loadModel} from '../b93-model.js';
-import {library} from './library.js';
+import {library} from './library.js?v=rise2';
 const $=name=>document.getElementById(name);
 // The original motion groups still drive the camera, contact timing and export.
 const seriesOf=c=>c.series;
@@ -14,20 +14,29 @@ function glyph(c){
   return '<svg viewBox="0 0 40 40" aria-hidden="true">'+seg([6,4,2,0,8,10,12])+seg([0,15,31])+seg([22,19,17,15,24,26,29])+'<circle fill="currentColor" stroke="none" cx="'+c.glyph[31][0]+'" cy="'+c.glyph[31][1]+'" r="3.5"/></svg>';
 }
 function linkRecovery(a,b,base){
-  const last=a.frames.at(-1),first=b.frames[0],yaw=last[36]-first[36];
-  if(a.fps!==b.fps||last.some((v,i)=>i!==31&&i!==32&&i!==36&&Math.abs(first[i]-v)>1e-5)){
-    throw new Error('两段动作的起止姿态不相符');
-  }
+  const last=a.frames.at(-1),first=b.frames[0],yaw=last[36]+(b.entryYaw??-first[36]);
   const n=a.frames.length-1;
+  // Only the linked take uses the dive's clock. Standalone recoveries keep
+  // every 50 Hz source frame, including their different resting poses.
+  const count=Math.round(b.period*a.fps);
+  const at=f=>n+Math.round(f*count/(b.frames.length-1));
+  function sample(rows,i){
+    const f=(i+1)*(rows.length-1)/count,j=Math.floor(f);
+    if(f===j)return rows[j].slice();
+    return rows[j].map((x,k)=>x+(rows[j+1][k]-x)*(f-j));
+  }
   const radians=yaw*Math.PI/180,cos=Math.cos(radians),sin=Math.sin(radians);
   function transform(x,y){
     const dx=x-first[31],dy=y-first[32];
     return [last[31]+cos*dx-sin*dy,last[32]+sin*dx+cos*dy];
   }
-  const frames=b.frames.slice(1).map(row=>{
-    const v=row.slice();
-    [v[31],v[32]]=transform(row[31],row[32]);
+  const frames=Array.from({length:count},(_,i)=>{
+    const v=sample(b.frames,i);
+    [v[31],v[32]]=transform(v[31],v[32]);
     v[36]+=yaw;
+    // Ease out the resting-pose difference before the first push or roll.
+    const u=Math.min(1,(i+1)/(.42*a.fps)),w=u*u*(3-2*u);
+    if(u<1)for(let j=0;j<v.length;j++)v[j]=last[j]+(v[j]-last[j])*w;
     return v;
   });
   // Keep the tracking camera continuous when both clips have independently smoothed targets.
@@ -35,15 +44,15 @@ function linkRecovery(a,b,base){
     const [px,py]=transform(x-base[0],y-base[1]);
     return [base[0]+px,base[1]+py,z];
   });
-  const look=offset.slice(1).map((row,i)=>{
-    const w=Math.max(0,1-(i+1)/(.25*a.fps));
-    return row.map((x,j)=>x+(a.look[n][j]-offset[0][j])*w*w*(3-2*w));
+  const look=Array.from({length:count},(_,i)=>{
+    const w=Math.max(0,1-(i+1)/(.42*a.fps));
+    return sample(offset,i).map((x,j)=>x+(a.look[n][j]-offset[0][j])*w*w*(3-2*w));
   });
   const subject=b.id==='rise-left'?'-left':'';
-  return {...a,leadId:a.id,id:a.id+subject+'-recover',period:a.period+b.period,joinFrame:n,recovery:b,
+  return {...a,leadId:a.id,id:a.id+subject+'-recover',period:(n+count)/a.fps,joinFrame:n,recovery:b,
     frames:a.frames.concat(frames),look:a.look.concat(look),
-    events:a.events.concat(b.events.map(e=>({...e,frame:n+e.frame}))),
-    flights:a.flights.concat(b.flights.map(([s,e])=>[n+s,n+e]))};
+    events:a.events.concat(b.events.map(e=>({...e,frame:at(e.frame)}))),
+    flights:a.flights.concat(b.flights.map(([s,e])=>[at(s),at(e)]))};
 }
 async function main(){
   const params=new URLSearchParams(location.search);
