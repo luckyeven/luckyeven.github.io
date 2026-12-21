@@ -1,12 +1,12 @@
 import {audioSource,trackKey,makeMovie} from './movie.js';
 import {lookup,toDisplay} from './impact.js';
-import {mount} from './scene.js';
-import {loadModel} from '../b93-model.js';
-import {library} from './library.js?v=rise4';
+import {mount} from './scene.js?v=brace1';
+import {loadModel} from '../b93-model.js?v=7';
+import {library} from './library.js?v=brace1';
 const $=name=>document.getElementById(name);
 // The original motion groups still drive the camera, contact timing and export.
 const seriesOf=c=>c.series;
-const seriesNames={fight:'格斗',patrol:'特警姿态',dive:'前后扑地',rise:'倒地起身'};
+const seriesNames={fight:'格斗',patrol:'特警姿态',dive:'前后扑地',rise:'四点支撑起身'};
 const num=n=>String(n).padStart(2,'0');
 function glyph(c){
   const pt=i=>c.glyph[i].join(',');
@@ -220,6 +220,7 @@ async function main(){
     if(start)prefetch();
   }
   function timeline(){
+    $('study').hidden=clip.group!=='rise'&&!clip.recovery;
     updateMode();
     const ticks=clock()?clip.fx.hits.map(h=>({frame:h.source})):clip.chapters?clip.chapters.slice(1).map(([frame])=>({frame})):clip.events.slice(1);
     $('dots').replaceChildren(...ticks.map(m=>{

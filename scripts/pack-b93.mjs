@@ -2,6 +2,7 @@
 // Run after changing the URDF, motion keyframes or low-LOD geometry.
 import {readFile,writeFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
 import {decodeChunk} from '../docs/b93-buffers.js';
 import assert from 'node:assert/strict';
 const local=f=>new URL('../docs/'+f,import.meta.url);
@@ -25,3 +26,16 @@ const output=[
  'export const preview="'+preview.toString('base64')+'";',''
 ].join('\n');
 await writeFile(local('b93-data.js'),output);
+
+// Keep the service worker's cache key and integrity checks in sync.
+const sw=local('atlas-cache.js');
+const source=await readFile(sw,'utf8');
+const manifest=JSON.parse(source.match(/const assets = (\{[^;]+\});/)[1]);
+for(const key of Object.keys(manifest)){
+  const file=key.split('?')[0];
+  if(file==='b93-data.js'||file.startsWith('model/preview-')){
+    const bytes=file==='b93-data.js'?output:await readFile(local(file));
+    manifest[key]=createHash('sha256').update(bytes).digest('hex');
+  }
+}
+await writeFile(sw,source.replace(/const assets = \{[^;]+\};/,'const assets = '+JSON.stringify(manifest,null,2)+';'));

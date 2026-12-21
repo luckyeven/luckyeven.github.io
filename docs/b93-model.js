@@ -35,10 +35,10 @@ export function parse(xml) {
 }
 // Joint descriptions, clips and startup geometry are versioned together.
 function playbackData(){
-  return import('./b93-data.js?v=5').catch(async()=>{
+  return import('./b93-data.js?v=7').catch(async()=>{
     // A failed dynamic import is cached by URL for the page lifetime.
     await new Promise(resolve=>setTimeout(resolve,450));
-    return import('./b93-data.js?v=5&retry=1');
+    return import('./b93-data.js?v=7&retry=1');
   });
 }
 function checkOrder(joints,motion){

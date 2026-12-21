@@ -45,10 +45,10 @@ test('B93 sampled actions are finite on both sides of the animation loop and wit
  }
 });
 test('B93 preview follows the educational coordinates, keeps neck neutral and does not change the source trace',()=>{
- const q=Array(29).fill(0);q[1]=.14;q[9]=92*RAD;q[25]=.1;
+ const q=Array(29).fill(0);q[1]=.14;q[9]=140*RAD;q[25]=.1;
  const {pose,clipped,index}=transfer(joints,q,9);
  assert.equal(index,3);assert.equal(pose[6],-.14);assert.equal(pose[19],-.1);
- assert.equal(clipped,1);assert.equal(pose[3],joints[3].upper);assert.equal(q[9],92*RAD);
+ assert.equal(clipped,1);assert.equal(pose[3],joints[3].upper);assert.equal(q[9],140*RAD);
  assert.deepEqual(pose.slice(-2),[0,0]);
 });
 
@@ -91,6 +91,39 @@ test('walk and run keep the original frames and join without velocity steps',()=
         assert.ok(Math.abs((right[i]+left[i]-2*row[i])/h)<.015);
         if(i<31)assert.ok(Math.abs(row[i]*RAD-state.q[i])<1e-12);
       }
+    }
+  }
+});
+
+test('V4 simulation limits cover the original 50 Hz four-point recovery tracks',()=>{
+  const limits={left_hip_pitch:[-134,30],right_hip_pitch:[-30,134],
+    left_knee_pitch:[0,135],right_knee_pitch:[0,135],left_ankle_pitch:[-46,15],
+    right_ankle_pitch:[-46,15],waist_pitch:[-8,24]};
+  for(const [name,expected] of Object.entries(limits)){
+    const joint=joints.find(j=>j.name===name);
+    assert.deepEqual([joint.lower,joint.upper].map(v=>Math.round(v/RAD)),expected,name);
+  }
+  const unpack=id=>JSON.parse(gunzipSync(file('motions/data/'+id+'.bin')));
+  const index=unpack('index');
+  assert.deepEqual(index.joints,motion.joints);
+  for(const id of ['rise-front','rise-left','rise-right']){
+    const {clips:[clip]}=unpack(id),offset=id==='rise-front'?0:148;
+    assert.equal(clip.fps,50);
+    assert.equal(clip.frames.length,386+offset);
+    assert.equal(clip.look.length,clip.frames.length);
+    assert.equal(clip.events.find(e=>e.label==='四点停稳').frame,154+offset);
+    assert.equal(clip.events.find(e=>e.label==='双手撑地移重心').frame,201+offset);
+    for(const row of clip.frames.slice(154+offset,202+offset)){
+      assert.deepEqual(row,clip.frames[154+offset]);
+    }
+    for(const side of ['left','right']){
+      const k=index.joints.indexOf(side+'_knee_pitch');
+      assert.equal(Math.max(...clip.frames.map(row=>row[k])),134);
+    }
+    for(const row of clip.frames){
+      assert.equal(row.length,37);
+      assert.ok(row.every(Number.isFinite));
+      joints.forEach(({name,lower,upper},i)=>assert.ok(row[i]*RAD>=lower-1e-6&&row[i]*RAD<=upper+1e-6,name));
     }
   }
 });

@@ -1,4 +1,4 @@
-import {loadModel,poseFromFrame,createSampler,RAD} from './b93-model.js?v=6';
+import {loadModel,poseFromFrame,createSampler,RAD} from './b93-model.js?v=7';
 import {regionGuide} from './anatomy.js?v=atlas1';
 
 const $=id=>document.getElementById(id);
@@ -93,7 +93,7 @@ async function init(){
   if(started)return;
   started=true;
   try{
-    const [renderer,asset]=await Promise.all([import('./b93-stage.js?v=frost1'),loadModel()]);
+    const [renderer,asset]=await Promise.all([import('./b93-stage.js?v=7'),loadModel()]);
     model=asset;
     const lite=navigator.connection?.saveData||/2g|3g/.test(navigator.connection?.effectiveType)||matchMedia('(max-width:760px)').matches;
     engine=await renderer.mount(host,model,{small:true,lesson:lite,onLost:fallback,onPick:i=>{

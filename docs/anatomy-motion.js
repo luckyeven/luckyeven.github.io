@@ -1,5 +1,5 @@
 import {forward,boxCorners,sub,cross,dot,point} from './b93-fk.js';
-import {createSampler,poseFromFrame} from './b93-model.js?v=6';
+import {createSampler,poseFromFrame} from './b93-model.js?v=7';
 
 const g=9.81;
 const feet=['L_FOOT','R_FOOT'];

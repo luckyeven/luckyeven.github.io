@@ -1,5 +1,5 @@
 import * as T from './vendor/three/core.js';
-import {loadGeometry,decodePreview} from './b93-buffers.js?v=5';
+import {loadGeometry,decodePreview} from './b93-buffers.js?v=7';
 
 function buildGeometry(records,count) {
   if(records.length!==count)throw Error('显示模型和关节表的版本不同');
@@ -59,7 +59,7 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
   const gl=new T.WebGLRenderer({canvas,context,...flags});
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(quality)quality.hidden=true;onLost?.();});
   const count=model.links.reduce((n,l)=>n+l.visuals.length,0);
-  const preview=model.preview??(await import('./b93-data.js?v=5')).preview;
+  const preview=model.preview??(await import('./b93-data.js?v=7')).preview;
   const lightweight=buildGeometry(await decodePreview(preview),count);
   let meshes=null,preferFull=true;
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(29,1,.05,24);

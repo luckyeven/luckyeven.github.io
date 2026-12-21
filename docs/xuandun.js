@@ -1,4 +1,4 @@
-import {RAD,loadModel,poseFromFrame,createSampler} from './b93-model.js?v=6';
+import {RAD,loadModel,poseFromFrame,createSampler} from './b93-model.js?v=7';
 import {jointLabel} from './b93-names.js';
 import {regionGuide} from './anatomy.js?v=atlas1';
 import {toePaths} from './anatomy-motion.js?v=atlas1';
@@ -62,7 +62,7 @@ async function main(){
     buttons('pose',first);
     $('hint').textContent=first==='stand'?'正在准备模型':'模型就绪后自动播放';
   };
-  const viewReady=import('./b93-stage.js?v=frost1');
+  const viewReady=import('./b93-stage.js?v=7');
   viewReady.catch(()=>{});
   const model=await loadModel();
   const {links,joints,motion}=model;

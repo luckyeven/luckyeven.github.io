@@ -83,9 +83,9 @@ export async function renderSimWorkshop(key,{section,link}) {
     }
     refs(install,[['对应版本的安装要求',book+(three?'isaaclab/installation.html':'setup/installation/pip_installation.html')],['官方关节示例',gh+'scripts/tutorials/01_assets/run_articulation.py']]);
     const asset=section('urdf','从玄盾 B93 的 URDF 导出 USD');
-    p(asset,'从骨盆 BASE_S 沿左腿向下读。left_knee_pitch 连接 L_HIP_Y_S 和 L_SHANK，转动范围为 0 到 π/2 rad。关节轴在局部坐标中约为 (−0.10453, 0.99452, 0)，弯膝时左脚也会沿横向移动。');
+    p(asset,'从骨盆 BASE_S 沿左腿向下读。left_knee_pitch 连接 L_HIP_Y_S 和 L_SHANK，V4 仿真版的转动范围为 0 到 3π/4 rad。关节轴在局部坐标中约为 (−0.10453, 0.99452, 0)，弯膝时左脚也会沿横向移动。');
     code(asset,convertB93);
-    p(asset,'保留浮动基座和位置驱动，打开转换器输出的主 USD，检查 31 个转轴和左右脚。'+(three?'3.0 的输出参数是目录，主文件以终端显示的路径为准。':'2.x 的主文件是 build/xuandun_b93.usd。')+'查看左膝时，确认限位是 0° 到 90°，再检查脚部的简化碰撞体是否随小腿转动。');
+    p(asset,'保留浮动基座和位置驱动，打开转换器输出的主 USD，检查 31 个转轴和左右脚。'+(three?'3.0 的输出参数是目录，主文件以终端显示的路径为准。':'2.x 的主文件是 build/xuandun_b93.usd。')+'查看左膝时，确认限位是 0° 到 135°，再检查脚部的简化碰撞体是否随小腿转动。深屈膝时外壳会干涉，放宽的限位只用于仿真研究。');
     refs(asset,[['在模型上选中左膝','./xuandun.html?joint=left_knee_pitch'],['在 Lab 使用整机 USD',course('isaac-lab','your-humanoid',version)],['用 MuJoCo 核对脚部位移',course('mujoco','mj-install')]]);
     h(asset,'对照实验 · 固定基座的双关节台架');
     p(asset,'下面的 bench_leg.urdf 只含髋、膝和三段刚体，外形和碰撞均用基本几何体。单独导出台架 USD，接下来用它复现两轴阶跃。');

@@ -24,7 +24,7 @@ test('B93 inverse kinematics uses the actual oblique knee axis and respects impo
     }
     assert.ok(solveLeg(model,[p[0],p[2]]).residual<.00011);
   }
-  const target=solveLeg(model,[1.1,1.2]);
+  const target=solveLeg(model,[1.5,1.2]);
   assert.ok(target.residual>.3);
   assert.throws(()=>boundedPose(model,{q:target.q}),/31/);
   assert.equal(boundedPose(model,{angles:target.angles}).limited.length,0);

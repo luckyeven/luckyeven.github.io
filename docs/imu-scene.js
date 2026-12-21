@@ -3,7 +3,7 @@
 import {toMatrix} from './imu-math.js';
 import {lessonModel} from './b93-lesson.js';
 import {forward,basePosition,point,sub,add,mv,mul,rpy,dot,cross} from './b93-fk.js';
-import {decodePreview} from './b93-buffers.js?v=5';
+import {decodePreview} from './b93-buffers.js?v=7';
 
 const unit=v=>{const n=Math.hypot(...v);return v.map(x=>x/n);};
 let body;

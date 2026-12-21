@@ -14,9 +14,9 @@
 <link rel="stylesheet" href="anatomy-view.css?v=atlas1">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="theme.js?v=guide2"></script>
-<link rel="modulepreload" href="b93-data.js?v=5">
+<link rel="modulepreload" href="b93-data.js?v=7">
 <link rel="modulepreload" href="vendor/three/core.js">
-<script type="module" src="xuandun.js?v=frost1"></script>
+<script type="module" src="xuandun.js?v=7"></script>
 <link rel="stylesheet" href="surface.min.css?v=84828e0eed">
 </head>
 <body class="lab-page">
@@ -87,7 +87,7 @@
 <div class="about-model">
 <section><h2>模型与图层</h2>
 <p>蓝色表示所选关节的子连杆，橙点表示转轴原点。左右以机器人自身为准。「碰撞体」显示仿真使用的简化几何。</p>
-<p>关节位置取自 URDF，角度按各轴正方向显示。步态为运动学演示。并联机构用等效输出轴表示，单轴范围无法排除组合自碰撞。模型质量、力矩与速度参数仅供仿真学习。</p>
+<p>关节位置取自 V4 仿真版 URDF。为演示四点支撑起身，髋、膝、踝和腰的俯仰限位已放宽。屈膝超过约 94.7° 时膝部外壳会干涉，135° 仅为仿真上限。步态为运动学演示。并联机构用等效输出轴表示，单轴范围无法排除组合自碰撞。模型质量、力矩与速度参数仅供仿真学习。</p>
 <details class="basis"><summary>图层的坐标与计算依据</summary>
 <p>世界坐标以米为单位。X 向前、Y 向左、Z 向上。橙色箭头指向所选转轴正方向。质心由 32 个连杆的质心按质量加权，虚线向下投影到 z = 0。</p>
 <p>蓝、紫轨迹分别连接左、右前掌碰撞垫底面中心在一个周期的采样点。圆点随当前姿态变化。原地步态使用脚相对世界的轨迹，未累加前进距离。</p>

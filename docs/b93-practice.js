@@ -3,7 +3,7 @@
 import {bindB93} from './b93-lesson.js';
 import {timeline,soleBounds,legPoint,gaitLab} from './b93-exercises.js?v=edit1';
 import {forward,sub} from './b93-fk.js';
-import {RAD,createSampler,poseFromFrame} from './b93-model.js?v=6';
+import {RAD,createSampler,poseFromFrame} from './b93-model.js?v=7';
 const knee='left_knee_pitch',hip='left_hip_pitch';
 const deg=r=>+(r/RAD).toFixed(1)+'°',mm=r=>+(r*1000).toFixed(1);
 export function responsePreview(host){

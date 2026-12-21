@@ -32,6 +32,7 @@ let pending;
 const slices=new Map();
 async function fetchChunk(i){
   const url=new URL('./model/preview-'+i+'.bin',import.meta.url);
+  if(i===0)url.search='?v=brace1'; // Updated pelvis shell.
   for(let attempt=0;attempt<3;attempt++){
     try{
       const response=await fetch(url,{signal:AbortSignal.timeout(120000)});

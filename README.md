@@ -16,7 +16,9 @@
 
 网页源文件在 `docs/motions.html` 和 `docs/motions/`。部署已提交的文件无需动画工程。更新动作时用 `node scripts/pack-motions.cjs ../B93-motion-studio/data` 导入动画工程中的 scene.gz 与 sfx，再运行 `node scripts/pack-notes.cjs` 更新站内搜索。合集从同批片段合成后单独替换。运行 `node tests/motions.cjs http://127.0.0.1:8947/` 检查已启动的站点，需要 Edge、playwright-core 和 FFmpeg。
 
-三段倒地起身单独从 `../supermimic/data/b93_rise_v2` 导入。运行 `python scripts/pack-rises.py`，需要同级的 B93-motion-studio、NumPy、SciPy 1.14 以上和 FFmpeg，可用 `FFMPEG` 环境变量指定可执行文件。加上 `--check` 可在同一环境中核对生成结果。常规打包会保留已导入的起身动作。单段播放和 CSV 保留原始 50 帧/秒，前扑或后倒接起身时才按扑地动作的 60 帧/秒对齐方向、姿势和时间。
+三段四点支撑起身从 `../supermimic/data/b93_brace_preview` 的原始 qpos 与动作标记导入。[俯卧撑起](https://luckyeven.github.io/motions.html?clip=rise-front) 共 386 帧，仰卧[右翻](https://luckyeven.github.io/motions.html?clip=rise-right)和[左翻](https://luckyeven.github.io/motions.html?clip=rise-left)各 534 帧。全脚掌落地后由双手和双脚共同支撑，停稳 0.94 秒再转移重心。这里只展示运动学设计，未验证训练策略或实机能力。
+
+运行 `python scripts/pack-rises.py`，需要同级的 B93-motion-studio、NumPy、SciPy 1.14 以上和 FFmpeg，可用 `FFMPEG` 环境变量指定可执行文件。加上 `--check` 可在同一环境中核对生成结果。常规打包会保留已导入的起身动作。单段播放和 CSV 保留原始 50 帧/秒，前扑或后倒接起身时才按扑地动作的 60 帧/秒对齐方向、姿势和时间。
 
 ## 手机布局和加载
 
@@ -42,7 +44,7 @@ node --test tests/*.mjs
 - [学习路线](https://luckyeven.github.io/#roadmap)用 `study-path.js` 管理 10 个阶段的 37 门课。阅读、练习和阶段自查分别保存在当前浏览器。公式索引支持跳转，关节增益、反馈、现代机器人学、动力学、模型和电机选型六门课的重点符号可打开独立的玄盾算例。代码定位按同名标识符匹配。
 - [物理实验室](https://luckyeven.github.io/physics.html)在浏览器工作线程运行 MuJoCo 4.2.0，可比较 31 个关节的单轴响应及双足接触。求解器保留训练模型的碰撞体，去掉显示网格。背景、边界条件和 CSV 列含义见实验页。引擎来源与复现方法见 [运行库说明](docs/vendor/mujoco/README.md)。
 - [工程中心](https://luckyeven.github.io/engineering.html#parallel)提供关节编号、驱动表、四组连杆几何、两版模型记录和 [MJCF 模型包](https://luckyeven.github.io/model/xuandun_b93_mjcf.zip)。分解视图按运动树展开 32 个刚体。并联计算采用零位分支，单独核对杆长和雅可比，训练模型仍使用等效输出坐标。仿真记录无法证明实物能完成相同动作。
-- `python scripts/pack-engineering.py` 从仓库文件核对运动树并重打 MJCF 包。更新项目数据时追加 B93 原始导出目录参数，脚本只选取公开的工程字段。执行 `node --test tests/*.mjs` 检查模型、课程和计算。静态缓存仅收录 `docs/atlas-cache.js` 中按地址和 SHA-256 核对的模型与引擎资源。更新这些分片时用提交版本的字节重算摘要。缓存写入失败时浏览器仍能直接加载资源。
+- `python scripts/pack-engineering.py` 从仓库文件核对运动树并重打 URDF 和 MJCF 两个模型包。更新项目数据时追加 B93 原始导出目录参数，脚本只选取公开的工程字段。执行 `node --test tests/*.mjs` 检查模型、课程和计算。静态缓存仅收录 `docs/atlas-cache.js` 中按地址和 SHA-256 核对的模型与引擎资源。更新这些分片时用提交版本的字节重算摘要。缓存写入失败时浏览器仍能直接加载资源。
 
 ## 物理实验室首次加载
 
@@ -70,11 +72,11 @@ node --test tests/*.mjs
 
 [三维关节实验](https://luckyeven.github.io/xuandun.html) · [URDF 与 STL](https://luckyeven.github.io/model/xuandun_b93.zip) · [本地参数检查](https://luckyeven.github.io/read.html?course=toolkit#model)
 
-`docs/model/xuandun_b93.urdf` 是三维页、首页、参数表与仿真课共用的模型。下载建议使用 ZIP，单个 XML 需要相邻的 `meshes/`。网格已为浏览器轻量化，运动链、质量、惯量与碰撞几何保持 B93 仿真模型原值。31 轴为本体等效输出坐标，不含手指。运动学回放不运行控制器，也不验证自碰撞、动态稳定性或实机安全。23 / 29 轴台架只通过 `b93-transfer.js` 映射主轴作对照，保留原台架数据。关节参数、命名和图形显示分别在 `b93-model.js`、`b93-names.js`、`b93-stage.js`。
+`docs/model/xuandun_b93.urdf` 是三维页、首页、参数表与仿真课共用的 V4 仿真模型。为研究四点支撑起身，左右髋屈曲方向分别放宽至 −134° 和 +134°，双膝上限为 135°，双踝俯仰下限为 −46°，腰俯仰上限为 +24°。动作中双膝最大屈曲 134°，超过约 94.7° 的膝部外壳干涉起点。并联几何与历史验证记录保留原版数据，不能据此推断实机可达范围。下载建议使用 ZIP，单个 XML 需要相邻的 `meshes/`。网格已为浏览器轻量化，运动链、质量、惯量与碰撞几何保持 B93 仿真模型原值。31 轴为本体等效输出坐标，不含手指。运动学回放不运行控制器，也不验证自碰撞、动态稳定性或实机安全。23 / 29 轴台架只通过 `b93-transfer.js` 映射主轴作对照，保留原台架数据。关节参数、命名和图形显示分别在 `b93-model.js`、`b93-names.js`、`b93-stage.js`。
 
 - `model/preview-*.bin` 是按 URDF visual 顺序分片并行读取的 gzip 显示缓存。顶点位置保留 float32，硬边拆点，三角索引用差分编码。分片格式见 `b93-buffers.js`，测试逐三角形与 STL 比对。页面用本地 Three.js 0.180.0 与 OrbitControls（MIT，见 `vendor/three/LICENSE`），需要 WebGL 2 和 DecompressionStream。加载失败时显示同模型静态图。
 - `motion.json` 为玄盾动作周期采样，依次为 31 项关节角（度）、根部位移（毫米）与 XYZ 欧拉角（度），每步原地重放。不要把这些预览帧直接发到电机。
-- 更新模型需同步刷新显示缓存、ZIP 与动作数据。浏览器启动时使用 `b93-data.js` 内置的 URDF、步态和轻量外形，随后在后台细化。点击行走或慢跑无需再请求动作文件。修改 `docs/model/motion.bin`、`docs/model/xuandun_b93.urdf` 或 `docs/motion.json` 后先运行 `node scripts/pack-b93.mjs` 重新打包，再复跑 `node --test tests/xuandun.mjs`。MuJoCo 离线复查见 [练习说明](docs/examples/sim_workshop/README.md)。
+- 更新模型需同步刷新显示缓存、ZIP 与动作数据。修改显示网格或限位后重新运行 `python scripts/pack-engineering.py`、`python scripts/pack-rises.py` 和下列打包流程，刷新物理实验的轴数据及引擎。浏览器启动时使用 `b93-data.js` 内置的 URDF、步态和轻量外形，随后在后台细化。点击行走或慢跑无需再请求动作文件。修改 `docs/model/motion.bin`、`docs/model/xuandun_b93.urdf` 或 `docs/motion.json` 后先运行 `node scripts/pack-b93.mjs` 重新打包，再复跑 `node --test tests/xuandun.mjs`。MuJoCo 离线复查见 [练习说明](docs/examples/sim_workshop/README.md)。
 
 ## 玄盾联动课程
 

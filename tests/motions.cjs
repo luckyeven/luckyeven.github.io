@@ -46,7 +46,7 @@ async function playback(browser){
   const rises=await page.evaluate(()=>studio.data.clips.filter(c=>c.group==='rise')
     .map(c=>[c.id,c.fps,c.frames.length,c.look.length,c.period]));
   assert.deepEqual(rises,[
-    ['rise-front',50,346,346,6.9],['rise-right',50,493,493,9.84],['rise-left',50,493,493,9.84]
+    ['rise-front',50,386,386,7.7],['rise-right',50,534,534,10.66],['rise-left',50,534,534,10.66]
   ]);
   for(const [dive,rise] of [['dive-front','rise-front'],['dive-turn','rise-front'],
     ['dive-back','rise-right'],['dive-back','rise-left']]){
@@ -107,9 +107,14 @@ async function phone(browser){
   await p.goto(entry+'?clip=rise-front&paused=1');
   await ready(p,'rise-front');
   assert.deepEqual(fetched.filter(f=>f.endsWith('.bin')).map(f=>f.split('/').pop()),['index.bin','rise-front.bin']);
+  assert(await p.isVisible('#study'));
+  await p.evaluate(()=>studio.show(176));
+  assert.equal(await p.textContent('#cue'),'四点停稳');
   await p.tap('[data-clip=dive-back]');
   await ready(p,'dive-back');
+  assert(await p.isHidden('#study'));
   await p.tap('#linkup');
+  assert(await p.isVisible('#study'));
   await p.selectOption('#roll','rise-left');
   assert.equal(await p.evaluate(()=>studio.clip.recovery.id),'rise-left');
   console.log('Mobile direct clip, deferred assets, five widths and HD passed');

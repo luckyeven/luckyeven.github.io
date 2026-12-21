@@ -18,7 +18,9 @@ test('玄盾左膝 · 锁踝惯量、速比行程和 URDF 限值独立于电机�
   const view=robot['motor-sizing'](request,drive(request));
   near(view.angles.left_knee_pitch,Math.PI/12);
   assert.match(view.detail,/速度超限/);
-  const small={...request,ratio:3};
+  const within={...request,ratio:3};
+  assert.deepEqual(boundedPose(model,robot['motor-sizing'](within,drive(within))).limited,[]);
+  const small={...request,ratio:2};
   assert.deepEqual(boundedPose(model,robot['motor-sizing'](small,drive(small))).limited,['left_knee_pitch']);
 });
 
@@ -48,7 +50,9 @@ test('玄盾悬腿 · 逐轴力矩与机构动量及势能的数值导数一致'
     }
   }
   const horizontal={...swingCase,q1:90,q2:0,amplitude:0};
-  const view=robot.dynamics(horizontal,swing(horizontal,0));
+  assert.deepEqual(boundedPose(model,robot.dynamics(horizontal,swing(horizontal,0))).limited,[]);
+  const beyond={...horizontal,q1:135};
+  const view=robot.dynamics(beyond,swing(beyond,0));
   assert.deepEqual(boundedPose(model,view).limited,['left_hip_pitch']);
   assert.match(view.detail,/暂停力矩对照/);
 });

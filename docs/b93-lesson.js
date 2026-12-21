@@ -1,4 +1,4 @@
-import {loadModel,RAD} from './b93-model.js?v=6';
+import {loadModel,RAD} from './b93-model.js?v=7';
 import {forward,point,boxCorners,sub as subPos} from './b93-fk.js';
 import {jointLabel} from './b93-names.js';
 
@@ -166,7 +166,7 @@ export function bindB93(host,options={}){
     }
     try{
       if(!window.WebGL2RenderingContext){project();return;}
-      const renderer=await import('./b93-stage.js?v=6');
+      const renderer=await import('./b93-stage.js?v=7');
       if(!card.isConnected)return;
       stage=await renderer.mount(host3d,model,{small:true,lesson:true,onLost:project});
       applyView();index=-2;status.hidden=true;card.dataset.state='ready';schedule();

@@ -1,7 +1,7 @@
 import {impactStage} from './impact.js';
 import * as T from '../vendor/three/core.js';
-import {decodePreview,loadGeometry} from '../b93-buffers.js';
-import {RAD} from '../b93-model.js';
+import {decodePreview,loadGeometry} from '../b93-buffers.js?v=7';
+import {RAD} from '../b93-model.js?v=7';
 const coord=(a,v)=>{a.position.fromArray(v.xyz);a.rotation.set(...v.rpy,'ZYX')};
 function texture(size,draw){
   const c=document.createElement('canvas');c.width=c.height=size;

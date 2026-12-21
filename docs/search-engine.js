@@ -67,7 +67,7 @@ export function bodyRows(names){
 const isCourse=href=>/^read\.html\?course=/.test(href);
 const studio='motions.html';
 const series={fight:'格斗',patrol:'特警姿态',dive:'前后扑地',rise:'倒地起身'};
-const motionTags={boxing:'拳击',kick:'飞踢',flow:'拳击 组合拳',show:'特技演出'};
+const motionTags={boxing:'拳击',kick:'飞踢',flow:'拳击 组合拳',show:'特技演出',rise:'四点支撑起身 四点撑起 仿真动作'};
 const clipTags={'show-spin':'助跑飞踢 助跑回旋踢','show-body':'腹勾拳','show-charge':'连续冲撞'};
 export function catalogIndex(entries,chapters={},names=jointNames){
   const map=new Map();

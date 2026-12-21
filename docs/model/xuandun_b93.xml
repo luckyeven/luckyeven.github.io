@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='utf8'?>
+<?xml version='1.0' encoding='utf-8'?>
 <mujoco model="xuandun_b93">
+  <!-- SIMULATION ONLY. Deep braced recovery. Knee shell interference above approx 94.7 deg. Not hardware limits. -->
   <compiler angle="radian" inertiafromgeom="false" balanceinertia="false" fusestatic="false" autolimits="true" />
   <option timestep="0.0025" gravity="0 0 -9.81" integrator="implicitfast" iterations="60" />
   <visual>
@@ -198,7 +199,7 @@
       <geom type="mesh" mesh="BASE_S_gunmetal" name="BASE_S_gunmetal" material="BASE_S_gunmetal" group="2" contype="0" conaffinity="0" density="0" />
       <geom type="box" size="0.086 0.088 0.08" name="BASE_S_c0" pos="-0.005 0 0.031" euler="0 0 0" rgba=".2 .4 .6 0" group="3" friction=".9 .01 .001" condim="3" />
       <body name="L_HIP_P_S" pos="0 0.0425 0">
-        <joint type="hinge" name="left_hip_pitch" axis="0 1 0" range="-1.32645023152 0.523598775598" armature="0.0" />
+        <joint type="hinge" name="left_hip_pitch" axis="0 1 0" range="-2.33874119767 0.523598775598" armature="0.0" />
         <inertial pos="-0.000241345209853 0.0813761160651 -0.0860123167184" mass="2.13644254489" fullinertia="0.00802486012584 0.00733586969585 0.00515717396566 2.59962297638e-05 -7.3431771517e-05 0.00137667598301" />
         <geom type="mesh" mesh="L_HIP_P_S_graphite" name="L_HIP_P_S_graphite" material="L_HIP_P_S_graphite" group="2" contype="0" conaffinity="0" density="0" />
         <geom type="mesh" mesh="L_HIP_P_S_navy" name="L_HIP_P_S_navy" material="L_HIP_P_S_navy" group="2" contype="0" conaffinity="0" density="0" />
@@ -221,7 +222,7 @@
             <geom type="box" size="0.0795 0.0675 0.106" name="L_HIP_Y_S_c0" pos="-0.006 0.0005 -0.125" euler="0 0.0523598775598 0.10471975512" rgba=".2 .4 .6 0" group="3" friction=".9 .01 .001" condim="3" />
             <geom type="box" size="0.06 0.0575 0.035" name="L_HIP_Y_S_c1" pos="-0.012 0.0035 -0.245" euler="0 0 0.10471975512" rgba=".2 .4 .6 0" group="3" friction=".9 .01 .001" condim="3" />
             <body name="L_SHANK" pos="-0.028133315597 0.004584381475 -0.2385">
-              <joint type="hinge" name="left_knee_pitch" axis="-0.104528463041 0.994521895392 0" range="0 1.57079632679" armature="0.0" />
+              <joint type="hinge" name="left_knee_pitch" axis="-0.104528463041 0.994521895392 0" range="0 2.35619449019" armature="0.0" />
               <inertial pos="0.0144695260798 0.0266115311128 -0.261727943744" mass="5.85081399701" fullinertia="0.115343340383 0.117279333924 0.0175619200728 0.00022194596243 -0.00681858469965 0.00265397263077" />
               <geom type="mesh" mesh="L_SHANK_navy" name="L_SHANK_navy" material="L_SHANK_navy" group="2" contype="0" conaffinity="0" density="0" />
               <geom type="mesh" mesh="L_SHANK_gunmetal" name="L_SHANK_gunmetal" material="L_SHANK_gunmetal" group="2" contype="0" conaffinity="0" density="0" />
@@ -229,7 +230,7 @@
               <geom type="box" size="0.068 0.062 0.1085" name="L_SHANK_c0" pos="0.007133315597 0.013915618525 -0.1625" euler="0.0488692190558 0.0174532925199 0.10471975512" rgba=".2 .4 .6 0" group="3" friction=".9 .01 .001" condim="3" />
               <geom type="box" size="0.053 0.049 0.1025" name="L_SHANK_c1" pos="-0.002866684403 0.022915618525 -0.3825" euler="0.0349065850399 0.0349065850399 0.10471975512" rgba=".2 .4 .6 0" group="3" friction=".9 .01 .001" condim="3" />
               <body name="L_GIMBAL" pos="-0.009347882417 0.026755140677 -0.538922688067">
-                <joint type="hinge" name="left_ankle_pitch" axis="-0.104528463041 0.994521895392 0" range="-0.591230284113 0.261799387799" armature="0.000819722632184083" />
+                <joint type="hinge" name="left_ankle_pitch" axis="-0.104528463041 0.994521895392 0" range="-0.802851455917 0.261799387799" armature="0.000819722632184083" />
                 <inertial pos="0.00224044617176 0.000235566775158 7.34275154707e-08" mass="0.210479523974" fullinertia="5.95007773877e-05 4.22451283976e-05 9.32348376083e-05 1.83439100072e-06 -2.37420522918e-10 4.64089909766e-10" />
                 <geom type="mesh" mesh="L_GIMBAL_gunmetal" name="L_GIMBAL_gunmetal" material="L_GIMBAL_gunmetal" group="2" contype="0" conaffinity="0" density="0" />
                 <body name="L_FOOT" pos="0 0 0">
@@ -249,7 +250,7 @@
         </body>
       </body>
       <body name="R_HIP_P_S" pos="0 -0.0425 0">
-        <joint type="hinge" name="right_hip_pitch" axis="0 -1 0" range="-0.523598775598 1.32645023152" armature="0.0" />
+        <joint type="hinge" name="right_hip_pitch" axis="0 -1 0" range="-0.523598775598 2.33874119767" armature="0.0" />
         <inertial pos="-3.77656572789e-05 -0.0814111732587 -0.0859819369818" mass="2.13491040585" fullinertia="0.00801006605799 0.00729163419798 0.00508780695315 -2.74919859998e-05 -7.59045208141e-05 -0.0013878520094" />
         <geom type="mesh" mesh="R_HIP_P_S_graphite" name="R_HIP_P_S_graphite" material="R_HIP_P_S_graphite" group="2" contype="0" conaffinity="0" density="0" />
         <geom type="mesh" mesh="R_HIP_P_S_navy" name="R_HIP_P_S_navy" material="R_HIP_P_S_navy" group="2" contype="0" conaffinity="0" density="0" />
@@ -272,7 +273,7 @@
             <geom type="box" size="0.0795 0.0675 0.106" name="R_HIP_Y_S_c0" pos="-0.006 -0.0005 -0.125" euler="0 0.0523598775598 -0.10471975512" rgba=".2 .4 .6 0" group="3" friction=".9 .01 .001" condim="3" />
             <geom type="box" size="0.06 0.0575 0.035" name="R_HIP_Y_S_c1" pos="-0.012 -0.0035 -0.245" euler="0 0 -0.10471975512" rgba=".2 .4 .6 0" group="3" friction=".9 .01 .001" condim="3" />
             <body name="R_SHANK" pos="-0.028133315597 -0.004584381475 -0.2385">
-              <joint type="hinge" name="right_knee_pitch" axis="0.104528463041 0.994521895392 0" range="0 1.57079632679" armature="0.0" />
+              <joint type="hinge" name="right_knee_pitch" axis="0.104528463041 0.994521895392 0" range="0 2.35619449019" armature="0.0" />
               <inertial pos="0.0144582201886 -0.0266760876218 -0.261831139097" mass="5.85295522509" fullinertia="0.115298483941 0.117218247979 0.0175694144662 -0.000223187303489 -0.00680631921437 -0.00263732149903" />
               <geom type="mesh" mesh="R_SHANK_navy" name="R_SHANK_navy" material="R_SHANK_navy" group="2" contype="0" conaffinity="0" density="0" />
               <geom type="mesh" mesh="R_SHANK_gunmetal" name="R_SHANK_gunmetal" material="R_SHANK_gunmetal" group="2" contype="0" conaffinity="0" density="0" />
@@ -280,7 +281,7 @@
               <geom type="box" size="0.068 0.062 0.1085" name="R_SHANK_c0" pos="0.007133315597 -0.013915618525 -0.1625" euler="-0.0488692190558 0.0174532925199 -0.10471975512" rgba=".2 .4 .6 0" group="3" friction=".9 .01 .001" condim="3" />
               <geom type="box" size="0.053 0.049 0.1025" name="R_SHANK_c1" pos="-0.002866684403 -0.022915618525 -0.3825" euler="-0.0349065850399 0.0349065850399 -0.10471975512" rgba=".2 .4 .6 0" group="3" friction=".9 .01 .001" condim="3" />
               <body name="R_GIMBAL" pos="-0.009347882417 -0.026755140677 -0.538922688067">
-                <joint type="hinge" name="right_ankle_pitch" axis="0.104528463041 0.994521895392 0" range="-0.591230284113 0.261799387799" armature="0.0008194915622346758" />
+                <joint type="hinge" name="right_ankle_pitch" axis="0.104528463041 0.994521895392 0" range="-0.802851455917 0.261799387799" armature="0.0008194915622346758" />
                 <inertial pos="0.00224077356904 -0.000235524080086 8.587105918e-08" mass="0.210479523974" fullinertia="5.9500822741e-05 4.22444888788e-05 9.3234288792e-05 -1.83414734943e-06 -3.11304357255e-10 2.9603764832e-10" />
                 <geom type="mesh" mesh="R_GIMBAL_gunmetal" name="R_GIMBAL_gunmetal" material="R_GIMBAL_gunmetal" group="2" contype="0" conaffinity="0" density="0" />
                 <body name="R_FOOT" pos="0 0 0">
@@ -311,7 +312,7 @@
           <inertial pos="4.59949746345e-09 3.03199725547e-07 6.18357054449e-09" mass="0.0800732014937" fullinertia="1.42469094951e-05 1.38502988529e-05 2.58870483254e-05 1.06459345485e-11 5.83418271139e-12 -9.55644832031e-11" />
           <geom type="mesh" mesh="AXREV_WAIST_ROLL_graphite" name="AXREV_WAIST_ROLL_graphite" material="AXREV_WAIST_ROLL_graphite" group="2" contype="0" conaffinity="0" density="0" />
           <body name="WAIST_P_S" pos="0 0 0">
-            <joint type="hinge" name="waist_pitch" axis="0 1 0" range="-0.13962634016 0.13962634016" armature="0.0003720294809634872" />
+            <joint type="hinge" name="waist_pitch" axis="0 1 0" range="-0.13962634016 0.418879020479" armature="0.0003720294809634872" />
             <inertial pos="-0.0398451696377 0.000126217063192 0.0889682801681" mass="11.2160870326" fullinertia="0.130608025874 0.129627543935 0.136457304452 0.000125537846438 -0.000513251360944 -0.000124072518355" />
             <geom type="mesh" mesh="WAIST_P_S_graphite" name="WAIST_P_S_graphite" material="WAIST_P_S_graphite" group="2" contype="0" conaffinity="0" density="0" />
             <geom type="mesh" mesh="WAIST_P_S_navy" name="WAIST_P_S_navy" material="WAIST_P_S_navy" group="2" contype="0" conaffinity="0" density="0" />

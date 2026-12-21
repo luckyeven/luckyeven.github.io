@@ -1,7 +1,7 @@
 import {bindB93} from './b93-lesson.js';
 import {jointLabel} from './b93-names.js';
 import {forward,sub,cross,boxCorners} from './b93-fk.js';
-import {createSampler,poseFromFrame,RAD} from './b93-model.js?v=6';
+import {createSampler,poseFromFrame,RAD} from './b93-model.js?v=7';
 const node=(name,text,cls)=>{
   const n=document.createElement(name);
   if(text!==undefined)n.textContent=text;

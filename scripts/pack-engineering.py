@@ -1,6 +1,6 @@
 """Generate the public B93 engineering data from an optional simulation export.
 python scripts/pack-engineering.py [PATH_TO_B93_EXPORT]
-No argument rebuilds the standalone MJCF bundle from the public files.
+No argument rebuilds both standalone model bundles from the public files.
 """
 import csv
 import json
@@ -75,7 +75,16 @@ if source != out:
     detail = dict(revision='B93',axes=info,drives=variants,parallel=geom,simulation=sim,contacts=audit,changeG=parts)
     (out/'b93-engineering.json').write_text(json.dumps(detail,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf-8')
     (out/'xuandun_b93.xml').write_text(xml,encoding='utf-8',newline='\n')
-with zipfile.ZipFile(out/'xuandun_b93_mjcf.zip','w') as z:
-    for name in ['xuandun_b93.xml',*names]:
-        z.writestr(zipfile.ZipInfo(name), (out/name).read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
-print('B93: 31 joints, 89 referenced visual meshes. MJCF archive built.')
+visuals = [m.get('filename') for m in urdf.findall('./link/visual/geometry/mesh')]
+assert sorted(visuals) == names
+for archive, prefix, model, meshes in [
+    ('xuandun_b93.zip', 'xuandun_b93/', 'xuandun_b93.urdf', visuals),
+    ('xuandun_b93_mjcf.zip', '', 'xuandun_b93.xml', names),
+]:
+    with zipfile.ZipFile(out/archive,'w') as z:
+        for name in [model, *meshes]:
+            payload = (out/name).read_bytes()
+            if name == model:
+                payload = payload.replace(b'\r\n', b'\n')
+            z.writestr(zipfile.ZipInfo(prefix+name), payload, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+print('B93: 31 joints, 89 referenced visual meshes. URDF and MJCF archives built.')

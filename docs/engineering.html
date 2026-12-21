@@ -13,9 +13,9 @@
 <link rel="stylesheet" href="workbench.css?v=frost1">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="theme.js?v=guide2"></script>
-<link rel="modulepreload" href="b93-data.js?v=5">
+<link rel="modulepreload" href="b93-data.js?v=7">
 <link rel="preload" href="model/b93-engineering.json" as="fetch" crossorigin>
-<script type="module" src="workbench.js?v=frost1"></script>
+<script type="module" src="workbench.js?v=7"></script>
 <link rel="stylesheet" href="surface.min.css?v=84828e0eed">
 </head>
 <body class="eng">
@@ -76,7 +76,7 @@
 <p id="solver" role="status"></p></div></div>
 <div class="eng-panel"><h2>从平台角求两个驱动角</h2><p>两轴输出决定动平台球心的位置。每条杆长度固定，另一端球心必须落在电机曲柄圆上。求解圆与定长约束的交点，沿用零位装配分支。图中小圆为铰点，双圈为曲柄中心，色块表示动平台的三点连线。</p>
 <p>令输出角为 q，减速器输出轴转角为 θ，局部雅可比 J = ∂θ/∂q。速度满足 θ̇ = Jq̇。忽略损耗时，关节力矩为 Jᵀ 乘两路模组力矩。条件数越大，不同运动方向的传动差异越大。</p>
-<p>此处按 B93 几何数据计算。杆长残差仅反映几何闭合，不验证碰撞、线束、强度和控制器限位。腰偏航单独直驱。整机 URDF 和 MJCF 使用等效输出轴。</p>
+<p>此处保留 B93 原始并联机构的几何计算区间。V4 仿真版扩大了踝和腰的俯仰范围，超出的角度未验证闭链可达性。杆长残差仅反映几何闭合，不验证碰撞、线束、强度和控制器限位。腰偏航单独直驱。整机 URDF 和 MJCF 使用等效输出轴。</p>
 <div class="eng-links"><a href="read.html?course=parallel-ankle#mechanism">对照课程中的 G1 双推杆 →</a><a href="model/b93-engineering.json" download>下载工程参数 ↓</a></div></div>
 </section>
 <section id="electric" class="eng-view" hidden>
@@ -118,6 +118,7 @@
 <a download href="model/xuandun_b93_mjcf.zip">MJCF + 网格 <small>MuJoCo 浮动基座模型</small></a>
 <a download href="model/b93-engineering.json">工程参数 <small>驱动清单、几何与验证记录</small></a>
 </div>
+<p>V4 仿真版用于研究四点支撑起身。左右髋屈曲方向分别放宽至 −134°、+134°，膝上限为 135°，踝俯仰下限为 −46°，腰俯仰上限为 +24°。屈膝超过约 94.7° 时膝部外壳会干涉。这些范围不能用作实机限位。</p>
 <p>两个压缩包各含 89 个轻量化网格。解压后保留 meshes 目录与模型文件的相对位置。发布模型用于仿真与教学，未提供加工图或可直接下发的控制参数。</p>
 </section>
 </main></body></html>

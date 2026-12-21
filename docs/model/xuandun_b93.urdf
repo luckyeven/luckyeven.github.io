@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot name="xuandun_b93">
-  <!-- B93 educational model in SI units. Simplified visual meshes. Joint limits are simulation values only. -->
+  <!-- SIMULATION ONLY. Deep braced recovery. Knee shell interference above approx 94.7 deg. Not hardware limits. -->
   <link name="BASE_S">
     <inertial>
       <origin xyz="-0.00483805002311 6.75598650257e-05 0.0272780658222" rpy="0 0 0" />
@@ -1277,7 +1277,7 @@
     <child link="L_HIP_P_S" />
     <origin xyz="0 0.0425 0" rpy="0 0 0" />
     <axis xyz="0 1 0" />
-    <limit lower="-1.32645023152" upper="0.523598775598" effort="60" velocity="6.28318530718" />
+    <limit lower="-2.33874119767" upper="0.523598775598" effort="60" velocity="6.28318530718" />
     <dynamics damping="0" friction="0" />
   </joint>
   <joint name="left_hip_roll" type="revolute">
@@ -1301,7 +1301,7 @@
     <child link="L_SHANK" />
     <origin xyz="-0.028133315597 0.004584381475 -0.2385" rpy="0 0 0" />
     <axis xyz="-0.104528463041 0.994521895392 0" />
-    <limit lower="0" upper="1.57079632679" effort="60" velocity="6.28318530718" />
+    <limit lower="0" upper="2.35619449019" effort="60" velocity="6.28318530718" />
     <dynamics damping="0" friction="0" />
   </joint>
   <joint name="left_ankle_pitch" type="revolute">
@@ -1309,7 +1309,7 @@
     <child link="L_GIMBAL" />
     <origin xyz="-0.009347882417 0.026755140677 -0.538922688067" rpy="0 0 0" />
     <axis xyz="-0.104528463041 0.994521895392 0" />
-    <limit lower="-0.591230284113" upper="0.261799387799" effort="28.9255562966" velocity="1.93451380275" />
+    <limit lower="-0.802851455917" upper="0.261799387799" effort="28.9255562966" velocity="1.93451380275" />
     <dynamics damping="0" friction="0" />
   </joint>
   <joint name="left_ankle_roll" type="revolute">
@@ -1325,7 +1325,7 @@
     <child link="R_HIP_P_S" />
     <origin xyz="0 -0.0425 0" rpy="0 0 0" />
     <axis xyz="0 -1 0" />
-    <limit lower="-0.523598775598" upper="1.32645023152" effort="60" velocity="6.28318530718" />
+    <limit lower="-0.523598775598" upper="2.33874119767" effort="60" velocity="6.28318530718" />
     <dynamics damping="0" friction="0" />
   </joint>
   <joint name="right_hip_roll" type="revolute">
@@ -1349,7 +1349,7 @@
     <child link="R_SHANK" />
     <origin xyz="-0.028133315597 -0.004584381475 -0.2385" rpy="0 0 0" />
     <axis xyz="0.104528463041 0.994521895392 0" />
-    <limit lower="0" upper="1.57079632679" effort="60" velocity="6.28318530718" />
+    <limit lower="0" upper="2.35619449019" effort="60" velocity="6.28318530718" />
     <dynamics damping="0" friction="0" />
   </joint>
   <joint name="right_ankle_pitch" type="revolute">
@@ -1357,7 +1357,7 @@
     <child link="R_GIMBAL" />
     <origin xyz="-0.009347882417 -0.026755140677 -0.538922688067" rpy="0 0 0" />
     <axis xyz="0.104528463041 0.994521895392 0" />
-    <limit lower="-0.591230284113" upper="0.261799387799" effort="28.9255559741" velocity="1.93451378293" />
+    <limit lower="-0.802851455917" upper="0.261799387799" effort="28.9255559741" velocity="1.93451378293" />
     <dynamics damping="0" friction="0" />
   </joint>
   <joint name="right_ankle_roll" type="revolute">
@@ -1389,7 +1389,7 @@
     <child link="WAIST_P_S" />
     <origin xyz="0 0 0" rpy="0 0 0" />
     <axis xyz="0 1 0" />
-    <limit lower="-0.13962634016" upper="0.13962634016" effort="22.7313882067" velocity="3.129282246" />
+    <limit lower="-0.13962634016" upper="0.418879020479" effort="22.7313882067" velocity="3.129282246" />
     <dynamics damping="0" friction="0" />
   </joint>
   <joint name="left_shoulder_pitch" type="revolute">

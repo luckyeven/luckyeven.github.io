@@ -1,4 +1,4 @@
-import {loadModel,poseFromFrame,RAD} from './b93-model.js?v=6';
+import {loadModel,poseFromFrame,RAD} from './b93-model.js?v=7';
 import {jointLabel} from './b93-names.js';
 import {frameLink} from './b93-lesson.js';
 import {closure,driveInfo} from './engineering-math.js?v=atlas1';
@@ -213,7 +213,7 @@ async function boot(){
    $('explodeBtn').disabled=$('explode').disabled=true;
   }
   try{
-    const {mount}=await import('./b93-stage.js?v=frost1');
+    const {mount}=await import('./b93-stage.js?v=7');
     stage=await mount($('stage'),model,{onPick:i=>choose(rows[i],true),onLost:offline,quality:$('meshDetail')});
     stage.pose(poseFromFrame());stage.focus(current.index,mode);
     $('stage').classList.add('is-ready');

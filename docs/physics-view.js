@@ -1,6 +1,6 @@
 import {forward,basePosition,sub,boxCorners} from './b93-fk.js';
 import {euler} from './b93-lesson.js';
-import {poseFromFrame,loadModel} from './b93-model.js?v=6';
+import {poseFromFrame,loadModel} from './b93-model.js?v=7';
 
 function stroke(start,v,scale,label,color){
   return {start,end:start.map((x,i)=>x+v[i]*scale),label,color};
@@ -95,7 +95,7 @@ export function sceneViewer(model,choose,onChange){
   async function start(){
     try{
       if(!window.WebGL2RenderingContext){fallbackNow();return;}
-      const [{mount},full]=await Promise.all([import('./b93-stage.js?v=frost1'),loadModel()]);
+      const [{mount},full]=await Promise.all([import('./b93-stage.js?v=7'),loadModel()]);
       if(full.joints.some((j,i)=>j.name!==model.joints[i]?.name))throw Error('运动树版本不一致');
       engine=await mount(node,full,{lesson:true,onLost:fallbackNow,onPick:i=>choose(model.joints[i].name)});
       fallback=null;

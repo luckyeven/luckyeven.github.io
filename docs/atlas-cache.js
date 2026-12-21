@@ -1,8 +1,8 @@
 // Only these published, content-checked resources are served cache-first.
 // Editing the manifest creates a new cache. Pages, user data and queries bypass it.
 const assets = {
-  "b93-data.js?v=5": "2bad8333d9feed6cbb27940978b04adb732976a277bf8a871346795d5df8a936",
-  "model/preview-0.bin": "2cffeeb06d55c6de6bd1febea3bdb7c61f8d54ce1fd1e7cb44688db97fd75526",
+  "b93-data.js?v=7": "4c8f9710546f2644eb82d846be9cf807479c682c8b04750b774fde33ddf18ac6",
+  "model/preview-0.bin?v=brace1": "27793e1ca1165ead66519d62ca4e4f10260d438fb4306bc803900cb8bae47c1c",
   "model/preview-1.bin": "3dd47885480f834225367f393d68212de2602ac09abbfad4372ec64ed144fefb",
   "model/preview-2.bin": "4a0f46d88d6611936c6a124511bc0ea2f1414ec1a9c9a8b66cf928fc58ce1c55",
   "model/preview-3.bin": "a8f2bd797c8b81c21ec8d02e697c25b16b0250dec9691cd6e496020137818665",

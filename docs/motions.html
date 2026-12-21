@@ -2,12 +2,12 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>玄盾 B93 动作室 · 人形机器人笔记</title>
-<meta name="description" content="玄盾 3D 动作库，包含格斗双机对练、特警姿态、前后扑地和倒地起身。支持切换视角、慢放、逐帧观察和导出有声视频。">
+<meta name="description" content="玄盾 3D 动作库，包含格斗双机对练、特警姿态、前后扑地和四点支撑起身。支持切换视角、慢放、逐帧观察和导出有声视频。">
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
-<link rel="stylesheet" href="motions/style.css">
+<link rel="stylesheet" href="motions/style.css?v=brace1">
 <link rel="modulepreload" href="vendor/three/core.js">
-<link rel="modulepreload" href="b93-data.js?v=5">
-<script type="module" src="motions/main.js?v=rise4"></script>
+<link rel="modulepreload" href="b93-data.js?v=7">
+<script type="module" src="motions/main.js?v=brace1"></script>
 </head>
 <body>
 <main id="studio">
@@ -33,10 +33,11 @@
       <canvas id="scene" aria-label="玄盾 B93 三维动作预览"></canvas>
       <div class="waiting" id="loading" role="status"><span>正在载入玄盾与动作…</span></div>
     </div>
+    <div id="study" hidden><span id="cue"></span><span>仅供仿真 · 已放宽限位，深屈膝时外壳干涉</span></div>
     <div class="deck-controls" inert>
       <div class="stagebar">
         <span id="name"></span>
-        <div hidden><div id="type"></div><div id="cue"></div><div id="hits"></div></div>
+        <div hidden><div id="type"></div><div id="hits"></div></div>
         <div class="chain"><button id="linkup" hidden aria-pressed="false">连播起身</button>
           <select id="roll" aria-label="起身方向" hidden><option value="rise-right">右翻</option><option value="rise-left">左翻</option></select>
         </div>

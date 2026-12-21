@@ -1,4 +1,4 @@
-import {loadModel} from './b93-model.js?v=6';
+import {loadModel} from './b93-model.js?v=7';
 
 // Source columns are policy-math's 29 coordinates, NOT URDF order. For this
 // preview preserve the dominant local axis, including the B93 reversed right
@@ -59,7 +59,7 @@ export function comparison(svg,flip,legend){
     if(stage){switchView(!show);return;}
     toggle.disabled=true;toggle.textContent='载入中…';
     try{
-      const [renderer,data]=await Promise.all([import('./b93-stage.js?v=6'),loadModel()]);
+      const [renderer,data]=await Promise.all([import('./b93-stage.js?v=7'),loadModel()]);
       model=data;
       preview.hidden=false;
       stage=await renderer.mount(preview,model,{small:true,lesson:true,onLost:()=>switchView(false)});

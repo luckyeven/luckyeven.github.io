@@ -1,7 +1,7 @@
 import {joints,links,mass} from './axis-data.js';
 import {quickSolve} from './physics-axis.js';
 import {shapes} from './physics-shapes.js';
-import {RAD} from './b93-model.js?v=6';
+import {RAD} from './b93-model.js?v=7';
 import {defaults,standing,mountPoint,holdGains} from './physics-core.js?v=lab1';
 import {jointLabel} from './b93-names.js';
 import {sceneViewer,traceChart} from './physics-view.js?v=fast1';
@@ -292,7 +292,7 @@ async function init(){
 }
 function startEngine(){
   offline=false;engineProgress='准备中';pending();
-  try{worker=new Worker(new URL('./physics-engine.js?v=fast1',import.meta.url),{type:'module'});}
+  try{worker=new Worker(new URL('./physics-engine.js?v=brace1',import.meta.url),{type:'module'});}
   catch(e){fail(e,true);return;}
   worker.onerror=()=>fail('worker',true);
   worker.onmessage=({data})=>{
