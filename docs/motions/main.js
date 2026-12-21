@@ -2,7 +2,7 @@ import {audioSource,trackKey,makeMovie} from './movie.js';
 import {lookup,toDisplay} from './impact.js';
 import {mount} from './scene.js';
 import {loadModel} from '../b93-model.js';
-import {library} from './library.js?v=rise3';
+import {library} from './library.js?v=rise4';
 const $=name=>document.getElementById(name);
 // The original motion groups still drive the camera, contact timing and export.
 const seriesOf=c=>c.series;
@@ -347,7 +347,9 @@ async function main(){
     params.has('clip')?'once':'group';
   await select(initial,!params.has('paused'));
   $('all').disabled=false;
-  if(!matchMedia('(max-width: 800px)').matches&&!navigator.connection?.saveData)quality(true);
+  // On slow first loads, leave HD opt-in so the seven mesh requests don't
+  // occupy the connection while the user switches to a linked recovery.
+  if(performance.now()<6000&&!matchMedia('(max-width: 800px)').matches&&!navigator.connection?.saveData)quality(true);
   // Deterministic capture at any frame without changing the motion.
   window.studio={data,select,play,show,present,effects,view,engine,get display(){return display},get frame(){return frame},get clip(){return clip}};
   requestAnimationFrame(tick);

@@ -117,6 +117,25 @@ async function phone(browser){
 }
 (async()=>{
   const browser=await chromium.launch({headless:true,channel:'msedge',args:['--enable-gpu','--use-angle=d3d11']});
-  try{await phone(browser);await playback(browser)}
+  try{
+    await phone(browser);await playback(browser);
+    const slow=await browser.newPage({viewport:{width:1200,height:800}});
+    const meshes=[];
+    slow.on('request',r=>{if(r.url().includes('/model/preview-'))meshes.push(r.url())});
+    await slow.route('**/motions/data/rise-front.bin*',async route=>{
+      await new Promise(resolve=>setTimeout(resolve,6100));
+      await route.continue();
+    });
+    await slow.goto(entry+'?clip=rise-front&paused=1');
+    await ready(slow,'rise-front');
+    await slow.click('[data-clip=dive-front]');
+    await ready(slow,'dive-front');
+    await slow.click('#linkup');
+    assert.equal(await slow.evaluate(()=>studio.clip.recovery.id),'rise-front');
+    assert.deepEqual(meshes,[]);
+    assert(await slow.isEnabled('#hd'));
+    await slow.close();
+    console.log('Slow desktop connection prioritizes the next clip over HD');
+  }
   finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

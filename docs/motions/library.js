@@ -8,7 +8,7 @@ async function fetchPack(name,version){
     let timer;
     function progress(){
       clearTimeout(timer);
-      timer=setTimeout(()=>controller.abort(),30000);
+      timer=setTimeout(()=>controller.abort(),60000);
     }
     progress();
     try{
