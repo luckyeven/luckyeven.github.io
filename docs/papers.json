@@ -1,5 +1,16 @@
 [
   {
+    "title": "World-Model-Based System Identification and Adaptive Humanoid Control",
+    "date": "2026-12-16",
+    "authors": "Wenxi Chen, Vittorio Pastore, Alessandro Roncone, Mac Schwager",
+    "id": "2612.25700",
+    "category": "实机部署",
+    "summary": "WMsysID 冻结世界模型，用多步预测误差做系统辨识。G1 仿真检验哪些参数能辨准，MK1 实机分别验证域随机化范围修正和在线负载自适应控制。",
+    "repo": null,
+    "url": "https://arxiv.org/abs/2612.25700",
+    "source": "arXiv"
+  },
+  {
     "title": "Super Visual Mimic: Learning Perceptive Humanoid Control in Hours",
     "date": "2026-12-15",
     "authors": "Yilang Liu, Haoxiang You, Xihang Yu, Eric Yang Yu, Yandong Ji, Songyuan Zhang, Chuchu Fan, Ian Abraham",

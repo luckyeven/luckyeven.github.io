@@ -75,7 +75,7 @@ async function main(){
   const route=(url)=>{history.replaceState(null,'',url); w.dispatchEvent(new Event('popstate'));};
   for(const page of ['roadmap','tools','labs','home'])route('/#'+page);
   assert.deepEqual(requests,[]);
-  for(const [q,href] of [['玄盾 URDF','xuandun.html'],['Kp/Kd','beyondmimic-pd#lab'],['BeyondMimic','course=beyondmimic-pd'],['Muon','book-math#muon'],['伯德图','bode#bode-lab'],['四元素','humanoid-imu#quaternion'],['ONNX','toolkit#onnx'],['2402.18380','paper=2402.18380']]){
+  for(const [q,href] of [['玄盾 URDF','xuandun.html'],['Kp/Kd','beyondmimic-pd#lab'],['BeyondMimic','course=beyondmimic-pd'],['Muon','book-math#muon'],['伯德图','bode#bode-lab'],['四元素','humanoid-imu#quaternion'],['ONNX','toolkit#onnx'],['2402.18380','paper=2402.18380'],['WMsysID','paper=2612.25700'],['世界模型 系统辨识','paper=2612.25700']]){
     byId('quickQuery').value=q;
     byId('quickForm').requestSubmit();
     assert.equal(location.hash,'#search');
@@ -93,6 +93,8 @@ async function main(){
     route('/?view='+view+'&q=BeyondMimic&focus='+encodeURIComponent(id)+'#index');
     assert.ok(document.querySelector('#results [data-result="'+id+'"] a[href="read.html?course=beyondmimic-pd"]'),view);
   }
+  route('/?view=papers&q=WMsysID#index');
+  assert.ok(document.querySelector('#results [data-result="2612.25700"] a[href="read.html?paper=2612.25700"]'));
   route('/?view=papers&q=2402.18380#index');
   assert.equal(byId('query').value,'2402.18380');
   assert.ok(document.querySelector('#results [data-result="2402.18380"] .lesson-link'));
@@ -124,6 +126,7 @@ async function main(){
     if(!pages.has(name))pages.set(name,new Set());
     pages.get(name).add('b93-live');
   }
+  pages.set('paper=2612.25700',['equations','simulation','hardware','code','evidence','sources']);
   pages.set('paper=2402.18380',['simulation']);
   pages.set('paper=2612.06297',['equations','simulation']);
   pages.set('paper=closing-the-loop',['deploy','mechanism']);
@@ -163,6 +166,19 @@ async function main(){
       const ratio=all('#inertia input')[0];
       ratio.value=0;ratio.dispatchEvent(new Event('input'));
       assert.equal(all('#inertia b')[0].textContent,'—');
+    }
+    if(query==='paper=2612.25700'){
+      assert.equal(all('#hardware table').length,2);
+      assert.equal(all('#equations .equation-card').length,5);
+      assert.ok(byId('code').textContent.includes('def identify(A)'));
+      const press=label=>all('.wm-lab button').find(b=>b.textContent===label).click();
+      const inertia=()=>Number(document.querySelector('.wm-metric strong').textContent);
+      press('匀速');press('看第 200 步');assert.equal(inertia(),.43566);
+      press('交替加减速');press('看第 200 步');assert.equal(inertia(),.18);
+      press('回到起点');assert.equal(inertia(),.3);
+    }
+    if(['course=identification','course=world-model','course=actuator-sysid'].includes(query)){
+      assert.ok(document.querySelector('#readingMeta a[href$="read.html?paper=2612.25700"]'));
     }
     if(query==='course=acceptance'){
       const btn=all('#simulation button').find(b=>b.textContent.includes('25 / 60 ms'));

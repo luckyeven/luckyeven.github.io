@@ -79,6 +79,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <div class="switch-row" id="chooseRole"></div><div id="suggestions"></div></div>
 <section class="route glass"><div class="home-title"><h2>最近更新</h2></div>
 <ul class="releases">
+<li><time datetime="2026-12-21">12.21</time><a href="read.html?paper=2612.25700">WMsysID · 用世界模型辨识负载与关节参数</a></li>
 <li><time>新</time><a href="motions.html">玄盾动作室 · 12 段格斗对练与 9 段单机动作</a></li>
 <li><time>新</time><a href="#roadmap">分阶段自测与学习进度</a></li>
 <li><time>新</time><a href="read.html?course=beyondmimic-pd#choice">过阻尼与负载 · G1 左膝对照</a></li>
@@ -93,7 +94,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <li><time>12.19</time><a href="read.html?paper=closing-the-loop#study">Closing the loop · G1 推杆踝精读</a></li>
 </ul></section></div>
 <div class="counts" aria-label="目录收录数量">
-<button data-nav="papers"><strong id="paperCount">386</strong><span>篇研究资料</span></button>
+<button data-nav="papers"><strong id="paperCount">387</strong><span>篇研究资料</span></button>
 <button data-nav="repos"><strong id="repoCount">56</strong><span>个仓库</span></button>
 <button data-nav="communities"><strong id="communityCount">16</strong><span>个社区入口</span></button>
 </div>
@@ -168,7 +169,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <article class="route-card"><h3>对齐策略接口</h3><p>保存同一帧原始状态、最终观测张量和网络输出。逐项比较关节顺序、角度单位、重力投影、历史帧及归一化。假设物理步长为 5 ms、decimation 为 4，策略周期就是 20 ms。</p><a href="read.html?repo=unitreerobotics%2Funitree_rl_gym">MuJoCo 部署源码</a></article>
 <article class="route-card"><h3>测量执行器差异</h3><p>用关节阶跃日志对比目标角、反馈角、速度和力矩，估计有效延迟和响应曲线。实测差异用于修正执行器模型，或确定域随机化的范围。</p><a href="read.html?course=actuator-sysid">参数辨识与日志拟合</a> · <a href="read.html?course=bode#sweep">关节扫频</a> · <a href="read.html?course=microduck-bam#transfer">BAM 迁移到人形关节</a></article>
 <article class="route-card"><h3>从站立到全向行走</h3><p>先确认反馈距当前时刻的间隔、急停和命令超时的处理，再按站立、低速直行、侧移、原地转向、停走切换验证。用相同指令回放仿真和实机日志，比较速度误差、脚滑和饱和率。</p><a href="read.html?repo=unitreerobotics%2Funitree_ros2">ROS 2 状态与命令</a></article>
-<article class="route-card"><h3>缩小仿真差距</h3><p>域随机化在训练中改变质量、摩擦等参数，提高策略对模型误差的适应性。ASAP 则用真实轨迹学习动作修正，再在补偿后的仿真中微调策略。</p><ul><li><a href="read.html?paper=2404.05695">Humanoid-Gym 中文精读</a></li><li><a href="read.html?repo=LeCAR-Lab%2FASAP">ASAP 源码导读</a></li><li><a href="https://arxiv.org/abs/2502.01143">ASAP 原论文</a></li></ul></article>
+<article class="route-card"><h3>缩小仿真差距</h3><p>域随机化在训练中改变质量、摩擦等参数，提高策略对模型误差的适应性。ASAP 则用真实轨迹学习动作修正，再在补偿后的仿真中微调策略。</p><ul><li><a href="read.html?paper=2612.25700#hardware">WMsysID · 修正仿真参数与在线负载估计</a></li><li><a href="read.html?paper=2404.05695">Humanoid-Gym 中文精读</a></li><li><a href="read.html?repo=LeCAR-Lab%2FASAP">ASAP 源码导读</a></li><li><a href="https://arxiv.org/abs/2502.01143">ASAP 原论文</a></li></ul></article>
 </div></section>
 
 <section class="route glass" id="search" hidden><div class="home-title"><h2>全站搜索</h2><a href="#index">分类浏览资料库 →</a></div>
