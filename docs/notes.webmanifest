@@ -4,7 +4,7 @@
   "lang": "zh-CN",
   "id": "./",
   "scope": "./",
-  "start_url": "./#training-chain",
+  "start_url": "./#home",
   "display": "standalone",
   "background_color": "#f5f7fb",
   "theme_color": "#204fca",
@@ -14,6 +14,8 @@
     {"src":"humanoid.svg","sizes":"any","type":"image/svg+xml"}
   ],
   "shortcuts": [
+    {"name":"动作库","url":"./motions.html"},
+    {"name":"策略对比","url":"./replay.html"},
     {"name":"带载实验","url":"./derive.html#experiment"},
     {"name":"逐帧对照","url":"./compare.html?fault=swap&frame=7"}
   ]

@@ -1,7 +1,6 @@
 // Run against a local docs/ server, or supply a deployed site as the first argument.
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
-const {execFileSync}=require('node:child_process');
 const base=process.argv[2]||'http://127.0.0.1:8947/';
 const entry=new URL('motions.html',base);
 async function ready(page,id){
@@ -13,9 +12,28 @@ async function playback(browser){
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
   await page.goto(base);
-  await page.locator('.motion-link').click();
+  await page.locator('a[href="motions.html"]:visible').first().click();
   await ready(page,'show-spin');
   await page.waitForFunction(()=>studio.frame>0);
+  assert.equal(await page.locator('[data-clip]').count(),64);
+  assert.equal(await page.locator('#series option').count(),12);
+  assert.equal(await page.locator('a[download],#save,#movie,[href$=".mp4"]').count(),0);
+  assert.equal(await page.locator('#repo').getAttribute('href'),'https://github.com/luckyeven/supermimic');
+  const run=await page.evaluate(async()=>{
+    const s=window.studio,stats={n:0,alerts:[]};
+    for(const [i,c] of s.data.clips.entries()){
+      await s.select(i,false);
+      if(s.clip!==c||c.fps!==50||c.frames.length!==c.count||c.rootWxyz.length!==c.count||
+        !c.frames.every(f=>f.length===37&&f.every(Number.isFinite)))throw Error(c.id);
+      s.show(c.count-1);
+      stats.n+=c.count;
+      if(c.stop!=null)stats.alerts.push([c.id,c.stop]);
+    }
+    await s.select(0,false);return stats;
+  });
+  assert.deepEqual(run,{n:23247,alerts:[['rise-front',216],['rise-left',265]]});
+  await page.click('#switch');
+  await ready(page,'show-spin');
   await page.click('#sfx');
   await page.waitForFunction(()=>document.querySelector('#audio').currentTime>0);
   await page.click('#sfx');
@@ -81,28 +99,22 @@ async function playback(browser){
   await page.locator('[data-clip=boxing-straight]').click();
   await ready(page,'boxing-straight');
   assert.deepEqual(errors,[]);
-  const [mp4]=await Promise.all([page.waitForEvent('download',{timeout:90000}),page.click('#movie')]);
-  const movie=await mp4.path();
-  assert.match(mp4.suggestedFilename(),/^实验机_.*\.mp4$/);
-  const decode=(...args)=>execFileSync(process.env.FFMPEG||'ffmpeg',['-nostdin','-v','error','-xerror','-i',movie,...args],{windowsHide:true});
-  const stats=decode('-an','-progress','pipe:1','-f','null','-').toString();
-  assert.equal(+[...stats.matchAll(/^frame=(\d+)/gm)].at(-1)[1],83);
-  const audio=decode('-vn','-ac','1','-ar','8000','-f','s16le','-');
-  assert(Math.abs(audio.length/16000-83/60)<.06&&audio.some(x=>x));
-  assert.deepEqual(errors,[]);
-  console.log(ids.length,'clips,',hits,'contacts, loop, recovery, sound and MP4 verified',mp4.suggestedFilename());
+  assert.equal(await page.locator('a[download],#save,#movie,[href$=".mp4"]').count(),0);
+  console.log('64 B93 V5 policy clips and',ids.length,'studio clips,',hits,'contacts, loop, recovery and sound verified');
   await page.close();
 }
 async function phone(browser){
   const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
   const fetched=[];
   p.on('request',r=>fetched.push(new URL(r.url()).pathname));
-  await p.goto(entry+'?clip=show-body&paused=1');
+  await p.goto(entry+'?source=studio&clip=show-body&paused=1');
   await ready(p,'show-body');
   assert.equal(await p.inputValue('#mode'),'once');
   assert(!fetched.some(f=>f.includes('preview-')||f.endsWith('fight.mp4')));
   assert.equal(fetched.filter(f=>f.endsWith('.bin')).length,2);
   await p.tap('#impact');
+  await p.setViewportSize({width:844,height:390});
+  assert(await p.evaluate(()=>document.querySelector('#play').getBoundingClientRect().bottom<=innerHeight));
   for(const w of [320,375,390,430,768]){
     await p.setViewportSize({width:w,height:820});
     assert.ok(await p.locator('header .avatar-glass img').isVisible(),'portrait '+w);
@@ -114,9 +126,9 @@ async function phone(browser){
   await ready(p,'show-spin');
   assert.equal(await p.inputValue('#mode'),'group');
   fetched.length=0;
-  await p.goto(entry+'?clip=rise-front&paused=1');
+  await p.goto(entry+'?source=studio&clip=rise-front&paused=1');
   await ready(p,'rise-front');
-  assert.deepEqual(fetched.filter(f=>f.endsWith('.bin')).map(f=>f.split('/').pop()),['index.bin','rise-front.bin']);
+  assert.deepEqual(fetched.filter(f=>f.endsWith('.bin')).map(f=>f.split('/').pop()).sort(),['index.bin','rise-front.bin']);
   assert(await p.isVisible('#study'));
   await p.evaluate(()=>studio.show(176));
   assert.equal(await p.textContent('#cue'),'四点停稳');
@@ -131,7 +143,7 @@ async function phone(browser){
   await p.close();
 }
 (async()=>{
-  const browser=await chromium.launch({headless:true,channel:'msedge',args:['--enable-gpu','--use-angle=d3d11']});
+  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']}:{channel:'msedge',args:['--enable-gpu','--use-angle=d3d11']})});
   try{
     await phone(browser);await playback(browser);
     const slow=await browser.newPage({viewport:{width:1200,height:800}});
@@ -141,7 +153,7 @@ async function phone(browser){
       await new Promise(resolve=>setTimeout(resolve,6100));
       await route.continue();
     });
-    await slow.goto(entry+'?clip=rise-front&paused=1');
+    await slow.goto(entry+'?source=studio&clip=rise-front&paused=1');
     await ready(slow,'rise-front');
     await slow.click('[data-clip=dive-front]');
     await ready(slow,'dive-front');

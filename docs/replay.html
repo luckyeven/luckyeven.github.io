@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eef5ff"><title>实验机 B93 策略对比 · 人形机器人笔记</title>
+<link rel="icon" href="shifeng.jpg"><link rel="stylesheet" href="avatar.css?v=1"><link rel="stylesheet" href="replay.css?v=5">
+<script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<script defer src="theme.js?v=guide2"></script>
+<link rel="modulepreload" href="motions/library.js?v=b9401">
+<link rel="modulepreload" href="motions/policy-index.js?v=1">
+<link rel="modulepreload" href="b93-model.js?v=7">
+<link rel="modulepreload" href="replay-engine.js?v=1">
+<script type="module" src="replay.js?v=5"></script></head><body>
+<header><div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./">人形机器人笔记</a></div>
+<nav><a href="./#sm-8">验收课</a><a id="studio" href="motions.html">动作库</a><button class="theme-toggle" aria-label="切换主题">◐</button></nav></header>
+<main>
+<div class="title"><div><small>SuperMimic　/　实验机 B93</small><h1 id="heading">策略对比</h1></div><label class="choose"><span>参考动作</span><select id="clip" aria-label="选择动作"></select></label></div>
+<div class="grid">
+<section id="player" aria-label="同步回放">
+<div id="slots"><label><b>A</b><select id="left" aria-label="左侧策略"></select></label><label><b>B</b><select id="right" aria-label="右侧策略"></select></label></div>
+<div id="stage">
+<canvas id="view" aria-label="两台 B93 同步回放，左右拖动旋转"></canvas><canvas id="fallback" hidden></canvas>
+<div id="hint"><span>正在载入参考动作…</span></div><div id="empty" hidden><button id="tryPD">试跑 PD 基线</button><small>或导入自己的策略</small></div>
+<div id="leg"><span id="la"></span><span id="lb"></span></div>
+</div>
+<div id="transport">
+<div class="row"><button id="play" class="primary" disabled>播放</button><button id="prev" aria-label="上一帧" disabled>‹</button><button id="next" aria-label="下一帧" disabled>›</button>
+<output id="time">0.00 s</output><select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></div>
+<input type="range" id="seek" min="0" max="1" value="0" step="1" disabled aria-label="当前帧">
+<div class="meta"><span id="frame"></span><span id="fps"></span></div></div>
+</section>
+<aside class="tools">
+<h2>运行策略</h2>
+<p id="availability">正在准备 B93 参考动作…</p>
+<div class="row"><button id="load" class="primary" disabled>导入我的 .pt</button><button id="rerun" disabled>复算作者权重</button><button id="baseline" disabled>PD 基线</button></div>
+<input type="file" id="input" hidden accept=".pt">
+<div class="row info"><a id="guide" href="#formats">如何核验权重</a><button id="clear" hidden>移除本机模型</button></div>
+<div id="process" hidden><progress max="1"></progress><button id="cancel">取消</button></div>
+<p id="message" role="status"></p>
+<hr>
+<div id="real">
+<h2>同一动作，两份权重</h2>
+<p>先看参考与作者回放。导入自己的权重后，浏览器会用相同初态和地面参数重新仿真两份策略。拖动进度条，检查偏差从哪一帧开始。</p>
+<p>文件只在本机读取，刷新后清空。切换动作可继续测试已导入的策略。</p>
+<a href="https://github.com/luckyeven/supermimic" rel="noopener noreferrer" target="_blank">GitHub · SuperMimic ↗</a>
+</div>
+<div id="tutorial" hidden>
+<h2>训练一个小策略</h2>
+<p>用前 80% 的片段训练，后 20% 做测试。对照模型预测和实际闭环跟踪。</p>
+<select id="method" aria-label="训练方法"><option value="supervised">监督拟合 · 关节反馈</option><option value="imagine">世界模型 · 8 步想象</option></select>
+<div class="row"><select id="epochs" aria-label="训练轮数"><option value="20">20 轮</option><option value="80">80 轮</option></select><button id="fit" disabled>训练并仿真</button></div>
+<p id="loss"></p>
+<details><summary>它学了什么？</summary><p><b>监督拟合</b>　在关节角上增加 ±3° 扰动，用误差和参考角速度拟合 20 ms 后的参考角加 10% 误差反馈。留出误差只反映这个监督任务。</p><p><b>8 步想象</b>　只用 50 Hz 动作。用 PD 在 MuJoCo 跑一次，按关节拟合上一帧位移和目标角误差对下一帧位移的影响。冻结模型，在预测的 8 步上反传跟踪损失，更新每轴的误差和速度系数，再把新策略放回 MuJoCo。留出段里每个窗口都从 PD 记录的状态开始，预测误差与全段仿真误差分开看。</p><p>两种都是简化练习。这个模型忽略关节间耦合、基座和接触，不训练 Critic。完整 SuperMimic 的动力学、策略和 Critic 训练见 <a href="./#sm-7">第 7 课</a>。</p></details>
+</div>
+<p id="changeMode"><a id="mode" href="?mode=lab">去做小策略训练实验 →</a></p>
+</aside>
+</div>
+<section id="stats">
+<div class="row"><h2>看误差出现在哪一帧</h2><select id="joint" aria-label="选择关节"></select></div>
+<div id="metrics"></div>
+<div class="plot"><canvas id="plot" aria-label="所选关节的实际与参考角度曲线，点选定位帧"></canvas></div>
+<div id="values"></div>
+<p>关节 RMSE 对 31 个关节和所有帧取均方根。根位置 RMSE 使用世界坐标三维距离。两侧镜头各自跟随根部水平位置，绝对位移差看数值。两条轨迹均与同一参考动作比较。</p>
+<div class="row downloads" hidden><button id="weights" disabled>保存练习权重</button></div>
+</section>
+<details id="formats"><summary>哪些权重能用，怎么判断结果？</summary>
+<p>用 <a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">SuperMimic</a> 的玄盾 B93 V5 任务训练，选择与仓库 <code>checkpoints/latest/latest.pt</code> 同结构的完整检查点。最大 48 MiB。最多同时保留两份本机权重，可在 A、B 两侧切换。</p>
+<h3>第一步　检查能不能运行</h3>
+<p>读取器只提取支持的张量和元数据，核对文件完整性、任务 ID、训练来源指纹、归一化统计、编码器和解码器维度及数值。G1、其他动作版本、单独的 Actor、ONNX 或改过输入层的模型会被拒绝。通过检查只表示兼容，文件名和训练步数都不能证明策略学得好。</p>
+<h3>第二步　检查能不能完成动作</h3>
+<p>动作室用原仓库 PyTorch CPU 与 MuJoCo 3.3.3 生成的回放。导入个人权重或选择复算后，统一使用浏览器 MuJoCo 4.2.0 和相同的 B93 控制参数，按 50 Hz 更新目标，每步积分 8 次。接触敏感的动作可能与桌面回放不同。</p>
+<p>沿用 Play 的预警条件，根高度差超过 0.25 m 或躯干竖直轴在世界竖直方向的投影差超过 0.8。点击提示可跳转到首次超限帧，后续帧保留，误差按全段计算。限矩比例统计达到力矩上限的执行器子步占比。未超限仍要检查足滑、姿态和误差，仅供仿真。</p>
+<p><a href="https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/scripts/b93_play_policy.py" target="_blank" rel="noopener noreferrer">查看原版 Sim2Sim ↗</a>　<a href="./#sm-8">回到验收课</a></p>
+</details>
+<details id="offline"><summary>GitHub 连接慢？从本机读取仓库文件</summary>
+<p>参考动作和复算用的作者权重按需从 <a href="https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0" target="_blank" rel="noopener noreferrer">配套版本 ↗</a> 读取。也可选择仓库里的同名文件，校验与发布版本一致后再使用。自己训练的权重请用上方的导入按钮。</p>
+<div class="row"><button id="refFile">选择当前动作 NPZ</button><button id="authorFile">选择作者 latest.pt</button><input id="raw" hidden type="file"><span id="localMsg" role="status"></span></div>
+</details>
+<footer>人形机器人笔记　·　B93 <a href="./">回到学习地图 ↑</a></footer>
+</main></body></html>

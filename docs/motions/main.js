@@ -1,11 +1,17 @@
-import {audioSource,trackKey,makeMovie} from './movie.js';
-import {lookup,toDisplay} from './impact.js';
-import {mount} from './scene.js?v=b9302';
+import {openLibrary} from './library.js?v=b9401';
+import {revision} from './catalog.js?v=b9302';
+import {seriesNames} from './series.js?v=5';
+import {openPolicyLibrary} from './policy-data.js?v=1';
+const query=new URLSearchParams(location.search);
+const studio=query.get('source')==='studio'||query.has('raw')||query.get('mode')==='focus';
 import {loadModel} from '../b93-model.js?v=7';
-import {library} from './library.js?v=b9302';
-import {seriesNames} from './series.js';
+let movieModule;
+async function getMovie(){
+  if(!movieModule)movieModule=await import('./movie.js?v=5');
+  return movieModule;
+}
 const $=name=>document.getElementById(name);
-// The original motion groups still drive the camera, contact timing and export.
+// The original motion groups still drive the camera, contact timing.
 const seriesOf=c=>c.series;
 const numbered=c=>/^[DLTGPW]\d{2}$/.test(c.id);
 const num=n=>String(n).padStart(2,'0');
@@ -13,6 +19,58 @@ function glyph(c){
   const pt=i=>c.glyph[i].join(',');
   const seg=ids=>'<polyline points="'+ids.map(pt).join(' ')+'"/>';
   return '<svg viewBox="0 0 40 40" aria-hidden="true">'+seg([6,4,2,0,8,10,12])+seg([0,15,31])+seg([22,19,17,15,24,26,29])+'<circle fill="currentColor" stroke="none" cx="'+c.glyph[31][0]+'" cy="'+c.glyph[31][1]+'" r="3.5"/></svg>';
+}
+// Just the first two seconds, projected from the selected trajectory by the
+// offline URDF packer. Nothing in the thumbnail is fed back into the 3D scene.
+function loadingPreview(clip,animate){
+  const host=$('loading'),status=document.createElement('span');
+  status.textContent='正在载入'+clip.title+'…';
+  host.replaceChildren(status);
+  (studio?import('./previews.js?v=7075a3d92b7a'):import('./policy-thumbs.js?v=1')).then(({previews,revision:packed})=>{
+    if((studio&&packed!==revision)||!previews[clip.id]||!status.isConnected||host.hidden)return;
+    const [duration,encoded]=previews[clip.id],stride=38;
+    const frames=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+    if(frames.length!==21*stride)return;
+    for(let i=stride;i<frames.length;i++)frames[i]+=frames[i-stride];
+    const canvas=document.createElement('canvas');
+    const pen=canvas.getContext('2d');
+    if(!pen)return;
+    canvas.width=canvas.height=512;
+    canvas.setAttribute('aria-hidden','true');
+    pen.scale(2,2);pen.lineCap=pen.lineJoin='round';
+    const box=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('small');
+    box.className='motion-preview';
+    title.textContent=(numbered(clip)?clip.id+' · ':'')+clip.title;
+    detail.textContent=(studio?'参考动作':'作者权重 · 482900')+' · 正在载入 3D';
+    box.append(canvas,title,detail);status.replaceWith(box);
+    const t0=performance.now(),motion=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const p=new Float32Array(stride);
+    function path(color,width,...points){
+      pen.beginPath();pen.lineWidth=width;pen.strokeStyle=color;
+      for(const i of points)pen.lineTo(p[2*i],p[2*i+1]);
+      pen.stroke();
+    }
+    function joint(i,r,color){
+      pen.beginPath();pen.arc(p[2*i],p[2*i+1],r,0,Math.PI*2);
+      pen.fillStyle=color;pen.fill();
+    }
+    function draw(now){
+      if(!box.isConnected||host.hidden)return;
+      const k=(Math.max(0,now-t0)%duration)*20/duration,at=Math.floor(k)*stride,t=k%1;
+      for(let j=0;j<stride;j++)p[j]=frames[at+j]*(1-t)+frames[at+stride+j]*t;
+      pen.clearRect(0,0,256,256);
+      const blue='#2463ce',navy='#24496e',mist='#80a6dc';
+      path(mist,9,0,1,2,3,4);path(mist,7,9,10,11,12,13);
+      path(navy,16,0,9);path(navy,7,9,18);path(navy,10,10,9,14);
+      path(blue,9,0,5,6,7,8);path(blue,7,14,15,16,17);
+      joint(18,11,navy);joint(9,5,'#4e9de7');
+      for(const i of [2,3,6,7,11,12,15,16]){
+        joint(i,5.6,navy);joint(i,3.5,'#eff7ff');
+      }
+      if(motion)requestAnimationFrame(draw);
+    }
+    draw(t0);
+  }).catch(()=>{}); // The full scene also works without a preview pack.
 }
 function linkRecovery(a,b,base){
   const last=a.frames.at(-1),first=b.frames[0],yaw=last[36]+(b.entryYaw??-first[36]);
@@ -56,10 +114,23 @@ function linkRecovery(a,b,base){
     flights:a.flights.concat(b.flights.map(([s,e])=>[at(s),at(e)]))};
 }
 async function main(){
-  const params=new URLSearchParams(location.search);
-  const [{data,load,sfx},model]=await Promise.all([library(),loadModel()]);
+  const params=query;
+  const {data,load,sfx,ready}=studio?openLibrary():openPolicyLibrary();
+  if(studio){
+    $('switch').textContent='作者权重';
+    $('switch').title='回到 SuperMimic 策略回放';
+    $('provenance').textContent='参考动作演示 · 仅供仿真';
+  }else $('mode').querySelector('[value=focus]').remove();
   const initial=Math.max(0,data.clips.findIndex(c=>c.id.toLowerCase()===params.get('clip')?.toLowerCase()));
-  const [engine]=await Promise.all([mount($('scene'),model,data),load(data.clips[initial])]);
+  // The list and its click handlers do not depend on Three.js, the hull
+  // index, the first motion or WebGL. Commit only the latest requested clip.
+  let engine,lookup,toDisplay;
+  const stage=Promise.all([
+    import('./scene.js?v=b9302'),import('./impact.js'),loadModel(),ready
+  ]).then(async ([scene,impact,model])=>{
+    ({lookup,toDisplay}=impact);
+    engine=await scene.mount($('scene'),model,data);
+  });
   const controls=document.querySelector('.deck-controls'),actions=document.querySelector('.links');
   let request=0,waiting=false;
   const hd=$('hd');
@@ -71,18 +142,20 @@ async function main(){
     }catch{notify('高清模型载入失败，可再次点击高清重试')}
     finally{hd.disabled=false}
   }
+  // Keep the seven full-resolution mesh requests behind the HD toggle.
   hd.onclick=()=>quality(hd.getAttribute('aria-pressed')!=='true');
   let index=0,clip,frame=0,playing=false,stamp=0,seekDrag=false,previous=0;
   const feature=c=>['show','boxing','kick','dive'].includes(c.group);
-  let enhanced=!params.has('raw'),display=0,audioEnabled=false,exportJob=null;
+  let enhanced=!params.has('raw'),display=0,audioEnabled=false;
   const sound=document.createElement('audio');sound.id='audio';sound.preload='auto';sound.hidden=true;document.body.append(sound);
   function clock(){return enhanced&&clip?.fx?clip.fx.clock:null}
   const duration=c=>enhanced&&!c.recovery?c.seconds:c.period;
   function syncAudio(force=false){
-    if(!audioEnabled||!playing||document.hidden||exportJob){
+    if(!audioEnabled||!playing||document.hidden){
       if(!sound.paused)sound.pause();
       return;
     }
+    const {trackKey,audioSource}=movieModule;
     const key=trackKey(clip,!!clock());
     if(sound.dataset.key!==key){
       if(sound.src)URL.revokeObjectURL(sound.src);
@@ -95,7 +168,10 @@ async function main(){
     if(force||Math.abs(sound.currentTime-at)>.104)sound.currentTime=at;
     if(sound.paused&&at<duration(clip)-.04)sound.play().catch(()=>{});
   }
-  $('sfx').onclick=()=>{
+  $('sfx').onclick=async()=>{
+    $('sfx').disabled=true;
+    try{await getMovie()}catch{notify('音效载入失败，请刷新后重试');return}
+    finally{$('sfx').disabled=false}
     audioEnabled=!audioEnabled;
     $('sfx').setAttribute('aria-pressed',String(audioEnabled));
     $('sfx').setAttribute('aria-label',$('sfx').title=audioEnabled?'关闭合成音效':'开启合成音效');
@@ -103,11 +179,10 @@ async function main(){
     syncAudio(true);
   };
   function updateMode(){
-    $('save').hidden=!!clip.displayOnly;
     $('impact').hidden=!clip.fx;
     $('impact').textContent=enhanced?'双机对练':'单机原速';
     $('impact').setAttribute('aria-pressed',String(enhanced));
-    $('sfx').hidden=false;
+    $('sfx').hidden=!studio;
     $('hits').hidden=!clock();
     $('viewport').classList.toggle('impact',!!clock());
     rows.forEach((b,i)=>{b.querySelector('small').textContent=duration(data.clips[i]).toFixed(1)+' s'});
@@ -141,8 +216,12 @@ async function main(){
     const entry=sections.get(key);
     entry.count.textContent=(++entry.size)+' 段';
     const b=document.createElement('button');b.type='button';b.dataset.clip=c.id;
-    b.innerHTML=glyph(c)+'<span></span><small></small>';
-    b.querySelector('span').textContent=c.title;b.querySelector('small').textContent=c.period.toFixed(1)+' s';
+    b.innerHTML='<svg aria-hidden="true" viewBox="0 0 40 40"></svg><span></span><small></small>';
+    b.querySelector('span').textContent=c.title;
+    if(c.stop!=null){
+      b.classList.add('warning');b.title='第 '+c.stop+' 帧'+c.reason+'超限';
+      b.setAttribute('aria-label',c.title+'，'+b.title);
+    }
     if(numbered(c)){
       const tag=document.createElement('code');
       tag.textContent=c.id;b.querySelector('svg').replaceWith(tag);
@@ -153,6 +232,16 @@ async function main(){
     };
     rows.push(b);entry.section.append(b);
   }
+  ready.then(()=>{
+    for(const [i,c] of data.clips.entries()){
+      if(!numbered(c)){
+        const icon=rows[i].querySelector('svg');
+        if(c.glyph)icon.outerHTML=glyph(c);
+        else{const tag=document.createElement('code');tag.textContent=num(i+1);icon.replaceWith(tag)}
+      }
+      rows[i].querySelector('small').textContent=duration(c).toFixed(1)+' s';
+    }
+  }).catch(()=>{}); // Errors are shown by the main stage loader.
   $('series').onchange=()=>{
     $('mode').value='group';
     select(sections.get($('series').value).first);
@@ -178,63 +267,96 @@ async function main(){
     const current=chapter?byId.get(chapter[1]):(frame>=clip.joinFrame?clip.recovery:clip);
     const title=numbered(current)?current.id+' · '+current.title:current.title;
     if($('name').textContent!==title)$('name').textContent=title;
+    // Linked landings have their own motion IDs. Never link to a synthetic ID.
+    if(!waiting&&clip.recovery){
+      const id=current===clip?clip.leadId:current.id;
+      const href='replay.html?clip='+encodeURIComponent(id);
+      if($('replay').getAttribute('href')!==href)$('replay').href=href;
+    }
   }
   function present(f){show(lookup(clock(),f))}
+  let preloadTimer;
   function play(active){
     playing=active;stamp=0;
+    if(active)prefetch();else clearTimeout(preloadTimer);
     if(active&&frame>=clip.frames.length-1)show(0);
     syncAudio(true);
     $('sym').setAttribute('d',active?'M7 5v14m10-14v14':'M6 4v16l13-8z');
     $('sym').setAttribute('fill',active?'none':'currentColor');
     $('play').setAttribute('aria-label',active?'暂停':'播放');$('play').setAttribute('aria-pressed',String(active));
   }
+  function highlight(target){
+    const next=data.clips[target];
+    $('series').value=seriesOf(next);
+    const id=encodeURIComponent(next.id);
+    const mode=$('mode').value;
+    $('switch').href=(studio?'?clip=':'?source=studio&clip=')+id+'&mode='+(mode==='focus'?'group':mode);
+    $('switch').hidden=!studio&&['walk','run','shield'].includes(next.id);
+    const url=new URL(location.href);url.searchParams.set('clip',next.id);
+    url.searchParams.set('mode',mode);history.replaceState(null,'',url);
+    $('replay').href='replay.html?clip='+encodeURIComponent(next.id);
+    rows.forEach((b,j)=>b.setAttribute('aria-current',String(j===target)));
+    const list=$('list'),row=rows[target].getBoundingClientRect(),box=list.getBoundingClientRect();
+    const headerHeight=sections.get(seriesOf(next)).title.offsetHeight;
+    if(row.bottom>box.bottom-4)list.scrollTop+=row.bottom-box.bottom+8;
+    else if(row.top<box.top+headerHeight)list.scrollTop+=row.top-box.top-headerHeight-2;
+  }
   async function select(i,start=true){
-    if(exportJob)return;
     const token=++request;
     const target=(i+rows.length)%rows.length,next=data.clips[target];
-    if(!next.frames){
+    highlight(target);
+    if(!clip||!next.frames){
       if(clip)play(false);
-      waiting=true;
-      controls.inert=actions.inert=true;
+      waiting=controls.inert=actions.inert=true;
       $('loading').hidden=false;
-      $('loading').firstElementChild.textContent='正在载入'+next.title+'…';
-      try{await load(next)}
-      catch{
-        if(token===request){
-          waiting=controls.inert=actions.inert=false;
-          $('loading').hidden=true;
-          $('series').value=seriesOf(clip);
-          notify(next.title+' 载入失败，请重新选择');
-        }
-        return;
-      }
-      if(token!==request)return;
+      loadingPreview(next,start);
     }
+    try{
+      await Promise.all([stage,load(next,{foreground:true})]);
+    }catch(error){
+      if(token!==request)return;
+      if(clip){
+        waiting=controls.inert=actions.inert=false;
+        $('loading').hidden=true;
+        highlight(index);
+        notify(next.title+' 载入失败，请重新选择');
+      }else{
+        $('loading').innerHTML='<div>预览暂时无法载入，可切换动作或重试。<br><a href="">重新加载</a></div>';
+      }
+      return;
+    }
+    if(token!==request)return;
     waiting=controls.inert=actions.inert=false;
     $('loading').hidden=true;
+    clearTimeout(noticeTimer);$('notice').hidden=true;
+    const first=!clip;
     index=target;clip=next;previous=0;
-    $('series').value=seriesOf(clip);
     if($('mode').value==='focus'&&!feature(clip))$('mode').value='sequence';
-    rows.forEach((b,j)=>b.setAttribute('aria-current',String(j===index)));
-    const list=$('list'),row=rows[index].getBoundingClientRect(),box=list.getBoundingClientRect();
-    if(row.bottom>box.bottom-4)list.scrollTop+=row.bottom-box.bottom+8;
-    const headerHeight=sections.get(seriesOf(clip)).title.offsetHeight;
-    if(row.top<box.top+headerHeight)list.scrollTop+=row.top-box.top-headerHeight-2;
-    $('linkup').hidden=clip.group!=='dive'||!byId.has(clip.id==='dive-back'?'rise-right':'rise-front');
+    $('linkup').hidden=!studio||clip.group!=='dive'||!byId.has(clip.id==='dive-back'?'rise-right':'rise-front');
     $('linkup').setAttribute('aria-pressed','false');
     $('roll').hidden=true;
     $('name').textContent=clip.title;
     timeline();
-    engine.pose(clip,0);view(requestedView);show(0);play(start);
+    if(first)label(requestedView);
+    else{engine.pose(clip,0);view(requestedView)}
+    show(0);play(start);
     if($('mode').value==='focus'&&!$('linkup').hidden){
       chain(true);
       if(!start)play(false);
     }
-    if(start)prefetch();
+    if(first){
+      window.studio={data,select,play,show,present,effects,view,engine,get display(){return display},get frame(){return frame},get clip(){return clip}};
+      requestAnimationFrame(tick);
+    }
   }
   function timeline(){
-    $('study').hidden=clip.group!=='rise'&&!clip.recovery&&!numbered(clip);
-    $('context').textContent=numbered(clip)?
+    $('study').hidden=!studio?false:clip.group!=='rise'&&!clip.recovery&&!numbered(clip);
+    $('study').classList.toggle('warning',clip.stop!=null);
+    $('context').title=studio?'':'全段均方根误差 · 31 个关节与世界坐标根位置';
+    $('context').textContent=!studio?(clip.stop!=null?
+      (clip.stop/clip.fps).toFixed(2)+' s 起'+clip.reason+'超限 · 保留实测结果':
+      '关节误差 '+clip.jointRMSE.toFixed(2)+'° · 根位置 '+(clip.rootRMSE*100).toFixed(1)+' cm'):
+      numbered(clip)?
       (clip.group==='traffic'?'三指手势示意 · 仅供仿真':seriesNames[clip.series]+' · 参考动作'):
       '仅供仿真 · 已放宽限位，深屈膝时外壳干涉';
     updateMode();
@@ -249,6 +371,7 @@ async function main(){
     const original=data.clips[index],back=original.id==='dive-back';
     const next=byId.get(back?$('roll').value:'rise-front');
     clip=join?linkRecovery(original,next,data.base):original;
+    $('replay').href='replay.html?clip='+encodeURIComponent(original.id);
     $('roll').hidden=!(join&&back&&byId.has('rise-left'));
     $('linkup').setAttribute('aria-pressed',String(join));timeline();
     show(frame>=original.frames.length-1?0:frame);play(true);
@@ -259,7 +382,7 @@ async function main(){
   for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>view(b.dataset.view);
   $('mode').onchange=()=>{
     if($('mode').value==='focus')select(data.clips.findIndex(feature));
-    else if(playing)prefetch();
+    else{highlight(index);if(playing)prefetch()}
   };
   $('all').onclick=()=>{$('mode').value='sequence';select(0)};
   function adjacent(step){
@@ -270,8 +393,14 @@ async function main(){
     return i;
   }
   function prefetch(){
-    if(navigator.connection?.saveData||!['sequence','group','focus'].includes($('mode').value))return;
-    load(data.clips[adjacent(1)]).catch(()=>{});
+    clearTimeout(preloadTimer);
+    const network=navigator.connection;
+    if(network?.saveData||['slow-2g','2g'].includes(network?.effectiveType)||document.hidden||
+       !['sequence','group','focus'].includes($('mode').value))return;
+    // Let the first frame paint and allow a quick change before speculating.
+    preloadTimer=setTimeout(()=>{
+      if(playing&&!document.hidden&&!waiting)load(data.clips[adjacent(1)]).catch(()=>{});
+    },350);
   }
   function advance(step){select(adjacent(step))}
   $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);
@@ -285,65 +414,22 @@ async function main(){
     try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
     catch{$('full').title='浏览器不允许全屏，可用 F11'}
   };
-  $('save').onclick=()=>{
-    if(clip.displayOnly)return;
-    const table=[['time_s',...data.joints.map(j=>j+'_deg'),'base_dx_mm','base_dy_mm','base_dz_mm','roll_deg','pitch_deg','yaw_deg'].join(',')];
-    clip.frames.forEach((f,i)=>table.push((i/clip.fps).toFixed(6)+','+f.join(',')));
-    const href=URL.createObjectURL(new Blob([table.join('\r\n')],{type:'text/csv;charset=utf-8'}));
-    const link=document.createElement('a');link.download='B93_'+clip.id+'.csv';link.href=href;link.click();setTimeout(()=>URL.revokeObjectURL(href),5000);
-  };
   let noticeTimer;
   function notify(message){
     clearTimeout(noticeTimer);
     $('notice').textContent=message;$('notice').hidden=false;
     noticeTimer=setTimeout(()=>$('notice').hidden=true,5000);
   }
-  $('cancelMovie').onclick=()=>exportJob?.abort();
-  $('exporting').oncancel=e=>{e.preventDefault();exportJob?.abort()};
-  $('movie').onclick=async()=>{
-    if(exportJob)return;
-    const current=clip,at=frame,resume=playing,activeClock=clock();
-    const title=current.title+(current.recovery?'_'+current.recovery.title:'');
-    const job=exportJob=new AbortController();
-    const progress=(i,total)=>{
-      $('progress').value=Math.floor(100*i/total);
-      $('percent').textContent=$('progress').value+'%';
-    };
-    play(false);$('movieName').textContent=title;
-    progress(0,1);$('exporting').showModal();
-    try{
-      if(!window.VideoEncoder||!window.VideoFrame)throw Error('浏览器不支持编码，可用下方的格斗合集下载');
-      if(hd.getAttribute('aria-pressed')!=='true'){
-        $('movieName').textContent='载入高清模型…';
-        await engine.quality(true);
-        job.signal.throwIfAborted();
-        $('movieName').textContent=title;
-      }
-      const movie=await makeMovie(engine,current,activeClock,sfx,job.signal,progress);
-      const url=URL.createObjectURL(movie);
-      const link=document.createElement('a');
-      link.download='实验机_'+title+(activeClock?'_双机对练':'')+'.mp4';link.href=url;
-      document.body.append(link);link.click();link.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),120000);
-      notify('已生成有声 MP4 · '+title);
-    }catch(error){
-      if(job.signal.aborted)notify('已取消视频导出');
-      else{console.error(error);notify('导出失败，'+error.message)}
-    }finally{
-      if(hd.getAttribute('aria-pressed')!=='true')await engine.quality(false);
-      exportJob=null;
-      $('exporting').close();show(at);play(resume);
-    }
-  };
   addEventListener('keydown',e=>{
-    if(exportJob)return;
-    if(waiting||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.target.tagName==='SELECT')return;
+    if(!clip||waiting||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.target.tagName==='SELECT')return;
     if(e.code==='Space'){e.preventDefault();play(!playing)}
     if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();play(false);present(Math.round(display)+(e.code==='ArrowLeft'?-1:1))}
   });
-  document.addEventListener('visibilitychange',()=>{stamp=0;syncAudio(true)});
+  document.addEventListener('visibilitychange',()=>{
+    stamp=0;syncAudio(true);
+    if(playing)prefetch();
+  });
   function tick(t){
-    if(exportJob){requestAnimationFrame(tick);return}
     if(playing&&!document.hidden){
       const dt=stamp?Math.min(.12,(t-stamp)*.001):0;stamp=t;
       const next=display+dt*clip.fps*Number($('speed').value);
@@ -362,17 +448,11 @@ async function main(){
   const mode=params.get('mode');
   $('mode').value=['focus','sequence','repeat','group','once'].includes(mode)?mode:
     params.has('clip')?'once':'group';
-  await select(initial,!params.has('paused'));
   $('all').disabled=$('series').disabled=false;
-  // On slow first loads, leave HD opt-in so the seven mesh requests don't
-  // occupy the connection while the user switches to a linked recovery.
-  if(performance.now()<6000&&!matchMedia('(max-width: 800px)').matches&&!navigator.connection?.saveData)quality(true);
-  // Deterministic capture at any frame without changing the motion.
-  window.studio={data,select,play,show,present,effects,view,engine,get display(){return display},get frame(){return frame},get clip(){return clip}};
-  requestAnimationFrame(tick);
+  await select(initial,!params.has('paused'));
 }
 main().catch(error=>{
   console.error(error);
   $('loading').hidden=false;
-  $('loading').innerHTML='<div>三维预览暂时无法载入。<br><a href="">重新加载</a>　<a href="motions/fight.mp4">观看格斗视频</a></div>';
+  $('loading').innerHTML='<div>三维预览暂时无法载入。<br><a href="">重新加载</a></div>';
 });

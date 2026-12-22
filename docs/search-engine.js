@@ -3,7 +3,7 @@
 import {normalize,courseURL} from './engineering.js?v=atlas1';
 import {jointLabel,jointNames} from './b93-names.js?v=guide3';
 import {regionGuide} from './anatomy.js?v=atlas1';
-import {clips} from './motions/catalog.js?v=b9302';
+import {clips as studioClips} from './motions/catalog.js?v=b9302';
 import {seriesNames as series} from './motions/series.js';
 
 // Intentionally narrow synonyms. A single-letter search must not turn into
@@ -67,6 +67,11 @@ export function bodyRows(names){
 }
 const isCourse=href=>/^read\.html\?course=/.test(href);
 const studio='motions.html';
+// Keep the per-frame metrics and digests out of the home page bundle.
+const clips=[...studioClips,
+  {id:'walk',title:'前进行走',series:'walk',group:'locomotion'},
+  {id:'run',title:'向前跑步',series:'run',group:'run'},
+  {id:'shield',title:'举盾姿态',series:'patrol',group:'patrol'}];
 const motionTags={boxing:'拳击',kick:'飞踢',flow:'拳击 组合拳',show:'特技演出',rise:'倒地起身 四点撑起 仿真动作',
   dance:'舞步 跳舞',locomotion:'全向步态 走路 移动',traffic:'交通指挥 交警手势',
   reception:'迎宾 引路',coordination:'巡逻 安保',work:'操作演示'};
@@ -96,6 +101,11 @@ export function catalogIndex(entries,chapters={},names=jointNames){
       heading:kind==='章节'?title:'',parts:key(headings),expression:key(formula),alias:key(tag),term:key(row.joint)});
   }
   entries.forEach(add);
+  add({href:'./#home',kind:'课程',title:'SuperMimic 学习地图',desc:'B93 动作跟踪 · 4 阶段 8 课',tags:'浮岛 训练项目 参考动作 强化学习 世界模型'});
+  add({href:'replay.html',kind:'实验',title:'B93 策略对比',desc:'导入自己的 .pt 权重 · MuJoCo 闭环验证',tags:'SuperMimic 跟踪误差 双机 策略 权重 对比 同步回放'});
+  ['选动作，验帧率','关节映射与 PD','观测与奖励','Actor、Critic 与 PPO','学习动力学','想象轨迹与 BPTT','训练与选权重','Sim2Sim 验收'].forEach((title,i)=>{
+    add({href:'./#sm-'+(i+1),kind:'课程',title,desc:'SuperMimic · 第 '+(i+1)+' 课',tags:['NPZ 训练数据','关节映射','奖励','价值网络 MLP','可微世界模型','梯度 GAE','训练脚本','跨仿真验证'][i]});
+  });
   add({href:'compare.html?fault=swap&frame=7',kind:'实验',title:'训练与部署逐帧对照',
     desc:'定位第一处差异 · 23 关节 / 380 维 / 64 帧',tags:'输入错位 历史倒序 左右膝对调 动作缩放 默认角 IMU 关节顺序 PyTorch ONNX Runtime 逐帧找偏差'});
   add({href:'derive.html?sim=1&kp=80&kd=4#experiment',kind:'实验',title:'离散控制与传动误差',
@@ -111,8 +121,8 @@ export function catalogIndex(entries,chapters={},names=jointNames){
     ['response','阶跃首峰与超调量','峰值时间 二阶响应 欠阻尼'],
     ['experiment','带载阶跃实验','负载 惯量加倍 速度增益']
   ])add({kind:id==='experiment'?'实验':'章节',title,desc:'关节动力学 · 公式推导',tags,href:'derive.html#'+id});
-  add({href:studio,title:'实验机动作室 · 格斗系列',kind:'实验机',tags:'双机对练 B93 动作库',
-    desc:`格斗 ${clips.filter(c=>c.series==='fight').length} 段 · 共 ${clips.length} 段动作 · 支持连播和下载有声 MP4`});
+  add({href:studio,title:'实验机动作室 · 格斗系列',kind:'实验机',tags:'双机对练 B93 动作库 玄盾 V5',
+    desc:`格斗 ${clips.filter(c=>c.series==='fight').length} 段 · 共 ${clips.length} 段动作 · 作者权重回放与策略对比`});
   for(const {id,title,group,series:category} of clips){
     add({href:studio+'?clip='+encodeURIComponent(id),page:studio,kind:'实验机',title,motionId:key(id),
       desc:'实验机动作室 · '+series[category]+(/^[A-Z]\d{2}$/.test(id)?' · '+id:''),

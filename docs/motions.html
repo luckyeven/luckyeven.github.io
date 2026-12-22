@@ -2,13 +2,24 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>实验机 B93 动作室 · 人形机器人笔记</title>
-<meta name="description" content="实验机 B93 三维动作库，收录全向行走、舞蹈、交通示意、接待、巡查、作业、格斗与倒地起身等 61 段动作。支持切换视角、慢放、逐帧观察和导出有声视频。">
+<meta name="description" content="实验机 B93 的 64 段 SuperMimic 策略实测回放。切换视角、慢放、逐帧观察，也可以导入自己的权重进行同步对比。">
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
 <link rel="stylesheet" href="avatar.css?v=1">
-<link rel="stylesheet" href="motions/style.css?v=b9303">
+<link rel="stylesheet" href="motions/style.css?v=b9501">
+<link rel="modulepreload" href="motions/main.js?v=b9501">
+<link rel="modulepreload" href="motions/library.js?v=b9401">
+<link rel="modulepreload" href="motions/catalog.js?v=b9302">
+<link rel="modulepreload" href="motions/series.js?v=5">
+<link rel="modulepreload" href="b93-model.js?v=7">
+<link rel="modulepreload" href="motions/policy-index.js?v=1">
+<link rel="preload" as="fetch" href="motions/data/index.bin?v=7075a3d92b7a" crossorigin>
 <link rel="modulepreload" href="vendor/three/core.js">
+<link rel="modulepreload" href="motions/scene.js?v=b9302">
+<link rel="modulepreload" href="motions/impact.js">
+<link rel="modulepreload" href="motions/trail.js">
+<link rel="modulepreload" href="b93-buffers.js?v=7">
 <link rel="modulepreload" href="b93-data.js?v=7">
-<script type="module" src="motions/main.js?v=b9303"></script>
+<script type="module" src="motions/main.js?v=b9501"></script>
 </head>
 <body>
 <main id="studio">
@@ -17,11 +28,10 @@
   <div class="word"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a>
     <strong>实验机</strong><span>B93</span><i></i><h1>动作室</h1></div>
   <div class="links" inert>
+    <a id="switch" href="?source=studio" title="切换到参考动作和双机对练">原动作演示</a>
     <button id="hd" type="button" title="切换模型精度" aria-pressed="false">高清</button>
-    <button type="button" id="impact" aria-pressed="true" title="切换双机对练与单机原速">双机对练</button>
-    <button type="button" id="sfx" aria-label="开启合成音效" aria-pressed="false" title="开启合成音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="wave" d="m16 9 6 6m0-6-6 6"/></svg></button>
-    <button type="button" id="save" aria-label="导出原速数据" title="导出原始时间、31 个关节角与 6 个基座分量的 CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>CSV</span></button>
-    <button type="button" id="movie" title="下载当前动作与视角，含音效，正常速度" aria-label="下载有声 MP4"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><b>下载</b>MP4</button>
+    <button type="button" id="impact" hidden aria-pressed="true" title="切换双机对练与单机原速">双机对练</button>
+    <button type="button" id="sfx" hidden aria-label="开启合成音效" aria-pressed="false" title="开启合成音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="wave" d="m16 9 6 6m0-6-6 6"/></svg></button>
     <button type="button" id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
   </div>
 </header>
@@ -32,7 +42,7 @@
   <section class="player">
     <div id="viewport">
       <canvas id="scene" aria-label="实验机 B93 三维动作预览"></canvas>
-      <div class="waiting" id="loading" role="status"><span>正在载入实验机与动作…</span></div>
+      <div class="waiting" id="loading" role="status"><span>正在准备动作…</span></div>
     </div>
     <div id="study" hidden><span id="cue"></span><span id="context"></span></div>
     <div class="deck-controls" inert>
@@ -57,13 +67,7 @@
     </div>
   </section>
 </div>
-<footer><a id="reel" href="motions/fight.mp4" download="实验机_格斗系列.mp4">↓ 格斗合集 · 45 秒</a><span class="keys"><kbd>空格</kbd> 播放 / 暂停　<kbd>←</kbd> <kbd>→</kbd> 逐帧</span><span>动画演示 · 仅供观察</span></footer>
+<footer><a id="replay" href="replay.html?clip=show-spin">策略对比 ↗</a><a id="repo" href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">GitHub · SuperMimic ↗</a><span class="keys"><kbd>空格</kbd> 播放 / 暂停　<kbd>←</kbd> <kbd>→</kbd> 逐帧</span><span class="keys" id="provenance">MuJoCo 3.3.3 · 仅供仿真</span></footer>
 <div id="notice" role="status" hidden></div>
-<dialog id="exporting">
-  <strong id="movieName"></strong>
-  <div class="exportinfo"><span>正在生成有声 MP4</span><output id="percent">0%</output></div>
-  <progress id="progress" value="0" max="100"></progress>
-  <button id="cancelMovie">取消</button>
-</dialog>
 </main>
 </body></html>

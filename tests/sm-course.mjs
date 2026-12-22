@@ -1,0 +1,167 @@
+// node --test tests/sm-course.mjs
+// For source checks, set B93_PROJECT_DIR to the d7666ed checkout of luckyeven/supermimic.
+// Add B93_VERIFY_CPU=1 with requirements-play.txt installed to reproduce the measurements.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {lessons,mountLesson} from '../docs/sm-course.js';
+
+const project=process.env.B93_PROJECT_DIR;
+const git='https://github.com/luckyeven/supermimic';
+const rev='d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0';
+const html=lessons.map(l=>l.html).join('\n');
+const links=[...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&'));
+const sourceLinks=links.filter(x=>x.startsWith(git+'/'));
+const text=path=>readFileSync(new URL('../docs/'+path,import.meta.url),'utf8');
+
+test('eight map lessons each have one answer and a worked explanation',()=>{
+ const map=text('sm-map.js');
+ assert.equal(lessons.length,8);
+ assert.equal(new Set(lessons.map(l=>l.title)).size,8);
+ const titles=map.match(/const titles=\[([^\]]+)\]/)[1];
+ assert.deepEqual(lessons.map(l=>l.title),[...titles.matchAll(/'([^']+)'/g)].map(m=>m[1]));
+ for(const l of lessons){
+  for(const k of ['title','summary','html','question','why'])assert.ok(l[k].trim());
+  assert.equal(l.options.length,3);
+  assert.equal(new Set(l.options).size,l.options.length);
+  assert.ok(Number.isInteger(l.correct)&&l.options[l.correct]);
+  assert.doesNotMatch(l.html,/\$\{|undefined|NaN rad|<script/i);
+ }
+ assert.doesNotMatch(text('sm-course.js'),/data-sm-npz|toNpz|canExportReference|referenceArrays|\.download\b|createObjectURL|HybridRobotics|b93-mlp-v1|G1\b/);
+});
+
+test('course routes use the V5 folder, project code and two distinct playback modes',()=>{
+ assert.ok(links.includes(git));
+ for(const [kind,path] of [['tree','data/b93_all_v5/'],['blob','scripts/b93.sh'],['blob','scripts/b93_play_policy.py'],['blob','scripts/b93_play.py'],['blob','checkpoints/latest/config.json']]){
+   assert.ok(links.includes([git,kind,rev,path].join('/')),path);
+ }
+ for(const link of sourceLinks)assert.ok(['blob','tree'].some(k=>link.startsWith([git,k,rev,''].join('/'))),link);
+ for(const link of links.filter(x=>!x.startsWith('https://'))){
+  assert.ok(existsSync(new URL('../docs/'+link.split(/[?#]/)[0],import.meta.url)),link);
+  assert.doesNotMatch(link,/\.(csv|npz|mp4|pt)(?:[?#]|$)/);
+ }
+ assert.ok(links.includes('replay.html?clip=L01&mode=lab'));
+ assert.ok(lessons[0].html.includes('href="replay.html?clip=L01"'));
+ assert.ok(lessons[7].html.includes('href="replay.html?clip=L01"'));
+ assert.match(lessons[7].html,/latest\.pt/);
+ assert.match(lessons[7].html,/fingerprint/);
+});
+
+test('actor, critic, dynamics and time windows match the B93 interfaces',()=>{
+ const state=1+3+3+3+31+31,actor=state+31,goal=10*(31+31+3+6),ctx=1+3+31;
+ for(const s of [goal+' → 512 → 256 → 128 → 32',(32+actor)+' → 512 → 256 → 128 → 31',(state+goal+ctx)+' → 256 → 128 → 1'])assert.ok(lessons[3].html.includes(s),s);
+ assert.ok(lessons[4].html.includes((state+31+ctx)+' → 512 → 512 → 256 → 37'));
+ assert.match(lessons[4].html,/7 次转移，覆盖 0\.14 秒/);
+ assert.match(lessons[5].html,/16.*0\.32 秒/);
+ for(const mode of ['resume','start'])assert.ok(lessons[6].html.includes('bash scripts/b93.sh '+mode+' --iterations 20000 --envs 1096'));
+});
+
+function slider(lesson,kind){
+ const [tag]=lesson.html.match(/<input[^>]+>/g);
+ assert.equal(lesson.html.match(/data-sm-calc="(\w+)"/)[1],kind);
+ const input=Object.fromEntries([...tag.matchAll(/(\w+)="([^"]+)"/g)].map(m=>m.slice(1)));
+ const output={};
+ const box={dataset:{smCalc:kind},querySelector:s=>({input,output})[s]};
+ mountLesson({querySelectorAll:s=>s==='[data-sm-calc]'?[box]:[]});
+ assert.ok(output.textContent);
+ return (v=input.value)=>{
+  assert.ok(+input.min<=v&&v<=+input.max);
+  input.value=String(v);
+  input.oninput();
+  assert.doesNotMatch(output.textContent,/NaN|Infinity|undefined/);
+  return output.textContent;
+ };
+}
+
+test('seven live experiments match the examples, clip limits and boundary cases',()=>{
+ assert.equal((html.match(/data-sm-calc=/g)||[]).length,7);
+ mountLesson({querySelectorAll:()=>[]});
+ const [pd,reward,ppo,wm,bptt,pick,rmse]=['pd','reward','ppo','wm','bptt','pick','rmse'].map((kind,i)=>slider(lessons[i+1],kind));
+ assert.match(pd(),/0\.63597 rad.*10\.09 N·m/);
+ assert.match(pd(0),/-300\.00 N·m.*限幅/);
+ assert.match(pd(2),/300\.00 N·m.*限幅/);
+ assert.match(reward(),/0\.9394/);
+ assert.match(reward(0),/1\.0000/);
+ assert.match(reward(.1),/0\.3679/);
+ assert.match(ppo(),/2\.40.*-2\.80/);
+ assert.match(ppo(.4),/0\.80.*-1\.60/);
+ assert.match(wm(),/0\.07 rad.*0\.49/);
+ assert.match(wm(1),/0\.01 rad.*0\.01/);
+ assert.match(bptt(),/-0\.512000.*-0\.512000/);
+ assert.match(bptt(1),/-0\.125000.*-0\.125000/);
+ assert.match(pick(),/仅 B/);
+ assert.match(pick(90),/选 A/);
+ assert.match(pick(97),/都未达标/);
+ assert.match(rmse(),/0\.03685 rad.*2\.11°/);
+ assert.match(rmse(.04504),/0\.03685 rad/);
+});
+
+test('pinned repository links, all 64 original motions and bundled training profile',{skip:!project},()=>{
+ const read=path=>readFileSync(join(project,path));
+ const hash=path=>createHash('sha256').update(read(path)).digest('hex');
+ for(const link of sourceLinks){
+  const rel=link.split('/'+rev+'/')[1];
+  assert.ok(existsSync(join(project,rel)),rel);
+ }
+ const cfg=JSON.parse(read('checkpoints/latest/config.json'));
+ const data='data/b93_all_v5/';
+ const m=JSON.parse(read(data+'manifest.json'));
+ assert.equal(cfg.step,482900);
+ assert.equal(cfg.dt,1/50);
+ assert.equal(cfg.source.control.version,'peak-bm10-z2-free-hip-match-v2');
+ assert.equal(cfg.runner_cfg.wm.horizon,8);
+ assert.equal(cfg.runner_cfg.policy.horizon,16);
+ assert.equal(hash('checkpoints/latest/latest.pt'),cfg.checkpoint_sha256);
+ assert.equal(m.fps,50);
+ assert.equal(m.joint_names[3],'left_knee_pitch');
+ assert.deepEqual(m.joint_names,cfg.joints);
+ assert.equal(new Set(m.clips.map(c=>c.id)).size,64);
+ assert.equal(new Set(m.clips.map(c=>c.group)).size,12);
+ assert.equal(m.clips.reduce((n,c)=>n+c.frames,0),23247);
+ for(const c of m.clips){
+  assert.equal(hash(data+c.file),c.sha256,c.file);
+  assert.equal(cfg.source.clips[c.id],c.sha256);
+ }
+});
+
+test('original CPU player reproduces the L01 lesson, spin drift and first rise threshold',{skip:!process.env.B93_VERIFY_CPU},()=>{
+ assert.ok(project,'B93_PROJECT_DIR is required');
+ const example=lessons[0].html.match(/<pre><code>([^<]+)<\/code>/)[1];
+ execFileSync(process.env.PYTHON||'python3',['-c',example+String.raw`
+from pathlib import Path
+from scripts.b93_play_policy import Simulator
+assert len(q)==434 and j==3 and fps==50
+assert np.isclose((q[96]-q[94])*fps/2,.43696314)
+with np.load("data/b93_all_v5/L01.npz",allow_pickle=False) as m:
+    v=m["joint_vel"][:,3]
+    assert np.isclose(v[95],.43696314)
+    assert np.isclose(q[95]+.02*(v[95]+(v[96]-v[95])*9/16),.659456)
+sim=Simulator(Path("checkpoints/latest"))
+for key in ("L01","show-spin","rise-front"):
+    sim.reset(key)
+    ref=sim.seq["ref"]
+    if key=="L01":
+        assert np.isclose(sim.action()[3],.515524,atol=1e-5)
+    rows=[sim.d.qpos.copy()]
+    for i in range(len(ref)-1):
+        if i==95 and key=="L01":
+            assert np.allclose([sim.d.qpos[10],sim.d.qvel[9],sim.action()[3]],[.615794,.008654,.80974],atol=1e-5)
+        rows.append(sim.tick())
+    x=np.array(rows)
+    err=x-ref
+    dist=np.linalg.norm(err[:,:3],axis=1)
+    tilt=abs(2*((x[:,4:6]**2).sum(axis=1)-(ref[:,4:6]**2).sum(axis=1)))
+    bad=np.flatnonzero((abs(err[:,2])>.25)|(tilt>.8))
+    if key=="rise-front":
+        assert bad[0]==216
+        continue
+    assert len(bad)==0
+    assert round(float(np.sqrt(np.mean(dist**2))*100),2)==(2.63 if key=="L01" else 34.61)
+    if key=="L01":
+        assert np.allclose(err[94:97,10],[-.02733,-.03602,-.04504],atol=5e-6)
+        assert round(float(np.rad2deg(np.sqrt(np.mean(err[:,7:]**2)))),2)==4.31
+`],{cwd:project,env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},timeout:120000});
+});

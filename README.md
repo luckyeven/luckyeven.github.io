@@ -1,6 +1,6 @@
 # 人形机器人笔记
 
-[阅读笔记](https://luckyeven.github.io/) · [学习路线](https://luckyeven.github.io/#roadmap)
+[阅读笔记](https://luckyeven.github.io/) · [学习地图](https://luckyeven.github.io/#home)
 
 本站在本仓库维护。GitHub Pages 从 `main` 分支的 `docs/` 目录发布。修改后提交到 `main` 即会更新网站。
 
@@ -9,6 +9,13 @@
 - 在首页按 `/` 打开[全站搜索](https://luckyeven.github.io/#search)。可以搜课程小节、公式、资料、故障现象和关节名。用上下方向键选择结果，回车打开，Esc 回首页。最近五次搜索只保留在当前标签页的会话中，可手动清除。
 - 课程进度和 20 道阶段自测的作答记录保存在当前浏览器。分享阶段或自测链接不会传递个人进度。
 - 更新课程标题、小节或公式后运行 `node scripts/pack-search.cjs`，提交生成的 `docs/search-index.json`。用 `node scripts/pack-search.cjs --check` 检查索引是否与正文一致。`node --test tests/search.mjs tests/study-stages.mjs` 覆盖搜索与学习路线，安装 jsdom 后用 `node tests/catalog-filters.cjs` 检查资料库。
+
+## SuperMimic 学习地图与策略对比
+
+- [浮岛地图](https://luckyeven.github.io/#home) 的四个阶段共八课。课程对照 [B93 项目 d7666ed](https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0)，涵盖参考动作、关节与 PD、奖励、PPO、Actor 与 Critic、世界模型、训练和 Sim2Sim。自测进度和四份实验笔记按项目保存在本机。地图、课程与计算器见 `docs/sm-map.js` 和 `docs/sm-course.js`。
+- [策略对比](https://luckyeven.github.io/replay.html?clip=L01) 默认展示参考动作与作者原版回放。导入本地训练生成的完整 B93 V5 `latest.pt` 后，双方都在浏览器的单线程 MuJoCo 4.2.0 Worker 中从相同状态独立仿真。参考动作与复算使用的公开权重按需从固定提交读取，校验 SHA-256。网络受限时可手选仓库中的同版本文件。
+- [文件说明](https://luckyeven.github.io/replay.html#formats) 仅支持该任务的 PyTorch ZIP 检查点，最多 48 MiB。按数据解析，不执行 Python，核对任务、来源指纹、归一化和 Actor 参数。个人模型只在本页内存中处理。通过兼容性检查后仍需观察跟踪误差、首次偏离和限矩比例。复杂接触状态容易受积分器版本和浮点误差影响。
+- [小策略实验](https://luckyeven.github.io/replay.html?clip=L01&mode=lab) 用简化的教学模型练习监督拟合、PD 和 8 步想象。这里的练习权重只在本实验中使用。完整 SuperMimic 训练请按 [第七课](https://luckyeven.github.io/#sm-7) 在本地训练环境执行。
 
 ## 训练到真机与公共推导
 
@@ -27,15 +34,22 @@
 
 ## 实验机动作室
 
-[打开动作室](https://luckyeven.github.io/motions.html) 可播放 10 个系列共 61 段动作，默认循环播放「格斗」系列的 12 段双机对练。另有特警姿态、前后扑地、倒地起身、舞蹈律动、全向行走、交通示意、接待引导、巡查协作和作业演示。可在站内搜索标题或编号，用 `motions.html?clip=D01&mode=group` 从指定动作开始连播同系列。页面复用站内 B93 模型，按需请求动作及声音。下载单段使用浏览器的 H.264 编码能力，页面底部可直接下载 [45 秒格斗合集](https://luckyeven.github.io/motions/fight.mp4)。动作只供三维演示。
+[打开动作室](https://luckyeven.github.io/motions.html) 默认播放作者第 482,900 步权重在原版 CPU Play 中跟踪 V5 动作的结果，12 类、64 段、23,247 帧、50 Hz。当前版本的俯卧撑起和仰卧左翻起身分别在第 216 和 265 帧首次超出 Play 预警条件，页面保留后续帧，误差按全段计算。所有结果仅用于仿真。
 
-新增六个系列使用审核后的 B93-02 源文件。具备原始素材时，运行 `python scripts/pack-approved.py --check` 核对审核状态、动作文件和网站数据的一致性。重新打包时去掉 `--check`，再运行 `node scripts/pack-notes.cjs` 更新搜索。
+训练用 NPZ 和原始权重保留在 [SuperMimic](https://github.com/luckyeven/supermimic) 仓库。本站按段加载被压缩的仿真结果、索引和骨架预览。切到[原动作演示](https://luckyeven.github.io/motions.html?source=studio) 可查看原有 61 段编排与双机对练。网站不提供动作文件或视频导出入口。
 
-网页源文件在 `docs/motions.html` 和 `docs/motions/`。部署已提交的文件无需动画工程。更新动作时用 `node scripts/pack-motions.cjs ../B93-motion-studio/data` 导入动画工程中的 scene.gz 与 sfx，再运行 `node scripts/pack-notes.cjs` 更新站内搜索。合集从同批片段合成后单独替换。运行 `node tests/motions.cjs http://127.0.0.1:8947/` 检查已启动的站点，需要 Edge、playwright-core 和 FFmpeg。
+更新播放数据时，使用项目固定版本的原仓库、MuJoCo 3.3.3、PyTorch 2.5.1 CPU、NumPy 和 SciPy。运行以下命令前核对生成器中的提交号、控制配置和权重版本。更新后同步页面缓存版本、来源指纹、课程实测值和回归样本。
 
-三段四点支撑起身从 `../supermimic/data/b93_brace_preview` 的原始 qpos 与动作标记导入。[俯卧撑起](https://luckyeven.github.io/motions.html?clip=rise-front) 共 386 帧，仰卧[右翻](https://luckyeven.github.io/motions.html?clip=rise-right)和[左翻](https://luckyeven.github.io/motions.html?clip=rise-left)各 534 帧。全脚掌落地后由双手和双脚共同支撑，停稳 0.94 秒再转移重心。这里只展示运动学设计，未验证训练策略或实机能力。
+```sh
+python scripts/pack-b93-control.py ../supermimic
+python scripts/pack-b93-play.py ../supermimic
+node scripts/pack-notes.cjs
+node scripts/pack-offline.cjs
+B93_PROJECT_DIR=../supermimic B93_V5_DIR=../supermimic/data/b93_all_v5 B93_V5_PT=../supermimic/checkpoints/latest/latest.pt B93_VERIFY_CPU=1 node --test tests/*.mjs
+python -m http.server 8080 --directory docs
+```
 
-运行 `python scripts/pack-rises.py`，需要同级的 B93-motion-studio、NumPy、SciPy 1.14 以上和 FFmpeg，可用 `FFMPEG` 环境变量指定可执行文件。加上 `--check` 可在同一环境中核对生成结果。常规打包会保留已导入的起身动作。单段播放和 CSV 保留原始 50 帧/秒，前扑或后倒接起身时才按扑地动作的 60 帧/秒对齐方向、姿势和时间。
+在另一个终端执行 `node tests/motions.cjs http://127.0.0.1:8080/`。需要 playwright-core 和 Edge，也可用环境变量 CHROMIUM 传入 Chromium 可执行文件路径。旧版演示仍由 `scripts/pack-motions.cjs`、`scripts/pack-rises.py` 和 `scripts/pack-approved.py` 维护，`scripts/pack-motion-previews.py` 可重建其预览。
 
 ## 手机布局和加载
 
@@ -58,7 +72,7 @@ node --test tests/*.mjs
 ## 三维选课和实验
 
 - 首页按八个身体区域选课。[整机 3D](https://luckyeven.github.io/xuandun.html?joint=left_knee_pitch&mode=axes)支持透视、关节轴、质心投影和足端轨迹。重力补偿与足底静力分配采用页面列出的假设。行走、慢跑为步态回放。
-- [学习路线](https://luckyeven.github.io/#roadmap)用 `study-path.js` 管理 10 个阶段的 37 门课。阅读、练习和阶段自查分别保存在当前浏览器。公式索引支持跳转，关节增益、反馈、现代机器人学、动力学、模型和电机选型六门课的重点符号可打开独立的实验机算例。代码定位按同名标识符匹配。
+- [学习地图](https://luckyeven.github.io/#home)用 `study-path.js` 管理 10 个阶段的 37 门课。阅读、练习和阶段自查分别保存在当前浏览器。公式索引支持跳转，关节增益、反馈、现代机器人学、动力学、模型和电机选型六门课的重点符号可打开独立的实验机算例。代码定位按同名标识符匹配。
 - [物理实验室](https://luckyeven.github.io/physics.html)在浏览器工作线程运行 MuJoCo 4.2.0，可比较 31 个关节的单轴响应及双足接触。求解器保留训练模型的碰撞体，去掉显示网格。背景、边界条件和 CSV 列含义见实验页。引擎来源与复现方法见 [运行库说明](docs/vendor/mujoco/README.md)。
 - [工程中心](https://luckyeven.github.io/engineering.html#parallel)提供关节编号、驱动表、四组连杆几何、两版模型记录和 [MJCF 模型包](https://luckyeven.github.io/model/xuandun_b93_mjcf.zip)。分解视图按运动树展开 32 个刚体。并联计算采用零位分支，单独核对杆长和雅可比，训练模型仍使用等效输出坐标。仿真记录无法证明实物能完成相同动作。
 - `python scripts/pack-engineering.py` 从仓库文件核对运动树并重打 URDF 和 MJCF 两个模型包。更新项目数据时追加 B93 原始导出目录参数，脚本只选取公开的工程字段。执行 `node --test tests/*.mjs` 检查模型、课程和计算。优先从缓存读取的资源仅包括 `docs/atlas-cache.js` 中按地址和 SHA-256 核对的模型与引擎资源。更新这些分片时用提交版本的字节重算摘要。缓存写入失败时浏览器仍能直接加载资源。

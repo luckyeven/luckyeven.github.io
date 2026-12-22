@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
 const source=name=>readFileSync(new URL('../docs/'+name,import.meta.url),'utf8').replace(/\r\n/g,'\n');
-test('八个独立页面共用作者头像和主页链接，返回站点的入口独立可用',()=>{
+test('九个独立页面共用作者头像和主页链接，返回站点的入口独立可用',()=>{
   const portrait=source('index.html').match(/<a class="avatar-glass"[^>]*><img[^>]*><\/a>/)[0];
   assert.match(portrait,/<a class="avatar-glass" href="https:\/\/ca\.linkedin\.com\/in\/shfieng-song-487a47219\/zh-cn" target="_blank" rel="noopener noreferrer"[^>]*><img src="shifeng\.jpg"/);
-  for(const name of ['index.html','read.html','derive.html','compare.html','motions.html','physics.html','engineering.html','xuandun.html']){
+  for(const name of ['index.html','read.html','derive.html','compare.html','motions.html','replay.html','physics.html','engineering.html','xuandun.html']){
     const header=source(name).match(/<header\b[\s\S]*?<\/header>/)[0];
     assert.equal(header.split(portrait).length,2,name);
     assert.match(header,/<a [^>]*href="\.\/"[^>]*>人形机器人笔记<\/a>|<a class="back" href="\.\/" aria-label="回到人形机器人笔记首页"/);

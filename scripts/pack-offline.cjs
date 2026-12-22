@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'../docs');
 const files=[],names=new Set();let bytes=0;
-const extra=new Set(['read.html','index.html','derive.html','compare.html','shifeng.jpg','b93.webp','notes.webmanifest','notes-192.png','notes-512.png','humanoid.svg']);
+const extra=new Set(['read.html','index.html','derive.html','compare.html','shifeng.jpg','trailbot.webp','islands.webp','b93.webp','notes.webmanifest','notes-192.png','notes-512.png','humanoid.svg']);
 function collect(dir=''){
  for(const e of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){
    const file=dir+e.name;
@@ -11,7 +11,7 @@ function collect(dir=''){
      continue;
    }
    if(!e.isFile())continue;
-   if(!dir&&!extra.has(file)&&(!/\.(?:css|js|svg|json)$/.test(file)||/^(?:physics(?:-|\.)|workbench|motion\.|atlas-cache|offline-list|axis-data|engineering-math|xuandun\.)/.test(file)))continue;
+   if(!dir&&!extra.has(file)&&(!/\.(?:css|js|svg|json)$/.test(file)||/^(?:replay(?:-|\.)|physics(?:-|\.)|workbench|motion\.|atlas-cache|offline-list|axis-data|engineering-math|xuandun\.)/.test(file)))continue;
    if(dir&&!/^(?:vendor\/katex\/(?:katex\.min\.(?:js|css)|fonts\/[\w-]+\.woff2)|vendor\/three\/core\.js|examples\/(?:sim_basics\/|sim_workshop\/)?[\w.-]+\.(?:py|md|json|urdf)|lessons\/[\w.-]+\.json)$/.test(file))continue;
    const data=fs.readFileSync(path.join(root,file));
    names.add(file);files.push([file,crypto.createHash('sha256').update(data).digest('hex')]);bytes+=data.length;

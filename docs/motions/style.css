@@ -122,15 +122,6 @@ kbd{border:1px solid #d2deed;border-radius:5px;padding:1px 6px;background:white;
 .stagebar .views button[aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 1px 4px #14223a14}
 .chain{margin:0}
 .chain:has(#linkup[hidden]){display:none}
-#movie{background:#184edc;color:white;border-color:#184edc;font-weight:600;gap:4px;padding-inline:13px}
-#movie:hover{background:#1039ac}
-#movie b{font-weight:600}
-#movie svg{margin-right:2px}
-#exporting{padding:22px;border:1px solid var(--edge);border-radius:16px;min-width:min(340px,88vw);box-shadow:0 16px 64px #00204622;color:var(--fg)}
-#exporting::backdrop{background:#08152d77}
-#exporting progress{display:block;width:100%;height:9px;margin:10px 0;accent-color:var(--blue)}
-#exporting .exportinfo{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:14px}
-#cancelMovie{float:right;background:#eef3fb;margin-top:8px}
 #notice{position:fixed;z-index:30;bottom:24px;background:#102037;color:white;border-radius:10px;padding:12px 18px;max-width:90%;left:50%;transform:translateX(-50%);text-align:center}
 @media(max-width:800px){
  .stagebar{gap:5px;margin-top:7px}
@@ -138,8 +129,7 @@ kbd{border:1px solid #d2deed;border-radius:5px;padding:1px 6px;background:white;
  .stagebar #name{font-size:.84rem}
  .stagebar:has(#linkup:not([hidden])) #name{display:none}
  .stagebar #linkup,.stagebar #roll{font-size:.74rem;padding:2px 4px;min-height:28px}
- #movie{padding:4px 7px;gap:2px}
- #movie b,.word i,.word h1{display:none}
+ .word i,.word h1{display:none}
  .links{gap:4px}
  .links button{min-height:32px;padding:4px 7px}
  .chain{gap:2px}
@@ -154,8 +144,8 @@ header{justify-content:flex-start;gap:12px}
 .links{margin-left:auto}
 .links #hd[aria-pressed=true]{background:#e2eeff;border-color:#c5d8fc;color:#1548be}
 #hd:disabled{opacity:.55;cursor:progress}
-#reel,.waiting a{color:#174dc5;text-decoration:none;font-weight:600}
-#reel:hover,.waiting a:hover{text-decoration:underline}
+#repo,.waiting a{color:#174dc5;text-decoration:none;font-weight:600}
+#repo:hover,.waiting a:hover{text-decoration:underline}
 .waiting{background:#edf4fccf;text-align:center;line-height:2}
 #list [data-clip][aria-current=true]{scroll-margin-top:48px}
 .library{gap:6px;padding-inline:11px;flex:none}
@@ -180,17 +170,11 @@ header{justify-content:flex-start;gap:12px}
   .links button{padding-inline:6px}
   .links svg{width:18px}
   .links{gap:4px}
-  .links #movie b{display:none}
   #studio{padding-bottom:env(safe-area-inset-bottom)}
-}
-/* Keep the linked portrait visible even with both sparring and export controls. */
-@media(max-width:448px){
-  header:has(#impact:not([hidden])):has(#save:not([hidden])) .word strong{display:none}
 }
 @media(max-width:409px){
   .word strong{font-size:.94rem}
   .links{gap:3px}
-  .links:has(#impact:not([hidden])) #movie svg{display:none}
   #impact[aria-pressed=true]:before{display:none}
 }
 @media(max-width:370px){
@@ -198,6 +182,56 @@ header{justify-content:flex-start;gap:12px}
 }
 @media(max-width:355px){
   .links{flex:1;justify-content:flex-end}
-  .links #movie svg{display:none}
   .links button{padding-inline:4px}
+}
+
+/* Use a compact, keyboard-accessible comparison link outside the 3D controls.
+   It stays usable while the meshes load and on devices without WebGL. */
+footer{min-height:48px;gap:5px}
+#replay{padding:8px 13px;border-radius:11px;background:#e1eaff;color:#153fae;font-size:.88rem;font-weight:650;white-space:nowrap;text-decoration:none}
+#replay:hover,#replay:focus-visible{background:#184edc;color:white}
+.waiting>span:before{content:"";display:block;width:22px;height:22px;border:3px solid #cbdaf5;border-top-color:var(--blue);border-radius:50%;margin:auto auto 9px}
+@media(prefers-reduced-motion:no-preference){
+  .waiting>span:before{animation:fetch-motion .85s linear infinite}
+  @keyframes fetch-motion{to{transform:rotate(360deg)}}
+}
+@media(max-width:800px){footer{min-height:43px}#replay{font-size:.79rem;padding:8px}}
+@media(max-width:355px){footer{font-size:.68rem}#replay{padding-inline:5px}}
+
+.motion-preview{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.7;background:radial-gradient(ellipse at 50% 35%,#fff 5%,#f6faff 50%,#dceafa)}
+.motion-preview canvas{display:block;width:auto;height:min(68%,310px);max-width:100%;object-fit:contain;margin-bottom:6px}
+.motion-preview strong{font-size:1.06rem;color:var(--fg);font-weight:650}
+.motion-preview small{font-size:.82rem;color:#466387}
+#switch{background:#eaf1ff;border-radius:10px;padding:9px 13px;font-weight:600;color:#174dc5;text-decoration:none;white-space:nowrap}
+#switch:hover{background:#dbe8ff}
+#list button.warning span:after{content:' •';color:#d06a16}
+#study.warning{background:#fff3de;color:#84460b}
+#study.warning #cue:before,#study.warning~.deck-controls #dots i{background:#d8751a}
+@media(max-width:800px){#switch{font-size:.78rem;padding:9px 7px}#study{font-size:.69rem;gap:2px 4px}}
+@media(max-width:425px){header{gap:6px}.links:has(#impact:not([hidden])) #switch{padding-inline:4px}.word strong{display:none}}
+
+@media(orientation:landscape) and (min-width:610px) and (max-height:580px){
+  #studio{min-height:330px;padding:0 10px}
+  header{min-height:43px}
+  .word strong,.word i,.word h1,footer .keys,.library strong{display:none}
+  .links button,#switch{font-size:.78rem;padding:4px 8px;min-height:30px}
+  .deck{display:grid;grid-template-columns:clamp(197px,28vw,270px) minmax(0,1fr);gap:8px}
+  .player{order:0}
+  aside{height:auto}
+  #list section{display:block}
+  .library{padding:2px 5px;gap:4px}
+  .library button{font-size:.72rem}
+  #series{font-size:.74rem}
+  #study{padding:2px 10px;font-size:.71rem}
+  #cue{font-size:.74rem}
+  .deck-controls{padding:0 10px 3px}
+  .stagebar{gap:4px;margin:0}
+  .stagebar .views button{font-size:.74rem;padding:1px 5px;min-height:23px}
+  .stagebar #name{font-size:.82rem}
+  .line{height:21px;margin:1px 5px}
+  .controls{gap:6px}
+  .controls button,.controls select,.time{min-height:28px;padding:2px 4px;font-size:.74rem}
+  #play{width:30px;height:30px}
+  footer{min-height:32px}
+  #replay{font-size:.78rem;padding:4px 10px}
 }

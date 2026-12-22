@@ -7,6 +7,7 @@ import {lessons} from '../docs/study-path.js';
 import {model} from './helpers/b93.mjs';
 import {lessonsB93} from '../docs/b93-path.js';
 import {clips} from '../docs/motions/catalog.js';
+import {clips as v5} from '../docs/motions/policy-index.js';
 
 const {joints,courses:chapters}=JSON.parse(readFileSync(new URL('../docs/search-index.json',import.meta.url)));
 const entries=[...lessonsB93,...experiments.map(e=>({...e,kind:'实验'})),
@@ -26,7 +27,7 @@ test('动作室按片段名直达，格斗系列合并到一个入口，章节�
     const results=findGroups(data,'格斗').filter(g=>g.href==='motions.html');
     assert.equal(results.length,1);
     assert.deepEqual(hits(results[0]),['motions.html',...fight.map(c=>'motions.html?clip='+c.id)]);
-    for(const {title,id} of clips){
+    for(const {title,id} of v5){
       assert.equal(findGroups(data,title)[0]?.match.href,'motions.html?clip='+id,title);
       if(/^[A-Z]\d{2}$/.test(id)){
         assert.equal(findGroups(data,id.toLowerCase())[0]?.match.href,'motions.html?clip='+id,id);
@@ -82,4 +83,10 @@ test('关节中英文名称与 B93 一一对应，整机、工程和物理页保
   }
   assert.equal(match('左膝').joint,'left_knee_pitch');
   assert.equal(match('右肩R').joint,'right_shoulder_roll');
+});
+
+test('从搜索进入 SuperMimic 地图、课程与策略比较',()=>{
+  assert.equal(match('SuperMimic 学习地图').href,'./#home');
+  assert.equal(match('B93 策略对比').href,'replay.html');
+  assert.equal(match('想象轨迹与 BPTT').href,'./#sm-6');
 });

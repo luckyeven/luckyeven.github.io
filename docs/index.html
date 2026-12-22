@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="notes.webmanifest">
-<meta name="description" content="实验机 B93 三维模型与 URDF 下载。人形机器人建模、运动控制、强化学习和部署笔记，附交互实验、日志分析工具及论文与源码索引。">
+<meta name="description" content="跟着 B93 学 SuperMimic，从参考动作、策略训练到跨仿真验证。人形机器人建模、运动控制、强化学习和部署笔记，附交互实验、日志分析工具及论文与源码索引。">
 <meta name="theme-color" content="#eaf0ff">
-<title>人形机器人笔记 · 课程与交互实验</title>
+<title>人形机器人笔记 · SuperMimic 学习地图与交互实验</title>
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script>
@@ -14,24 +14,20 @@ if(location.hash&&location.hash!=='#home'){
   document.documentElement.classList.add('route-pending');
 }else{
   const poster=document.createElement('link');
-  poster.rel='preload';poster.as='image';poster.href='b93.webp';poster.fetchPriority='high';document.head.append(poster);
-}
-if(!document.documentElement.classList.contains('route-pending')&&!navigator.connection?.saveData){
-  for(const href of ['b93-data.js?v=7','vendor/three/core.js','b93-stage.js?v=7']){
-    const l=document.createElement('link');
-    l.rel='modulepreload';l.href=href;l.fetchPriority='low';document.head.append(l);
-  }
+  poster.rel='preload';poster.as='image';poster.href='islands.webp';poster.fetchPriority='high';document.head.append(poster);
 }
 </script>
 <link rel="stylesheet" href="notebook.min.css?v=993c4a1249">
 <link rel="stylesheet" href="surface.min.css?v=c2b61fb9d0">
 <script defer src="theme.js?v=guide2"></script>
-<script type="module" src="notebook.min.js?v=1cebe50759"></script>
+<script type="module" src="notebook.min.js?v=0c5feeb6be"></script>
 <script type="module" src="desk.js?v=1"></script>
+<link rel="stylesheet" href="sm-map.css?v=1">
+<script type="module" src="sm-map.js?v=5"></script>
 </head>
 <body class="portal">
 <header class="header"><div class="wrap head glass">
-<div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a class="brand-title" href="./">人形机器人笔记</a></div>
+<button type="button" hidden id="smLocate" aria-label="定位当前学习进度"></button><div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a class="brand-title" href="./">人形机器人笔记</a></div>
 <nav aria-label="站点导航" id="navLinks">
 <a href="#home">首页</a><a href="#roadmap">学习路线</a><a href="#labs">交互实验</a><a href="xuandun.html">实验机 3D</a><a href="engineering.html">工程中心</a><a href="#tools">工具箱</a><a href="#index">资料库</a></nav>
 <div class="head-actions">
@@ -42,6 +38,10 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 </div></header>
 <main class="wrap">
 <section id="home" class="front" aria-labelledby="title">
+<div id="smTrail" role="region" aria-label="SuperMimic 学习地图">
+<div class="placeholder"><strong>SuperMimic</strong><p>从参考动作到跨仿真测试</p><a href="motions.html">打开动作库</a>　<a href="replay.html">策略对比</a></div>
+</div>
+<div class="home-title" id="smMore"><h2>探索 B93 与更多课程</h2><a href="#roadmap">全部课程 →</a></div>
 <div id="lastStudy" hidden></div>
 <div class="intro glass">
 <div class="intro-copy">
@@ -57,12 +57,12 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 </div>
 <section class="robot-preview" aria-label="实验机三维预览">
 <div class="machine-label"><b>实验机 <span>B93</span></b><small>31 自由度 · URDF</small>
-<a class="motion-link" href="motions.html" aria-label="进入实验机动作室，浏览舞蹈、行走、格斗等十个系列"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1 11 6 2 11Z"/></svg>动作室</a></div>
+<a class="motion-link" href="motions.html" aria-label="进入实验机动作室，浏览舞蹈、行走、格斗等十二个系列"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1 11 6 2 11Z"/></svg>动作室</a></div>
 <div class="pose-view">
 <button id="resetView" type="button" title="重置视角" aria-label="重置视角" disabled><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1.8 6M4 5v6h6"/></svg></button>
 <a class="open-lab" href="xuandun.html" aria-label="展开实验机三维实验" title="展开三维实验"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></a>
 </div>
-<div class="b-stage" id="stage"><img class="standin" src="b93.webp" loading="lazy" decoding="async" alt="人形机器人实验机 B93" fetchpriority="high"><span hidden id="partPin" aria-hidden="true"><b></b></span></div>
+<div class="b-stage" id="stage"><img class="standin" src="b93.webp" loading="lazy" decoding="async" alt="人形机器人实验机 B93" fetchpriority="low"><span hidden id="partPin" aria-hidden="true"><b></b></span></div>
 <div class="model-bar">
 <div class="pose-tabs" aria-label="演示姿态"><button data-pose="stand" aria-pressed="true">站立</button><button data-pose="walk" aria-pressed="false">行走</button><button data-pose="run" aria-pressed="false">慢跑</button></div>
 <span class="model-hint" id="hint" role="status">三维模型载入中</span>
@@ -81,11 +81,12 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <div class="switch-row" id="chooseRole"></div><div id="suggestions"></div></div>
 <section class="route glass"><div class="home-title"><h2>最近更新</h2></div>
 <ul class="releases">
+<li><time>新</time><a href="replay.html?clip=L01">B93 策略对比 · 在本机导入权重和训练小模型</a></li>
 <li><time datetime="2026-12-22">12.22</time><a href="./?view=papers&amp;review=r3#index">本轮校订 326 篇 · 原文、实验与推导</a></li>
 <li><time datetime="2026-12-22">12.22</time><a href="compare.html?fault=swap&amp;frame=7">训练与部署对照 · 从输入到力矩找第一处偏差</a></li>
 <li><time datetime="2026-12-22">12.22</time><a href="derive.html">关节动力学推导 · 从角速度到阶跃超调</a></li>
 <li><time datetime="2026-12-21">12.21</time><a href="read.html?paper=2612.25700">WMsysID · 用世界模型辨识负载与关节参数</a></li>
-<li><time>新</time><a href="motions.html?clip=D01&amp;mode=group">实验机动作室 · 新增舞蹈、全向行走等 40 段动作，共 61 段</a></li>
+<li><time>新</time><a href="motions.html?clip=D01&amp;mode=group">玄盾 B93 · 用 SuperMimic 第 482,900 步权重回放 64 段动作</a></li>
 <li><time>新</time><a href="#roadmap">分阶段自测与学习进度</a></li>
 <li><time>新</time><a href="read.html?course=beyondmimic-pd#choice">过阻尼与负载 · G1 左膝对照</a></li>
 <li><time>新</time><a href="physics.html">MuJoCo · 关节响应与接触实验</a></li>
@@ -109,7 +110,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <small>虚线为目标角，实线滞后 40 ms</small>
 <button id="preview" type="button">播放一个周期</button><a href="read.html?course=twin#lab">进入虚拟机器人 →</a></div></aside></details>
 </section>
-<div id="course-nav" class="switch-row" hidden><a href="#roadmap">学习路线</a><a href="#training-chain">训练到真机</a><a href="#book-shelf">教材与笔记</a><a href="#sim2real">Sim2Real</a></div>
+<div id="course-nav" class="switch-row" hidden><a href="#home">SuperMimic 地图</a><a href="#roadmap">学习路线</a><a href="#training-chain">训练到真机</a><a href="#book-shelf">教材与笔记</a><a href="#sim2real">Sim2Real</a></div>
 <section class="route glass" id="xuandun" hidden aria-labelledby="xuandun-heading">
 <div class="route-head"><div><h2 id="xuandun-heading">实验机 B93 联动课程</h2>
 <p>实验参数与三维姿态同步。点击「展开当前姿态」可在整机页继续调节关节。</p>
@@ -239,5 +240,6 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 </main><footer class="wrap notebook-footer">
 <span>人形机器人笔记</span>
 <nav aria-label="页脚"><button data-desk="menu">学习工具</button><a href="./#roadmap">学习路线</a><a href="./#sources">数据来源</a></nav></footer>
+<dialog id="smReader" aria-labelledby="smTopic"></dialog>
 </body>
 </html>
