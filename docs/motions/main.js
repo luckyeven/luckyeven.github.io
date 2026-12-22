@@ -322,7 +322,7 @@ async function main(){
       const movie=await makeMovie(engine,current,activeClock,sfx,job.signal,progress);
       const url=URL.createObjectURL(movie);
       const link=document.createElement('a');
-      link.download='玄盾_'+title+(activeClock?'_双机对练':'')+'.mp4';link.href=url;
+      link.download='实验机_'+title+(activeClock?'_双机对练':'')+'.mp4';link.href=url;
       document.body.append(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),120000);
       notify('已生成有声 MP4 · '+title);

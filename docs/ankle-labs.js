@@ -100,10 +100,10 @@ export function mechanismLab(area){
   controls.append(pitch.root,roll.root,orbit.root);
   root.append(nav,pairBox,controls,fields,numbers.root,note);area.append(root);
   let pitchAxis;
-  const ankle=bindB93(root,{title:'把脚板姿态放到玄盾左踝上',joint:'left_ankle_roll',camera:'angle',
+  const ankle=bindB93(root,{title:'把脚板姿态放到实验机左踝上',joint:'left_ankle_roll',camera:'angle',
     focus:[0,.09,.135],distance:1.35,
     setup(model){pitchAxis=model.joints.find(j=>j.name==='left_ankle_pitch');draw();},
-    note:'只把上图实线脚板的 p、r 传给玄盾 URDF，按玄盾各轴限位显示。两款机器的转轴和行程有差别。A/B 电机角、推杆长度和耦合止挡只适用于上面的 G1 算例。'});
+    note:'只把上图实线脚板的 p、r 传给实验机 URDF，按实验机各轴限位显示。两款机器的转轴和行程有差别。A/B 电机角、推杆长度和耦合止挡只适用于上面的 G1 算例。'});
   function set(x,y){stop();p=x;r=y;draw();}
   function draw(){
     pitch.set(p);roll.set(r);orbit.set(yaw);

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#eaf0ff">
-<meta name="description" content="在线操控玄盾 B93 人形机器人的 31 个关节。查看运动链、碰撞几何与仿真限位，下载可在 MuJoCo 中加载的 URDF 和网格。">
-<title>玄盾 B93 · 三维关节实验｜人形机器人笔记</title>
+<meta name="description" content="在线操控实验机 B93 的 31 个关节。查看运动链、碰撞几何与仿真限位，下载可在 MuJoCo 中加载的 URDF 和网格。">
+<title>实验机 B93 · 三维关节实验｜人形机器人笔记</title>
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
 <link rel="stylesheet" href="glass.css?v=inline1">
 <link rel="stylesheet" href="experience.css?v=eng1">
@@ -17,16 +17,16 @@
 <link rel="modulepreload" href="b93-data.js?v=7">
 <link rel="modulepreload" href="vendor/three/core.js">
 <script type="module" src="xuandun.js?v=7"></script>
-<link rel="stylesheet" href="surface.min.css?v=84828e0eed">
+<link rel="stylesheet" href="surface.min.css?v=c2b61fb9d0">
 </head>
 <body class="lab-page">
 <header class="wrap lab-header">
-<a href="./" class="secondary">← 人形机器人笔记</a>
+<div class="site-identity"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./" class="secondary">人形机器人笔记</a></div>
 <div class="head-actions"><a class="primary" href="model/xuandun_b93.zip" download>下载 URDF <svg width="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 1v12m-5-5 5 5 5-5M3 13v4h14v-4"/></svg></a><button type="button" class="theme-toggle" aria-label="切换深色模式">◐</button></div>
 </header>
 <main class="wrap">
-<div class="lab-intro"><h1>玄盾 <span>B93</span></h1><div id="meta">三维关节实验</div>
-<a class="motion-link" href="motions.html" aria-label="进入玄盾动作室，浏览舞蹈、行走、格斗等十个系列"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1 11 6 2 11Z"/></svg>动作室</a></div>
+<div class="lab-intro"><h1>实验机 <span>B93</span></h1><div id="meta">三维关节实验</div>
+<a class="motion-link" href="motions.html" aria-label="进入实验机动作室，浏览舞蹈、行走、格斗等十个系列"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1 11 6 2 11Z"/></svg>动作室</a></div>
 <div class="workstation">
 <section class="lab-machine" id="machine" aria-label="三维预览与步态控制">
 <div id="guide" class="guide">
@@ -34,7 +34,7 @@
   <div id="part-courses" aria-label="当前部位的课程"></div>
 </div>
 <div class="stage-box">
-<div id="stage" class="b-stage"><img class="standin" src="b93.webp" alt="玄盾 B93 整机预览"></div>
+<div id="stage" class="b-stage"><img class="standin" src="b93.webp" alt="实验机 B93 整机预览"></div>
 <div class="mode pose-tabs" aria-label="显示内容"><button data-mode="body" aria-pressed="true">实体</button><button data-mode="axes" aria-pressed="false">关节</button><button data-mode="xray" aria-pressed="false">透视</button><button data-mode="collision" aria-pressed="false">碰撞体</button></div>
 <div class="view-actions">
 <button id="fullscreen" aria-label="全屏查看" aria-pressed="false" title="全屏查看">
@@ -97,7 +97,7 @@
 </section>
 <section><h2>继续实验</h2>
 <a href="physics.html?mode=contact">地面摩擦与推力实验 <span>→</span></a>
-<a href="./#xuandun">全部玄盾联动课程 <span>→</span></a>
+<a href="./#xuandun">全部实验机联动课程 <span>→</span></a>
 <a href="read.html?course=toolkit#model">核对 31 轴参数 <span>→</span></a>
 <a href="read.html?course=mujoco#workshop">在 MuJoCo 里复现屈膝 <span>→</span></a>
 <a href="read.html?course=twin#lab">对照简化台架的延迟与反馈 <span>→</span></a>

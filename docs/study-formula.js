@@ -50,7 +50,7 @@ export function formulaSample(mode,term,amount,model,robot=mechanicsRobot(model)
   return {angles,joint,title,info,note};
 }
 export function makePanel(host,mode){
-  host.innerHTML='<div class="study-axis-title"><strong>玄盾 B93 · 独立算例</strong><button type="button" aria-label="关闭关节对照">×</button></div>'+
+  host.innerHTML='<div class="study-axis-title"><strong>实验机 B93 · 独立算例</strong><button type="button" aria-label="关闭关节对照">×</button></div>'+
    '<div class="study-axis-model"></div><label><span></span><output></output><input type="range"></label>'+
    '<p></p><a class="study-physics">物理实验 →</a>';
   const $=s=>host.querySelector(s);

@@ -44,7 +44,7 @@ function wireframe(host,model,options){
   // Orthographic FK fallback for readers without WebGL; it uses the same link frames.
   const ns='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(ns,'svg');
-  svg.setAttribute('viewBox','0 0 310 310');svg.setAttribute('role','img');svg.setAttribute('aria-label','玄盾运动链投影');
+  svg.setAttribute('viewBox','0 0 310 310');svg.setAttribute('role','img');svg.setAttribute('aria-label','实验机运动链投影');
   const edges=model.joints.map(()=>{
     const line=document.createElementNS(ns,'line');line.setAttribute('stroke-linecap','round');svg.append(line);return line;
   });
@@ -87,10 +87,10 @@ export function bindB93(host,options={}){
   const card=el('div','b93-lesson'), left=el('div','b93-labview'),host3d=el('div','b93-labstage');
   const cameraRow=el('div','b93-cameras'),status=el('span','b93-load','正在准备模型…');
   const right=el('div','b93-study'),title=el('strong','b93-name',options.title||'关节联动');
-  const tag=el('span','b93-tag','玄盾 B93'),live=el('div','b93-current'),label=el('b'),reading=el('span');
+  const tag=el('span','b93-tag','实验机 B93'),live=el('div','b93-current'),label=el('b'),reading=el('span');
   const detail=el('div','b93-detail'),caution=el('div','b93-bound'),note=el('div','b93-note',options.note||'');
   const open=el('a','b93-open','展开当前姿态 ↗');open.href='./xuandun.html';
-  card.setAttribute('role','group');card.setAttribute('aria-label','玄盾 B93 · '+title.textContent);
+  card.setAttribute('role','group');card.setAttribute('aria-label','实验机 B93 · '+title.textContent);
   left.append(host3d,cameraRow,status);live.append(label,reading);
   right.append(tag,title,live,detail,caution,note,open);
   card.append(left,right);host.append(card);

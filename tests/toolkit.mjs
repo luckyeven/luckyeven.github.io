@@ -40,7 +40,7 @@ test('DLC 取整、CRC 分界、仲裁速率与输入保护',()=>{
 // Only the DOM surface used by inspectModel. The browser's DOMParser owns syntax checks.
 const tag=(localName,attrs={},...children)=>({localName,children,getAttribute:k=>attrs[k]??null,
   getElementsByTagName:k=>children.flatMap(n=>[...(n.localName===k?[n]:[]),...n.getElementsByTagName(k)])});
-test('玄盾 B93 的公开 URDF 含 31 个可按中文查找的转动关节',()=>{
+test('实验机 B93 的公开 URDF 含 31 个可按中文查找的转动关节',()=>{
   const xml=readFileSync(new URL('../docs/model/xuandun_b93.urdf',import.meta.url),'utf8');
   const names=Array.from(xml.matchAll(/<joint\b[^>]*\bname="([^"]+)"/g),m=>m[1]);
   assert.equal(names.length,31);

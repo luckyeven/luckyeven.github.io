@@ -5,8 +5,6 @@ html:not([data-theme=dark]) body{background:#f3f6fa}
 body{line-height:1.6}
 .header{background:transparent}
 .head.glass{background:var(--panel);border:1px solid var(--edge);border-radius:18px;box-shadow:0 5px 25px #243e5908}
-.head .avatar-glass{box-shadow:none;background:transparent;width:38px;height:38px;border:none}
-.head .avatar-glass img{border-radius:50%}
 .head .brand-title{font-size:1.05rem;font-weight:750;letter-spacing:.025em}
 .head nav a{border-radius:9px}
 .head-actions button{border-radius:12px;width:37px;height:37px}
@@ -110,7 +108,6 @@ body{line-height:1.6}
  body:not(.reader-page) .head.glass{padding:7px 10px 4px;border-radius:15px}
  .head .brand-title{font-size:.97rem}
  .head.glass nav a{font-size:.83rem;padding:5px 9px}
- .head .avatar-glass,.head .avatar-glass img{width:31px;height:31px}
  .head-actions button{width:33px;height:33px}
  #home .intro.glass{border-radius:18px}
  .intro .intro-copy>*{margin-inline:17px}

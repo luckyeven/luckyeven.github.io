@@ -83,6 +83,7 @@ async function playback(browser){
   assert.deepEqual(errors,[]);
   const [mp4]=await Promise.all([page.waitForEvent('download',{timeout:90000}),page.click('#movie')]);
   const movie=await mp4.path();
+  assert.match(mp4.suggestedFilename(),/^实验机_.*\.mp4$/);
   const decode=(...args)=>execFileSync(process.env.FFMPEG||'ffmpeg',['-nostdin','-v','error','-xerror','-i',movie,...args],{windowsHide:true});
   const stats=decode('-an','-progress','pipe:1','-f','null','-').toString();
   assert.equal(+[...stats.matchAll(/^frame=(\d+)/gm)].at(-1)[1],83);
@@ -104,6 +105,7 @@ async function phone(browser){
   await p.tap('#impact');
   for(const w of [320,375,390,430,768]){
     await p.setViewportSize({width:w,height:820});
+    assert.ok(await p.locator('header .avatar-glass img').isVisible(),'portrait '+w);
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#full').getBoundingClientRect().right<=innerWidth),String(w));
   }
   await p.tap('#hd');

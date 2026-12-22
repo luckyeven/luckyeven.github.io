@@ -22,7 +22,7 @@ test('平面正前向为 +X，左右髋俯仰反向，膝与踝保持相同的�
   }
 });
 
-test('玄盾支撑踝锁定使用限幅后的实际运动链，换脚帧仍比较同一踝，足部碰撞几何贴地',()=>{
+test('实验机支撑踝锁定使用限幅后的实际运动链，换脚帧仍比较同一踝，足部碰撞几何贴地',()=>{
   const feet=model.links.filter(l=>l.name.endsWith('_FOOT'));
   for(const params of [{length:.8,scale:1,lock:0},{length:.6,scale:1.45,lock:0},{length:.8,scale:1,lock:1}]){
     const rows=stride(params),frames=b93Stride(model,rows);
@@ -93,7 +93,7 @@ test('故障原设置与对照组复用同一帧，角度与掩码、统计量�
   assert.equal(faultPose('bus',trace('bus').rows[1],false),null);
 });
 
-test('双日志区分 31 个玄盾轴、29 个台架主轴和未知名称，包括右髋与腕的反号',()=>{
+test('双日志区分 31 个实验机轴、29 个台架主轴和未知名称，包括右髋与腕的反号',()=>{
   const joints=model.joints.map(({name})=>({name,lower:-1,upper:1}));
   for(const {name} of joints)assert.deepEqual(logAxis(joints,name),{joint:name,sign:1});
   for(const [i,entry] of axis.entries()){

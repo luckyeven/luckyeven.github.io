@@ -88,7 +88,7 @@ function lab(area,key,definition){
     for(const [key,name,low,high,step,unit='',factor=1] of config){
       const label=element('label',null,duplicate?'b93-range':'mx-field'),input=element('input'),out=element('output');
       Object.assign(input,{type:'range',min:low,max:high,step});
-      input.setAttribute('aria-label',duplicate?'玄盾回放 · '+name:name);
+      input.setAttribute('aria-label',duplicate?'实验机回放 · '+name:name);
       input.oninput=()=>{stop();s[key]=input.valueAsNumber/factor;draw();};
       if(duplicate)label.append(element('span',name),input,out);
       else label.append(element('span',name),out,input);
@@ -105,7 +105,7 @@ function lab(area,key,definition){
   const update=bindB93(area,{...definition.viewer,setup(model){
     robot=mechanicsRobot(model);
     if(key==='balance'){
-      const apply=button('带入玄盾零位（取整）',()=>{
+      const apply=button('带入实验机零位（取整）',()=>{
         stop();
         const {mass,height,toe}=robot.reference;
         Object.assign(s,{mass:Math.round(mass),height:Math.round(height*100)/100,toe:Math.round(toe*100)/100});
@@ -174,11 +174,11 @@ const motor={
 };
 
 const dynamics={
-  viewer:{title:'同一条轨迹，换成玄盾左腿',joint:'left_knee_pitch',camera:'left',
+  viewer:{title:'同一条轨迹，换成实验机左腿',joint:'left_knee_pitch',camera:'left',
     note:'固定髋，锁定另四轴，负载置于踝轴。左髋、膝的 URDF 角度均取图中角度的相反数。力矩按图中正方向报告，未计摩擦、转子和接触。'},
   defaults:{q1:25,q2:-50,amplitude:20,hz:.75,payload:2,phase:0},
   playLabel:'慢放一周期',animate:(s,t)=>s.phase=t*360,
-  presets:[['水平静止',{q1:90,q2:0,amplitude:0,payload:0}],['玄盾髋限位',{q1:134,q2:0,amplitude:0,payload:0}],['去掉负载',{payload:0}],['频率翻倍',{hz:1.5}],['竖直下垂',{q1:0,q2:0,amplitude:0}]],
+  presets:[['水平静止',{q1:90,q2:0,amplitude:0,payload:0}],['实验机髋限位',{q1:134,q2:0,amplitude:0,payload:0}],['去掉负载',{payload:0}],['频率翻倍',{hz:1.5}],['竖直下垂',{q1:0,q2:0,amplitude:0}]],
   controls:[['phase','轨迹相位',0,360,1,'°'],['hz','摆动频率',.1,2,.05,' Hz'],['amplitude','摆幅 A',0,25,1,'°'],
     ['q1','髋中心角',-55,135,1,'°'],['q2','膝中心角',-135,45,1,'°'],['payload','末端负载',0,8,.1,' kg']],
   plot:[['双连杆 · 给定位姿轨迹','虚线是下垂零位。青色轨迹为末端路径，橙色箭头表示末端配重的重力。'],
@@ -223,7 +223,7 @@ const dynamics={
 };
 
 const balance={
-  viewer:{title:'玄盾零位参数下的落脚点',joint:'right_ankle_pitch',camera:'left',
+  viewer:{title:'实验机零位参数下的落脚点',joint:'right_ankle_pitch',camera:'left',
     note:'三维按上图质心位移移动骨盆，迈步时抬左脚，前后位移最多展示 34 cm。下方按钮只改质量、高度和半长。捕获点按同一倒立摆公式另算，未求解接触。'},
   defaults:{mass:60,height:.8,impulse:30,toe:.10,land:.28,reach:.35,friction:.4,time:0},
   playLabel:'回放推后 1 秒',animate:(s,t)=>s.time=t,
@@ -349,7 +349,7 @@ export function inertiaLab(area){
     const cell=element('div',title),n=element('b');
     cell.append(n);results.append(cell);return n;
   });
-  const fromKnee=element('button','带入玄盾左膝负载惯量');
+  const fromKnee=element('button','带入实验机左膝负载惯量');
   fromKnee.type='button';
   fromKnee.onclick=async()=>{
     fromKnee.disabled=true;
@@ -358,7 +358,7 @@ export function inertiaLab(area){
       fields[2].value=Number(J.toPrecision(8));
       fields[2].dispatchEvent(new Event('input',{bubbles:true}));
     }catch{
-      note.dataset.level='warn';note.textContent='未能读取玄盾模型，可重试或手动输入。';
+      note.dataset.level='warn';note.textContent='未能读取实验机模型，可重试或手动输入。';
     }finally{fromKnee.disabled=false;}
   };
   actions.append(fromKnee);

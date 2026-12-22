@@ -217,7 +217,7 @@ print(single / 1000, split / 1000)  # ms`
   },
   ankle:{
     title:'并联踝目标正确，脚板却反向转动',
-    preview:'用 G1 算例正解得到的俯仰和横滚驱动玄盾左踝。两台电机的 A、B 角仅用于 G1 计算，玄盾按自身等效轴与限位显示。',
+    preview:'用 G1 算例正解得到的俯仰和横滚驱动实验机左踝。两台电机的 A、B 角仅用于 G1 计算，实验机按自身等效轴与限位显示。',
     symptom:'两台电机都有角度解，单轴限位也通过了，脚板却往反方向走。只看张量维数发现不了电机名字写反。',
     probe:'按并联踝课的 G1 左踝几何，脚板从中立位走到负俯仰和正横滚再返回。先做逆解得到 A、B。红线把两轴互换后求正解，蓝线按名称还原。默认峰值处，期望俯仰 −20°，互换后约为 +19.13°。',
     limit:'假定零点与方向已标定。这里检查单一装配分支的静态运动学，不含驱动闭环或碰撞。目标还需逐步验证工作区、速度、力矩和足底接触，右踝另做标定。',
@@ -277,7 +277,7 @@ function faultViewer(){
       root.append(host);
       draw();
     }
-    item.toggle=button('玄盾三维对照',()=>{activate();host.scrollIntoView({block:'nearest'});});
+    item.toggle=button('实验机三维对照',()=>{activate();host.scrollIntoView({block:'nearest'});});
     item.toggle.setAttribute('aria-pressed','false');
     toolbar.append(item.toggle);
     if(id===(cases[start]?.preview?start:'mismatch'))activate();
@@ -385,7 +385,7 @@ function logViewer(root){
   choices(host,names,i=>{mode=i;draw();});
   const update=bindB93(host,{
     title:'同一关节的双日志回放',
-    note:'名称与玄盾 URDF 一致时直接读取弧度。虚拟台架导出的轴名按主轴方向映射。其余关节保持零位，配对和误差始终使用原始日志。',
+    note:'名称与实验机 URDF 一致时直接读取弧度。虚拟台架导出的轴名按主轴方向映射。其余关节保持零位，配对和误差始终使用原始日志。',
     setup(value){model=value;resolve();draw();}
   });
   root.append(info,host);
@@ -402,8 +402,8 @@ function logViewer(root){
     const axis=pair?.a.axis;
     mapping=axis&&model?logAxis(model.joints,axis):null;
     host.hidden=!axis||!!model&&!mapping;
-    info.textContent=!axis?'步态日志只有速度和接触信息。选择「关节示例」或「虚拟左膝 25 / 60 ms」可对照玄盾姿态。':
-      model&&!mapping?'未识别关节 '+axis+'。请使用玄盾 URDF 轴名或虚拟台架导出的轴名。':'';
+    info.textContent=!axis?'步态日志只有速度和接触信息。选择「关节示例」或「虚拟左膝 25 / 60 ms」可对照实验机姿态。':
+      model&&!mapping?'未识别关节 '+axis+'。请使用实验机 URDF 轴名或虚拟台架导出的轴名。':'';
     info.hidden=!info.textContent;
   }
   return next=>{

@@ -11,7 +11,7 @@ function placement(node) {
 }
 export function parse(xml) {
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
-  if (doc.querySelector('parsererror') || doc.documentElement.getAttribute('name') !== 'xuandun_b93') throw Error('无效的玄盾模型');
+  if (doc.querySelector('parsererror') || doc.documentElement.getAttribute('name') !== 'xuandun_b93') throw Error('无效的实验机模型');
   const links = Array.from(doc.querySelectorAll('link'), l => ({
     name: l.getAttribute('name'), mass: Number(l.querySelector('mass').getAttribute('value')),
     com:vector(l.querySelector('inertial origin'),'xyz'),

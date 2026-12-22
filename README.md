@@ -10,7 +10,7 @@
 - 课程进度和 20 道阶段自测的作答记录保存在当前浏览器。分享阶段或自测链接不会传递个人进度。
 - 更新课程标题、小节或公式后运行 `node scripts/pack-search.cjs`，提交生成的 `docs/search-index.json`。用 `node scripts/pack-search.cjs --check` 检查索引是否与正文一致。`node --test tests/search.mjs tests/study-stages.mjs` 覆盖搜索与学习路线，安装 jsdom 后用 `node tests/catalog-filters.cjs` 检查资料库。
 
-## 玄盾动作室
+## 实验机动作室
 
 [打开动作室](https://luckyeven.github.io/motions.html) 可播放 10 个系列共 61 段动作，默认循环播放「格斗」系列的 12 段双机对练。另有特警姿态、前后扑地、倒地起身、舞蹈律动、全向行走、交通示意、接待引导、巡查协作和作业演示。可在站内搜索标题或编号，用 `motions.html?clip=D01&mode=group` 从指定动作开始连播同系列。页面复用站内 B93 模型，按需请求动作及声音。下载单段使用浏览器的 H.264 编码能力，页面底部可直接下载 [45 秒格斗合集](https://luckyeven.github.io/motions/fight.mp4)。动作只供三维演示。
 
@@ -43,7 +43,7 @@ node --test tests/*.mjs
 ## 三维选课和实验
 
 - 首页按八个身体区域选课。[整机 3D](https://luckyeven.github.io/xuandun.html?joint=left_knee_pitch&mode=axes)支持透视、关节轴、质心投影和足端轨迹。重力补偿与足底静力分配采用页面列出的假设。行走、慢跑为步态回放。
-- [学习路线](https://luckyeven.github.io/#roadmap)用 `study-path.js` 管理 10 个阶段的 37 门课。阅读、练习和阶段自查分别保存在当前浏览器。公式索引支持跳转，关节增益、反馈、现代机器人学、动力学、模型和电机选型六门课的重点符号可打开独立的玄盾算例。代码定位按同名标识符匹配。
+- [学习路线](https://luckyeven.github.io/#roadmap)用 `study-path.js` 管理 10 个阶段的 37 门课。阅读、练习和阶段自查分别保存在当前浏览器。公式索引支持跳转，关节增益、反馈、现代机器人学、动力学、模型和电机选型六门课的重点符号可打开独立的实验机算例。代码定位按同名标识符匹配。
 - [物理实验室](https://luckyeven.github.io/physics.html)在浏览器工作线程运行 MuJoCo 4.2.0，可比较 31 个关节的单轴响应及双足接触。求解器保留训练模型的碰撞体，去掉显示网格。背景、边界条件和 CSV 列含义见实验页。引擎来源与复现方法见 [运行库说明](docs/vendor/mujoco/README.md)。
 - [工程中心](https://luckyeven.github.io/engineering.html#parallel)提供关节编号、驱动表、四组连杆几何、两版模型记录和 [MJCF 模型包](https://luckyeven.github.io/model/xuandun_b93_mjcf.zip)。分解视图按运动树展开 32 个刚体。并联计算采用零位分支，单独核对杆长和雅可比，训练模型仍使用等效输出坐标。仿真记录无法证明实物能完成相同动作。
 - `python scripts/pack-engineering.py` 从仓库文件核对运动树并重打 URDF 和 MJCF 两个模型包。更新项目数据时追加 B93 原始导出目录参数，脚本只选取公开的工程字段。执行 `node --test tests/*.mjs` 检查模型、课程和计算。静态缓存仅收录 `docs/atlas-cache.js` 中按地址和 SHA-256 核对的模型与引擎资源。更新这些分片时用提交版本的字节重算摘要。缓存写入失败时浏览器仍能直接加载资源。
@@ -68,19 +68,19 @@ node --test tests/*.mjs
 [增益双向计算与同步动画](https://luckyeven.github.io/read.html?course=beyondmimic-pd#lab)可以直接调节一对参数，另一对随之换算。[过阻尼与负载](https://luckyeven.github.io/read.html?course=beyondmimic-pd#choice)在固定两组增益的条件下改变下游惯量，计算见 `docs/pd-load.js`。
 
 
-[独立课程与动画](https://luckyeven.github.io/read.html?course=beyondmimic-pd)对应 `docs/pd-course.js`。官方 G1 分组、反射惯量、动作尺度和解析阶跃在 `pd-math.js`，交互演示在 `pd-labs.js`。玄盾 B93 带载对照在 `pd-transfer.js`，URDF 提供连杆惯量，驱动惯量为单独的教学假设。测试见 `tests/pd-*.mjs`。
+[独立课程与动画](https://luckyeven.github.io/read.html?course=beyondmimic-pd)对应 `docs/pd-course.js`。官方 G1 分组、反射惯量、动作尺度和解析阶跃在 `pd-math.js`，交互演示在 `pd-labs.js`。实验机 B93 带载对照在 `pd-transfer.js`，URDF 提供连杆惯量，驱动惯量为单独的教学假设。测试见 `tests/pd-*.mjs`。
 
-## 玄盾 B93
+## 实验机 B93
 
 [三维关节实验](https://luckyeven.github.io/xuandun.html) · [URDF 与 STL](https://luckyeven.github.io/model/xuandun_b93.zip) · [本地参数检查](https://luckyeven.github.io/read.html?course=toolkit#model)
 
 `docs/model/xuandun_b93.urdf` 是三维页、首页、参数表与仿真课共用的 V4 仿真模型。为研究四点支撑起身，左右髋屈曲方向分别放宽至 −134° 和 +134°，双膝上限为 135°，双踝俯仰下限为 −46°，腰俯仰上限为 +24°。动作中双膝最大屈曲 134°，超过约 94.7° 的膝部外壳干涉起点。并联几何与历史验证记录保留原版数据，不能据此推断实机可达范围。下载建议使用 ZIP，单个 XML 需要相邻的 `meshes/`。网格已为浏览器轻量化，运动链、质量、惯量与碰撞几何保持 B93 仿真模型原值。31 轴为本体等效输出坐标，不含手指。运动学回放不运行控制器，也不验证自碰撞、动态稳定性或实机安全。23 / 29 轴台架只通过 `b93-transfer.js` 映射主轴作对照，保留原台架数据。关节参数、命名和图形显示分别在 `b93-model.js`、`b93-names.js`、`b93-stage.js`。
 
 - `model/preview-*.bin` 是按 URDF visual 顺序分片并行读取的 gzip 显示缓存。顶点位置保留 float32，硬边拆点，三角索引用差分编码。分片格式见 `b93-buffers.js`，测试逐三角形与 STL 比对。页面用本地 Three.js 0.180.0 与 OrbitControls（MIT，见 `vendor/three/LICENSE`），需要 WebGL 2 和 DecompressionStream。加载失败时显示同模型静态图。
-- `motion.json` 为玄盾动作周期采样，依次为 31 项关节角（度）、根部位移（毫米）与 XYZ 欧拉角（度），每步原地重放。不要把这些预览帧直接发到电机。
+- `motion.json` 为实验机动作周期采样，依次为 31 项关节角（度）、根部位移（毫米）与 XYZ 欧拉角（度），每步原地重放。不要把这些预览帧直接发到电机。
 - 更新模型需同步刷新显示缓存、ZIP 与动作数据。修改显示网格或限位后重新运行 `python scripts/pack-engineering.py`、`python scripts/pack-rises.py` 和下列打包流程，刷新物理实验的轴数据及引擎。浏览器启动时使用 `b93-data.js` 内置的 URDF、步态和轻量外形，随后在后台细化。点击行走或慢跑无需再请求动作文件。修改 `docs/model/motion.bin`、`docs/model/xuandun_b93.urdf` 或 `docs/motion.json` 后先运行 `node scripts/pack-b93.mjs` 重新打包，再复跑 `node --test tests/xuandun.mjs`。MuJoCo 离线复查见 [练习说明](docs/examples/sim_workshop/README.md)。
 
-## 玄盾联动课程
+## 实验机联动课程
 
 [联动课程目录](https://luckyeven.github.io/#xuandun)由 `docs/b93-path.js` 维护，站内搜索和课程卡片从同一份清单生成。进入课程后可跳到 `#b93-live`，展开当前姿态时参数保存在网址片段里。双日志只传递所选帧姿态，不传源文件或整段记录。涉及 G1、MicroDuck、23 轴及 29 轴策略的案例保留案例本身的模型和假设。
 

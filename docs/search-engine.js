@@ -33,7 +33,7 @@ const labels={
  'beyondmimic-pd#armature':'反射惯量 折算惯量 armature 转子惯量 Jref=N²Jr',
  'beyondmimic-pd#action':'action_scale 动作缩放 力矩限幅',
  'beyondmimic-pd#torque':'τ 力矩误差 PD 控制律',
- 'beyondmimic-pd#transfer':'玄盾左膝 负载 踝心附载',
+ 'beyondmimic-pd#transfer':'实验机左膝 负载 踝心附载',
  'estimation#theory':'卡尔曼滤波 卡尔曼 Kalman EKF KF 状态估计',
  'book-modern-robotics#simulation':'逆运动学 IK inverse kinematics',
  'book-feedback#equations':'PD 控制器 传递函数 闭环 稳定性 二阶系统',
@@ -61,7 +61,7 @@ export function bodyRows(names){
     const side=name.startsWith('left_')?'左':name.startsWith('right_')?'右':'';
     const bone={knee:'膝',ankle:'踝',shoulder:'肩',elbow:'肘',wrist:'腕',neck:'颈',hip:'髋',waist:'腰'}[part];
     return {href:g.viewer,title:label,desc:name,kind:'关节',joint:name,
-      tags:[g.region,side+g.region,side+bone+'关节',part+' '+axis,part+axis[0],side+bone+axis,side+bone+axis[0],movements[axis],part==='elbow'?'弯肘 屈肘':'', '玄盾 B93'].join(' '),
+      tags:[g.region,side+g.region,side+bone+'关节',part+' '+axis,part+axis[0],side+bone+axis,side+bone+axis[0],movements[axis],part==='elbow'?'弯肘 屈肘':'', '实验机 B93'].join(' '),
       related:[['物理实验',g.physics],['工程参数',g.engineering],...g.lessons.map(l=>[l.title,l.href])]};
   });
 }
@@ -96,11 +96,11 @@ export function catalogIndex(entries,chapters={},names=jointNames){
       heading:kind==='章节'?title:'',parts:key(headings),expression:key(formula),alias:key(tag),term:key(row.joint)});
   }
   entries.forEach(add);
-  add({href:studio,title:'玄盾动作室 · 格斗系列',kind:'玄盾',tags:'双机对练 B93 动作库',
+  add({href:studio,title:'实验机动作室 · 格斗系列',kind:'实验机',tags:'双机对练 B93 动作库',
     desc:`格斗 ${clips.filter(c=>c.series==='fight').length} 段 · 共 ${clips.length} 段动作 · 支持连播和下载有声 MP4`});
   for(const {id,title,group,series:category} of clips){
-    add({href:studio+'?clip='+encodeURIComponent(id),page:studio,kind:'玄盾',title,motionId:key(id),
-      desc:'玄盾动作室 · '+series[category]+(/^[A-Z]\d{2}$/.test(id)?' · '+id:''),
+    add({href:studio+'?clip='+encodeURIComponent(id),page:studio,kind:'实验机',title,motionId:key(id),
+      desc:'实验机动作室 · '+series[category]+(/^[A-Z]\d{2}$/.test(id)?' · '+id:''),
       tags:[id,motionTags[group],clipTags[id]].join(' ')});
   }
   for(const [id,[title,sections]] of Object.entries(chapters)){

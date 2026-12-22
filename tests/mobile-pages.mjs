@@ -4,11 +4,14 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
 const source=name=>readFileSync(new URL('../docs/'+name,import.meta.url),'utf8').replace(/\r\n/g,'\n');
-test('首页、阅读页的头像和站名分别链接到原主页和本站',()=>{
-  for(const name of ['index.html','read.html']){
+test('六个独立页面共用作者头像和主页链接，返回站点的入口独立可用',()=>{
+  const portrait=source('index.html').match(/<a class="avatar-glass"[^>]*><img[^>]*><\/a>/)[0];
+  assert.match(portrait,/<a class="avatar-glass" href="https:\/\/ca\.linkedin\.com\/in\/shfieng-song-487a47219\/zh-cn" target="_blank" rel="noopener noreferrer"[^>]*><img src="shifeng\.jpg"/);
+  for(const name of ['index.html','read.html','motions.html','physics.html','engineering.html','xuandun.html']){
     const header=source(name).match(/<header\b[\s\S]*?<\/header>/)[0];
-    assert.match(header,/<a class="avatar-glass" href="https:\/\/ca\.linkedin\.com\/in\/shfieng-song-487a47219\/zh-cn" target="_blank" rel="noopener noreferrer"[^>]*><img src="shifeng\.jpg"/);
-    assert.match(header,/<a class="brand-title" href="\.\/">人形机器人笔记<\/a>/);
+    assert.equal(header.split(portrait).length,2,name);
+    assert.match(header,/<a [^>]*href="\.\/"[^>]*>人形机器人笔记<\/a>|<a class="back" href="\.\/" aria-label="回到人形机器人笔记首页"/);
+    if(!['index.html','read.html'].includes(name))assert.match(source(name),/<title>实验机 B93/);
   }
 });
 test('页面引用对应版本的样式和脚本，课程不预取三维资源',()=>{

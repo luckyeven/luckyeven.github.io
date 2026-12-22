@@ -62,6 +62,6 @@ async function main(){
   const interp=mount(imu.interpLab);
   near(Math.abs((await interp.frame())[36]),Math.PI);
   interp.click('同姿态反号');near((await interp.frame())[36],40*rad);
-  console.log('PASS · 玄盾姿态、插值、双膝阶跃、扫频及并联踝对照');
+  console.log('PASS · 实验机姿态、插值、双膝阶跃、扫频及并联踝对照');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>w.close());

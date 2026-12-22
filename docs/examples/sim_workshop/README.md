@@ -1,10 +1,10 @@
-# 玄盾 B93 仿真入门与双关节台架实验
+# 实验机 B93 仿真入门与双关节台架实验
 
 按顺序打开[模型与 Isaac Sim](https://luckyeven.github.io/read.html?course=isaac-sim#workshop)、[Isaac Lab 与人形训练](https://luckyeven.github.io/read.html?course=isaac-lab#workshop)和[MuJoCo](https://luckyeven.github.io/read.html?course=mujoco#workshop)。按已安装的版本选择命令。
 
-## 玄盾 B93 整机
+## 实验机 B93 整机
 
-在[三维模型](https://luckyeven.github.io/xuandun.html?joint=left_knee_pitch)中选中左膝，观察屈膝时脚的位置。下载[玄盾模型包](https://luckyeven.github.io/model/xuandun_b93.zip)和[练习包](https://luckyeven.github.io/examples/sim_workshop.zip)，解压到同一目录。保留网格目录和文件名的大小写。
+在[三维模型](https://luckyeven.github.io/xuandun.html?joint=left_knee_pitch)中选中左膝，观察屈膝时脚的位置。下载[实验机模型包](https://luckyeven.github.io/model/xuandun_b93.zip)和[练习包](https://luckyeven.github.io/examples/sim_workshop.zip)，解压到同一目录。保留网格目录和文件名的大小写。
 
 ```text
 sim_workshop/
@@ -52,8 +52,8 @@ python mujoco_leg.py play --policy build/amp.pt
 
 `mj_reference_actor.pt` 是由本包在 CPU 上以 MuJoCo 3.3.7、8 个环境、60 轮更新、风格权重 0.3、种子 7 训练导出的两关节 Actor。用它在兼容版本的 MuJoCo 上走通加载、推理和控制环。
 
-## 玄盾的浮动基座任务
+## 实验机的浮动基座任务
 
-按[整机任务讲义](https://luckyeven.github.io/read.html?course=isaac-lab#your-humanoid)导出 USD，复制 `robot.example.json` 为 `robot.json`。清单已填入玄盾的根和四个末端。若使用上面的 ZIP 目录，将 `urdf` 改为 `../xuandun_b93/xuandun_b93.urdf`。检查转换器输出的 `usd` 路径、对应版本的四元数顺序，以及各关节增益、跌倒高度和复位抬高量。
+按[整机任务讲义](https://luckyeven.github.io/read.html?course=isaac-lab#your-humanoid)导出 USD，复制 `robot.example.json` 为 `robot.json`。清单已填入实验机的根和四个末端。若使用上面的 ZIP 目录，将 `urdf` 改为 `../xuandun_b93/xuandun_b93.urdf`。检查转换器输出的 `usd` 路径、对应版本的四元数顺序，以及各关节增益、跌倒高度和复位抬高量。
 
-自行准备与玄盾 31 轴匹配的行走专家动作 `walk_retargeted.npz`，再运行 `humanoid_task.py` 生成任务。脚本在已安装的 Isaac Lab 源码下创建独立目录。按本练习的四个末端计算，每帧 87 维，两帧 174 维。台架的演示轨迹和两关节策略仅用于上面的对照实验。
+自行准备与实验机 31 轴匹配的行走专家动作 `walk_retargeted.npz`，再运行 `humanoid_task.py` 生成任务。脚本在已安装的 Isaac Lab 源码下创建独立目录。按本练习的四个末端计算，每帧 87 维，两帧 174 维。台架的演示轨迹和两关节策略仅用于上面的对照实验。

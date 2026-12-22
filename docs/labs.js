@@ -139,7 +139,7 @@ function timing() {
 function mapping() {
   const lab=frame('动作输出到目标角','对比训练运行时和导出运行时。固定默认角 0.1 rad，改变动作、缩放和输出误差。');
   const preview=bindB93(lab.box,{title:'比较左髋的目标角',joint:'left_hip_pitch',camera:'left',
-    note:'取左髋俯仰为例，显示部署目标角。这里只映射一个输出，未把 23 或 29 维策略当成玄盾的 31 维控制器。'});
+    note:'取左髋俯仰为例，显示部署目标角。这里只映射一个输出，未把 23 或 29 维策略当成实验机的 31 维控制器。'});
   let action,scale,error;
   function draw(){
     if(!error)return;
@@ -387,7 +387,7 @@ function kalman() {
 
 function rotoLimits() {
   const lab=frame('踝关节的单轴限位与组合限位','每轴范围为 ±0.50 rad，另加 |pitch + roll| ≤ 0.40、|pitch − roll| ≤ 0.40。');
-  const preview=bindB93(lab.box,{title:'对照玄盾踝关节的独立限位',joint:'left_ankle_pitch',camera:'angle',focus:[.06,.13,.17],distance:1.38,note:'上图菱形是教学联动约束。下图只按玄盾 URDF 的输出轴显示，不推断真实闭链可达域。'});
+  const preview=bindB93(lab.box,{title:'对照实验机踝关节的独立限位',joint:'left_ankle_pitch',camera:'angle',focus:[.06,.13,.17],distance:1.38,note:'上图菱形是教学联动约束。下图只按实验机 URDF 的输出轴显示，不推断真实闭链可达域。'});
   let pitch,roll;
   function draw(){
     if(!roll)return;

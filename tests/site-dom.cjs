@@ -75,7 +75,7 @@ async function main(){
   const route=(url)=>{history.replaceState(null,'',url); w.dispatchEvent(new Event('popstate'));};
   for(const page of ['roadmap','tools','labs','home'])route('/#'+page);
   assert.deepEqual(requests,[]);
-  for(const [q,href] of [['玄盾 URDF','xuandun.html'],['Kp/Kd','beyondmimic-pd#lab'],['BeyondMimic','course=beyondmimic-pd'],['Muon','book-math#muon'],['伯德图','bode#bode-lab'],['四元素','humanoid-imu#quaternion'],['ONNX','toolkit#onnx'],['2402.18380','paper=2402.18380'],['WMsysID','paper=2612.25700'],['世界模型 系统辨识','paper=2612.25700']]){
+  for(const [q,href] of [['实验机 URDF','xuandun.html'],['Kp/Kd','beyondmimic-pd#lab'],['BeyondMimic','course=beyondmimic-pd'],['Muon','book-math#muon'],['伯德图','bode#bode-lab'],['四元素','humanoid-imu#quaternion'],['ONNX','toolkit#onnx'],['2402.18380','paper=2402.18380'],['WMsysID','paper=2612.25700'],['世界模型 系统辨识','paper=2612.25700']]){
     byId('quickQuery').value=q;
     byId('quickForm').requestSubmit();
     assert.equal(location.hash,'#search');

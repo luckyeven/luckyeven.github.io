@@ -3,9 +3,9 @@ export const pathsB93=[
  ['模型与运动学',[
   ['robot-model','关节映射','单轴转动与足端位移'],
   ['book-modern-robotics','左腿逆运动学','指定左踝落点，求髋角和膝角'],
-  ['dynamics','机器人动力学','对比双连杆和玄盾的髋膝力矩'],
+  ['dynamics','机器人动力学','对比双连杆和实验机的髋膝力矩'],
   ['motor-sizing','电机与减速器','用左膝负载惯量检查选型'],
-  ['parallel-ankle','并联踝','把 G1 算例的脚板姿态映射到玄盾'],
+  ['parallel-ankle','并联踝','把 G1 算例的脚板姿态映射到实验机'],
   ['retarget','动作重定向','比较腿长变化后的踝部滑移']
  ]],
  ['平衡与步态',[
@@ -20,14 +20,14 @@ export const pathsB93=[
   ['estimation','状态估计','对照积分、滤波和参考轨迹'],
   ['book-estimation','卡尔曼增益','膝角估计中预测值和测量值的权重'],
   ['book-feedback','反馈控制','在膝关节回放 PD 阶跃'],
-  ['beyondmimic-pd','BeyondMimic 的 Kp 和 Kd','固定增益，比较玄盾左膝带载前后的响应'],
+  ['beyondmimic-pd','BeyondMimic 的 Kp 和 Kd','固定增益，比较实验机左膝带载前后的响应'],
   ['first-order','一阶响应','比较目标膝角和反馈的滞后'],
   ['bode','伯德图与扫频','观察膝关节的幅值与相位差'],
   ['identification','执行器辨识','在肩轴观察回差'],
   ['actuator-sysid','激励设计','对照恒速与变速运动']
  ]],
  ['仿真与策略',[
-  ['isaac-sim','Isaac Sim','导入玄盾 URDF，对照关节阶跃'],
+  ['isaac-sim','Isaac Sim','导入实验机 URDF，对照关节阶跃'],
   ['mujoco','MuJoCo','计算屈膝时的足端位移'],
   ['isaac-lab','Isaac Lab','观察物理子步和策略采样率'],
   ['policy-io','策略输入输出','逐拍检查动作和关节方向'],
@@ -45,6 +45,6 @@ export const pathsB93=[
  ]]
 ];
 export const lessonsB93=pathsB93.flatMap(([group,items])=>items.map(([key,title,desc])=>({
-  title,desc,key,category:group,kind:'玄盾',tags:'玄盾 B93 URDF 三维 机器人 '+group+' '+key,
+  title,desc,key,category:group,kind:'实验机',tags:'实验机 B93 URDF 三维 机器人 '+group+' '+key,
   href:'read.html?course='+key+'#b93-live'
 })));

@@ -17,7 +17,7 @@ function forces(row,load){
 function projector(node,model){
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox','0 0 400 400');
-  svg.setAttribute('role','img');svg.setAttribute('aria-label','玄盾碰撞体投影');
+  svg.setAttribute('role','img');svg.setAttribute('aria-label','实验机碰撞体投影');
   node.replaceChildren(svg);
   const faces=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];
   const owners=new Map(model.joints.map((j,i)=>[j.child,i]));

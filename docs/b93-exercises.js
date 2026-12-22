@@ -56,7 +56,7 @@ export function timeline(host,title,fn,initial=.2,period=()=>2){
 export function contractLab(host){
   const bar=tools(host),select=node('select'),info=node('div',undefined,'b93-readouts');
   const text=node('p','选择一个关节，再向正方向转动。左右髋俯仰轴的局部方向不同。给两侧相同的正角度，对比足端位移。','b93-explain');
-  host.insertBefore(text,bar);select.setAttribute('aria-label','玄盾关节');
+  host.insertBefore(text,bar);select.setAttribute('aria-label','实验机关节');
   bar.append(select,button('回到零位',()=>{slider.set(0);draw();}));
   let model,zero;
   const slider=range(bar,'目标角',0,90,.1,30,'°',draw);
@@ -143,16 +143,16 @@ export function fromAngles(model,q){
 }
 export function gaitLab(host,kind='phase'){
   const bar=tools(host),select=node('select');
-  select.setAttribute('aria-label','玄盾示范步态');
+  select.setAttribute('aria-label','实验机示范步态');
   select.add(new Option('行走','walk'));select.add(new Option('慢跑','run'));
   bar.append(select);bar.append(node('span','原地运动学回放','b93-explain'));
   const state=poseFromFrame(),previous=poseFromFrame(),sample=createSampler();
   let model,clip,period,duty;
   const temporal=['amp','rsl','delay','timing'].includes(kind);
   const interval=temporal?range(bar,'相邻帧间隔',5,100,5,20,' ms',()=>control.paint()):null;
-  const show=bindB93(host,{title:temporal?'用玄盾读相邻两帧':'从步态相位读脚底高度',joint:knee,
+  const show=bindB93(host,{title:temporal?'用实验机读相邻两帧':'从步态相位读脚底高度',joint:knee,
     note:temporal?'读取同一段动作的两帧，用角度差除以时间差估计关节速度。示范轨迹不代表策略输出或实机日志。':
-    '高度取双脚碰撞盒最低点相对 z = 0 的距离。几何接近地面不代表足底承力。这里只回放玄盾的预设轨迹。',
+    '高度取双脚碰撞盒最低点相对 z = 0 的距离。几何接近地面不代表足底承力。这里只回放实验机的预设轨迹。',
     setup(m){model=m;choose();}});
   const control=timeline(host,'步态相位',draw,.18,()=>period||clip?.period||1.12);
   function choose(){if(model){clip=model.motion[select.value];control.paint();}}

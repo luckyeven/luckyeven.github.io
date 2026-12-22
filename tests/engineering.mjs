@@ -18,7 +18,7 @@ test('教学入口均有站内目标，交互实验无重复',()=>{
   assert.deepEqual(experiments.map(x=>x.href).filter(x=>!x.startsWith('read.html')).sort(),standalone);
   for(const row of [...courses,...rows].filter(r=>!standalone.includes(r.href)))assert.match(row.href,/^read\.html\?course=[a-z0-9-]+#[a-z0-9-]+$/);
 });
-test('BeyondMimic 增益课可从实验室、工具箱与玄盾控制练习进入',()=>{
+test('BeyondMimic 增益课可从实验室、工具箱与实验机控制练习进入',()=>{
   const path='read.html?course=beyondmimic-pd';
   assert.ok(courses.some(c=>c.id==='beyondmimic-pd'&&c.titleZh.includes('BeyondMimic')));
   for(const list of [experiments,tools])assert.ok(list.some(x=>x.href===path+'#lab'));

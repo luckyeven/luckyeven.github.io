@@ -144,7 +144,6 @@ body:not(.reader-page) main{padding:8px 0 18px}
 }
 @media(max-width:366px){
  .reader-page .head.glass{padding-inline:4px;gap:3px}
- .reader-page .head .avatar-glass,.reader-page .head .avatar-glass img{width:25px;height:25px}
  .reader-page .head .brand{gap:3px}
  .reader-page .reader-tools{gap:3px}
  .reader-page .reader-tools button{padding-inline:4px}

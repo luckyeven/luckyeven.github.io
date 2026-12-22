@@ -81,7 +81,7 @@ function parse(text,count){
 export function attitudeLab(area){
   const root=card(area,'机身旋转一周时的四元数变化');
   const stage=add(root,'div','iq-stage');
-  const model=add(stage,'div','iq-model'),pose=bodyView(model,'玄盾 B93 机身姿态与三根随动坐标轴，金色 g 始终向下');
+  const model=add(stage,'div','iq-model'),pose=bodyView(model,'实验机 B93 机身姿态与三根随动坐标轴，金色 g 始终向下');
   add(model,'div','iq-key','X 前方   ·   Y 左侧   ·   Z 上方');
   const side=add(stage,'div','iq-live');
   const metrics=add(side,'dl','iq-readings');
@@ -113,7 +113,7 @@ export function attitudeLab(area){
   button(actions,'偏航 90°',()=>preset(0,0,90));
   button(actions,'俯仰 90°',()=>preset(25,90,60));
   button(actions,'切换 q / −q',()=>{sign*=-1;draw();});
-  const open=add(actions,'a','b93-open','展开玄盾当前姿态 ↗');
+  const open=add(actions,'a','b93-open','展开实验机当前姿态 ↗');
   open.hidden=true;
   lessonModel().then(data=>{
     const refresh=()=>{open.href=frameLink(data,boundedPose(data,{rot:Q.toRPY(current())}));};
@@ -201,7 +201,7 @@ export function orderLab(area){
   const panels=['右乘 · 机身 X 轴','左乘 · 世界 X 轴'].map(name=>{
     const box=add(pair,'div','iq-model');
     add(box,'div','iq-key',name);
-    const render=bodyView(box,'玄盾 B93 · '+name);
+    const render=bodyView(box,'实验机 B93 · '+name);
     return {render,read:add(box,'div','iq-sub')};
   });
   const controls=add(root,'div','iq-controls');

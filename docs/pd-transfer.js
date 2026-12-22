@@ -71,7 +71,7 @@ export function mountTransfer(parent){
       '<label>慢放 ¼× <input aria-label="左膝回放时间轴" type="range" min="0" max="2" step=".001" value="0"><span></span></label>'+
     '</div>'+
     '<div class="knee-controls"><label>踝心附载 <input aria-label="踝心附载" type="range" min="0" max="4" step=".1" value="0"><output>0.0 kg</output></label></div>'+
-    '<p class="knee-numbers">转到左膝模型时，从玄盾 URDF 计算膝下惯量。</p>';
+    '<p class="knee-numbers">转到左膝模型时，从实验机 URDF 计算膝下惯量。</p>';
   const [play,replay,peak]=box.querySelectorAll('button');
   const [time,load]=box.querySelectorAll('input');
   const clock=box.querySelector('span'),mass=box.querySelector('output'),numbers=box.querySelector('.knee-numbers');
@@ -145,5 +145,5 @@ export function mountTransfer(parent){
   explain('现在反过来算。把刚度除以总惯量再开平方，就得到了自然角频率，除以 2π 换成 Hz。把固定的 Kd 除以带载后的临界阻尼系数，就得到新的阻尼比。');
   explain('f_n=\\frac{1}{2\\pi}\\sqrt{\\frac{K_p}{J}},\\qquad\\zeta=\\frac{K_d}{2\\sqrt{K_pJ}}',true);
   explain('同一对增益下，总惯量变成四倍，自然频率和阻尼比都会减半。带载后加速和制动都变慢，角度可能超过目标。');
-  explain('这里假设驱动惯量未计入连杆参数、重力完全补偿、悬腿无接触，忽略摩擦、饱和、延迟和其他轴的运动。玄盾 URDF 提供连杆参数，驱动折算惯量仍待辨识。动画用于比较连续模型，不能据此直接下发实机增益。');
+  explain('这里假设驱动惯量未计入连杆参数、重力完全补偿、悬腿无接触，忽略摩擦、饱和、延迟和其他轴的运动。实验机 URDF 提供连杆参数，驱动折算惯量仍待辨识。动画用于比较连续模型，不能据此直接下发实机增益。');
 }

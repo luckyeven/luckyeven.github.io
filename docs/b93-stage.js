@@ -100,7 +100,7 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
   });
   container.prepend(canvas);
   canvas.setAttribute('role','img');
-  canvas.setAttribute('aria-label','玄盾 B93 三维模型，拖动可旋转');
+  canvas.setAttribute('aria-label','实验机 B93 三维模型，拖动可旋转');
   const orbit=new T.OrbitControls(camera,canvas);
   orbit.enablePan=!small; orbit.enableZoom=!small; orbit.minDistance=.5;orbit.maxDistance=9;
   orbit.maxPolarAngle=Math.PI*.92;

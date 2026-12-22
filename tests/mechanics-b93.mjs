@@ -10,7 +10,7 @@ const robot=mechanicsRobot(model);
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<eps,[a,b]);
 const swingCase={q1:25,q2:-50,amplitude:20,hz:.75,payload:2};
 
-test('玄盾左膝 · 锁踝惯量、速比行程和 URDF 限值独立于电机初筛',()=>{
+test('实验机左膝 · 锁踝惯量、速比行程和 URDF 限值独立于电机初筛',()=>{
   near(robot.leg.mass,7.171189812694);
   near(robot.J,.95930660546);
   const request={...driveDefaults,speed:7};
@@ -24,7 +24,7 @@ test('玄盾左膝 · 锁踝惯量、速比行程和 URDF 限值独立于电机�
   assert.deepEqual(boundedPose(model,robot['motor-sizing'](small,drive(small))).limited,['left_knee_pitch']);
 });
 
-test('玄盾悬腿 · 逐轴力矩与机构动量及势能的数值导数一致',()=>{
+test('实验机悬腿 · 逐轴力矩与机构动量及势能的数值导数一致',()=>{
   // d/dt(M qdot) - dT/dq + dV/dq evaluated independently of the
   // accelerations and gyroscopic terms in the Newton-Euler implementation.
   const dt=1e-5;
@@ -57,7 +57,7 @@ test('玄盾悬腿 · 逐轴力矩与机构动量及势能的数值导数一致'
   assert.match(view.detail,/暂停力矩对照/);
 });
 
-test('玄盾平衡 · 足底最低面、质心高度和换脚方向',()=>{
+test('实验机平衡 · 足底最低面、质心高度和换脚方向',()=>{
   near(robot.reference.mass,73.4910252428);
   near(robot.reference.height,.91995862554);
   near(robot.reference.toe,.09984090691);
@@ -74,7 +74,7 @@ test('玄盾平衡 · 足底最低面、质心高度和换脚方向',()=>{
   }
 });
 
-test('玄盾双支撑 · 伸手全程关节限位和足底接触误差',()=>{
+test('实验机双支撑 · 伸手全程关节限位和足底接触误差',()=>{
   for(const half of [.1,.15,.22])for(const hard of [0,1])for(const goal of [0,.22,.44,.75]){
     const s={half,goal,hard,load:15,penalty:3},r=stance(s),view=robot.wbc(s,r);
     assert.deepEqual(boundedPose(model,view).limited,[]);

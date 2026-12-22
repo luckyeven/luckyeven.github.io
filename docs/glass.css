@@ -125,19 +125,6 @@ footer { padding: 18px 0; color: var(--muted); font-size: .86rem; }
 }
 
 .brand-title { color: inherit; text-decoration: none; }
-.avatar-glass {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  border: 1px solid #ffffffdd;
-  background: linear-gradient(145deg, #ffffffba, #a7c9ff50);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 3px 9px #385ab72e;
-}
-.avatar-glass img { display: block; width: 36px; height: 36px; object-fit: cover; border-radius: 10px; }
 .catalog-group + .catalog-group { margin-top: 18px; }
 .catalog-group > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
 .catalog-group h3 { margin: 0; font-size: 1rem; }

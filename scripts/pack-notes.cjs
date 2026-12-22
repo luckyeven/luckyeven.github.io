@@ -47,7 +47,7 @@ function style(name,files){
 async function main(){
   assert.equal(esbuild.version,'0.25.11');
   style('notebook',['glass','reader','roadmap','experience','studio','atlas','search-ui','library-ui','b93-lesson','study-reader']);
-  style('surface',['identity','frost']);
+  style('surface',['identity','frost','avatar']);
   await script('notebook',['roadmap','portal','showcase','catalog-ui']);
   await script('reading',['reader']);
   for(const page of ['index.html','read.html','engineering.html','xuandun.html']){
