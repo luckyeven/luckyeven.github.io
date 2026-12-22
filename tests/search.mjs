@@ -28,6 +28,9 @@ test('动作室按片段名直达，格斗系列合并到一个入口，章节�
     assert.deepEqual(hits(results[0]),['motions.html',...fight.map(c=>'motions.html?clip='+c.id)]);
     for(const {title,id} of clips){
       assert.equal(findGroups(data,title)[0]?.match.href,'motions.html?clip='+id,title);
+      if(/^[A-Z]\d{2}$/.test(id)){
+        assert.equal(findGroups(data,id.toLowerCase())[0]?.match.href,'motions.html?clip='+id,id);
+      }
     }
   }
   for(const [term,id] of [['蛮牛冲撞','show-shoulder'],['连续冲撞','show-charge'],['勾拳','show-body'],['回旋踢','show-spin']]){

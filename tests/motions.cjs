@@ -20,7 +20,9 @@ async function playback(browser){
   await page.waitForFunction(()=>document.querySelector('#audio').currentTime>0);
   await page.click('#sfx');
   const ids=await page.locator('[data-clip]').evaluateAll(rows=>rows.map(row=>row.dataset.clip));
-  assert.equal(ids.length,21);
+  assert.equal(new Set(ids).size,61);
+  assert.equal(ids.length,61);
+  assert.equal(await page.locator('#series option').count(),10);
   assert.equal(await page.locator('[data-series=fight] [data-clip]').count(),12);
   assert.equal(await page.inputValue('#mode'),'group');
   let hits=0;
@@ -30,6 +32,12 @@ async function playback(browser){
     const result=await page.evaluate(()=>{
       const s=studio,c=s.clip;
       s.play(false);
+      if(c.batch==='B93-02'){
+        if(c.frames.length!==c.rootWxyz.length||!c.events.length)throw Error(c.id);
+        s.show(80.5);
+        const actor=s.engine.scene.getObjectByName('xuandun-attacker');
+        if(Math.abs(actor.quaternion.length()-1)>1e-6||!Number.isFinite(actor.position.z))throw Error(c.id);
+      }
       for(const hit of c.fx?.hits||[])s.present(hit.frame);
       s.show(c.frames.length-1);
       return {other:s.engine.scene.getObjectByName('xuandun-defender').visible,hits:c.fx?.hits.length||0};
@@ -81,7 +89,7 @@ async function playback(browser){
   const audio=decode('-vn','-ac','1','-ar','8000','-f','s16le','-');
   assert(Math.abs(audio.length/16000-83/60)<.06&&audio.some(x=>x));
   assert.deepEqual(errors,[]);
-  console.log('21 clips,',hits,'contacts, loop, recovery, sound and MP4 verified',mp4.suggestedFilename());
+  console.log(ids.length,'clips,',hits,'contacts, loop, recovery, sound and MP4 verified',mp4.suggestedFilename());
   await page.close();
 }
 async function phone(browser){

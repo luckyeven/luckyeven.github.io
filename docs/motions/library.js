@@ -1,4 +1,4 @@
-import {clips,revision} from './catalog.js?v=brace1';
+import {clips,revision} from './catalog.js?v=b9302';
 
 async function fetchPack(name,version){
   const url=new URL('./data/'+name+'.bin?v='+version,import.meta.url);

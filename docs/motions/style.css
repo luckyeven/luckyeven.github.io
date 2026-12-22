@@ -158,6 +158,22 @@ header{justify-content:flex-start;gap:12px}
 #reel:hover,.waiting a:hover{text-decoration:underline}
 .waiting{background:#edf4fccf;text-align:center;line-height:2}
 #list [data-clip][aria-current=true]{scroll-margin-top:48px}
+.library{gap:6px;padding-inline:11px;flex:none}
+.library strong,.library button,#count{flex:none}
+.library strong{font-size:.96rem}
+.library button{font-size:.8rem}
+#series{flex:1;min-width:0;max-width:145px;min-height:32px;padding:3px 4px;margin-left:auto;border:1px solid #dde5f4;color:#194cb1;background:#f5f8fe;font-size:.81rem}
+#list [data-clip] code{flex:none;width:31px;font:600 .79rem ui-monospace,Consolas,monospace;color:#537196}
+#list [data-clip][aria-current=true] code{color:var(--blue)}
+@media(min-width:801px) and (max-width:1220px){
+  .library{padding-inline:8px}
+  .library strong{display:none}
+}
+@media(max-width:800px){
+  #list [data-clip] code{width:25px;font-size:.75rem}
+  .library{padding-inline:9px}
+  #series{font-size:.86rem}
+}
 @media(max-width:800px){
   header{gap:7px}
   .word svg{display:none}

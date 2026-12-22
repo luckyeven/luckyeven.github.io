@@ -3,7 +3,8 @@
 import {normalize,courseURL} from './engineering.js?v=atlas1';
 import {jointLabel,jointNames} from './b93-names.js?v=guide3';
 import {regionGuide} from './anatomy.js?v=atlas1';
-import {clips} from './motions/catalog.js';
+import {clips} from './motions/catalog.js?v=b9302';
+import {seriesNames as series} from './motions/series.js';
 
 // Intentionally narrow synonyms. A single-letter search must not turn into
 // dozens of matches inside a long string of normalized TeX commands.
@@ -66,8 +67,9 @@ export function bodyRows(names){
 }
 const isCourse=href=>/^read\.html\?course=/.test(href);
 const studio='motions.html';
-const series={fight:'格斗',patrol:'特警姿态',dive:'前后扑地',rise:'倒地起身'};
-const motionTags={boxing:'拳击',kick:'飞踢',flow:'拳击 组合拳',show:'特技演出',rise:'四点支撑起身 四点撑起 仿真动作'};
+const motionTags={boxing:'拳击',kick:'飞踢',flow:'拳击 组合拳',show:'特技演出',rise:'倒地起身 四点撑起 仿真动作',
+  dance:'舞步 跳舞',locomotion:'全向步态 走路 移动',traffic:'交通指挥 交警手势',
+  reception:'迎宾 引路',coordination:'巡逻 安保',work:'操作演示'};
 const clipTags={'show-spin':'助跑飞踢 助跑回旋踢','show-body':'腹勾拳','show-charge':'连续冲撞'};
 export function catalogIndex(entries,chapters={},names=jointNames){
   const map=new Map();
@@ -97,8 +99,9 @@ export function catalogIndex(entries,chapters={},names=jointNames){
   add({href:studio,title:'玄盾动作室 · 格斗系列',kind:'玄盾',tags:'双机对练 B93 动作库',
     desc:`格斗 ${clips.filter(c=>c.series==='fight').length} 段 · 共 ${clips.length} 段动作 · 支持连播和下载有声 MP4`});
   for(const {id,title,group,series:category} of clips){
-    add({href:studio+'?clip='+encodeURIComponent(id),page:studio,kind:'玄盾',title,
-      desc:'玄盾动作室 · '+series[category],tags:[motionTags[group],clipTags[id]].join(' ')});
+    add({href:studio+'?clip='+encodeURIComponent(id),page:studio,kind:'玄盾',title,motionId:key(id),
+      desc:'玄盾动作室 · '+series[category]+(/^[A-Z]\d{2}$/.test(id)?' · '+id:''),
+      tags:[id,motionTags[group],clipTags[id]].join(' ')});
   }
   for(const [id,[title,sections]] of Object.entries(chapters)){
     add({href:courseURL(id),title,kind:'课程'});
@@ -115,7 +118,7 @@ function rank(row,parts,whole){
   if(!parts.every(matches)&&!(parts.length>1&&matches(whole)))return -1;
   const text=row.needle,heading=key(row.heading);
   let score=0;
-  if(row.term===whole||text===whole||heading===whole)score+=300;
+  if(row.motionId===whole||row.term===whole||text===whole||heading===whole)score+=300;
   else if(text.startsWith(whole)||heading.startsWith(whole))score+=140;
   else if(text.includes(whole)||heading.includes(whole))score+=102;
   else if(row.term.includes(whole))score+=96;

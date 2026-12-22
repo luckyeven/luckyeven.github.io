@@ -2,12 +2,12 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>玄盾 B93 动作室 · 人形机器人笔记</title>
-<meta name="description" content="玄盾 3D 动作库，包含格斗双机对练、特警姿态、前后扑地和四点支撑起身。支持切换视角、慢放、逐帧观察和导出有声视频。">
+<meta name="description" content="玄盾 B93 三维动作库，收录全向行走、舞蹈、交通示意、接待、巡查、作业、格斗与倒地起身等 61 段动作。支持切换视角、慢放、逐帧观察和导出有声视频。">
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
-<link rel="stylesheet" href="motions/style.css?v=brace1">
+<link rel="stylesheet" href="motions/style.css?v=b9302">
 <link rel="modulepreload" href="vendor/three/core.js">
 <link rel="modulepreload" href="b93-data.js?v=7">
-<script type="module" src="motions/main.js?v=brace1"></script>
+<script type="module" src="motions/main.js?v=b9302"></script>
 </head>
 <body>
 <main id="studio">
@@ -25,7 +25,7 @@
   </div>
 </header>
 <div class="deck">
-  <aside><div class="library"><strong>动作库</strong><span id="count"></span><button disabled id="all" title="从头依次播放全部动作">全部播放 ▷</button></div>
+  <aside><div class="library"><strong>动作库</strong><span id="count"></span><select id="series" disabled aria-label="跳转到动作系列"></select><button disabled id="all" title="从头依次播放全部动作">全部播放 ▷</button></div>
     <div id="list"></div>
   </aside>
   <section class="player">
@@ -33,7 +33,7 @@
       <canvas id="scene" aria-label="玄盾 B93 三维动作预览"></canvas>
       <div class="waiting" id="loading" role="status"><span>正在载入玄盾与动作…</span></div>
     </div>
-    <div id="study" hidden><span id="cue"></span><span>仅供仿真 · 已放宽限位，深屈膝时外壳干涉</span></div>
+    <div id="study" hidden><span id="cue"></span><span id="context"></span></div>
     <div class="deck-controls" inert>
       <div class="stagebar">
         <span id="name"></span>

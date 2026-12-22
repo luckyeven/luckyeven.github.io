@@ -211,7 +211,8 @@ export async function mount(canvas,model,motion){
       low[i]=min;z=Math.min(z,min);
     }
     const gap=airborne?Math.max(0,z):0;
-    rig.position.z+=gap-z;
+    // The reviewed V4 references already include the support pad contact height.
+    if(!clip.rootWxyz)rig.position.z+=gap-z;
     if(boxes){
       for(let i=start;i<boxes.length;i++){
         boxes[i][2]+=gap-z;boxes[i][5]+=gap-z;
@@ -300,6 +301,11 @@ export async function mount(canvas,model,motion){
   const canShake=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let display=null;
   const tmp=new Float64Array(37);
+  function cubic(rows,i,t,j){
+    const m=rows[Math.max(0,i-1)][j],p=rows[i][j];
+    const r=rows[Math.min(rows.length-1,i+1)][j],s=rows[Math.min(rows.length-1,i+2)][j];
+    return p+.5*t*((r-m)+t*(2*m-5*p+4*r-s+t*(3*(p-r)+s-m)));
+  }
   function applyPose(actor,source,f,flight,boxes){
     const {rig,links}=actor;
     const i=Math.floor(f),a=source[i],b=source[Math.min(i+1,source.length-1)];
@@ -312,7 +318,11 @@ export async function mount(canvas,model,motion){
       const at=u*(arc.length-1),k=Math.floor(at);
       u=arc[k]+(at-k)*(arc[k+1]-arc[k]);
     }
-    for(let j=0;j<37;j++)tmp[j]=a[j]+(b[j]-a[j])*u;
+    const quats=clip.rootWxyz;
+    if(quats){
+      // Same support-phase interpolation as the local motion review.
+      for(let j=0;j<34;j++)tmp[j]=cubic(source,i,u,j);
+    }else for(let j=0;j<37;j++)tmp[j]=a[j]+(b[j]-a[j])*u;
     if(locks&&u>0){
       for(let side=0;side<2;side++){
         const row=locks[side][i];
@@ -321,7 +331,8 @@ export async function mount(canvas,model,motion){
     }
     for(let j=0;j<31;j++)links[j+1].quaternion.setFromAxisAngle(axes[j],tmp[j]*RAD);
     rig.position.set(...motion.base.map((v,k)=>(v+tmp[31+k])/1000));
-    rig.rotation.set(tmp[34]*RAD,tmp[35]*RAD,tmp[36]*RAD,'ZYX');
+    if(quats)rig.quaternion.set(cubic(quats,i,u,1),cubic(quats,i,u,2),cubic(quats,i,u,3),cubic(quats,i,u,0)).normalize();
+    else rig.rotation.set(tmp[34]*RAD,tmp[35]*RAD,tmp[36]*RAD,'ZYX');
     groundPose(actor,flight?.some(([a,b])=>f>a&&f<b),boxes);
   }
   function pose(c,f,effectFrame=null){
@@ -342,7 +353,8 @@ export async function mount(canvas,model,motion){
       applyPose(guard,defender,display,c.fx.defenderFlights);
     }
     applyPose(striker,source,frame,c.flights);
-    lane.visible=!!defender||c.group==='show';disc.visible=!defender&&!lane.visible&&(c.loop||c.travel===true);
+    lane.visible=!!defender||['show','locomotion','dance'].includes(c.group);
+    disc.visible=!defender&&!lane.visible&&(c.loop||c.travel===true);
     disc.material.opacity=display==null?1:.24;
     needsDraw=true;
   }

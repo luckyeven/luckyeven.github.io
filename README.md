@@ -12,7 +12,9 @@
 
 ## 玄盾动作室
 
-[打开动作室](https://luckyeven.github.io/motions.html) 默认循环播放「格斗」系列的 12 段双机对练。另有特警姿态、前后扑地和倒地起身，各 3 段。搜索标题或使用 `motions.html?clip=show-body` 可直达单段。页面复用站内 B93 模型，按需请求动作及声音。下载单段使用浏览器的 H.264 编码能力，页面底部可直接下载 [45 秒有声合集](https://luckyeven.github.io/motions/fight.mp4)。动作只供三维演示。
+[打开动作室](https://luckyeven.github.io/motions.html) 可播放 10 个系列共 61 段动作，默认循环播放「格斗」系列的 12 段双机对练。另有特警姿态、前后扑地、倒地起身、舞蹈律动、全向行走、交通示意、接待引导、巡查协作和作业演示。可在站内搜索标题或编号，用 `motions.html?clip=D01&mode=group` 从指定动作开始连播同系列。页面复用站内 B93 模型，按需请求动作及声音。下载单段使用浏览器的 H.264 编码能力，页面底部可直接下载 [45 秒格斗合集](https://luckyeven.github.io/motions/fight.mp4)。动作只供三维演示。
+
+新增六个系列使用审核后的 B93-02 源文件。具备原始素材时，运行 `python scripts/pack-approved.py --check` 核对审核状态、动作文件和网站数据的一致性。重新打包时去掉 `--check`，再运行 `node scripts/pack-notes.cjs` 更新搜索。
 
 网页源文件在 `docs/motions.html` 和 `docs/motions/`。部署已提交的文件无需动画工程。更新动作时用 `node scripts/pack-motions.cjs ../B93-motion-studio/data` 导入动画工程中的 scene.gz 与 sfx，再运行 `node scripts/pack-notes.cjs` 更新站内搜索。合集从同批片段合成后单独替换。运行 `node tests/motions.cjs http://127.0.0.1:8947/` 检查已启动的站点，需要 Edge、playwright-core 和 FFmpeg。
 

@@ -1,12 +1,13 @@
 import {audioSource,trackKey,makeMovie} from './movie.js';
 import {lookup,toDisplay} from './impact.js';
-import {mount} from './scene.js?v=brace1';
+import {mount} from './scene.js?v=b9302';
 import {loadModel} from '../b93-model.js?v=7';
-import {library} from './library.js?v=brace1';
+import {library} from './library.js?v=b9302';
+import {seriesNames} from './series.js';
 const $=name=>document.getElementById(name);
 // The original motion groups still drive the camera, contact timing and export.
 const seriesOf=c=>c.series;
-const seriesNames={fight:'格斗',patrol:'特警姿态',dive:'前后扑地',rise:'四点支撑起身'};
+const numbered=c=>/^[DLTGPW]\d{2}$/.test(c.id);
 const num=n=>String(n).padStart(2,'0');
 function glyph(c){
   const pt=i=>c.glyph[i].join(',');
@@ -57,7 +58,7 @@ function linkRecovery(a,b,base){
 async function main(){
   const params=new URLSearchParams(location.search);
   const [{data,load,sfx},model]=await Promise.all([library(),loadModel()]);
-  const initial=Math.max(0,data.clips.findIndex(c=>c.id===params.get('clip')));
+  const initial=Math.max(0,data.clips.findIndex(c=>c.id.toLowerCase()===params.get('clip')?.toLowerCase()));
   const [engine]=await Promise.all([mount($('scene'),model,data),load(data.clips[initial])]);
   const controls=document.querySelector('.deck-controls'),actions=document.querySelector('.links');
   let request=0,waiting=false;
@@ -125,6 +126,7 @@ async function main(){
   for(const [i,c] of data.clips.entries()){
     const key=seriesOf(c);
     if(!sections.has(key)){
+      $('series').add(new Option(seriesNames[key],key));
       const section=document.createElement('section');
       section.dataset.series=key;
       const title=document.createElement('h3'),count=document.createElement('small');
@@ -134,19 +136,27 @@ async function main(){
       action.onclick=()=>{$('mode').value='group';select(i)};
       title.append(seriesNames[key],count,action);
       section.append(title);$('list').append(section);
-      sections.set(key,{section,count,title,size:0});
+      sections.set(key,{section,count,title,size:0,first:i});
     }
     const entry=sections.get(key);
     entry.count.textContent=(++entry.size)+' 段';
     const b=document.createElement('button');b.type='button';b.dataset.clip=c.id;
     b.innerHTML=glyph(c)+'<span></span><small></small>';
     b.querySelector('span').textContent=c.title;b.querySelector('small').textContent=c.period.toFixed(1)+' s';
+    if(numbered(c)){
+      const tag=document.createElement('code');
+      tag.textContent=c.id;b.querySelector('svg').replaceWith(tag);
+    }
     b.onclick=()=>{
       if($('mode').value==='sequence')$('mode').value='once';
       select(i);
     };
     rows.push(b);entry.section.append(b);
   }
+  $('series').onchange=()=>{
+    $('mode').value='group';
+    select(sections.get($('series').value).first);
+  };
   function label(name){
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===name));
   }
@@ -166,7 +176,8 @@ async function main(){
     if($('cue').textContent!==marker.label)$('cue').textContent=marker.label;
     const chapter=clip.chapters?.filter(([at])=>frame>=at).at(-1);
     const current=chapter?byId.get(chapter[1]):(frame>=clip.joinFrame?clip.recovery:clip);
-    if($('name').textContent!==current.title)$('name').textContent=current.title;
+    const title=numbered(current)?current.id+' · '+current.title:current.title;
+    if($('name').textContent!==title)$('name').textContent=title;
   }
   function present(f){show(lookup(clock(),f))}
   function play(active){
@@ -192,6 +203,7 @@ async function main(){
         if(token===request){
           waiting=controls.inert=actions.inert=false;
           $('loading').hidden=true;
+          $('series').value=seriesOf(clip);
           notify(next.title+' 载入失败，请重新选择');
         }
         return;
@@ -201,6 +213,7 @@ async function main(){
     waiting=controls.inert=actions.inert=false;
     $('loading').hidden=true;
     index=target;clip=next;previous=0;
+    $('series').value=seriesOf(clip);
     if($('mode').value==='focus'&&!feature(clip))$('mode').value='sequence';
     rows.forEach((b,j)=>b.setAttribute('aria-current',String(j===index)));
     const list=$('list'),row=rows[index].getBoundingClientRect(),box=list.getBoundingClientRect();
@@ -220,7 +233,10 @@ async function main(){
     if(start)prefetch();
   }
   function timeline(){
-    $('study').hidden=clip.group!=='rise'&&!clip.recovery;
+    $('study').hidden=clip.group!=='rise'&&!clip.recovery&&!numbered(clip);
+    $('context').textContent=numbered(clip)?
+      (clip.group==='traffic'?'三指手势示意 · 仅供仿真':seriesNames[clip.series]+' · 参考动作'):
+      '仅供仿真 · 已放宽限位，深屈膝时外壳干涉';
     updateMode();
     const ticks=clock()?clip.fx.hits.map(h=>({frame:h.source})):clip.chapters?clip.chapters.slice(1).map(([frame])=>({frame})):clip.events.slice(1);
     $('dots').replaceChildren(...ticks.map(m=>{
@@ -347,7 +363,7 @@ async function main(){
   $('mode').value=['focus','sequence','repeat','group','once'].includes(mode)?mode:
     params.has('clip')?'once':'group';
   await select(initial,!params.has('paused'));
-  $('all').disabled=false;
+  $('all').disabled=$('series').disabled=false;
   // On slow first loads, leave HD opt-in so the seven mesh requests don't
   // occupy the connection while the user switches to a linked recovery.
   if(performance.now()<6000&&!matchMedia('(max-width: 800px)').matches&&!navigator.connection?.saveData)quality(true);
