@@ -31,7 +31,8 @@ async function playback(browser){
     }
     await s.select(0,false);return stats;
   });
-  assert.deepEqual(run,{n:23247,alerts:[['rise-front',216],['rise-left',265]]});
+  assert.match(await page.textContent('#provenance'),/492900/);
+  assert.deepEqual(run,{n:23247,alerts:[]});
   await page.click('#switch');
   await ready(page,'show-spin');
   await page.click('#sfx');

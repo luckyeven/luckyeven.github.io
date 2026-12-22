@@ -69,10 +69,15 @@ async function original(path,sha,limit,signal,file){
     return data;
   }
   let mismatch=false;
-  for(const base of sources){
+  // Keep the recovery motions available when raw.githubusercontent is slow.
+  // Both the on-site mirror and the two upstreams must match the pinned NPZ.
+  const urls=sources.map(base=>base+path);
+  if(/^rise-(front|left|right)\.npz$/.test(name))
+    urls.unshift(new URL('./v5/'+name+'?v='+sha.slice(0,12),import.meta.url).href);
+  for(const url of urls){
     active(signal);
     try{
-      const data=await download(base+path,signal,limit);
+      const data=await download(url,signal,limit);
       if(await matches(data))return data;
       mismatch=true;
     }catch{active(signal)}

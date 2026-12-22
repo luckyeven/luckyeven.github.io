@@ -6,11 +6,12 @@
 <script defer src="theme.js?v=guide2"></script>
 <link rel="modulepreload" href="motions/library.js?v=b9401">
 <link rel="modulepreload" href="motions/policy-index.js?v=1">
+<link rel="modulepreload" href="motions/verified-index.js?v=492900">
 <link rel="modulepreload" href="b93-model.js?v=7">
 <link rel="modulepreload" href="replay-engine.js?v=1">
 <link rel="stylesheet" href="site-surface.css?v=1">
 <script type="module" src="site-surface.js?v=1"></script>
-<script type="module" src="replay.js?v=6"></script></head><body class="sf-replay">
+<script type="module" src="replay.js?v=7"></script></head><body class="sf-replay">
 <header><div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./">人形机器人笔记</a></div>
 <nav><a href="./#sm-8">第 8 课</a><a id="studio" href="motions.html">动作库</a><button class="theme-toggle" aria-label="切换主题">◐</button></nav></header>
 <main>
@@ -43,7 +44,7 @@
 <div id="real">
 <h2>仿真设置</h2>
 <p id="availability">正在准备 B93 参考动作…</p>
-<p id="how">A、B 可以分别选择参考动作或权重。导入后，两份策略会从相同初态开始闭环仿真。拖动时间轴，同步查看下方的关节曲线。</p>
+<p id="how">选择参考动作、桌面回放或本机权重，拖动时间轴对比关节曲线。</p>
 <a href="https://github.com/luckyeven/supermimic" rel="noopener noreferrer" target="_blank">GitHub · SuperMimic ↗</a>
 </div>
 <div id="tutorial" hidden>
@@ -59,6 +60,7 @@
 </div>
 <section id="stats">
 <div class="row"><h2>跟踪误差</h2><select id="joint" aria-label="选择关节"></select></div>
+<p id="gains" hidden></p>
 <div id="metrics"></div>
 <div class="plot"><canvas id="plot" aria-label="所选关节的实际与参考角度曲线，点选定位帧"></canvas></div>
 <div id="values"></div>
@@ -68,11 +70,12 @@
 <details id="formats"><summary>哪些权重能用，怎么判断结果？</summary>
 <h3>选择本机检查点</h3>
 <p>用 <a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">SuperMimic</a> 的玄盾 B93 任务训练，选择训练目录中由 <code>torch.save</code> 保存的原始 .pt 文件，最大 48 MiB。任务、Actor 结构、归一化参数和数值都要通过检查。G1、ONNX、只含部分层或文件损坏时请重新选择。</p>
-<h3>确认是否与作者相同</h3>
+<h3>核对权重版本</h3>
+<p>默认显示第 492,900 步的 Windows Play 回放。第 482,900 步对应公开仓库的权重和课程示例。导入 .pt 后，网页会独立运行这份策略。左侧可以切换两版桌面回放，或选择另一份权重在网页中复算。</p>
 <p><b>文件摘要</b> 用于核对完整 .pt。即使策略完全没变，保存步数或优化器不同也会改变摘要。<b>推理参数</b> 只对比运动编码器、解码器和归一化使用的 32 个张量。<b>训练来源</b> 记录机器人、关节表、动作文件、训练设置和控制参数的组合指纹。单个动作变化就可能改变它。</p>
 <p>来源不同仍可用网页 B93 参数试跑。展开权重核对结果，选择训练目录中的 <code>config.json</code> 可检查具体差异。该文件只用于诊断。网页不会套用其中的控制参数，关节映射、观测或 PD 不同会影响复现。</p>
 <h3>判断跟踪效果</h3>
-<p>动作室用原仓库 PyTorch CPU 与 MuJoCo 3.3.3 生成的回放。导入个人权重或选择复算后，统一使用浏览器 MuJoCo 4.2.0 和相同的 B93 控制参数，按 50 Hz 更新目标，每步积分 8 次。接触敏感的动作可能与桌面回放不同。</p>
+<p>桌面回放使用 PyTorch CPU 和 MuJoCo 3.3.3，网页复算使用 MuJoCo 4.2.0。两者使用相同的 B93 碰撞体和 31 轴 Kp、Kd、扭矩上限，每秒更新目标 50 次，每次积分 8 步。求解器版本和浮点精度有差异，起身等多点接触动作可能从某帧开始偏离。</p>
 <p>沿用 Play 的预警条件，根高度差超过 0.25 m 或躯干竖直轴在世界竖直方向的投影差超过 0.8。点击提示可跳转到首次超限帧，后续帧保留，误差按全段计算。限矩比例统计达到力矩上限的执行器子步占比。未超限仍要检查足滑、姿态和误差，仅供仿真。</p>
 <p><a href="https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/scripts/b93_play_policy.py" target="_blank" rel="noopener noreferrer">查看原版 Sim2Sim ↗</a>　<a href="./#sm-8">回到第 8 课</a></p>
 </details>

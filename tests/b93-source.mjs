@@ -91,6 +91,39 @@ test('a corrupt response falls back to the same pinned clip on jsDelivr',{skip:!
   assert.equal(http.mock.callCount(),2);
 });
 
+test('all three rise references load from the site before either external source',async t=>{
+  const requests=[];
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    const parsed=new URL(url,import.meta.url);
+    requests.push(parsed.pathname);
+    assert.equal(options.credentials,'omit');
+    return new Response(readFileSync(parsed));
+  });
+  for(const id of ['rise-front','rise-left','rise-right']){
+    const url=new URL('../docs/motions/v5/'+id+'.npz',import.meta.url);
+    const bytes=readFileSync(url);
+    const c=clips.find(c=>c.id===id);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),c.npz);
+    assert.deepEqual(await getSequence(c),await getSequence(c,undefined,bytes));
+    assert.equal(requests.at(-1),url.pathname);
+  }
+  assert.equal(requests.length,3);
+});
+
+test('a stale rise mirror cannot override a pinned V5 reference',async t=>{
+  const path='data/b93_all_v5/rise-front.npz';
+  const local=new URL('../docs/motions/v5/rise-front.npz',import.meta.url);
+  const bytes=readFileSync(local),urls=[];
+  t.mock.method(globalThis,'fetch',async url=>{
+    urls.push(String(url));
+    return new Response(String(url)===cdn+path?bytes:'wrong');
+  });
+  const seq=await getSequence('rise-front');
+  assert.equal(urls[0].split('?')[0],local.href);
+  assert.deepEqual(urls.slice(1),[raw+path,cdn+path]);
+  assert.deepEqual(seq,await getSequence('rise-front',undefined,bytes));
+});
+
 test('the release checkpoint loads via HTTP fallback and as an offline Blob',{skip:!pt},async t=>{
   const bytes=readFileSync(pt);
   const http=t.mock.method(globalThis,'fetch',async url=>url.startsWith(raw)?

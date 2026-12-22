@@ -1,8 +1,10 @@
 import {clips,release} from './motions/policy-index.js?v=1';
-import {getPlayback,referenceFrames,base} from './motions/policy-data.js?v=1';
-import {getSequence,getAuthor} from './motions/policy-source.js?v=2';
+import {clips as recorded,release as playRelease} from './motions/verified-index.js?v=492900';
+import {getPlayback,referenceFrames,base} from './motions/policy-data.js?v=2';
+import {getSequence,getAuthor} from './motions/policy-source.js?v=3';
 import {inspectLocalB93,sameMotionPolicy,diagnoseB93,B93_PT_LIMIT,B93_FINGERPRINT} from './b93-weights.js?v=2';
 import {runB93} from './b93-policy.js?v=1';
+import {axes,robotHash} from './b93-play-control.js?v=1';
 import {seriesNames} from './motions/series.js?v=5';
 import {loadModel} from './b93-model.js?v=7';
 import {viewer} from './replay-view.js?v=1';
@@ -11,7 +13,7 @@ import {templatePolicy,validatePolicy,runPolicy} from './replay-engine.js?v=1';
 const $=id=>document.getElementById(id);
 const data={clips,joints:release.joints,base};
 const lab=new URL(location.href).searchParams.get('mode')==='lab';
-let actor,seq,recompute=false,localRef;
+let actor,seq,localRef;
 $('tutorial').hidden=$('baseline').hidden=document.querySelector('.downloads').hidden=!lab;
 $('rerun').hidden=$('real').hidden=$('formats').hidden=$('guide').hidden=$('authorFile').hidden=lab;
 if(lab){
@@ -25,7 +27,7 @@ if(lab){
 const robot=loadModel();
 const channels=[$('left'),$('right')],colors=['--blue','--orange'];
 const local=[], configs=new Map(), runs=new Map();
-let uid=0,clip,draw,frame=0,rAF,source,controller,version=0,busy=0,left='ref',right='',lines=[],paths=[],manual=0;
+let uid=0,clip,draw,frame=0,rAF,controller,version=0,busy=0,left='ref',right='',lines=[],paths=[],manual=0;
 const ref={label:'参考动作',kind:'动作库参考'};
 const initial=new URL(location.href).searchParams.get('clip')?.toLowerCase();
 const opt=(label,key,where)=>where.append(new Option(label,key));
@@ -69,11 +71,11 @@ function showChecks(){
   const conflict=!!diagnostic?.issues.length;
   const warning=conflict||!item.sourceMatch;
   card.classList.toggle('caution',warning);
-  const identity=item.exact?'与作者文件完全相同':item.same?'推理参数相同':item.same===false?'推理参数不同':'已读入本机策略';
+  const identity=item.hash===playRelease.checkpoint?'与 Windows 回放权重完全相同':item.exact?'与公开权重完全相同':item.same?'与公开权重推理参数相同':item.same===false?'与公开权重推理参数不同':'已读入本机策略';
   textNode('b',side+' · '+identity,card);
   if(conflict)textNode('p','配置与网页不同，结果仅供排查。',card);
   else if(!item.sourceMatch)textNode('p',diagnostic?'训练来源不同。仿真采用网页 B93 参数。':'训练来源不同。可按网页 B93 参数试跑，原训练环境的关节与控制设置待核对。',card);
-  else if(!item.exact)textNode('p','来源指纹与作者相同，完整文件不同。',card);
+  else if(!item.exact)textNode('p','训练配置指纹相同，权重文件与公开版不同。',card);
   const detail=document.createElement('details');
   textNode('summary','查看核对结果',detail);
   detail.open=!!item.detailOpen;
@@ -82,12 +84,13 @@ function showChecks(){
    ['文件',item.fileName],
    ['任务',item.task],
    ['结构','观测 103 · 目标 710 · 输出 31'],
-   ['推理张量',item.same==null?'等待作者权重':item.same?'32 个全部一致':'与作者存在差异'],
+   ['推理张量',item.same==null?'未加载公开权重':item.same?'与公开版 32 个全部一致':'与公开版存在差异'],
    ['来源指纹',item.sourceMatch?'与发布版相同':'与发布版不同'],
    ['本机来源',item.fingerprint],
    ['发布来源',B93_FINGERPRINT],
    ['本机 SHA-256',item.hash],
-   ['发布 SHA-256',release.checkpoint]
+   ['Play '+playRelease.step,playRelease.checkpoint],
+   ['公开 '+release.step,release.checkpoint]
   ];
   for(const [title,value] of rows){
    const row=document.createElement('div');
@@ -139,13 +142,21 @@ function urlFor(id){
  $('refFile').textContent='选择 '+id+'.npz';
  history.replaceState(null,'',url);$('studio').href='motions.html?clip='+encodeURIComponent(id);
 }
+function recording(c,step,label){
+ return {label:label+' · '+step,kind:'Play · '+step,record:c,step,
+  rmseDeg:c.jointRMSE,rootRmseM:c.rootRMSE,stop:c.stop,reason:c.reason};
+}
 function options(){
  configs.clear();configs.set('ref',ref);
- if(source)configs.set('author',source);
+ if(!lab){
+  configs.set('windows',recording(recorded.find(c=>c.id===clip.id),playRelease.step,'Windows 回放'));
+  configs.set('author',recording(clip,release.step,'作者'));
+  configs.set('web',{label:'网页复算 · '+release.step,kind:'网页 · '+release.step,author:true});
+ }
  if(lab)configs.set('pd',{label:'参考角 PD 基线',kind:'MuJoCo · 教学',policy:templatePolicy(data.joints)});
  for(const item of local)if(!item.id||item.id===clip.id)configs.set(item.key,item);
  if(!configs.has(left))left='ref';
- if(right&&!configs.has(right))right=source&&left!=='author'?'author':'';
+ if(right&&!configs.has(right))right=lab?'':left==='windows'?'ref':'windows';
  channels.forEach((el,i)=>{
   el.replaceChildren();if(i&&lab)opt('选择策略…','',el);
   for(const [key,item] of configs)opt(item.label,key,el);
@@ -156,7 +167,9 @@ function options(){
 function use(item){
  item.key='local'+(++uid);local.push(item);
  if(local.length>2)runs.delete(local.shift().key);
- left=source?'author':right&&right!==item.key?right:'ref';
+ // Match by the complete file digest. Step numbers and training fingerprints
+ // alone do not identify weights. An imported policy always runs live.
+ left=lab?(right||'ref'):item.exact?'author':'windows';
  right=item.key;options();compare();
 }
 function setProgress(v,label){
@@ -168,17 +181,18 @@ async function compare(){
  controller=new AbortController();
  const {signal}=controller;
  frame=0;lines=[];
- const live=!lab&&(recompute||[left,right].some(k=>configs.get(k)?.weights));
+ const selected=[left,right].map(k=>configs.get(k));
+ const live=!lab&&selected.some(x=>x?.weights||x?.author);
+ const mixed=live&&selected.some(x=>x?.record);
  const pending=[],failures=[];
  showChecks();
- const liveAuthor={label:'作者 · '+release.step,kind:'作者 · 网页复算',author:true};
  if(!lab){
-  $('availability').textContent=live?'本机闭环 · MuJoCo 4.2.0 · 50 Hz':'原版回放 · MuJoCo 3.3.3 · 50 Hz';
-  $('how').textContent=live?'各策略独立从参考首帧起步。拖动时间轴可同步查看关节曲线。':'默认对照参考动作与作者第 '+release.step+' 步的仿真结果。导入后，两份权重会在同一个网页引擎中重新仿真。';
+  $('availability').textContent=(mixed?'Play 3.3.3 / 网页 4.2.0':live?'网页 MuJoCo 4.2.0':'Play · MuJoCo 3.3.3')+' · 50 Hz';
+  $('how').textContent=mixed?'回放保留桌面逐帧结果。网页用同一动作从首帧重新仿真，接触时可能出现偏差。':live?'两侧可分别选择导入的权重。网页仿真从参考首帧开始。':'Windows 回放来自第 '+playRelease.step+' 步。可切换到作者第 '+release.step+' 步对比旧结果。';
  }
- $('rerun').textContent=live?'回到原版回放':'复算作者权重';
+ $('rerun').textContent=live?'回到默认回放':'复算公开权重 '+release.step;
  for(const [i,key] of [left,right].entries()){
-  const item=live&&key==='author'?liveAuthor:configs.get(key);
+  const item=configs.get(key);
   if(item?.frames)lines[i]=item;
   else if(runs.has(key))lines[i]=runs.get(key);
   else if(item)pending.push([key,i,item]);
@@ -192,7 +206,7 @@ async function compare(){
  }
  function sync(){
   const b=lines[1];
-  $('weights').disabled=!b?.policy||b===source||!!b.author;
+  $('weights').disabled=!b?.policy||!!b.author;
   $('empty').hidden=!lab||!!right;
   $('la').textContent=lines[0]?.kind||'';
   $('lb').textContent=b?.kind||'';
@@ -201,13 +215,14 @@ async function compare(){
  sync();tell('');
  for(const [key,i,item] of pending){
   if(token!==busy)return;
-  const label='正在仿真 '+item.label;
+  const label=(item.record?'正在读取 ':'正在仿真 ')+item.label;
   try{
    setProgress(0,label);
    if(!runs.has(key)){
     const onProgress=f=>{if(token===busy)setProgress(f,label)};
     let result;
-    if(lab)result=await runPolicy({clip,joints:data.joints,base:data.base,policy:item.policy,signal,onProgress});
+    if(item.record)result=await getPlayback(item.record,signal,item.step);
+    else if(lab)result=await runPolicy({clip,joints:data.joints,base:data.base,policy:item.policy,signal,onProgress});
     else{
      if(item.author&&!actor){
       setProgress(0,'正在从 GitHub 读取作者权重并校验');
@@ -243,7 +258,7 @@ async function compare(){
    const status=imported.some(x=>!x.sourceMatch)?'模型结构检查通过。':imported.length?'权重检查通过。':'';
    tell(status+(bad?'检测到偏离，点下方超限帧查看。':'仿真完成，本段未触发高度或倾斜预警。'),!!bad);
   }else if(lines.some(x=>x?.policy))tell('已完成本机仿真。两侧按同一时间轴播放。');
-  if(intent===manual&&!rAF&&!document.hidden&&right&&pending.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
+  if(intent===manual&&!rAF&&!document.hidden&&right&&pending.some(([, ,x])=>!x.record)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
  }
 }
 async function change(){
@@ -255,12 +270,12 @@ async function change(){
  const last=right,lastA=left;
  if(localRef?.id!==c.id)localRef=null;
  $('clear').disabled=true;$('checks').hidden=true;
- clip=null;lines=[];paths=[];source=null;runs.clear();frame=0;urlFor(c.id);
+ clip=null;lines=[];paths=[];runs.clear();frame=0;urlFor(c.id);
  $('loss').textContent='';$('availability').textContent='正在载入动作…';tell('');
  $('hint').hidden=false;$('hint').firstChild.textContent='正在载入 '+c.title+'…';
  $('metrics').replaceChildren();$('values').replaceChildren();$('plot').getContext('2d').clearRect(0,0,$('plot').width,$('plot').height);
  try{
-  const [model,reference,cached]=await Promise.all([robot,localRef?.seq||getSequence(c,signal),lab?null:getPlayback(c,signal).catch(()=>null)]);
+  const [model,reference]=await Promise.all([robot,localRef?.seq||getSequence(c,signal)]);
   if(current!==version)return;
   if(model.joints.some((j,i)=>j.name!==data.joints[i]))throw Error('B93 轴表与动作版本不一致');
   draw??=viewer(model,refresh);
@@ -279,10 +294,11 @@ async function change(){
    left=lastA;right=last;
    $('labOptions').textContent='用同一条 V5 参考轨迹做简化实验。这里的 PD 和练习策略使用教学模型，可切回权重对比运行正式策略。';
   }else{
-   source={label:'作者 · '+release.step,kind:'作者回放 · 3.3.3',author:true,
-     frames:cached?.frames,rmseDeg:c.jointRMSE,rootRmseM:c.rootRMSE,stop:c.stop,reason:c.reason};
-   if(!cached)recompute=true;
-   left=lastA;right=last||'author';
+   const row=recorded.find(r=>r.id===c.id);
+   if(row?.npz!==c.npz||row.count!==c.count||playRelease.fps!==release.fps||
+      playRelease.model!==robotHash||playRelease.joints.join()!==release.joints.join()||
+      axes.some(([name],i)=>name!==release.joints[i]))throw Error('Windows 回放与网页模型或参考动作版本不一致');
+   left=lastA;right=last||'windows';
   }
   options();enable(true);await compare();
  }catch(e){
@@ -343,6 +359,11 @@ function scores(){
 function preparePlot(){
  if(!clip)return;
  const j=+$('joint').value;
+ if(!lab){
+  const [,,,limit,kp,kd]=axes[j];
+  $('gains').hidden=false;
+  $('gains').textContent='网页控制参数　Kp '+kp.toFixed(3)+' N·m/rad　Kd '+kd.toFixed(3)+' N·m·s/rad　限矩 ±'+Number(limit.toFixed(3))+' N·m';
+ }
  paths=[{item:ref,color:'--sub',title:'参考',dash:true}];
  lines.forEach((item,i)=>{if(item&&item!==ref)paths.push({item,color:colors[i],title:i?'B':'A'})});
  $('values').replaceChildren();
@@ -399,13 +420,13 @@ $('input').onchange=async e=>{
    // source checks. Avoid a redundant 15 MiB download on mobile data.
    if(model.exact&&!actor)actor=model.weights;
    const slot='本机 '+(uid+1);
-   use({...model,label:slot+' · '+model.step+' · '+f.name,kind:slot+' · '+model.step+' 步',fileName:f.name});
+   use({...model,label:slot+' · '+model.step+' · '+f.name,kind:'网页 · '+model.step, fileName:f.name});
   }
  }catch(e){if(!stale())tell(e instanceof SyntaxError?'无法解析练习权重 JSON。':e.message,true)}
 };
 $('rerun').onclick=()=>{
- recompute=!(recompute||[left,right].some(k=>configs.get(k)?.weights))||!source?.frames;
- left='ref';right='author';options();compare();
+ const live=[left,right].some(k=>configs.get(k)?.weights||k==='web');
+ left=live?'ref':'author';right=live?'windows':'web';options();compare();
 };
 function chooseRaw(author){
  const input=$('raw'),id=select.value;
@@ -417,7 +438,7 @@ function chooseRaw(author){
    $('localMsg').textContent='正在校验…';
    if(author){
     actor=(await getAuthor(undefined,f)).weights;
-    if(clip){recompute=true;compare()}
+    if(clip){left='author';right='web';options();compare()}
    }else{
     const seq=await getSequence(id,undefined,f);
     if(id!==select.value)return;
@@ -457,12 +478,12 @@ $('fit').onclick=async()=>{
   use({label:clip.id+' · '+m.epochs+' 轮',kind:'本机训练 · MuJoCo',policy:m.policy});
  }catch(e){if(token===busy){$('process').hidden=true;tell(e.message,true)}}
 };
-$('clear').onclick=()=>{if(local.some(m=>m.weights===actor))actor=null;local.splice(0);runs.clear();recompute=!!source&&!source.frames;left='ref';right=source?'author':'';$('loss').textContent='';$('clear').hidden=true;if(clip){options();compare()}};
-$('baseline').onclick=$('tryPD').onclick=()=>{left=source?'author':'ref';right='pd';options();compare()};
+$('clear').onclick=()=>{if(local.some(m=>m.weights===actor))actor=null;local.splice(0);runs.clear();left='ref';right=lab?'':'windows';$('loss').textContent='';$('clear').hidden=true;if(clip){options();compare()}};
+$('baseline').onclick=$('tryPD').onclick=()=>{left='ref';right='pd';options();compare()};
 $('load').onclick=()=>$('input').click();
 $('weights').onclick=()=>{if(lines[1]?.policy&&!lines[1].author)save(clip.id+'-actor.json',lines[1].policy)};
 $('cancel').onclick=()=>{
- recompute=false;right=lab?'':source?.frames?'author':'ref';left='ref';options();compare();tell('已停止本次仿真。');
+ right=lab?'':'windows';left='ref';options();compare();tell('已停止本次仿真。');
 };
 $('left').onchange=$('right').onchange=()=>{left=$('left').value;right=$('right').value;compare()};
 $('play').onclick=()=>{manual++;play()};$('prev').onclick=()=>seek(frame-1);$('next').onclick=()=>seek(frame+1);
