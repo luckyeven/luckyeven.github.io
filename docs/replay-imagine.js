@@ -1,6 +1,6 @@
 // Tiny differentiable dynamics lab. All angles below use radians. A logged
 // transition uses the actual clamped PD target, not a pose from the goal file.
-import {templatePolicy} from './replay-engine.js?v=1';
+import {templatePolicy} from './replay-engine.js?v=2';
 const rad=Math.PI/180;
 const bound=(x,a,b)=>Math.max(a,Math.min(b,x));
 const width=8;

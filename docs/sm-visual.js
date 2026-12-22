@@ -1,10 +1,11 @@
+import {mountComparison} from './sm-evaluation.js';
 // The small diagrams work locally, including inside the reading pack.
 import {study} from './sm-lab-data.js?v=492900';
 import {release,clips} from './motions/verified-index.js?v=492900';
-const labTitle=['左膝跟上了吗？','从动作到力矩','拆开一帧观测','沿着网络读形状','世界模型预测什么？','梯度从哪里回来？','这次训练会停在哪一步？','逐段核对动作误差'];
+const labTitle=['左膝角度与跟踪误差','从动作到力矩','拆开一帧观测','沿着网络读形状','世界模型的预测量','梯度的回传路径','三份权重的验证结果','逐段核对动作误差'];
 const trace=[
  ['基座','10 维','高度 1、重力投影 3、机身线速度 3、机身角速度 3。占观测的第 0–9 列。'],
- ['关节角','31 维','第 10–40 列按 B93 轴表排列。第 95 帧的左膝在第 13 列，约 0.615794 rad。'],
+ ['关节角','31 维','第 10–40 列按教学机器人关节表排列。第 95 帧的左膝在第 13 列，约 0.615794 rad。'],
  ['角速度','31 维','第 41–71 列给出 31 轴的当前速度。左膝在第 44 列，单位 rad/s。'],
  ['上次动作','31 维','第 72–102 列是上一次策略的原始输出。初始帧用零，后续帧沿用上一拍的值。']
 ];
@@ -45,7 +46,7 @@ function knee(host){
  const angles=curve.flat().map(angle),lo=Math.floor(Math.min(...angles)/10)*10,hi=Math.ceil(Math.max(...angles)/10)*10;
  const x=k=>10+k/(n-1)*480,y=v=>95-85*(angle(v)-lo)/(hi-lo);
  const line=c=>curve.map((a,k)=>(k?'L':'M')+x(k).toFixed(1)+' '+y(a[c]).toFixed(1)).join('');
- host.innerHTML=`<small>L01 前行 · ${release.step} 步 · ${release.fps} Hz · 拖动滑块逐帧看误差</small>
+ host.innerHTML=`<small>L01 前行 · ${release.fps} Hz · 拖动滑块逐帧看误差</small>
  <div class="knee-chart"><svg viewBox="0 0 500 106" aria-label="左膝角度曲线，蓝色为参考，橙色为策略回放" role="img" fill="none" stroke-width="2.5">
  <path d="M10 10H490M10 52H490M10 95H490" stroke="currentColor" opacity=".12" stroke-width="1"/>
  <path d="${line(0)}" stroke="var(--blue)"/><path d="${line(1)}" stroke="var(--ember)"/>
@@ -79,22 +80,9 @@ function motor(host){
   host.querySelector('strong').textContent=Math.max(-300,Math.min(300,torque)).toFixed(2)+' N·m'+(Math.abs(torque)>300?' · 限幅':'');
  };input.oninput();
 }
-function plan(host){
- host.innerHTML=`<div class="plan-pick"><button type="button">从头训练</button><button type="button">从仓库快照续训</button></div>
- <div class="plan-rail"><span><small>起始步</small><b></b></span><i><em>+20,000</em></i><span><small>目标步</small><b></b></span></div>
- <p class="explain" aria-live="polite"></p>`;
- const buttons=host.querySelectorAll('button');
- function update(k){
-  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));
-  const steps=host.querySelectorAll('b');
-  steps[0].textContent=k?'482,900':'0';steps[1].textContent=k?'502,900':'20,000';
-  host.querySelector('p').textContent=k?'resume 会在已有步数上追加。若本机有更新的存档，请以实际加载的步数为起点。':'start 创建新的训练记录，从随机初始化的模型起步。这里按 20,000 步演示。';
- }
- buttons.forEach((b,j)=>b.onclick=()=>update(j));update(1);
-}
 function score(host){
  const warnings=clips.filter(c=>c.stop!=null);
- host.innerHTML=`<small>${release.step} 步</small>
+ host.innerHTML=`<small>策略回放 · 按动作查看误差</small>
  <div class="score-grid"></div><div class="score-caption"><span>${clips.length-warnings.length} 段未触发预警</span><span>${warnings.length} 段超限</span></div>
  <div class="score-pick"><select aria-label="选择验收动作"></select><a>同步对比 ↗</a></div><p aria-live="polite"></p>`;
  const sel=host.querySelector('select'),grid=host.querySelector('.score-grid');
@@ -117,6 +105,6 @@ export function mountVisual(el,i){
  el.innerHTML='<div class="viz-head"><h2>'+labTitle[i]+'</h2></div><div class="viz-content"></div>';
  const body=el.lastElementChild;
  if(i===0)knee(body);else if(i===1)motor(body);
- else if(i===6)plan(body);else if(i===7)score(body);
+ else if(i===6)mountComparison(body);else if(i===7)score(body);
  else layerDiagram(body,i);
 }

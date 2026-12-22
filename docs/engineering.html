@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#eaf0ff">
-<title>实验机 B93 工程中心 · 人形机器人笔记</title>
-<meta name="description" content="探索实验机 B93 的 31 轴模型、模组参数、四组并联机构、传感器与仿真记录。提供 URDF、MJCF 和网格下载。">
+<title>教学机器人 · 工程中心 · 人形机器人笔记</title>
+<meta name="description" content="探索教学机器人的 31 轴模型、模组参数、四组并联机构、传感器与仿真记录。提供 URDF、MJCF 和网格下载。">
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
 <link rel="stylesheet" href="glass.css?v=inline1">
 <link rel="stylesheet" href="experience.css?v=atlas1">
@@ -15,24 +15,24 @@
 <script defer src="theme.js?v=guide2"></script>
 <link rel="modulepreload" href="b93-data.js?v=7">
 <link rel="preload" href="model/b93-engineering.json" as="fetch" crossorigin>
-<script type="module" src="workbench.js?v=7"></script>
+<script type="module" src="workbench.js?v=8"></script>
 <link rel="stylesheet" href="surface.min.css?v=ec078c9ad2">
 <link rel="stylesheet" href="site-surface.css?v=1">
-<script type="module" src="site-surface.js?v=1"></script>
+<script type="module" src="site-surface.js?v=2"></script>
 </head>
 <body class="eng">
-<header class="wrap eng-header"><div class="site-identity"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./" class="brand-title">人形机器人笔记</a></div><nav><a href="xuandun.html">整机 3D</a><a href="physics.html">物理实验</a><button class="theme-toggle" aria-label="切换深色模式">◐</button></nav></header>
+<header class="wrap eng-header"><div class="site-identity"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="查看 LinkedIn 主页"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./" class="brand-title">人形机器人笔记</a></div><nav><a href="xuandun.html">整机 3D</a><a href="physics.html">物理实验</a><button class="theme-toggle" aria-label="切换深色模式">◐</button></nav></header>
 <main class="wrap">
-<div class="eng-title"><h1>实验机 <span>B93</span> 工程中心</h1><a href="#resources" class="primary">下载模型 ↓</a></div>
+<div class="eng-title"><h1>教学机器人 · 工程中心</h1><a href="#resources" class="primary">下载模型 ↓</a></div>
 <div id="status" role="status">正在核对模型与驱动表…</div>
 <nav aria-label="工程目录" class="eng-tabs">
-<a href="#assembly">整机分解</a><a href="#drives">关节与驱动</a><a href="#parallel">并联机构</a><a href="#electric">电气与传感</a><a href="#training">训练与验证</a><a href="#revisions">版本记录</a>
+<a href="#assembly">整机分解</a><a href="#drives">关节与驱动</a><a href="#parallel">并联机构</a><a href="#electric">电气与传感</a><a href="#training">训练与验证</a><a href="#revisions">运动避让</a>
 </nav>
 <section id="assembly" class="eng-view">
 <div class="eng-split">
 <div class="eng-machine">
 <div class="stage-box">
-<div id="stage" class="b-stage"><img class="standin" src="b93.webp" alt="B93 零位"></div>
+<div id="stage" class="b-stage"><img class="standin" src="b93.webp" alt="教学机器人零位"></div>
 <div class="pose-tabs" id="modes"><button data-mode="body" aria-pressed="true">实体</button><button data-mode="xray">透视</button><button data-mode="axes">关节</button><button data-mode="collision">碰撞</button></div>
 <button class="eng-small" id="fit">复位</button>
 <button type="button" id="meshDetail" hidden aria-label="高清模型" aria-pressed="false" title="载入高清模型，约 1.7 MB">高清</button>
@@ -52,7 +52,7 @@
 </section>
 <section id="drives" class="eng-view" hidden>
 <div class="eng-panel">
-<div class="eng-line"><h2>31 轴驱动表</h2><a id="csv" download="实验机_B93_关节参数.csv">导出 CSV ↓</a></div>
+<div class="eng-line"><h2>31 轴驱动表</h2><a id="csv" download="教学机器人_关节参数.csv">导出 CSV ↓</a></div>
 <div class="filters"><input type="search" id="filter" placeholder="按部位、型号、轴名或电机编号查找" aria-label="筛选关节"><select id="kind" aria-label="传动方式"><option value="all">全部传动</option><option value="direct">单轴直连</option><option value="coupled">并联输出</option></select><output id="matches" aria-live="polite"></output></div>
 <p class="sf-tabletip">点关节名在整机上定位，向左滑动查看限位、力矩和转速。</p>
 <div class="eng-scroll" tabindex="0" role="region" aria-label="31 轴驱动表，可横向浏览"><table><thead><tr><th>关节</th><th>输入编号</th><th>模组</th><th>角度 °</th><th>力矩 N·m</th><th>转速 rad/s</th><th>传动</th></tr></thead><tbody id="axes"></tbody></table></div>
@@ -61,7 +61,7 @@
 <div class="eng-panel">
 <h2>项目配置中的模组</h2>
 <div class="eng-scroll" tabindex="0" role="region" aria-label="模组参数，可横向浏览"><table><thead><tr><th>型号与资料</th><th>台数</th><th>减速比</th><th>S2 力矩 N·m</th><th>峰值 N·m</th><th>额定 rpm</th></tr></thead><tbody id="motors"></tbody></table></div>
-<p>数据来自 B93 模组清单快照。S2 指短时工作制，连续能力、峰值持续时间及速度与力矩的组合边界仍需核实。这里记录设计选型，不代表实机采购验收。</p>
+<p>数据来自教学机器人的模组清单。S2 指短时工作制，连续能力、峰值持续时间及速度与力矩的组合边界仍需核实。这里记录设计选型，不代表实机采购验收。</p>
 <div class="eng-links"><a href="read.html?course=motor-sizing#lab">减速器选型实验 →</a><a href="read.html?course=beyondmimic-pd">关节增益推导 →</a></div></div>
 </section>
 <section id="parallel" class="eng-view" hidden>
@@ -79,7 +79,7 @@
 <p id="solver" role="status"></p></div></div>
 <div class="eng-panel"><h2>从平台角求两个驱动角</h2><p>两轴输出决定动平台球心的位置。每条杆长度固定，另一端球心必须落在电机曲柄圆上。求解圆与定长约束的交点，沿用零位装配分支。图中小圆为铰点，双圈为曲柄中心，色块表示动平台的三点连线。</p>
 <p>令输出角为 q，减速器输出轴转角为 θ，局部雅可比 J = ∂θ/∂q。速度满足 θ̇ = Jq̇。忽略损耗时，关节力矩为 Jᵀ 乘两路模组力矩。条件数越大，不同运动方向的传动差异越大。</p>
-<p>此处保留 B93 原始并联机构的几何计算区间。V4 仿真版扩大了踝和腰的俯仰范围，超出的角度未验证闭链可达性。杆长残差仅反映几何闭合，不验证碰撞、线束、强度和控制器限位。腰偏航单独直驱。整机 URDF 和 MJCF 使用等效输出轴。</p>
+<p>滑块范围取自并联机构的几何计算区间。仿真模型扩大了踝和腰的俯仰范围，超出的角度未验证闭链可达性。杆长残差仅反映几何闭合，不验证碰撞、线束、强度和控制器限位。腰偏航单独直驱。整机 URDF 和 MJCF 使用等效输出轴。</p>
 <div class="eng-links"><a href="read.html?course=parallel-ankle#mechanism">对照课程中的 G1 双推杆 →</a><a href="model/b93-engineering.json" download>下载工程参数 ↓</a></div></div>
 </section>
 <section id="electric" class="eng-view" hidden>
@@ -92,25 +92,25 @@
 <div><strong>单轴直连</strong><span>23 路独立输入</span></div><div><strong>并联传动</strong><span>4 组 × 2 路输入</span></div>
 </div>
 <div class="bus"><strong>供电路径 · 设计预留</strong><span>电池 → 保护与配电 → 支路电容板 → 关节模组</span></div>
-<p>接口方案沿用 B48 的两路独立 CAN FD 接收设计。B93 的 MJCF 记录两组加速度、角速度和姿态四元数。传感器安装点相对各自连杆的位置分别为 (34, 0, −91) 和 (27.5, 0, 120.95) mm。两组数据需要先统一坐标系和时间戳，腰部转动时不能直接平均。</p>
+<p>接口方案采用两路独立 CAN FD 接收设计。教学机器人的 MJCF 记录两组加速度、角速度和姿态四元数。传感器安装点相对各自连杆的位置分别为 (34, 0, −91) 和 (27.5, 0, 120.95) mm。两组数据需要先统一坐标系和时间戳，腰部转动时不能直接平均。</p>
 <p>供电保护、连接器额定值、终端电阻、线束寿命与固件尚未在实机上验证。逻辑图仅用于接口讨论。</p>
 <div class="eng-links"><a href="read.html?course=humanoid-imu#quaternion">IMU 姿态与外参 →</a><a href="read.html?course=toolkit#can">总线负载计算 →</a></div></div>
 </section>
 <section id="training" class="eng-view" hidden>
-<div class="sf-path"><strong>B93 跟踪策略</strong><a href="./#home">跟着项目学</a><a href="motions.html">看动作回放</a><a href="replay.html">对比自己的权重</a></div>
+<div class="sf-path"><strong>教学机器人跟踪策略</strong><a href="./#home">动作跟踪课程</a><a href="motions.html">看动作回放</a><a href="replay.html">对比自己的权重</a></div>
 <div class="eng-panel"><h2>训练模型与仿真记录</h2><div class="metrics" id="metrics"></div>
-<p>以上为 B93 项目留存的 MuJoCo 站立测试，时间步 2.5 ms，固定的测试条件与版本见参数文件。恒定站姿的有限回放无法说明动态平衡、跌倒率或实机性能。</p>
+<p>以上为教学机器人的 MuJoCo 站立测试，时间步 2.5 ms，固定的测试条件与版本见参数文件。恒定站姿的有限回放无法说明动态平衡、跌倒率或实机性能。</p>
 <h3>步态回放</h3><p>本站行走和慢跑使用预先生成的周期运动学轨迹。对照图按各自周期归一化，展示同一根轴的角度变化。</p>
 <select id="traceJoint" aria-label="步态对照关节"></select>
 <svg id="trace" viewBox="0 0 710 228" role="img" aria-label="行走与慢跑的关节角度曲线"></svg>
 <div class="eng-legend"><b id="walk"></b><b id="run"></b><span>横轴为步态周期</span></div>
 <h3>复现实验</h3>
 <ol><li>在模型中按关节名检查轴向和单位。训练输入与执行端都按同一顺序排列。</li><li>用单轴台架比较反馈延迟与控制增益，再用双足接触实验记录基座运动。</li><li>训练后对照模型导出前后的观测、动作和关节反馈。用独立回放记录策略表现。</li></ol>
-<p>当前没有公开的 B93 策略训练日志。下列课程使用各自的教学样本。</p>
+<p>下列练习使用各课的样本数据，不能据此推断策略的训练表现。</p>
 <div class="eng-links"><a href="read.html?course=isaac-lab">训练环境</a><a href="read.html?course=train-gait">步态训练</a><a href="read.html?course=training-debug#lab">PPO 诊断</a><a href="read.html?course=acceptance#simulation">日志对照</a></div>
 </div></section>
 <section id="revisions" class="eng-view" hidden>
-<div class="eng-panel"><h2>B92 → B93 · 膝肩几何修订</h2><p>小腿承力壳收回膝部上翻角，肩部挡水边按上臂扫掠范围切除，在上臂补随动弧唇。31 个关节的零位和运动范围保留。</p>
+<div class="eng-panel"><h2>肩、膝关节的运动避让</h2><p>小腿承力壳收回膝部上翻角，肩部挡水边按上臂扫掠范围切除，在上臂补随动弧唇。31 个关节的零位和运动范围保留。</p>
 <div class="metrics" id="changes"></div>
 <div class="eng-scroll"><table><thead><tr><th>零件</th><th>归属</th><th>估算质量变化 g</th></tr></thead><tbody id="parts"></tbody></table></div>
 <p>质量变化按实体体积和假设密度折算，未实称。碰撞记录只统计本次修改件的 866 帧对照。两版均有 12 帧小腿与对侧腿接触，不能将肩部结果推及全身。13 组双腿内收碰撞以及 19 组腰部限制继续保留。</p>
@@ -122,7 +122,7 @@
 <a download href="model/xuandun_b93_mjcf.zip">MJCF + 网格 <small>MuJoCo 浮动基座模型</small></a>
 <a download href="model/b93-engineering.json">工程参数 <small>驱动清单、几何与验证记录</small></a>
 </div>
-<p>V4 仿真版用于研究四点支撑起身。左右髋屈曲方向分别放宽至 −134°、+134°，膝上限为 135°，踝俯仰下限为 −46°，腰俯仰上限为 +24°。屈膝超过约 94.7° 时膝部外壳会干涉。这些范围不能用作实机限位。</p>
+<p>仿真模型用于研究四点支撑起身。左右髋屈曲方向分别放宽至 −134°、+134°，膝上限为 135°，踝俯仰下限为 −46°，腰俯仰上限为 +24°。屈膝超过约 94.7° 时膝部外壳会干涉。这些范围不能用作实机限位。</p>
 <p>两个压缩包各含 89 个轻量化网格。解压后保留 meshes 目录与模型文件的相对位置。发布模型用于仿真与教学，未提供加工图或可直接下发的控制参数。</p>
 </section>
 </main></body></html>

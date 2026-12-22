@@ -7,7 +7,7 @@ export const B93_PT_LIMIT=48*1024*1024;
 export const B93_TASK='SuperMimic-GenCoord-XuanDun';
 // SHA-256(json.dumps(config["source"], sort_keys=True).encode()), b93_all_v5.
 export const B93_FINGERPRINT=publishedSource;
-function check(ok,msg='检查点结构异常，请选用 B93 训练生成的完整 latest.pt。'){
+function check(ok,msg='检查点结构异常，请选择教学机器人训练目录里的完整 latest.pt。'){
  if(!ok)throw Error(msg);
 }
 const decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
@@ -25,7 +25,7 @@ function crc32(bytes){
 // torch.save uses ZIP_STORED. Require non-overlapping records with a single
 // root and matching local and central directory headers. Never inflate data.
 function unpack(buffer){
- check(buffer instanceof ArrayBuffer&&buffer.byteLength<=B93_PT_LIMIT,'请使用不超过 48 MiB 的 B93 .pt 文件。');
+ check(buffer instanceof ArrayBuffer&&buffer.byteLength<=B93_PT_LIMIT,'请选择教学机器人的 .pt 文件，最大 48 MiB。');
  const data=new Uint8Array(buffer),view=new DataView(buffer),end=data.length-22;
  const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true);
  const text=(i,n)=>decoder.decode(data.subarray(i,i+n));
@@ -126,7 +126,7 @@ function metadata(files){
   check(Number.isSafeInteger(hi)&&hi<s.n,'张量维度或存储范围不正确。');
   return {kind:tensor,s,offset,shape,stride};
  }
- check(byte()===128&&byte()===2,'只支持 B93 训练脚本默认的 torch.save 协议 2。');
+ check(byte()===128&&byte()===2,'只支持训练脚本使用的 torch.save 协议 2。');
  while(p<bytes.length){
   check(++ops<=65536&&stack.length<=2048&&marks.length<=64);
   const op=byte();
@@ -153,7 +153,7 @@ function metadata(files){
    }
    case 99: {
     const kind=globals.get(line()+' '+line());
-    check(kind,'检测到非标准对象，已拒绝读取。仅支持 B93 训练脚本保存的张量字典。');
+    check(kind,'检查点含有非标准对象，已停止读取。请选择训练脚本保存的原始张量字典。');
     stack.push(kind);break;
    }
    case 113: case 114: {
@@ -188,7 +188,7 @@ function metadata(files){
     check(Array.isArray(a)&&!tuple(a)&&a.length+xs.length<=2048);
     a.push(...xs);break;
    }
-   default: throw Error('不支持的检查点记录。请使用本项目保存的原始 latest.pt。');
+   default: throw Error('不支持此检查点格式，请选择训练目录中的原始 latest.pt。');
   }
  }
  throw Error('检查点元数据不完整。');
@@ -211,7 +211,7 @@ for(const [prefix,input,out] of [['encoders.motion',710,32],['encoders.velocity'
 }
 function actorData(ck){
  const task=ck.get('task_id'),step=ck.get('step'),fingerprint=ck.get('fingerprint'),actor=ck.get('actor');
- check(task===B93_TASK,'任务不匹配。需要玄盾 B93 的 '+B93_TASK+' 检查点。');
+ check(task===B93_TASK,'任务不匹配。请选择教学机器人的 '+B93_TASK+' 检查点。');
  check(typeof fingerprint==='string'&&/^[0-9a-f]{64}$/i.test(fingerprint),'训练来源指纹缺失或格式异常。请使用训练目录中完整的 .pt 检查点。');
  check(integer(step),'训练步数无效。');
  check(actor instanceof Map,'检查点缺少 Actor 策略网络。');
@@ -254,7 +254,7 @@ export async function readB93(buffer,{published=false}={}){
   return model;
  }
  catch(e){
-  if(e instanceof RangeError||e instanceof TypeError)throw Error('文件截断、编码错误或超出读取范围，请重新选择完整的 B93 latest.pt。');
+  if(e instanceof RangeError||e instanceof TypeError)throw Error('文件不完整或编码异常，请重新选择训练目录里的 latest.pt。');
   throw e;
  }
 }

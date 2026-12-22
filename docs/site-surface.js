@@ -16,7 +16,7 @@ function siteNavigation(){
  head.append(menu);
  const routes=[
   ['学习',[['./#home','项目地图'],['./#roadmap','基础课程'],['./#training-chain','训练到真机'],['./#xuandun','按部位选课']]],
-  ['实验机 B93',[['xuandun.html','整机 3D'],['engineering.html','工程中心'],['physics.html','物理实验'],['motions.html','动作室'],['replay.html','策略对比'],['./#sm-8','Sim2Sim 验收']]],
+  ['教学机器人',[['xuandun.html','整机 3D'],['engineering.html','工程中心'],['physics.html','物理实验'],['motions.html','动作室'],['replay.html','策略对比'],['./#sm-8','Sim2Sim 验收']]],
   ['资料与工具',[['./#index','资料库'],['./#search','全站搜索'],['./#labs','交互实验'],['./#tools','工具箱'],['./#cases','故障排查'],['compare.html','部署逐帧对照']]]
  ];
  let dialog;

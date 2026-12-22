@@ -37,8 +37,8 @@ function airWay(){
 
 const $=s=>document.querySelector(s), root=$('#smTrail'), dialog=$('#smPanel'), reader=$('#smReader'), locate=$('#smLocate');
 const stages=['准备参考动作','强化学习基础','可微世界模型','训练与验收'];
-const names=['动作起点','策略工坊','世界模型站','测试终点'];
-const titles=['选动作，验帧率','关节映射与 PD','观测与奖励','Actor、Critic 与 PPO','学习动力学','想象轨迹与 BPTT','训练与选权重','Sim2Sim 验收'];
+const names=['参考动作','策略与奖励','世界模型','训练与评测'];
+const titles=['选动作，验帧率','关节映射与 PD','观测与奖励','Actor、Critic 与 PPO','学习动力学','想象轨迹与 BPTT','训练诊断与权重选择','Sim2Sim 验收'];
 const awards=['关节映射表','策略输入输出表','梯度对照记录','跨仿真报告'];
 const fields=[
  ['动作 ID、帧率和起止帧','关节名、顺序、零点和方向','角度单位、PD 增益和控制周期'],
@@ -60,7 +60,7 @@ const picker=()=>`<button class="switch" data-pick>${I('layers',16)} 切换项�
 const links=`<div class="shortcuts"><a href="motions.html">${I('motion',16)} 动作库</a><a href="replay.html">${I('play',15)} 策略对比</a><a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">${I('code',15)} GitHub</a></div>`;
 function paint(){
  let n=resumeAt(),k=count(),bar=`<div class="bar"><i style="width:${k*12.5}%"></i></div>`;
- const intro=`<div class="pill">${I('way',16)} 项目实战</div>`,goal='<p>从参考动作开始，训练自己的 B93 策略，再做 Sim2Sim 对比。</p>';
+ const intro=`<div class="pill">${I('way',16)} 项目实战</div>`,goal='<p>用教学机器人练习动作跟踪，学习策略训练和跨仿真器评测。</p>';
  root.innerHTML=`<aside class="rail"><div class="railInner">${intro}<h2 class="pcpick">SuperMimic</h2>${goal}
  <div class="metarow">${picker()}<b>自测　${k} / 8</b></div>${bar}
  <div class="rlist">${stages.map((s,i)=>`<button data-jump="${i}" class="${i===n>>1?'here':''}"><span>${win(i*2)&&win(i*2+1)?I('check',15):num(i)}</span>${s}${I('chev',15)}</button>`).join('')}</div>
@@ -71,7 +71,7 @@ function paint(){
  <div class="skyarea">${clouds()}${airWay()}${balloon()}
  ${names.map((name,j)=>`<article id="smLand${j}" class="port s${j} ${j%2?'flip':''}">
  <button class="islandShell" aria-label="进入${name}" data-lesson="${j*2+(win(2*j)&&!win(2*j+1)?1:0)}"><span class="isle isle${j}" aria-hidden="true"></span>
- ${j===n>>1?'<img class="pilot" src="trailbot.webp" alt="B93">':''}</button>
+ ${j===n>>1?'<img class="pilot" src="trailbot.webp" alt="教学机器人">':''}</button>
  <div class="plaque"><div class="over"><strong>${num(j)}</strong> ${stages[j]}</div><h2>${name}</h2>
  <div class="smallrows">${[j*2,j*2+1].map(i=>`<button class="entry ${win(i)?'done':i===n?'now':''}" data-lesson="${i}" aria-label="第 ${num(i)} 课 ${titles[i]}${win(i)?'，自测通过':''}" ${i===n?'aria-current="step"':''}><span class="num">${win(i)?I('check',14):num(i)}</span><b>${titles[i]}</b>${I('chev',13)}</button>`).join('')}</div>
  <button class="prize" data-award="${j}">${I('medal',15)} ${awards[j]}${I('chev',12)}</button></div></article>`).join('')}</div>
@@ -131,12 +131,12 @@ function summary(){
  <div class="smnav"><a href="replay.html">去做策略对比 ↗</a><button class="smGo" data-export>导出 Markdown</button></div>`);
 }
 function saveNotes(){
- let out='# SuperMimic · B93 实验记录\n\n';
+ let out='# SuperMimic · 教学机器人实验记录\n\n';
  stages.forEach((s,j)=>{
   out+='## '+s+'\n\n'+[2*j,2*j+1].map(i=>'- ['+(win(i)?'x':' ')+'] '+titles[i]+' 自测').join('\n')+'\n\n';
   fields[j].forEach((x,i)=>out+='### '+x+'\n\n'+(state['n'+j+i]||'未填写')+'\n\n')
  });
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/markdown'}));a.download='SuperMimic-B93.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/markdown'}));a.download='SuperMimic-实验记录.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 function handle(e){
  const t=e.target.closest('[data-lesson],button');if(!t)return;
@@ -176,7 +176,7 @@ async function route(){
  reader.innerHTML='<div class="lesson-pending" role="status">正在载入第 '+num(i)+' 课…</div>';
  window.scrollTo(0,0);
  try{
-  const [{openLesson},course]=await Promise.all([import('./sm-reader.js?v=9'),import('./sm-course.js?v=10')]);
+  const [{openLesson},course]=await Promise.all([import('./sm-reader.js?v=10'),import('./sm-course.js?v=11')]);
   if(task!==id)return;
   view=openLesson({reader,dialog,i,course,stages,titles,I,num,lesson,pop,close,map,
    passed:win(i),award:()=>notebook(i>>1),pass:()=>{

@@ -3,7 +3,7 @@ export const courseURL=(id,anchor='')=>'read.html?course='+encodeURIComponent(id
 export const courses=[
  ['twin','虚拟人形机器人','速度指令与关节反馈的时序','在 23 轴和 29 轴模型上对比采样、策略输出与 PD 响应。实验固定骨盆，采用手设权重和简化的惯量、足底接触模型，离线运行。','闭环实验','仿真 数字孪生 物理步 时序 50Hz 200Hz'],
  ['motor-sizing','电机与减速器选型','按完整工作周期选择减速比','同一条运动轨迹下，减速比同时影响电机转速、峰值力矩、热负荷和折算惯量。对照各项上限筛选可用范围。','建模与控制','谐波 行星 扭矩 电流 RMS'],
- ['beyondmimic-pd','BeyondMimic 的关节增益计算','Kp、Kd 的推导与 G1 配置复算','惯量和阻尼比不变时，自然频率加倍，Kp 变为四倍，Kd 变为两倍。用 G1 膝关节复算这组增益，再观察实验机小腿带载后的响应。','建模与控制','PD 增益 Kp、Kd KpKd 刚度 阻尼比 反射惯量 自然频率 固有频率 阶跃 armature stiffness damping whole_body_tracking'],
+ ['beyondmimic-pd','BeyondMimic 的关节增益计算','Kp、Kd 的推导与 G1 配置复算','惯量和阻尼比不变时，自然频率加倍，Kp 变为四倍，Kd 变为两倍。用 G1 膝关节复算这组增益，再观察教学机器人小腿带载后的响应。','建模与控制','PD 增益 Kp、Kd KpKd 刚度 阻尼比 反射惯量 自然频率 固有频率 阶跃 armature stiffness damping whole_body_tracking'],
  ['dynamics','机器人动力学','髋膝关节的动力学耦合','平面双连杆的动能决定质量矩阵，势能决定重力项。用同一条腿分别计算给定运动所需的力矩和给定力矩产生的加速度。','建模与控制','拉格朗日 RNEA ABA 正动力学 逆动力学'],
  ['balance','接触与平衡','外力扰动下的支撑区域与捕获点','调整质心位置、外力和摩擦系数，分别检查倾覆、打滑和迈步恢复的条件。','建模与控制','CoP ZMP capture point LIPM 摩擦锥 推力'],
  ['wbc','全身控制 WBC','双脚支撑下的手部可达范围','双脚保持接触时，手部目标与平衡约束可能冲突。用雅可比矩阵和零空间描述可用的运动方向，再比较任务优先级对解的影响。','建模与控制','QP 接触约束 雅可比 零空间 whole body'],
@@ -46,11 +46,11 @@ export const problems=[
  ['ankle','并联踝运动方向反了','核对装配分支、符号和槽位','AB PR 脚踝']
 ].map(([key,...rest])=>item(['faults#'+key,...rest]));
 export const experiments=[
- {title:'MuJoCo · 关节响应',href:'physics.html',desc:'比较驱动增益、延迟和附载对同一关节的影响。',tags:'物理仿真 实验机 PD MuJoCo WASM',category:'建模与控制'},
+ {title:'MuJoCo · 关节响应',href:'physics.html',desc:'比较驱动增益、延迟和附载对同一关节的影响。',tags:'物理仿真教学机器人 PD MuJoCo WASM',category:'建模与控制'},
  {title:'MuJoCo · 双足接触',href:'physics.html?mode=contact',desc:'改变外力与地面摩擦，观察足底滑移和接触反力。',tags:'推力 打滑 倾覆',category:'建模与控制'},
- {title:'实验机工程中心',href:'engineering.html',desc:'31 轴驱动表、连杆分解与版本记录。',tags:'B93 爆炸图 电机 MJCF IMU',category:'建模与控制'},
- {title:'实验机并联机构',href:'engineering.html#parallel',desc:'按实际几何计算左右踝、腰部与头颈的两路电机角。',tags:'实验机 并联踝 摇臂 雅可比',category:'建模与控制'},
- {title:'实验机 B93 · 三维关节实验',href:'xuandun.html',desc:'转动 31 个关节，回放步态，查看碰撞体与关节限位。',tags:'实验机 xuandun b93 URDF 3D 三维 模型 下载 mesh 关节 机器人 步行 慢跑',category:'建模与控制'},
+ {title:'教学机器人工程中心',href:'engineering.html',desc:'31 轴驱动表、连杆分解与运动避让。',tags:'B93 爆炸图 电机 MJCF IMU',category:'建模与控制'},
+ {title:'教学机器人并联机构',href:'engineering.html#parallel',desc:'按实际几何计算左右踝、腰部与头颈的两路电机角。',tags:'教学机器人并联踝 摇臂 雅可比',category:'建模与控制'},
+ {title:'教学机器人 · 三维关节实验',href:'xuandun.html',desc:'转动 31 个关节，回放步态，查看碰撞体与关节限位。',tags:'教学机器人 xuandun b93 URDF 3D 三维 模型 下载 mesh 关节 机器人 步行 慢跑',category:'建模与控制'},
  ...courses.filter(c=>c.anchor==='lab').map(c=>({...item([c.id+'#lab',c.titleZh,c.question,c.keywords]),category:c.category})),
  ...[
  ['policy-io#flow','观测到动作','跟完 8 帧历史与 29 个输出','观测编码 command 768','策略训练'],

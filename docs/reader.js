@@ -27,7 +27,7 @@ async function renderEngineering(){
  const panel=key==='toolkit'?'tools':key==='faults'?'cases':'labs';
  $('back').href='./#'+panel;
  const ctx={section,link,el,meta};
- if(['twin','toolkit','dynamics','retarget'].includes(key))meta.append(link('打开实验机 3D','xuandun.html'));
+ if(['twin','toolkit','dynamics','retarget'].includes(key))meta.append(link('打开教学机器人 3D','xuandun.html'));
  if(key==='beyondmimic-pd'){
    const [m]=await Promise.all([import('./pd-course.js?v=deriv1'),styles('pd-course'),styles('pd-load'),styles('pd-transfer')]);
    m.renderPD(ctx);
@@ -204,7 +204,7 @@ async function main(){if(!key)throw Error('没有指定论文或仓库，请从�
 if(type==='course'&&key==='rsl-rl'){
   const {renderRslGuide}=await import('./rsl-guide.js?v=humanoid1');
   await renderRslGuide({section, link});
-  gaitLab(section('b93-window','实验机 · 采样窗口与膝角变化'),'rsl');
+  gaitLab(section('b93-window','教学机器人 · 采样窗口与膝角变化'),'rsl');
   $('readingMeta').append(link('从观测到关节动作','read.html?course=policy-io#flow'));
   const {addPractice}=await import('./gait.js?v=edit1');
   addPractice(key,{section,link});
@@ -335,8 +335,8 @@ if(isAmpCourse){
   module.renderAmpFrameworks({section,link},cases);
 }
 if(!reading?.useTopicEquation)renderEquations(lesson);
-if(type==='course'&&key==='robot-model')contractLab(section('b93-contract','实验机 · 逐轴检查运动链'));
-if(isAmpCourse)gaitLab(section('b93-style','实验机 · 用相邻姿态构造运动特征'),'amp');
+if(type==='course'&&key==='robot-model')contractLab(section('b93-contract','教学机器人 · 逐轴检查运动链'));
+if(isAmpCourse)gaitLab(section('b93-style','教学机器人 · 用相邻姿态构造运动特征'),'amp');
 const isAcceptance=type==='course'&&key==='acceptance';
 const isWm=type==='paper'&&key==='2612.25700';
 const isUkf=type==='paper'&&key==='2402.18380';
@@ -494,8 +494,8 @@ function showReader(prereqs){
   if(sample){
     const quick=sample.matches('.transfer-body')?sample.parentElement:sample;
     if(!quick.id)quick.id='b93-live';
-    $('readingMeta').prepend(link('实验机联动实验','#'+quick.id));
-    $('readingMeta').append(link('全部实验机课程','./#xuandun'));
+    $('readingMeta').prepend(link('教学机器人联动实验','#'+quick.id));
+    $('readingMeta').append(link('全部教学机器人课程','./#xuandun'));
   }
   savePosition=readerState({type,key,back:$('back'),article:$('article'),title:$('readerTitle').textContent});
   prepareCode($('article'),key);

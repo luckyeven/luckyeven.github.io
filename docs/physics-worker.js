@@ -1,4 +1,4 @@
-import {solve} from './physics-core.js?v=lab1';
+import {solve} from './physics-core.js?v=lab2';
 
 // Only stalled transfers time out. A slow download can run longer than 50 s.
 const gzipSizes=[292937,292937,292937,292937,292937,292938];

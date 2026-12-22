@@ -15,11 +15,11 @@
 <script defer src="theme.js?v=guide2"></script>
 <script type="module" src="compare-lab.js?v=1"></script>
 <link rel="stylesheet" href="site-surface.css?v=1">
-<script type="module" src="site-surface.js?v=1"></script>
+<script type="module" src="site-surface.js?v=2"></script>
 </head>
 <body class="reader-page comparing">
 <header class="header"><div class="wrap head glass">
-  <div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a class="brand-title" href="./">人形机器人笔记</a></div>
+  <div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="查看 LinkedIn 主页"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a class="brand-title" href="./">人形机器人笔记</a></div>
   <a class="return-link" href="./#chain-policy">← 训练与验证</a>
   <div class="reader-tools"><button class="theme-toggle" type="button" aria-label="切换深色模式">◐</button></div>
 </div></header>
@@ -30,7 +30,7 @@
     <button id="share">复制实验链接</button>
   </div>
   <input id="shareText" aria-label="实验链接，长按复制" readonly hidden>
-  <p class="c-lead">先选一个故障，再拖动时间轴，找出训练端和部署端首次出现偏差的那一列。这里用 23 轴合成数据。<a href="replay.html">对比 B93 真实权重 ↗</a></p>
+  <p class="c-lead">先选一个故障，再拖动时间轴，找出训练端和部署端首次出现偏差的那一列。这里用 23 轴合成数据。<a href="replay.html">对比教学机器人策略 ↗</a></p>
   <p id="loadMessage" role="status">正在校验 64 帧参考输出…</p>
   <noscript>启用 JavaScript 后可以逐帧对照。<a href="examples/verify_actor.py">查看 Python 源码</a></noscript>
   <div id="experiment" hidden>

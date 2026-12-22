@@ -11,7 +11,7 @@ test('九个独立页面共用作者头像和主页链接，返回站点的入�
     const header=source(name).match(/<header\b[\s\S]*?<\/header>/)[0];
     assert.equal(header.split(portrait).length,2,name);
     assert.match(header,/<a [^>]*href="\.\/"[^>]*>人形机器人笔记<\/a>|<a class="back" href="\.\/" aria-label="回到人形机器人笔记首页"/);
-    if(!['index.html','read.html','derive.html','compare.html'].includes(name))assert.match(source(name),/<title>实验机 B93/);
+    if(!['index.html','read.html','derive.html','compare.html'].includes(name))assert.match(source(name),/<title>教学机器人/);
   }
 });
 test('页面引用对应版本的样式和脚本，课程不预取三维资源',()=>{

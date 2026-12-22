@@ -31,8 +31,8 @@ function badge(i){
  svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');p.setAttribute('d',symbols[i]);svg.append(p);box.append(svg);return box;
 }
 for(const [i,[title,desc,href]] of [
- ['工程中心','机构分解与工程参数','engineering.html'],['实验机 3D','查看关节与限位','xuandun.html'],['物理实验','关节响应与接触力','physics.html'],
- ['模型下载','URDF 与网格','model/xuandun_b93.zip'],['故障排查','七组故障日志','#cases'],['策略对比','本机测试 B93 权重','replay.html']
+ ['工程中心','机构分解与工程参数','engineering.html'],['教学机器人 3D','查看关节与限位','xuandun.html'],['物理实验','关节响应与接触力','physics.html'],
+ ['模型下载','URDF 与网格','model/xuandun_b93.zip'],['故障排查','七组故障日志','#cases'],['策略对比','本地评测动作跟踪','replay.html']
 ].entries()){
  const a=link(href,undefined,'portal-tile');if(href.endsWith('.zip'))a.download='';
  const copy=el('span');copy.append(el('strong',title),el('small',desc));a.append(badge(i),copy);$('gateways').append(a);

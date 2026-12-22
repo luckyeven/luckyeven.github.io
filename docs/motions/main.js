@@ -4,7 +4,7 @@ import {seriesNames} from './series.js?v=5';
 import {openPolicyLibrary,iterationLabel} from './policy-data.js?v=3';
 const query=new URLSearchParams(location.search);
 const studio=query.get('source')==='studio'||query.has('raw')||query.get('mode')==='focus';
-import {loadModel} from '../b93-model.js?v=7';
+import {loadModel} from '../b93-model.js?v=8';
 let movieModule;
 async function getMovie(){
   if(!movieModule)movieModule=await import('./movie.js?v=5');
@@ -129,7 +129,7 @@ async function main(){
   // index, the first motion or WebGL. Commit only the latest requested clip.
   let engine,lookup,toDisplay;
   const stage=Promise.all([
-    import('./scene.js?v=b9302'),import('./impact.js'),loadModel(),ready
+    import('./scene.js?v=scene3'),import('./impact.js'),loadModel(),ready
   ]).then(async ([scene,impact,model])=>{
     ({lookup,toDisplay}=impact);
     engine=await scene.mount($('scene'),model,data);
@@ -142,7 +142,7 @@ async function main(){
     try{
       await engine.quality(high);
       hd.setAttribute('aria-pressed',String(high));
-    }catch{notify('高清模型载入失败，可再次点击高清重试')}
+    }catch{notify('高清模型载入失败，点「高清」重试')}
     finally{hd.disabled=false}
   }
   // Keep the seven full-resolution mesh requests behind the HD toggle.
@@ -355,9 +355,9 @@ async function main(){
   function timeline(){
     $('study').hidden=!studio?false:clip.group!=='rise'&&!clip.recovery&&!numbered(clip);
     $('study').classList.toggle('warning',clip.stop!=null);
-    $('context').title=studio?'':'全段均方根误差 · 31 个关节与世界坐标根位置';
+    $('context').title=studio?'':'全段均方根误差，按 31 个关节角与根部在世界坐标中的位置计算';
     $('context').textContent=!studio?(clip.stop!=null?
-      (clip.stop/clip.fps).toFixed(2)+' s 起'+clip.reason+'超限 · 保留实测结果':
+      (clip.stop/clip.fps).toFixed(2)+' s 起'+clip.reason+'超限 · 可逐帧查看':
       '关节误差 '+clip.jointRMSE.toFixed(2)+'° · 根位置 '+(clip.rootRMSE*100).toFixed(1)+' cm'):
       numbered(clip)?
       (clip.group==='traffic'?'三指手势示意 · 仅供仿真':seriesNames[clip.series]+' · 参考动作'):
@@ -415,7 +415,7 @@ async function main(){
   $('speed').onchange=()=>{stamp=0;syncAudio(true)};
   $('full').onclick=async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
-    catch{$('full').title='浏览器不允许全屏，可用 F11'}
+    catch{$('full').title='浏览器未允许全屏，请检查页面权限'}
   };
   let noticeTimer;
   function notify(message){

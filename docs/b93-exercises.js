@@ -1,7 +1,7 @@
 import {bindB93} from './b93-lesson.js';
 import {jointLabel} from './b93-names.js';
 import {forward,sub,cross,boxCorners} from './b93-fk.js';
-import {createSampler,poseFromFrame,RAD} from './b93-model.js?v=7';
+import {createSampler,poseFromFrame,RAD} from './b93-model.js?v=8';
 const node=(name,text,cls)=>{
   const n=document.createElement(name);
   if(text!==undefined)n.textContent=text;
@@ -56,7 +56,7 @@ export function timeline(host,title,fn,initial=.2,period=()=>2){
 export function contractLab(host){
   const bar=tools(host),select=node('select'),info=node('div',undefined,'b93-readouts');
   const text=node('p','选择一个关节，再向正方向转动。左右髋俯仰轴的局部方向不同。给两侧相同的正角度，对比足端位移。','b93-explain');
-  host.insertBefore(text,bar);select.setAttribute('aria-label','实验机关节');
+  host.insertBefore(text,bar);select.setAttribute('aria-label','教学机器人的关节');
   bar.append(select,button('回到零位',()=>{slider.set(0);draw();}));
   let model,zero;
   const slider=range(bar,'目标角',0,90,.1,30,'°',draw);
@@ -124,7 +124,7 @@ export function legLab(host){
   const z=range(bar,'左踝抬高',0,400,5,120,' mm',draw);
   const damping=range(bar,'阻尼 λ',.005,.12,.005,.02,' m',draw);
   let model,zero;
-  const show=bindB93(host,{title:'用真实髋膝轴解左踝位置',joint:knee,camera:'left',
+  const show=bindB93(host,{title:'根据髋、膝转轴计算左踝位置',joint:knee,camera:'left',
     note:'固定骨盆，只调左髋和左膝俯仰。按 URDF 转轴与限位迭代 X、Z，侧向 Y 可漂移。未求足底水平、平衡或自碰撞。',
     setup(m){model=m;zero=forward(model).links[tip].p;draw();}});
   function draw(){
@@ -143,16 +143,16 @@ export function fromAngles(model,q){
 }
 export function gaitLab(host,kind='phase'){
   const bar=tools(host),select=node('select');
-  select.setAttribute('aria-label','实验机示范步态');
+  select.setAttribute('aria-label','教学机器人的示范步态');
   select.add(new Option('行走','walk'));select.add(new Option('慢跑','run'));
   bar.append(select);bar.append(node('span','原地运动学回放','b93-explain'));
   const state=poseFromFrame(),previous=poseFromFrame(),sample=createSampler();
   let model,clip,period,duty;
   const temporal=['amp','rsl','delay','timing'].includes(kind);
   const interval=temporal?range(bar,'相邻帧间隔',5,100,5,20,' ms',()=>control.paint()):null;
-  const show=bindB93(host,{title:temporal?'用实验机读相邻两帧':'从步态相位读脚底高度',joint:knee,
+  const show=bindB93(host,{title:temporal?'比较相邻两帧的姿态':'观察一个步态周期内的脚底高度',joint:knee,
     note:temporal?'读取同一段动作的两帧，用角度差除以时间差估计关节速度。示范轨迹不代表策略输出或实机日志。':
-    '高度取双脚碰撞盒最低点相对 z = 0 的距离。几何接近地面不代表足底承力。这里只回放实验机的预设轨迹。',
+    '回放教学机器人的预设轨迹，读取足底碰撞盒最低点相对地面的高度。即便这个点接近地面，也无法据此判断脚底受力。',
     setup(m){model=m;choose();}});
   const control=timeline(host,'步态相位',draw,.18,()=>period||clip?.period||1.12);
   function choose(){if(model){clip=model.motion[select.value];control.paint();}}

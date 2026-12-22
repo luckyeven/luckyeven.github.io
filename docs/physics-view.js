@@ -1,6 +1,6 @@
 import {forward,basePosition,sub,boxCorners} from './b93-fk.js';
 import {euler} from './b93-lesson.js';
-import {poseFromFrame,loadModel} from './b93-model.js?v=7';
+import {poseFromFrame,loadModel} from './b93-model.js?v=8';
 
 function stroke(start,v,scale,label,color){
   return {start,end:start.map((x,i)=>x+v[i]*scale),label,color};
@@ -17,7 +17,7 @@ function forces(row,load){
 function projector(node,model){
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox','0 0 400 400');
-  svg.setAttribute('role','img');svg.setAttribute('aria-label','实验机碰撞体投影');
+  svg.setAttribute('role','img');svg.setAttribute('aria-label','教学机器人的碰撞体投影');
   node.replaceChildren(svg);
   const faces=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];
   const owners=new Map(model.joints.map((j,i)=>[j.child,i]));
@@ -61,7 +61,7 @@ function projector(node,model){
       line(p,p,'white',13);line(p,p,'#f78925',9);
     }
     const t=document.createElementNS(ns,'text');
-    t.textContent='B93 · 碰撞体投影';t.setAttribute('x','200');t.setAttribute('y','391');t.setAttribute('text-anchor','middle');t.setAttribute('fill','currentColor');svg.append(t);
+    t.textContent='教学机器人 · 碰撞体投影';t.setAttribute('x','200');t.setAttribute('y','391');t.setAttribute('text-anchor','middle');t.setAttribute('fill','currentColor');svg.append(t);
   };
 }
 
@@ -95,8 +95,8 @@ export function sceneViewer(model,choose,onChange){
   async function start(){
     try{
       if(!window.WebGL2RenderingContext){fallbackNow();return;}
-      const [{mount},full]=await Promise.all([import('./b93-stage.js?v=7'),loadModel()]);
-      if(full.joints.some((j,i)=>j.name!==model.joints[i]?.name))throw Error('运动树版本不一致');
+      const [{mount},full]=await Promise.all([import('./b93-stage.js?v=8'),loadModel()]);
+      if(full.joints.some((j,i)=>j.name!==model.joints[i]?.name))throw Error('运动树的关节顺序不同');
       engine=await mount(node,full,{lesson:true,onLost:fallbackNow,onPick:i=>choose(model.joints[i].name)});
       fallback=null;
       node.querySelector('svg')?.remove();

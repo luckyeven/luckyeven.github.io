@@ -26,10 +26,10 @@ export function mountPoint(name){
   return [side+'WRIST_Y_S','0 0 -.115','同侧腕端'];
 }
 export function derive(xml,c){
-  if(!xml.includes('model="xuandun_b93"')||!xml.includes('inertiafromgeom="false"'))throw Error('需要匹配的 B93 MJCF');
+  if(!xml.includes('model="xuandun_b93"')||!xml.includes('inertiafromgeom="false"'))throw Error('请使用教学机器人配套的 MJCF 文件');
   const bench=c.mode==='joint', active=!bench&&c.strategy==='hold';
   const names=[...xml.matchAll(/<joint [^>]*\/>/g)].map(m=>field(m[0],'name'));
-  if(names.length!==31||bench&&!names.includes(c.joint))throw Error('未识别 B93 的关节定义');
+  if(names.length!==31||bench&&!names.includes(c.joint))throw Error('未识别教学机器人的关节定义');
   const keep=n=>bench?n===c.joint:active;
   // Site meshes never enter the solver. Two disjoint bit masks permit the
   // original 41 boxes to contact the ground, but suppress robot self-contact.

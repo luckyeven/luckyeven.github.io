@@ -1,4 +1,4 @@
-import {loadModel} from './b93-model.js?v=7';
+import {loadModel} from './b93-model.js?v=8';
 
 // Source columns are policy-math's 29 coordinates, NOT URDF order. For this
 // preview preserve the dominant local axis, including the B93 reversed right
@@ -25,7 +25,7 @@ export function comparison(svg,flip,legend){
   const controls=document.createElement('div'),preview=document.createElement('div');
   const toggle=document.createElement('button'), link=document.createElement('a'),note=document.createElement('small');
   controls.className='transfer-bar';preview.className='b-stage transfer-body is-ready';note.className='transfer-note';
-  toggle.type='button';toggle.textContent='映射到实验机 3D';toggle.setAttribute('aria-pressed','false');
+  toggle.type='button';toggle.textContent='映射到教学机器人';toggle.setAttribute('aria-pressed','false');
   link.href='./xuandun.html';link.textContent='打开 31 轴模型 ↗';
   controls.append(toggle,link);
   svg.after(preview,controls,note);
@@ -36,7 +36,7 @@ export function comparison(svg,flip,legend){
     if(legend)legend.hidden=show;
     preview.hidden=note.hidden=!show;
     flip.disabled=show;
-    toggle.textContent=show?'返回台架图':'映射到实验机 3D';
+    toggle.textContent=show?'返回台架图':'映射到教学机器人';
     toggle.setAttribute('aria-pressed',String(show));
     if(show)draw();
   }
@@ -48,7 +48,7 @@ export function comparison(svg,flip,legend){
       link.href='./xuandun.html?joint='+encodeURIComponent(model.joints[index].name);
     }
     stage.pose({q:result.pose});
-    note.textContent='按主轴映射姿态，颈部归零。读数仍来自原台架。'+(result.clipped?'本帧有 '+result.clipped+' 轴按实验机限位截断。':'');
+    note.textContent='按主轴映射姿态，颈部归零。读数仍来自原台架。'+(result.clipped?'本帧有 '+result.clipped+' 个关节按教学机器人的限位截断。':'');
   }
   link.addEventListener('click',()=>{
     if(!last||!model)return;
@@ -59,7 +59,7 @@ export function comparison(svg,flip,legend){
     if(stage){switchView(!show);return;}
     toggle.disabled=true;toggle.textContent='载入中…';
     try{
-      const [renderer,data]=await Promise.all([import('./b93-stage.js?v=7'),loadModel()]);
+      const [renderer,data]=await Promise.all([import('./b93-stage.js?v=8'),loadModel()]);
       model=data;
       preview.hidden=false;
       stage=await renderer.mount(preview,model,{small:true,lesson:true,onLost:()=>switchView(false)});

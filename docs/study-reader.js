@@ -230,7 +230,7 @@ function indexMath(key,article,rail){
     // can reuse the panel via matching symbols, without another toolbar.
     if(activators.length||f.closest('section')?.id==='inertia')return;
     const picks=node('div',undefined,'study-symbols');
-    picks.append(node('span','实验机对照'));
+    picks.append(node('span','教学机器人对照'));
     for(const [id,title] of symbols){
       const b=node('button',id);
       b.type='button';b.title=title;b.setAttribute('aria-label',id+' · '+title);
@@ -276,7 +276,7 @@ function indexMath(key,article,rail){
         else if(index==='x'&&token.previousElementSibling?.textContent==='Δ')found=symbols[1];
         if(!found)continue;
         token.classList.add('study-term');
-        token.title='实验机对照 · '+found[1];
+        token.title='教学机器人对照 · '+found[1];
         token.onclick=()=>reveal(f,mode,found[0]);
         token.onmouseenter=()=>{if(!narrow())reveal(f,mode,found[0],true);};
       }

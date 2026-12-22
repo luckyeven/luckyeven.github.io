@@ -1,10 +1,10 @@
 import {joints,links,mass} from './axis-data.js';
 import {quickSolve} from './physics-axis.js';
 import {shapes} from './physics-shapes.js';
-import {RAD} from './b93-model.js?v=7';
-import {defaults,standing,mountPoint,holdGains} from './physics-core.js?v=lab1';
+import {RAD} from './b93-model.js?v=8';
+import {defaults,standing,mountPoint,holdGains} from './physics-core.js?v=lab2';
 import {jointLabel} from './b93-names.js';
-import {sceneViewer,traceChart} from './physics-view.js?v=fast1';
+import {sceneViewer,traceChart} from './physics-view.js?v=fast2';
 
 const $=id=>document.getElementById(id);
 const url=new URL(location.href);
@@ -16,7 +16,7 @@ const metrics={
     {label:'角度 · °',sample:r=>r.q/RAD,target:a=>a.target/RAD},
     {label:'角速度 · rad/s',sample:r=>r.v},
     {label:'力矩 · N·m',sample:r=>r.torque},
-    {label:'未限幅请求 · N·m',sample:r=>r.command}
+    {label:'限幅前力矩 · N·m',sample:r=>r.command}
   ],
   contact:[
     {label:'滑速 · mm/s',sample:r=>r.slip===null?null:r.slip*1000},
@@ -44,7 +44,7 @@ function pending(){
   $('engine-retry').hidden=!offline;
   $('engine-note').querySelector('span').textContent=offline
     ?'完整引擎未载入，单轴速算仍可使用。'
-    :source?'引擎就绪后自动复算当前参数，复算完成即可导出。':'下载期间可以先调整实验参数。';
+    :source?'引擎就绪后会按当前参数重新计算，完成后即可导出 CSV。':'下载期间可以先调整实验参数。';
 }
 function hideError(){$('error').hidden=true;}
 function fail(error,terminal){
@@ -109,7 +109,7 @@ function setup(mode,name){
   for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
   for(const id of ['modes','inputs','metric','comparison','steps'])$(id).replaceChildren();
   for(const [i,m] of metrics[mode].entries())$('metric').add(new Option(m.label,i));
-  $('brief').textContent=bench?'固定骨盆和其余关节，对照同一负载下的两种控制律。':'在胸部施加水平推力，比较地面摩擦或关节控制的影响。';
+  $('brief').textContent=bench?'固定骨盆，只让一个关节运动。比较相同负载下两种控制器的响应。':'给胸部一个水平推力，观察摩擦力和关节控制怎样影响脚底滑动。';
   if(bench){
     pick('modes','测试关节',Object.fromEntries(robot.joints.map(j=>[j.name,jointLabel(j.name)])),joint.name,v=>setup('joint',v));
     pick('modes','本次控制器',laws,c.law,v=>{
@@ -124,8 +124,8 @@ function setup(mode,name){
     $('model-note').textContent='力矩限幅 ±'+n(joint.effort,2)+' N·m。两次求解的反馈延迟与负载相同。仅 P 时忽略 Kd。';
     $('note-title').textContent='固定基座的单轴台架';
     $('notes').innerHTML=`<p>仅释放${jointLabel(joint.name)}，其他关节锁在零位。移除地面与碰撞，保留重力。附载等效为固定在${mountPoint(c.joint)[2]}的半径 10 mm 实心球。橙色箭头表示附载重力。</p>
-      <p>位置误差乘 Kp 得到回正力矩，速度反馈乘 Kd 提供阻尼。Kp 用 N·m/rad，Kd 用 N·m·s/rad。延迟同时作用于角度、速度和补偿项，历史不足时沿用初值。重力补偿取单轴的偏置力矩。</p>
-      <p>默认增益用于比较控制效果。可将延迟增加到 40 ms，检查峰值角度、饱和时间和末端误差的变化。直接点选三维模型可切换测试关节。</p>`;
+      <p>控制器用 Kp 乘以目标角与实际角之差，再减去 Kd 与角速度的乘积。Kp 的单位是 N·m/rad，Kd 的单位是 N·m·s/rad。启用重力补偿时，再加上该轴的偏置力矩。反馈延迟同时作用于角度、速度和补偿项，起始阶段没有足够的历史数据时使用初值。</p>
+      <p>把反馈延迟调到 40 ms，比较两条曲线的峰值、力矩饱和时间和 2 秒末的角度误差。点选三维模型可切换测试关节。</p>`;
     $('steps').innerHTML='<a href="read.html?course=beyondmimic-pd">增益推导</a><a href="read.html?course=dynamics">关节动力学</a>';
     $('source-info').textContent='执行器按 MJCF 中的 gear = 1 与 ctrlrange 限幅。单轴转动惯量含下游连杆，未另加摩擦和背隙。';
   }else{
@@ -135,7 +135,7 @@ function setup(mode,name){
     slider('mu','地面摩擦系数',.02,1.2,.01,'',2);
     $('model-note').textContent='第 0.30 s 施力。正值朝前（+X），负值朝后。摩擦系数同时写入地面和 41 个碰撞盒。';
     $('note-title').textContent='双足接触与稳定性';
-    $('notes').innerHTML='<p>两组实验均释放骨盆的六个自由度。刚体模式把全部关节锁在零位。PD 模式保留 31 个关节，各轴独立跟踪零位，未使用主动平衡策略。超过 35° 骨盆倾角时停止该条轨迹，避免把跌倒后的碰撞当成站立数据。</p><p>橙色箭头为施加在上体质心的水平推力。绿色箭头从压力中心出发，表示地面反力的前向与竖直分量。箭头长度单独缩放，标签显示竖向反力。</p><p>滑速按每个受力接触点的水平速度大小求法向力加权均值，失去接触时留空。双踝位移取两侧踝心沿 X 的平均位移，包含脚板转动，不能直接当成打滑距离。接触采用 MuJoCo 软约束，可能出现微小滑移。</p>';
+    $('notes').innerHTML='<p>两组实验均释放骨盆的六个自由度。刚体模式把全部关节锁在零位。PD 模式保留 31 个关节，各轴独立跟踪零位，未使用主动平衡策略。骨盆倾角超过 35° 时，该组计算停止，以免把跌倒后的碰撞计入站立数据。</p><p>橙色箭头为施加在上体质心的水平推力。绿色箭头从压力中心出发，表示地面反力的前向与竖直分量。箭头长度单独缩放，标签显示竖向反力。</p><p>滑速取各接触点水平速率的加权平均值，权重为法向力。双脚离地时该值留空。双踝位移是两个踝中心沿 X 方向位移的均值。即使脚底没滑，脚板转动也会带动踝中心移动。MuJoCo 的接触软约束可能产生微小滑移。</p>';
     $('steps').innerHTML='<a href="read.html?course=balance">接触与平衡</a><a href="read.html?course=wbc">全身控制</a>';
     $('source-info').textContent='零位保持采用示例 Kp / Kd（SI 单位）。'+['踝','髋膝','腰','肩肘','腕颈'].map((label,i)=>label+' '+holdGains(['ankle','hip','waist','shoulder','neck'][i]).join(' / ')).join('，')+'。合力来自浮基约束力，压力中心与滑速取自地面接触点。';
   }
@@ -203,7 +203,7 @@ function summary(){
   const a=primary,b=secondary;
   if(c.mode==='joint'){
     const exceeded=a.peakSpeed>joint.velocity||b.peakSpeed>joint.velocity;
-    $('comparison-note').innerHTML=`2 s 末绝对误差 <b>${n(err(a),2)}° / ${n(err(b),2)}°</b>，超调 ${n(a.peak/RAD)}° / ${n(b.peak/RAD)}°。饱和时间 ${Math.round(1000*a.saturated)} / ${Math.round(1000*b.saturated)} ms。${exceeded?'有轨迹超过 URDF 速度上限。':''}${Math.max(a.limit,b.limit)>.00001?'软限位最大越界 '+n(Math.max(a.limit,b.limit)/RAD,3)+'°。':''}`;
+    $('comparison-note').innerHTML=`2 s 末角度误差 <b>${n(err(a),2)}° / ${n(err(b),2)}°</b>，超调 ${n(a.peak/RAD)}° / ${n(b.peak/RAD)}°。饱和时间 ${Math.round(1000*a.saturated)} / ${Math.round(1000*b.saturated)} ms。${exceeded?'有轨迹超过 URDF 速度上限。':''}${Math.max(a.limit,b.limit)>.00001?'软限位最大越界 '+n(Math.max(a.limit,b.limit)/RAD,3)+'°。':''}`;
   }else{
     const cut=[a,b].filter(x=>x.stopped).map(x=>fit(x)+' 在 '+n(x.samples.at(-1).t,3)+' s 截止').join('，');
     $('comparison-note').innerHTML=`峰值滑速 <b>${n(peakSlip(a))} / ${n(peakSlip(b))} mm/s</b>，最大骨盆倾角 ${n(a.peakTilt/RAD,2)}° / ${n(b.peakTilt/RAD,2)}°。${cut?cut+'，各自统计到截止帧。':'两组均计算至 2 s。'}`;
@@ -222,7 +222,7 @@ function accepted({run,reference},early=false){
   if(early)pending();
   else{
     $('engine-note').hidden=true;
-    setStatus('MuJoCo '+run.version+' · '+run.dofs+' 自由度 · '+n(run.mass,2)+' kg',true);
+    setStatus('MuJoCo · '+run.dofs+' 自由度 · '+n(run.mass,2)+' kg',true);
   }
   if(!keepTime)preview=true;
   show(keepTime?Math.min(at,run.samples.at(-1).t):c.mode==='joint'?.16:.4);
@@ -273,7 +273,7 @@ function csv(){
       [s.slip,s.dx,s.tilt,s.fx,s.fz,s.push,s.contacts,p.mu,p.push,p.pulse,p.strategy])].join(','));
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));
-  a.download='B93-'+(bench?c.joint:'contact')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  a.download='教学机器人-'+(bench?c.joint:'contact')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 async function init(){
   robot={joints,mass,links:links.map((l,i)=>({...l,boxes:shapes[i]}))};
@@ -292,7 +292,7 @@ async function init(){
 }
 function startEngine(){
   offline=false;engineProgress='准备中';pending();
-  try{worker=new Worker(new URL('./physics-engine.js?v=brace1',import.meta.url),{type:'module'});}
+  try{worker=new Worker(new URL('./physics-engine.js?v=lab2',import.meta.url),{type:'module'});}
   catch(e){fail(e,true);return;}
   worker.onerror=()=>fail('worker',true);
   worker.onmessage=({data})=>{

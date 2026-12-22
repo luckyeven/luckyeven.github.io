@@ -1,6 +1,6 @@
 // Browser-only, single-thread MuJoCo. No shared memory, model upload or CDN.
-import {derive,dt} from './physics-core.js?v=lab1';
-import {compileActor} from './replay-engine.js?v=1';
+import {derive,dt} from './physics-core.js?v=lab2';
+import {compileActor} from './replay-engine.js?v=2';
 
 const D=31, rad=Math.PI/180, clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
 const postProgress=progress=>postMessage({progress});
@@ -96,7 +96,7 @@ function reference({frames,fps,rootWxyz},base){
 }
 
 function rollout(mj,m,d,actor,{clip,joints,policy:p,base},progress){
-  if(m.nq!==38||m.nv!==37||m.nu!==D||m.ngeom!==42||dt!==.001)throw Error('B93 仿真模型与策略接口不匹配');
+  if(m.nq!==38||m.nv!==37||m.nu!==D||m.ngeom!==42||dt!==.001)throw Error('仿真模型与策略接口不匹配');
   for(const [i,name] of joints.entries()){
     if(mj.mj_name2id(m,mj.mjtObj.mjOBJ_JOINT.value,name)!==i+1||
        mj.mj_name2id(m,mj.mjtObj.mjOBJ_ACTUATOR.value,name)!==i)throw Error('动作库和仿真关节顺序不一致');

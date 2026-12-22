@@ -174,7 +174,7 @@ export function bodeLab(area){
   playback(waveActions,'播放两个周期',6000,t=>seek(2*t));
   waveActions.append(btn('输入峰值',()=>seek(.25)));
   const knees=kneePair(box,'左右膝的相位差',
-    '右膝跟随橙色输入，左膝跟随蓝色输出。两膝都围绕 0.30 rad 摆动，图中 1 个单位对应 0.10 rad。播放时每周期用 3 秒，频率响应来自所选数学模型，未经实验机实测。');
+    '右膝跟随橙色输入，左膝跟随蓝色输出。两膝都围绕 0.30 rad 摆动，图中 1 个单位对应 0.10 rad。播放时每周期用 3 秒，频率响应来自所选数学模型，未经教学机器人实测。');
   function draw(){
     z.wrap.hidden=!second;
     const caption=second?'固有频率':'一阶截止频率';
@@ -550,7 +550,7 @@ export function stepLab(area){
     btn('复位',()=>{tc.set(16);delay.set(5);gain.set(1);seek(21);}));
   playback(actions,'慢放一次',5000,t=>seek(t*(delay.get()+5*tc.get())));
   const knees=kneePair(box,'右膝目标角与左膝反馈角的差值',
-    '右膝保持目标角 0.30 rad。把游标移到 0 ms，再慢放，观察左膝何时开始弯曲。延迟、时间常数和增益都是教学设定，未经实验机实测。');
+    '右膝保持目标角 0.30 rad。把游标移到 0 ms，再慢放，观察左膝何时开始弯曲。延迟、时间常数和增益都是教学设定，未经教学机器人实测。');
   function draw(){
     const time=tc.get(),d=delay.get(),k=gain.get(),t=at.get();
     const pct=u=>1-Math.exp(-Math.max(0,u-d)/time);

@@ -120,14 +120,14 @@ export function mechanicsRobot(model){
         angles[name]=-m.q[i];
         if(abs(limit(angles[name],joints[name])-angles[name])>1e-9)clipped=true;
       });
-      if(clipped)return {angles,joint:knee,detail:'该相位超出实验机的角度范围。超限关节停在限位，暂停力矩对照。可点「恢复初值」回到可达轨迹。'};
+      if(clipped)return {angles,joint:knee,detail:'该相位超出教学机器人的角度范围。超限关节停在限位，暂停力矩对照。可点「恢复初值」回到可达轨迹。'};
       const actual=leg.solve(angles,m.dq,m.ddq,s.payload);
       names.forEach((name,i)=>{
         const j=joints[name],label=i?'膝':'髋';
         if(abs(m.dq[i])>j.velocity)over.push(label+'速');
         if(abs(actual.torque[i])>j.effort)over.push(label+'力矩');
       });
-      return {angles,joint:knee,detail:'髋 / 膝力矩（N·m）　均匀杆 '+pair(m.torque)+'，实验机 '+pair(actual.torque)+'，其中重力项 '+pair(actual.gravity)+'。'+
+      return {angles,joint:knee,detail:'髋 / 膝力矩（N·m）　均匀杆 '+pair(m.torque)+'，教学机器人 '+pair(actual.torque)+'，其中重力项 '+pair(actual.gravity)+'。'+
         (over.length?over.join('、')+'超出模型上限。':'本帧速度和力矩均在模型范围内。')};
     },
     balance(s,r){
@@ -136,7 +136,7 @@ export function mechanicsRobot(model){
       const pose=stand(x,step*t*t*(3-2*t),0,step ? .06*sin(PI*t)**2 : 0);
       const compare=push({...s,...reference});
       return {...pose,joint:step&&t>=1?'left_ankle_pitch':'right_ankle_pitch',
-        detail:'实验机零位 '+fmt(reference.mass)+' kg，质心高 '+fmt(100*reference.height,1)+' cm，支撑半长 '+fmt(reference.toe*100,2)+' cm。同一冲量下，捕获点从 '+fmt(compare.xi0*100,1)+' cm 到当前 '+fmt(compare.at(s.time).xi*100,1)+' cm。'+
+        detail:'教学机器人零位 '+fmt(reference.mass)+' kg，质心高 '+fmt(100*reference.height,1)+' cm，支撑半长 '+fmt(reference.toe*100,2)+' cm。同一冲量下，捕获点从 '+fmt(compare.xi0*100,1)+' cm 到当前 '+fmt(compare.at(s.time).xi*100,1)+' cm。'+
           (compare.step?'理想落脚点 '+fmt(compare.target*100,1)+' cm。':'捕获点在脚内。')};
     },
     wbc(s,r){
@@ -146,7 +146,7 @@ export function mechanicsRobot(model){
       const x0=joints[hip].p[0],handX=point(world.links[hand.name],grip)[0]-x0;
       const cop=(model.mass*(world.com[0]-x0)+s.load*handX)/(model.mass+s.load);
       return {...pose,joint:shoulder,
-        detail:'左手前后位置　教学解 '+fmt(100*r.hand,1)+' cm，实验机 '+fmt(100*handX,1)+' cm。用机身质量 '+fmt(model.mass)+' kg 和手部负载重算，静态压力中心 '+fmt(100*cop,1)+' cm，'+
+        detail:'左手前后位置　教学解 '+fmt(100*r.hand,1)+' cm，教学机器人 '+fmt(100*handX,1)+' cm。用机身质量 '+fmt(model.mass)+' kg 和手部负载重算，静态压力中心 '+fmt(100*cop,1)+' cm，'+
           (abs(cop)>.9*s.half?'未满足':'满足')+'双脚各留 5% 的约束。'};
     }
   };

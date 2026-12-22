@@ -2,7 +2,7 @@ import * as T from './vendor/three/core.js';
 import {loadGeometry,decodePreview} from './b93-buffers.js?v=7';
 
 function buildGeometry(records,count) {
-  if(records.length!==count)throw Error('显示模型和关节表的版本不同');
+  if(records.length!==count)throw Error('三维网格与关节表的记录数不同');
   return records.map(({vertices,indices})=>{
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.BufferAttribute(vertices,3));
@@ -100,7 +100,7 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
   });
   container.prepend(canvas);
   canvas.setAttribute('role','img');
-  canvas.setAttribute('aria-label','实验机 B93 三维模型，拖动可旋转');
+  canvas.setAttribute('aria-label','教学机器人三维模型，拖动可旋转');
   const orbit=new T.OrbitControls(camera,canvas);
   orbit.enablePan=!small; orbit.enableZoom=!small; orbit.minDistance=.5;orbit.maxDistance=9;
   orbit.maxPolarAngle=Math.PI*.92;

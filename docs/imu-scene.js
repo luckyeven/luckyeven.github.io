@@ -29,7 +29,7 @@ async function loadBody(){
       }
     }
   }
-  if(!radius||next!==parts.length)throw Error('实验机网格与 URDF 不匹配');
+  if(!radius||next!==parts.length)throw Error('教学机器人网格与 URDF 不匹配');
   return {faces,scale:.48/radius};
 }
 const az=-.89, el=.39, right=[-Math.sin(az),Math.cos(az),0],
@@ -127,7 +127,7 @@ export function bodyView(host,label){
       ctx.drawImage(layer,27,8,260,260);
     }else{
       ctx.fillStyle='#d9ebff';
-      ctx.fillText(canvas.dataset.state==='axes'?'模型暂不可用 · 仅显示坐标轴':'正在载入实验机 B93…',157,13);
+      ctx.fillText(canvas.dataset.state==='axes'?'模型暂不可用 · 仅显示坐标轴':'正在载入教学机器人…',157,13);
     }
     const r=project(toMatrix(q));
     ['X','Y','Z'].forEach((tag,i)=>arrow(157,138,110*r[0][i],-110*r[1][i],['#ff9475','#68e1b3','#82baff'][i],tag));

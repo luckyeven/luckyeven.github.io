@@ -1,4 +1,4 @@
-import {mountVisual} from './sm-visual.js?v=9';
+import {mountVisual} from './sm-visual.js?v=10';
 let math;
 function formulas(){
  if(window.katex)return Promise.resolve();
@@ -54,7 +54,7 @@ function writePref(name,value){
 
 export function openLesson({reader,dialog,i,course,stages,titles,I,num,lesson,pop,close,map,passed,award,pass}){
  const m=course.lessons[i],stage=i>>1,select=s=>reader.querySelector(s);
- const key='at-v2-'+i,previous=Number(readPref(key));
+ const key=(i===6?'at-v3-':'at-v2-')+i,previous=Number(readPref(key));
  const icon=(n,size=18)=>I(n,size),theme=document.querySelector('.header .theme-toggle');
  const stop=new AbortController(),listen={signal:stop.signal};
  const lessonTitle='第 '+num(i)+' 课';
@@ -81,11 +81,11 @@ export function openLesson({reader,dialog,i,course,stages,titles,I,num,lesson,po
     <button data-next>${i===7?'项目记录':'下一课'}${icon('right',16)}</button>
    </div>
   </aside>
-  <article class="lesson-page">
+  <article class="lesson-page${i===6?' sm-training':''}">
    <div class="lesson-hero stage${stage}">
     <div class="lesson-heading"><span class="lesson-phase">${icon('way',16)} 阶段 ${num(stage)}　${stages[stage]}</span>
     <h1 id="smTopic" tabindex="-1">${m.title}</h1></div>
-    <div aria-hidden="true" class="lesson-isle"></div>
+    ${i===6?'':'<div aria-hidden="true" class="lesson-isle"></div>'}
     <p class="lead">${m.summary}</p>
     <button class="read-on" data-resume hidden></button>
    </div>
@@ -216,7 +216,7 @@ export function openLesson({reader,dialog,i,course,stages,titles,I,num,lesson,po
   b.className=yes?'pass':'miss';
   const ok=!yes||pass();
   if(yes)select('.quiz-mark small').textContent='已通过';
-  select('#smFeedback').textContent=(yes?'答对了。':'再想一步。')+m.why+(ok?'':' 当前进度仅在本页有效。');
+  select('#smFeedback').textContent=(yes?'回答正确。':'答案有误。')+m.why+(ok?'':' 当前进度仅在本页有效。');
  }
  reader.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;

@@ -11,7 +11,7 @@ function placement(node) {
 }
 export function parse(xml) {
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
-  if (doc.querySelector('parsererror') || doc.documentElement.getAttribute('name') !== 'xuandun_b93') throw Error('无效的实验机模型');
+  if (doc.querySelector('parsererror') || doc.documentElement.getAttribute('name') !== 'xuandun_b93') throw Error('无法读取教学机器人的 URDF');
   const links = Array.from(doc.querySelectorAll('link'), l => ({
     name: l.getAttribute('name'), mass: Number(l.querySelector('mass').getAttribute('value')),
     com:vector(l.querySelector('inertial origin'),'xyz'),
@@ -30,7 +30,7 @@ export function parse(xml) {
     return {...placement(j), name:j.getAttribute('name'), parent:j.querySelector('parent').getAttribute('link'),
       child:j.querySelector('child').getAttribute('link'), axis: vector(j.querySelector('axis'),'xyz'), ...limits};
   });
-  if (joints.length!==31 || links.length!==32 || !joints.every(j=>j.lower<=0 && j.upper>=0 && Math.abs(Math.hypot(...j.axis)-1)<1e-5)) throw Error('模型版本不匹配');
+  if (joints.length!==31 || links.length!==32 || !joints.every(j=>j.lower<=0 && j.upper>=0 && Math.abs(Math.hypot(...j.axis)-1)<1e-5)) throw Error('模型的关节数、连杆数、限位或转轴定义不匹配');
   return {links,joints,mass:links.reduce((sum,l)=>sum+l.mass,0)};
 }
 // Joint descriptions, clips and startup geometry are versioned together.
@@ -43,7 +43,7 @@ function playbackData(){
 }
 function checkOrder(joints,motion){
   if(joints.length!==motion.joints.length || joints.some((j,i)=>j.name!==motion.joints[i]))
-    throw Error('关节表与动作版本不匹配');
+    throw Error('动作中的关节与模型关节表不匹配');
 }
 // Compatibility for tabs still using the previous page script during deployment.
 export async function loadMovement(joints){

@@ -25,7 +25,7 @@ function recentQueries(){
   return [];
 }
 const samples=['过阻尼','左膝','并联踝','Kp Kd','PPO','四元数'];
-const kindOrder=['课程','关节','实验','工具','故障','实验机','章节','研究','代码','社区'];
+const kindOrder=['课程','关节','实验','工具','故障','教学机器人','章节','研究','代码','社区'];
 const tagName=kind=>kind==='章节'?'小节':kind;
 function renderGroup(group,filter,terms){
   const row=filter==='全部'||filter==='课程'?group.match:
@@ -61,7 +61,7 @@ function renderGroup(group,filter,terms){
     for(const r of candidates){
       if(r.href===group.href)continue;
       let title=r.heading||r.title;
-      if(r.kind==='实验机')title='实验机联动';
+      if(r.kind==='教学机器人')title='教学机器人联动';
       if(r.href.endsWith('#lab')&&r.kind==='实验')title='交互实验';
       add(r.href,title);
     }
@@ -121,7 +121,7 @@ export function attachSearch(entries,go){
   }
   function ensureSections(){
     if(sections)return;
-    sections=fetch('search-index.json?v=derive1',{signal:AbortSignal.timeout?.(18000)})
+    sections=fetch('search-index.json?v=study2',{signal:AbortSignal.timeout?.(18000)})
       .then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();})
       .then(data=>{chapters=data;build();})
       .catch(()=>{failed=true;if(!root.hidden)display(false);});

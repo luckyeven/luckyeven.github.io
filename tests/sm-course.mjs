@@ -8,6 +8,7 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {lessons,mountLesson} from '../docs/sm-course.js';
+import {checkpoints,summarizeLog} from '../docs/sm-evaluation.js';
 import {mountVisual} from '../docs/sm-visual.js';
 import {study} from '../docs/sm-lab-data.js';
 import {clips,release} from '../docs/motions/verified-index.js';
@@ -67,8 +68,11 @@ test('course routes use the V5 folder, project code and two distinct playback mo
 test('web lessons use the measured L01 knee trajectory and one playback label',async()=>{
  const web=[lessons[0],lessons[7]].map(l=>l.html).join('\n');
  assert.doesNotMatch(web,/Windows|482,?900|复算作者|复算公开|与公开权重完全相同/);
- assert.ok(web.includes('「'+release.step+' 步」'));
- assert.ok(web.includes(release.checkpoint));
+ const prose=html.replace(/<pre[\s\S]*?<\/pre>|<[^>]+>/g,'');
+ assert.doesNotMatch(prose,/实验机|玄盾|B93|作者|d7666ed|V5|4[89]2,?900/);
+ assert.ok(prose.includes('教学机器人'));
+ assert.ok(prose.includes('策略回放'));
+ assert.ok(!prose.includes(release.checkpoint));
  const walk=clips.find(c=>c.id==='L01');
  const packed=readFileSync(new URL('../docs/motions/'+release.step+'/L01.bin',import.meta.url));
  const {frames}=await decodePlay(walk,packed);
@@ -89,7 +93,8 @@ test('the course score grid opens on L01, including when no clip triggers a warn
  globalThis.Option=class {constructor(title,id){this.value=id}};
  mountVisual({lastElementChild:host},7);
  assert.equal(grid.children.length,clips.length);
- assert.ok(host.innerHTML.includes(release.step+' 步'));
+ assert.match(host.innerHTML,/策略回放/);
+ assert.ok(!host.innerHTML.includes(release.step+' 步'));
  assert.ok(host.innerHTML.includes(clips.filter(c=>c.stop!=null).length+' 段超限'));
  assert.equal(link.href,'replay.html?clip=L01');
  for(const [i,c] of clips.entries()){
@@ -107,8 +112,8 @@ test('training walkthrough includes the smoke test, state fields and separate ru
  for(const key of ['B93-current.txt','B93-checkpoint.txt','status.json','samples_this_run','weight_max_delta','wm_frames','policy_starts','STOP']){
   assert.ok(commands.some(c=>c.includes(key)),key);
  }
- assert.match(lessons[6].html,/482932/);
- assert.match(lessons[6].html,/502932/);
+ assert.match(lessons[6].html,/256 × 32 = 8192/);
+ assert.match(lessons[6].html,/history.jsonl/);
  if(process.platform==='linux'){
   for(const cmd of commands)execFileSync('bash',['-n'],{input:cmd+'\n'});
  }
@@ -120,7 +125,7 @@ test('actor, critic, dynamics and time windows match the B93 interfaces',()=>{
  assert.ok(lessons[4].html.includes((state+31+ctx)+' → 512 → 512 → 256 → 37'));
  assert.match(lessons[4].html,/7 次转移，覆盖 0\.14 秒/);
  assert.match(lessons[5].html,/16.*0\.32 秒/);
- for(const mode of ['resume','start'])assert.ok(lessons[6].html.includes('bash scripts/b93.sh '+mode+' --iterations 20000 --envs 1096'));
+ for(const mode of ['resume','start'])assert.ok(lessons[6].html.includes('bash scripts/b93.sh '+mode+' --iterations 32 --envs 256'));
 });
 
 function slider(lesson,kind){
@@ -159,9 +164,9 @@ test('eight live experiments match the examples, clip limits and boundary cases'
  assert.match(wm(1),/0\.01 rad.*0\.01/);
  assert.match(bptt(),/-0\.512000.*-0\.512000/);
  assert.match(bptt(1),/-0\.125000.*-0\.125000/);
- assert.match(pick(),/仅 B/);
- assert.match(pick(90),/选 A/);
- assert.match(pick(97),/都未达标/);
+ assert.match(pick(),/8 次.*选中期/);
+ assert.match(pick(60),/3 份.*选后期/);
+ assert.match(pick(95),/都未达标/);
  assert.match(rmse(),/0\.01602 rad.*0\.92°/);
  assert.match(rmse(.02259),/0\.01602 rad/);
 });
@@ -235,4 +240,16 @@ for key in ("L01","show-spin","rise-front"):
         assert np.allclose(err[94:97,10],[-.02733,-.03602,-.04504],atol=5e-6)
         assert round(float(np.rad2deg(np.sqrt(np.mean(err[:,7:]**2)))),2)==4.31
 `],{cwd:project,env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},timeout:120000});
+});
+
+test('training comparison changes rank by metric and reads local run deltas',()=>{
+ const winners=[0,1,2].map(k=>[...checkpoints].sort((a,b)=>b.scores[k]-a.scores[k])[0].name);
+ assert.deepEqual(winners,['后期','中期','中期']);
+ const log=(step,updates,samples_this_run)=>JSON.stringify({step,updates,samples_this_run,per_clip:{L01:8,L02:0}});
+ const first=log(1,5,8192),last=log(101,55,33792);
+ assert.match(summarizeLog(last),/只有一次记录/);
+ assert.match(summarizeLog(JSON.stringify(JSON.parse(last),null,2)+'\n'),/只有一次记录/);
+ assert.match(summarizeLog(first+'\r\n'+last+'\n'),/新增 25600 条样本，更新 50 次.*每步采集 256 条.*1 段采样为零/);
+ assert.match(summarizeLog(first+'\n'+log(3,5,10240)),/只有采样/);
+ for(const invalid of ['{}', 'not json',last+'\n'+first])assert.throws(()=>summarizeLog(invalid));
 });

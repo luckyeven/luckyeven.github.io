@@ -1,14 +1,14 @@
 // Bridges for the small scalar labs. Keep their original measurements and
 // assumptions separate from the positions shown on the output-space URDF.
 import {bindB93} from './b93-lesson.js';
-import {timeline,soleBounds,legPoint,gaitLab} from './b93-exercises.js?v=edit1';
+import {timeline,soleBounds,legPoint,gaitLab} from './b93-exercises.js?v=edit2';
 import {forward,sub} from './b93-fk.js';
-import {RAD,createSampler,poseFromFrame} from './b93-model.js?v=7';
+import {RAD,createSampler,poseFromFrame} from './b93-model.js?v=8';
 const knee='left_knee_pitch',hip='left_hip_pitch';
 const deg=r=>+(r/RAD).toFixed(1)+'°',mm=r=>+(r*1000).toFixed(1);
 export function responsePreview(host){
   const show=bindB93(host,{title:'在左膝回放阶跃响应',camera:'left',joint:knee,
-    note:'用上图的单关节积分结果驱动实验机左膝。误差与饱和统计沿用教学台架的惯量和力矩上限。'});
+    note:'教学机器人左膝按上图算出的角度运动。误差和饱和时间仍按台架的惯量与力矩上限计算。'});
   let samples=[0];
   const replay=timeline(host,'响应进度',phase=>{
     const k=Math.round((samples.length-1)*phase);
@@ -20,7 +20,7 @@ export function samplingPreview(host,guard){
   const sample=createSampler(),pose=poseFromFrame(),ref=poseFromFrame();
   let m,ms,limit;
   const show=bindB93(host,{title:guard==='delay'?'传输延迟引起的左膝角度误差':guard?'反馈超时期间的左膝角度变化':'比较连续步态与策略采样',joint:knee,camera:'left',
-    note:guard==='delay'?'按上面的延迟回看实验机步态，比较参考帧与延迟帧。上面的恒速近似与这里的变速轨迹不同。':guard?'下图回看最近一次反馈的示例姿态。超时判断与参数沿用上图，未连接执行器。':'按策略周期对实验机行走轨迹做零阶保持，观察低频采样下的台阶。未运行神经网络。',
+    note:guard==='delay'?'对比同一步态在延迟前后的膝角。上图假设关节匀速转动，回放中的角速度会随步态变化。':guard?'下图回看最近一次反馈的示例姿态。超时判断与参数沿用上图，未连接执行器。':'按策略周期采样教学机器人的行走轨迹。下一次采样前保持上一次的数值，采样越慢，曲线上的台阶越明显。',
     setup(model){m=model;control.paint();}});
   const control=timeline(host,'对照时刻',t=>{
     if(!m||ms===undefined)return;
@@ -47,7 +47,7 @@ export function excitationPreview(host){
 export function capturePreview(host){
   let model,h,v;
   const show=bindB93(host,{title:'用双脚碰撞盒核对前后范围',joint:'left_ankle_pitch',camera:'left',
-    note:'实验机保持零位。用上方速度与模型质心高度做线性倒立摆估计，双脚碰撞盒投影只给几何参考，不能判定实机稳定。',
+    note:'教学机器人保持零位。根据给定速度和模型质心高度，用线性倒立摆估算捕获点 ξ。双脚碰撞盒的投影只表示几何范围，无法判定实机是否稳定。',
     setup(m){model=m;draw();}});
   function draw(){
     if(!model||h===undefined)return;
@@ -61,7 +61,7 @@ export function capturePreview(host){
 // Only add a scene to a paper when its teaching variables describe a pose
 // or measurable geometric quantity. The paper's robot and results stay intact.
 export function paperPreview(box,key){
-  const base={title:'用实验机做延伸实验',note:'独立教学对照。下方数据按实验机 B93 的模型计算，与论文的机器人和测量结果分开。'};
+  const base={title:'教学机器人对照实验',note:'下方用教学机器人的参数重算，论文中的测量结果请查阅原文。'};
   if(['phase','clock'].includes(key)){
     return gaitLab(box,key);
   }
@@ -75,8 +75,8 @@ export function paperPreview(box,key){
     energy:['按当前模型质量计算运输成本',null],
     timing:['把移动距离换算成脚长','left_ankle_pitch'],slip:['几何尺度与滑移距离','left_ankle_pitch'],
     terrain:['脚缘余量与足底长度','left_ankle_pitch'],
-    load:['使用实验机的模型质量','waist_pitch'],support:['比较足底投影和踏面','left_ankle_pitch'],
-    residual:['将动作修正送到髋关节',hip],push:['使用实验机零位质心高度','waist_roll']
+    load:['按教学机器人的质量计算','waist_pitch'],support:['比较足底投影和踏面','left_ankle_pitch'],
+    residual:['将动作修正送到髋关节',hip],push:['采用教学机器人零位时的质心高度','waist_roll']
   };
   if(!Object.hasOwn(specs,key))return;
   let data,model;
@@ -92,7 +92,7 @@ export function paperPreview(box,key){
     }else if(key==='goal'){
       show({rot:[0,0,y*RAD],detail:'只显示 '+y+'° 的偏航误差。按当前标记半径，对应弦长 '+mm(2*z*Math.abs(Math.sin(y*RAD/2)))+' mm。'});
     }else if(key==='energy'){
-      show({detail:'模型质量 '+model.mass.toFixed(2)+' kg。给定相同正功与距离，按实验机质量计算的正机械运输成本为 '+(x/(model.mass*9.81*z)).toFixed(3)+'。不代表实测能耗。'});
+      show({detail:'模型质量 '+model.mass.toFixed(2)+' kg。给定相同正功与距离，按模型质量计算的正机械运输成本为 '+(x/(model.mass*9.81*z)).toFixed(3)+'。不代表实测能耗。'});
     }else if(['timing','slip','terrain'].includes(key)){
       const [lo,hi]=soleBounds(model,zero)[0],length=hi-lo;
       const delta=key==='timing'?(x+y)*z/1000:key==='slip'?Math.abs(x-y)*z:x*y/1000;

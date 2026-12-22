@@ -1,5 +1,5 @@
 // Both halves share mesh buffers and camera settings, but never pose or state.
-import {poseFromFrame} from './b93-model.js?v=7';
+import {poseFromFrame} from './b93-model.js?v=8';
 import {forward} from './b93-fk.js?v=7';
 import {decodePreview} from './b93-buffers.js?v=7';
 

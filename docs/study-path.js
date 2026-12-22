@@ -7,12 +7,12 @@ export const stages = [
     ['PyTorch 自动微分','https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html'],
     ['Adam 与 Muon 对照','read.html?course=book-math#optimizers']
   ]],
-  ['kinematics','运动学与模型','在实验机上完成一次关节映射、正解与逆解核对。',[
+  ['kinematics','运动学与模型','在教学机器人上完成一次关节映射、正解与逆解核对。',[
     ['robot-model','机器人模型与关节映射',25,'分别转动左右髋俯仰轴，记录足端位移与轴向。','按名称对齐两侧关节，给出局部轴、正方向、单位和零位。'],
     ['book-modern-robotics','坐标变换与逆运动学',45,'给定左踝目标，改变髋膝角并比较正解终点。','报告落点误差，并识别超出关节限位的目标。'],
     ['isaac-sim','URDF 导入与阶跃实验',35,'对照 URDF 和仿真树，记录单轴阶跃响应。','核对关节顺序、角度单位和物理步长。']
   ],[
-    ['实验机关节面板','xuandun.html?joint=left_hip_pitch'],
+    ['教学机器人关节面板','xuandun.html?joint=left_hip_pitch'],
     ['Pinocchio 逆解','read.html?repo=stack-of-tasks%2Fpinocchio']
   ]],
   ['dynamics','动力学与执行器','根据轨迹、载荷和传动比计算关节力矩及电机工作点。',[
@@ -24,9 +24,9 @@ export const stages = [
     ['工程中心','engineering.html'],['MuJoCo 动力学','read.html?repo=google-deepmind%2Fmujoco']
   ]],
   ['control','反馈与关节控制','用同一条指令比较阻尼、延迟和带载响应。',[
-    ['book-feedback','反馈系统与关节控制',35,'在实验机左膝回放一次 PD 阶跃。','在曲线上标出超调并说明阻尼的作用。'],
+    ['book-feedback','反馈系统与关节控制',35,'在教学机器人左膝回放一次 PD 阶跃。','在曲线上标出超调并说明阻尼的作用。'],
     ['first-order','一阶响应与低通滤波',25,'测量阶跃达到总变化量 63.2% 的时间。','区分传输延迟和系统时间常数。'],
-    ['beyondmimic-pd','BeyondMimic 关节增益',35,'复算 G1 膝轴 Kp、Kd，在实验机对照实验增加踝心附载。','解释减速比的平方项，并比较负载变化前后的首峰。'],
+    ['beyondmimic-pd','BeyondMimic 关节增益',35,'复算 G1 膝轴 Kp、Kd，在教学机器人对照实验增加踝心附载。','解释减速比的平方项，并比较负载变化前后的首峰。'],
     ['bode','扫频与稳定裕度',40,'在两组延迟下对照幅频和相频曲线。','根据相位展开结果估算延迟，并区分开环与闭环指标。'],
     ['twin','虚拟机器人的闭环时序',30,'分别改变反馈和目标的延迟，记录左膝角差。','能从时间轴中定位指令发出、执行和反馈到达的时刻。']
   ],[

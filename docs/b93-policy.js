@@ -135,7 +135,7 @@ export function runB93({weights,seq,signal,onProgress}){
   return new Promise((resolve,reject)=>{
     signal?.throwIfAborted?.();
     if(!globalThis.Worker||!globalThis.WebAssembly)throw Error('当前环境不支持网页仿真');
-    const worker=new Worker(new URL('./b93-sim.js?v=1',import.meta.url),{type:'module'});
+    const worker=new Worker(new URL('./b93-sim.js?v=2',import.meta.url),{type:'module'});
     function finish(cb,value){
       signal?.removeEventListener('abort',cancel);
       worker.terminate();cb(value);
@@ -143,8 +143,8 @@ export function runB93({weights,seq,signal,onProgress}){
     const cancel=()=>finish(reject,new DOMException('已取消仿真','AbortError'));
     if(signal?.aborted)return cancel();
     signal?.addEventListener('abort',cancel,{once:true});
-    worker.onerror=()=>finish(reject,Error('B93 仿真模块加载失败，请刷新后重试'));
-    worker.onmessageerror=()=>finish(reject,Error('无法读取 B93 仿真结果'));
+    worker.onerror=()=>finish(reject,Error('仿真模块加载失败，请刷新后重试'));
+    worker.onmessageerror=()=>finish(reject,Error('无法读取仿真结果'));
     worker.onmessage=({data})=>{
       if(data.result)finish(resolve,data.result);
       else if(data.error)finish(reject,Error(data.error));

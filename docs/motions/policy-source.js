@@ -7,7 +7,7 @@ const sources=[
 ];
 const fields={root_pos_w:3,root_quat_w:4,root_lin_vel_w:3,root_ang_vel_w:3,joint_pos:31,joint_vel:31};
 const npzLimit=1024*1024;
-function check(ok,msg='参考动作的数据格式与 B93 V5 不符。'){
+function check(ok,msg='参考动作的格式不匹配，请选择动作目录中的同名 NPZ 文件。'){
   if(!ok)throw Error(msg);
 }
 function active(signal){
@@ -63,7 +63,7 @@ async function original(path,sha,limit,signal,file){
     const data=file instanceof Blob?await file.arrayBuffer():
       file instanceof ArrayBuffer?file.slice(0):
       file instanceof Uint8Array?new Uint8Array(file).buffer:null;
-    check(data&&await matches(data),name+' 的 SHA-256 与发布版本不一致，请选择仓库中的原始文件。');
+    check(data&&await matches(data),name+' 的 SHA-256 与参考动作不一致，请选择仓库中的原始文件。');
     return data;
   }
   let mismatch=false;
@@ -136,7 +136,7 @@ async function sequence(buffer,count,signal){
       check(seq.fps===release.fps,'参考动作帧率与策略不一致。');
     }else if(key==='joint_names'){
       seq.joint_names=release.joints.map((name,i)=>{
-        for(let j=0;j<20;j++)check(data.getUint32(4*(20*i+j),true)===(name.charCodeAt(j)||0),'B93 关节顺序不一致。');
+        for(let j=0;j<20;j++)check(data.getUint32(4*(20*i+j),true)===(name.charCodeAt(j)||0),'动作中的关节顺序与教学机器人不一致。');
         return name;
       });
     }else{
@@ -159,7 +159,7 @@ async function sequence(buffer,count,signal){
 export async function getSequence(clip,signal,file){
   const id=typeof clip==='string'?clip:clip?.id;
   const row=clips.find(c=>c.id===id);
-  check(row&&Number.isInteger(row.count)&&row.count>=2&&row.count<=6000,'未找到该 B93 动作。');
+  check(row&&Number.isInteger(row.count)&&row.count>=2&&row.count<=6000,'未找到该动作，或动作帧数超出范围。');
   const bytes=await original('data/b93_all_v5/'+id+'.npz',row.npz,npzLimit,signal,file);
   return sequence(bytes,row.count,signal);
 }

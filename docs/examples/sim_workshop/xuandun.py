@@ -1,4 +1,4 @@
-"""实验机 B93 固定骨盆的单膝正运动学练习。可加 --viewer 查看整机。"""
+"""教学机器人固定骨盆的单膝正运动学练习。可加 --viewer 查看整机。"""
 
 import argparse
 import math
@@ -48,19 +48,19 @@ def show(model, data, knee, peak):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--urdf", type=Path, default=find_urdf(), help="实验机 B93 模型路径")
+    parser.add_argument("--urdf", type=Path, default=find_urdf(), help="教学机器人模型路径")
     parser.add_argument("--side", choices=["left", "right"], default="left")
     parser.add_argument("--degrees", type=float, default=30, help="屈膝角度，默认 30°")
     parser.add_argument("--viewer", action="store_true", help="循环显示屈膝和伸膝")
     args = parser.parse_args()
     if not args.urdf or not args.urdf.is_file():
-        parser.error("请把实验机模型包与练习包解压到同一目录，或用 --urdf 指定 xuandun_b93.urdf")
+        parser.error("请把教学机器人模型包与练习包解压到同一目录，或用 --urdf 指定 xuandun_b93.urdf")
     if not (args.urdf.parent / "meshes").is_dir():
         parser.error("请保留模型包中的 meshes 文件夹，与 URDF 放在一起")
 
     model = mujoco.MjModel.from_xml_path(str(args.urdf.resolve()))
     if model.nbody != 33 or model.njnt != 31 or model.nq != 31 or not model.nmesh:
-        parser.error("本练习使用带外形的实验机 B93，需保留骨盆及 31 个独立转轴")
+        parser.error("本练习使用带外形的教学机器人，需保留骨盆及 31 个独立转轴")
     data = mujoco.MjData(model)
     knee = model.joint(args.side + "_knee_pitch")
     low, high = knee.range
@@ -70,7 +70,7 @@ def main():
         parser.error(f"屈膝角度超出模型范围 {math.degrees(low):g}–{math.degrees(high):g}°")
     angle = np.clip(angle, low, high)
     print(
-        f"实验机 B93 · {model.nbody - 1} 个连杆 · {model.njnt} 轴"
+        f"教学机器人 · {model.nbody - 1} 个连杆 · {model.njnt} 轴"
         f" · {model.body_mass.sum():.3f} kg"
     )
     print(f"{knee.name}  {args.degrees:g}° = {angle:.6f} rad")

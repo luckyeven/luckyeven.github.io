@@ -1,25 +1,25 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#eef5ff"><title>实验机 B93 策略对比 · 人形机器人笔记</title>
+<meta name="theme-color" content="#eef5ff"><title>教学机器人 · 策略对比｜人形机器人笔记</title>
 <link rel="icon" href="shifeng.jpg"><link rel="stylesheet" href="avatar.css?v=1"><link rel="stylesheet" href="replay.css?v=6">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="theme.js?v=guide2"></script>
 <link rel="modulepreload" href="motions/library.js?v=b9401">
 <link rel="modulepreload" href="motions/verified-index.js?v=492900">
-<link rel="modulepreload" href="b93-model.js?v=7">
-<link rel="modulepreload" href="replay-engine.js?v=1">
+<link rel="modulepreload" href="b93-model.js?v=8">
+<link rel="modulepreload" href="replay-engine.js?v=2">
 <link rel="stylesheet" href="site-surface.css?v=1">
-<script type="module" src="site-surface.js?v=1"></script>
-<script type="module" src="replay.js?v=9"></script></head><body class="sf-replay">
-<header><div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./">人形机器人笔记</a></div>
+<script type="module" src="site-surface.js?v=2"></script>
+<script type="module" src="replay.js?v=10"></script></head><body class="sf-replay">
+<header><div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="查看 LinkedIn 主页"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./">人形机器人笔记</a></div>
 <nav><a href="./#sm-8">第 8 课</a><a id="studio" href="motions.html">动作库</a><button class="theme-toggle" aria-label="切换主题">◐</button></nav></header>
 <main>
-<div class="title"><div><small>SuperMimic　/　玄盾 B93</small><h1 id="heading">策略对比</h1></div><label class="choose"><span>参考动作</span><select id="clip" aria-label="选择动作"></select></label></div>
+<div class="title"><div><small>SuperMimic · 教学机器人</small><h1 id="heading">策略对比</h1></div><label class="choose"><span>参考动作</span><select id="clip" aria-label="选择动作"></select></label></div>
 <div class="grid">
 <section id="player" aria-label="同步回放">
 <div id="slots"><label><b>A</b><select id="left" aria-label="左侧策略"></select></label><label><b>B</b><select id="right" aria-label="右侧策略"></select></label></div>
 <div id="stage">
-<canvas id="view" aria-label="两台 B93 同步回放，左右拖动旋转"></canvas><canvas id="fallback" hidden></canvas>
+<canvas id="view" aria-label="教学机器人同步回放，左右拖动可旋转视角"></canvas><canvas id="fallback" hidden></canvas>
 <div id="hint"><span>正在载入参考动作…</span></div><div id="empty" hidden><button id="tryPD">试跑 PD 基线</button><small>或导入自己的策略</small></div>
 <div id="leg"><span id="la"></span><span id="lb"></span></div>
 </div>
@@ -31,7 +31,7 @@
 </section>
 <aside class="tools">
 <div class="toolHead"><h2 id="toolTitle">我的权重</h2><button id="clear" hidden>移除本机模型</button></div>
-<p id="privacy">选择训练目录里的 <code>latest.pt</code>，可保留两份权重。文件只在本机读取，刷新后清空。</p>
+<p id="privacy">从训练目录选择 <code>latest.pt</code>。本页最多同时保留两份权重，文件不上传，刷新后清空。</p>
 <div class="row" id="actions"><button id="load" class="primary" disabled>导入我的 .pt</button><button id="baseline" disabled>PD 基线</button></div>
 <input type="file" id="input" hidden accept=".pt">
 <div class="row info"><a id="guide" href="#formats">导入说明</a></div>
@@ -42,17 +42,17 @@
 <hr>
 <div id="real">
 <h2>仿真设置</h2>
-<p id="availability">正在准备 B93 参考动作…</p>
-<p id="how">选择参考动作、桌面回放或本机权重，拖动时间轴对比关节曲线。</p>
+<p id="availability">正在载入参考动作…</p>
+<p id="how">选择两条轨迹，拖动时间轴对比同一帧的关节角。</p>
 <a href="https://github.com/luckyeven/supermimic" rel="noopener noreferrer" target="_blank">GitHub · SuperMimic ↗</a>
 </div>
 <div id="tutorial" hidden>
 <h2>训练一个小策略</h2><p id="labOptions"></p>
-<p>用前 80% 的片段训练，后 20% 做测试。对照模型预测和实际闭环跟踪。</p>
+<p>用动作的前 80% 训练，剩下 20% 测试。再把策略放回仿真，观察全段跟踪误差。</p>
 <select id="method" aria-label="训练方法"><option value="supervised">监督拟合 · 关节反馈</option><option value="imagine">世界模型 · 8 步想象</option></select>
 <div class="row"><select id="epochs" aria-label="训练轮数"><option value="20">20 轮</option><option value="80">80 轮</option></select><button id="fit" disabled>训练并仿真</button></div>
 <p id="loss"></p>
-<details><summary>它学了什么？</summary><p><b>监督拟合</b>　在关节角上增加 ±3° 扰动，用误差和参考角速度拟合 20 ms 后的参考角加 10% 误差反馈。留出误差只反映这个监督任务。</p><p><b>8 步想象</b>　只用 50 Hz 动作。用 PD 在 MuJoCo 跑一次，按关节拟合上一帧位移和目标角误差对下一帧位移的影响。冻结模型，在预测的 8 步上反传跟踪损失，更新每轴的误差和速度系数，再把新策略放回 MuJoCo。留出段里每个窗口都从 PD 记录的状态开始，预测误差与全段仿真误差分开看。</p><p>两种都是简化练习。这个模型忽略关节间耦合、基座和接触，不训练 Critic。完整 SuperMimic 的动力学、策略和 Critic 训练见 <a href="./#sm-7">第 7 课</a>。</p></details>
+<details><summary>训练目标与误差</summary><p><b>监督拟合</b>　给关节角加入 ±3° 扰动。输入为角度误差和参考角速度，目标为 20 ms 后的参考角加上当前误差的 10%。测试误差衡量策略对这个目标角的拟合程度。</p><p><b>8 步想象</b>　先用 PD 控制器在 MuJoCo 中跟踪 50 Hz 动作。对每个关节，用前一帧的位移和当前的目标角误差预测下一帧位移。固定预测模型，用接下来 8 步的跟踪误差更新策略。测试时，每段预测都从 PD 记录的状态开始。全段仿真则由策略连续控制，误差可能逐步累积。</p><p>练习模型忽略关节间耦合、基座运动和接触，也不训练 Critic。完整的 SuperMimic 训练过程见 <a href="./#sm-7">第 7 课</a>。</p></details>
 </div>
 <p id="changeMode"><a id="mode" href="?mode=lab">去做小策略训练实验 →</a></p>
 </aside>
@@ -66,20 +66,20 @@
 <p>点曲线可定位到对应帧。关节 RMSE 汇总全段 31 个关节的角度误差，根位置 RMSE 汇总世界坐标中的三维距离。两侧镜头分别跟随根部，位移差以数值为准。</p>
 <div class="row downloads" hidden><button id="weights" disabled>保存练习权重</button></div>
 </section>
-<details id="formats"><summary>哪些权重能用，怎么判断结果？</summary>
+<details id="formats"><summary>权重格式与结果判读</summary>
 <h3>选择本机检查点</h3>
-<p>用 <a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">SuperMimic</a> 的玄盾 B93 任务训练，选择训练目录中由 <code>torch.save</code> 保存的原始 .pt 文件，最大 48 MiB。任务、Actor 结构、归一化参数和数值都要通过检查。G1、ONNX、只含部分层或文件损坏时请重新选择。</p>
-<h3>核对权重版本</h3>
+<p>用 <a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">SuperMimic</a> 训练教学机器人后，选择训练目录中由 <code>torch.save</code> 保存的完整 <code>.pt</code> 文件，最大 48 MiB。页面会检查任务、Actor 结构、归一化参数和数值。G1 的检查点、ONNX 文件或只包含部分网络层的权重无法导入。</p>
+<h3>核对文件与训练设置</h3>
 <p>导入 .pt 后，左侧保留默认回放，右侧运行你选择的权重。可以再导入一份文件，在两侧分别选择。</p>
-<p>步数相同的检查点可能来自不同训练。完整文件的 SHA-256 一致，才能确认是同一份权重。训练来源指纹用来核对机器人、动作和控制参数等设置。</p>
-<p>来源不同仍可用网页 B93 参数试跑。展开权重核对结果，选择训练目录中的 <code>config.json</code> 可检查具体差异。该文件只用于诊断。网页不会套用其中的控制参数，关节映射、观测或 PD 不同会影响复现。</p>
+<p>相同的训练步数可能对应不同的权重。核对 SHA-256 可以识别同一份文件。训练来源指纹用于比较机器人模型、动作和控制配置。</p>
+<p>若来源指纹不同，展开核对结果，选择同次训练生成的 <code>config.json</code>，查看关节映射、观测和 PD 参数的差异。该文件只用于核对，仿真仍使用网页中的控制参数。</p>
 <h3>判断跟踪效果</h3>
-<p>默认回放使用 MuJoCo 3.3.3，导入的权重使用 MuJoCo 4.2.0 实时仿真。两者使用相同的 B93 碰撞体和 31 轴 Kp、Kd、扭矩上限，每秒更新目标 50 次，每次积分 8 步。求解器版本和浮点精度有差异，起身等多点接触动作可能从某帧开始偏离。</p>
-<p>沿用 Play 的预警条件，根高度差超过 0.25 m 或躯干竖直轴在世界竖直方向的投影差超过 0.8。点击提示可跳转到首次超限帧，后续帧保留，误差按全段计算。限矩比例统计达到力矩上限的执行器子步占比。未超限仍要检查足滑、姿态和误差，仅供仿真。</p>
-<p><a href="https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/scripts/b93_play_policy.py" target="_blank" rel="noopener noreferrer">查看原版 Sim2Sim ↗</a>　<a href="./#sm-8">回到第 8 课</a></p>
+<p>默认回放与浏览器仿真使用相同的碰撞体、31 轴 Kp、Kd 和扭矩上限。每 20 ms 更新一次目标角，每个周期积分 8 步。即使导入同一份权重，求解器和浮点精度的差异也可能改变手脚接触地面的时刻，影响起身结果。</p>
+<p>根部高度与参考动作相差超过 0.25 m，或躯干竖直轴在世界竖直方向上的投影相差超过 0.8 时，Play 会预警。点击提示可跳到首次超限帧。误差仍按全段计算。限矩比例表示所有执行器的积分子步中，达到力矩上限的比例。没有预警时，也要检查脚底滑动和姿态偏差。</p>
+<p><a href="https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/scripts/b93_play_policy.py" target="_blank" rel="noopener noreferrer">查看 Sim2Sim 源码 ↗</a>　<a href="./#sm-8">回到第 8 课</a></p>
 </details>
 <details id="offline"><summary>网络较慢时，从本机读取配套文件</summary>
-<p>参考动作按需从 <a href="https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0" target="_blank" rel="noopener noreferrer">配套版本 ↗</a> 读取。也可选择仓库里的同名 NPZ 文件，校验通过后再使用。自己的权重请用上方「导入我的 .pt」。</p>
+<p>参考动作按需从 <a href="https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/data/b93_all_v5" target="_blank" rel="noopener noreferrer">动作数据目录 ↗</a> 读取。也可选择仓库里的同名 NPZ 文件，校验通过后再使用。自己的权重请用上方「导入我的 .pt」。</p>
 <div class="row"><button id="refFile">选择当前动作 NPZ</button><input id="raw" hidden type="file"><span id="localMsg" role="status"></span></div>
 </details>
 <footer><a href="./#sm-7">← 训练与选权重</a><a href="./#sm-8">回到 Sim2Sim 验收 →</a></footer>

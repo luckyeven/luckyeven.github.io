@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#eaf0ff">
-<meta name="description" content="在线操控实验机 B93 的 31 个关节。查看运动链、碰撞几何与仿真限位，下载可在 MuJoCo 中加载的 URDF 和网格。">
-<title>实验机 B93 · 三维关节实验｜人形机器人笔记</title>
+<meta name="description" content="逐个调节教学机器人的 31 个关节，查看运动链、碰撞体与仿真限位。支持下载 URDF 和网格文件。">
+<title>教学机器人 · 三维关节实验｜人形机器人笔记</title>
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
 <link rel="stylesheet" href="glass.css?v=inline1">
 <link rel="stylesheet" href="experience.css?v=eng1">
@@ -16,19 +16,19 @@
 <script defer src="theme.js?v=guide2"></script>
 <link rel="modulepreload" href="b93-data.js?v=7">
 <link rel="modulepreload" href="vendor/three/core.js">
-<script type="module" src="xuandun.js?v=7"></script>
+<script type="module" src="xuandun.js?v=8"></script>
 <link rel="stylesheet" href="surface.min.css?v=ec078c9ad2">
 <link rel="stylesheet" href="site-surface.css?v=1">
-<script type="module" src="site-surface.js?v=1"></script>
+<script type="module" src="site-surface.js?v=2"></script>
 </head>
 <body class="lab-page">
 <header class="wrap lab-header">
-<div class="site-identity"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./" class="secondary">人形机器人笔记</a></div>
+<div class="site-identity"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="查看 LinkedIn 主页"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./" class="secondary">人形机器人笔记</a></div>
 <div class="head-actions"><a class="primary" href="model/xuandun_b93.zip" download>下载 URDF <svg width="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 1v12m-5-5 5 5 5-5M3 13v4h14v-4"/></svg></a><button type="button" class="theme-toggle" aria-label="切换深色模式">◐</button></div>
 </header>
 <main class="wrap">
-<div class="lab-intro"><h1>整机 3D <span>B93</span></h1><div id="meta">三维关节实验</div>
-<a class="motion-link" href="motions.html" aria-label="进入实验机动作室，浏览舞蹈、行走、格斗等十二个系列"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1 11 6 2 11Z"/></svg>动作室</a></div>
+<div class="lab-intro"><h1>整机 3D <span>教学机器人</span></h1><div id="meta">三维关节实验</div>
+<a class="motion-link" href="motions.html" aria-label="进入动作室，浏览舞蹈、行走、格斗等十二个系列"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1 11 6 2 11Z"/></svg>动作室</a></div>
 <div class="workstation">
 <section class="lab-machine" id="machine" aria-label="三维预览与步态控制">
 <div id="guide" class="guide">
@@ -36,7 +36,7 @@
   <div id="part-courses" aria-label="当前部位的课程"></div>
 </div>
 <div class="stage-box">
-<div id="stage" class="b-stage"><img class="standin" src="b93.webp" alt="实验机 B93 整机预览"></div>
+<div id="stage" class="b-stage"><img class="standin" src="b93.webp" alt="教学机器人整机预览"></div>
 <div class="mode pose-tabs" aria-label="显示内容"><button data-mode="body" aria-pressed="true">实体</button><button data-mode="axes" aria-pressed="false">关节</button><button data-mode="xray" aria-pressed="false">透视</button><button data-mode="collision" aria-pressed="false">碰撞体</button></div>
 <div class="view-actions">
 <button id="fullscreen" aria-label="全屏查看" aria-pressed="false" title="全屏查看">
@@ -89,12 +89,12 @@
 <div class="about-model">
 <section><h2>模型与图层</h2>
 <p>蓝色表示所选关节的子连杆，橙点表示转轴原点。左右以机器人自身为准。「碰撞体」显示仿真使用的简化几何。</p>
-<p>关节位置取自 V4 仿真版 URDF。为演示四点支撑起身，髋、膝、踝和腰的俯仰限位已放宽。屈膝超过约 94.7° 时膝部外壳会干涉，135° 仅为仿真上限。步态为运动学演示。并联机构用等效输出轴表示，单轴范围无法排除组合自碰撞。模型质量、力矩与速度参数仅供仿真学习。</p>
+<p>关节位置取自 URDF。为演示四点支撑起身，模型放宽了髋、膝、踝和腰的俯仰限位。膝关节在仿真中可弯到 135°，但超过约 94.7° 时外壳就会干涉。行走和慢跑按预设轨迹回放，未验证动态平衡。并联机构用等效输出轴表示，多轴联动仍可能发生碰撞。</p>
 <details class="basis"><summary>图层的坐标与计算依据</summary>
 <p>世界坐标以米为单位。X 向前、Y 向左、Z 向上。橙色箭头指向所选转轴正方向。质心由 32 个连杆的质心按质量加权，虚线向下投影到 z = 0。</p>
-<p>蓝、紫轨迹分别连接左、右前掌碰撞垫底面中心在一个周期的采样点。圆点随当前姿态变化。原地步态使用脚相对世界的轨迹，未累加前进距离。</p>
+<p>蓝线表示左前掌，紫线表示右前掌。圆点标出前掌碰撞垫底面中心的位置，曲线记录这个点在一个步态周期内的轨迹。原地回放不累加前进距离。</p>
 <p>重力补偿按当前姿态冻结各轴，假设基座固定、双脚悬空。对选中轴下游各刚体求重力矩，再取其轴向分量的相反数。结果对应 URDF 刚体树，不含并联传动、惯性力和地面反力。</p>
-<p>静态足底力采用独立假设。双脚共四块接触垫贴地，各脚压力中心取在前后垫中心连线上，前后坐标与整机质心相同。两脚竖直力之和等于体重，左右分配满足横向力矩平衡。此解不唯一，仅在该假设成立时显示。</p>
+<p>静态足底力只在四块接触垫贴地时估算。假设每只脚的压力中心位于前后垫中心连线上，且与整机质心的前后坐标相同。左右脚分担的竖直力之和等于体重，分配比例由横向力矩平衡求得。改变压力中心假设，结果也会改变。</p>
 </details>
 </section>
 <section><h2>继续实验</h2>

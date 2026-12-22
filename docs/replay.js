@@ -1,13 +1,13 @@
 import {clips,release} from './motions/verified-index.js?v=492900';
 import {getPlayback,referenceFrames,base,iterationLabel} from './motions/policy-data.js?v=3';
-import {getSequence} from './motions/policy-source.js?v=4';
-import {inspectLocalB93,diagnoseB93,B93_PT_LIMIT,B93_FINGERPRINT} from './b93-weights.js?v=3';
-import {runB93} from './b93-policy.js?v=1';
+import {getSequence} from './motions/policy-source.js?v=5';
+import {inspectLocalB93,diagnoseB93,B93_PT_LIMIT,B93_FINGERPRINT} from './b93-weights.js?v=4';
+import {runB93} from './b93-policy.js?v=2';
 import {axes,robotHash} from './b93-play-control.js?v=1';
 import {seriesNames} from './motions/series.js?v=5';
-import {loadModel} from './b93-model.js?v=7';
-import {viewer} from './replay-view.js?v=1';
-import {templatePolicy,validatePolicy,runPolicy} from './replay-engine.js?v=1';
+import {loadModel} from './b93-model.js?v=8';
+import {viewer} from './replay-view.js?v=2';
+import {templatePolicy,validatePolicy,runPolicy} from './replay-engine.js?v=2';
 
 const $=id=>document.getElementById(id);
 const data={clips,joints:release.joints,base};
@@ -19,7 +19,7 @@ $('real').hidden=$('formats').hidden=$('guide').hidden=lab;
 if(lab){
  $('heading').textContent='小策略实验';
  $('toolTitle').textContent='练习策略';
- $('privacy').textContent='先观察 PD 基线，再用下方的训练工具拟合。如果已保存练习权重，可直接导入 JSON。';
+ $('privacy').textContent='先运行 PD 基线，再选训练方法和轮数。已有练习权重时可直接导入 JSON。';
  $('mode').textContent='返回 SuperMimic 权重对比 →';
  $('load').textContent='导入练习 JSON';$('input').accept='.json';
 }
@@ -72,7 +72,7 @@ function showChecks(){
   const identity=item.exact?'与默认权重文件一致':'已读入本机策略';
   textNode('b',side+' · '+identity,card);
   if(conflict)textNode('p','配置与网页不同，结果仅供排查。',card);
-  else if(!item.sourceMatch)textNode('p',diagnostic?'训练来源不同。仿真采用网页 B93 参数。':'训练来源不同。可按网页 B93 参数试跑，原训练环境的关节与控制设置待核对。',card);
+  else if(!item.sourceMatch)textNode('p',diagnostic?'训练来源不同。仿真沿用网页参数。':'训练来源不同。可按网页参数试跑，建议核对原训练的关节和控制设置。',card);
   else if(!item.exact)textNode('p','训练配置指纹相同，权重文件与默认权重不同。',card);
   const detail=document.createElement('details');
   textNode('summary','查看核对结果',detail);
@@ -246,7 +246,7 @@ async function change(){
  try{
   const [model,reference]=await Promise.all([robot,localRef?.seq||getSequence(c,signal)]);
   if(current!==version)return;
-  if(model.joints.some((j,i)=>j.name!==data.joints[i]))throw Error('B93 轴表与动作版本不一致');
+  if(model.joints.some((j,i)=>j.name!==data.joints[i]))throw Error('关节表与动作的轴顺序不一致');
   draw??=viewer(model,refresh);
   if(!$('joint').options.length){
    data.joints.forEach((name,i)=>opt(name,String(i),$('joint')));
@@ -261,10 +261,10 @@ async function change(){
   $('clear').disabled=false;
   if(lab){
    left=lastA;right=last;
-   $('labOptions').textContent='用同一条 V5 参考轨迹做简化实验。这里的 PD 和练习策略使用教学模型，可切回权重对比运行正式策略。';
+   $('labOptions').textContent='PD 和练习策略跟踪同一条参考轨迹。要测试训练得到的 .pt 文件，请切回策略对比。';
   }else{
    if(release.model!==robotHash||release.fps!==50||axes.some(([name],i)=>name!==release.joints[i]))
-    throw Error('回放与网页模型或参考动作版本不一致');
+    throw Error('回放与当前模型或参考动作不匹配');
    left=lastA;right=last||'default';
   }
   options();enable(true);await compare();
@@ -272,7 +272,7 @@ async function change(){
   if(current!==version)return;
   $('hint').hidden=false;$('hint').firstChild.textContent='载入失败。';
   const a=document.createElement('a');a.href=location.href;a.textContent='重新加载';$('hint').firstChild.append(a);
-  tell(e.message,true);$('availability').textContent='可从本机选择配套版本的 '+c.id+'.npz 再试。';$('offline').open=true;
+  tell(e.message,true);$('availability').textContent='可从本机选择对应的 '+c.id+'.npz 再试。';$('offline').open=true;
  }
 }
 function play(){
@@ -379,8 +379,8 @@ $('input').onchange=async e=>{
    validatePolicy(o,data.joints);
    use({label:f.name,kind:'本机练习 · MuJoCo',policy:o});
   }else{
-   if(!/\.pt$/i.test(f.name))throw Error('请选择完整的 B93 V5 .pt 训练检查点。');
-   tell('正在本机核对训练任务、指纹和模型张量…');
+   if(!/\.pt$/i.test(f.name))throw Error('请选择教学机器人的完整 .pt 训练检查点。');
+   tell('正在核对训练任务、来源指纹和模型张量…');
    const model=await inspectLocalB93(await f.arrayBuffer());
    if(stale())return;
    const slot='本机 '+(uid+1);
@@ -417,17 +417,17 @@ $('fit').onclick=async()=>{
     if(token!==busy)return;
     runs.set('pd',{...item,...result});
    }
-   const [{imagine},model]=await Promise.all([import('./replay-imagine.js?v=1'),robot]);
+   const [{imagine},model]=await Promise.all([import('./replay-imagine.js?v=2'),robot]);
    if(token!==busy)return;
    const m=imagine(clip,runs.get('pd'),model.joints,epochs);
-   $('loss').textContent='留出段一步预测误差 '+m.oneStep.toFixed(3)+'°，8 步想象跟踪 RMSE 从 '+m.initial.toFixed(3)+'° 变为 '+m.final.toFixed(3)+'°。下方为实际仿真结果。';
+   $('loss').textContent='测试段的单步预测误差 '+m.oneStep.toFixed(3)+'°，8 步想象跟踪 RMSE 从 '+m.initial.toFixed(3)+'° 变为 '+m.final.toFixed(3)+'°。下方展示全段闭环仿真结果。';
    right='pd';
    use({label:clip.id+' · 想象 '+epochs+' 轮',kind:'本机想象训练 · MuJoCo',policy:m.policy});
    return;
   }
-  const {trainSmall}=await import('./replay-fit.js?v=1');if(ticket!==version||token!==busy)return;
+  const {trainSmall}=await import('./replay-fit.js?v=2');if(ticket!==version||token!==busy)return;
   const m=trainSmall(clip,data.joints,{epochs});
-  $('loss').textContent='训练 '+m.trainCount+' 帧，留出 '+m.testCount+' 帧。留出目标角 RMSE 从 '+m.rmseBefore.toFixed(3)+'° 变为 '+m.rmseAfter.toFixed(3)+'°。仅为监督拟合。';
+  $('loss').textContent='训练 '+m.trainCount+' 帧，测试 '+m.testCount+' 帧。测试段的目标角 RMSE 从 '+m.rmseBefore.toFixed(3)+'° 变为 '+m.rmseAfter.toFixed(3)+'°。下方展示全段闭环仿真结果。';
   use({label:clip.id+' · '+m.epochs+' 轮',kind:'本机训练 · MuJoCo',policy:m.policy});
  }catch(e){if(token===busy){$('process').hidden=true;tell(e.message,true)}}
 };

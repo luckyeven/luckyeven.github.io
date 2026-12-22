@@ -1,6 +1,6 @@
 // A local supervised learning exercise. There is no reward or world-model
 // training here. Physics-level error is measured separately by runPolicy.
-import {templatePolicy} from './replay-engine.js?v=1';
+import {templatePolicy} from './replay-engine.js?v=2';
 
 const D=31,rad=Math.PI/180,period=.020;
 export function trainSmall(clip,joints,options={}){
@@ -9,7 +9,7 @@ export function trainSmall(clip,joints,options={}){
   const {frames,fps}=clip;
   if(!Array.isArray(frames)||frames.length<20||frames.length>10000||!(fps>=1&&fps<=240)||
     frames.some(f=>f.length!==37||!f.every(Number.isFinite))||joints.length!==D)
-    throw Error('训练需要完整的 B93 动作帧');
+    throw Error('训练需要教学机器人的完整动作帧');
   const n=frames.length,split=Math.floor(.8*n),lookahead=period*fps;
   const train=[],test=[];
   let seed=93;

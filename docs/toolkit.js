@@ -164,7 +164,7 @@ function canLab(){
 const b93File='./model/xuandun_b93.urdf';
 async function readB93(){
   const response=await fetch(b93File,{signal:AbortSignal.timeout(15000)});
-  if(!response.ok)throw Error('无法载入实验机模型');
+  if(!response.ok)throw Error('无法载入教学机器人模型');
   return response.text();
 }
 function jointRow(x,builtin,urdf){
@@ -199,8 +199,8 @@ function modelLab(){
   const run=(source,builtin)=>render(out,()=>{
     const {joints,warnings,format,name,linkCount,mass}=parseModel(source);
     const urdf=format==='URDF';
-    if(builtin&&(!urdf||name!=='xuandun_b93'||joints.length!==31))throw Error('实验机 B93 模型文件不完整，请重新载入。');
-    const title=group('model-title',node('strong',(builtin?'实验机 B93':name||'未命名模型')+' · '+format));
+    if(builtin&&(!urdf||name!=='xuandun_b93'||joints.length!==31))throw Error('教学机器人模型文件不完整，请重新载入。');
+    const title=group('model-title',node('strong',(builtin?'教学机器人':name||'未命名模型')+' · '+format));
     if(builtin)title.append(group('bar',
       Object.assign(node('a','三维查看'),{href:'./xuandun.html'}),
       Object.assign(node('a','下载 URDF'),{href:b93File,download:''}),
@@ -228,11 +228,11 @@ function modelLab(){
     const message=warnings.slice();
     if(trouble.length)message.push('已标出 '+trouble.length+' 个待核对关节。');
     else if(!warnings.length)message.push('关节声明检查未发现明显矛盾。');
-    if(name==='xuandun_b93')message.push('实验机的限位、速度和力矩是仿真参数，实机需另行标定。');
+    if(name==='xuandun_b93')message.push('教学机器人的限位、速度和力矩是仿真参数，实机需另行标定。');
     return [title,summary,report(message.join(' '),warnings.length>0||trouble.length>0),
       group('joint-filter',search,filter,count),rows];
   });
-  const area=editor('URDF 或 MJCF 文本',['载入实验机 B93',readB93],['MJCF 示例',mjcfExample],
+  const area=editor('URDF 或 MJCF 文本',['载入教学机器人',readB93],['MJCF 示例',mjcfExample],
     '.urdf,.xml,.mjcf',out,run,{fold:'编辑或粘贴 XML'});
   return group('panel',area,out);
 }
@@ -347,7 +347,7 @@ export function renderToolkit({section,link,el,meta}){
       '开启 BRS 时，按相同采样点比例近似，把 BRS 和 CRC 分隔符合计为一个标称位加一个高速位。标称段等效 30 或 49 位，高速段含 ESI、DLC、数据和带固定填充的 CRC 内容。实际切换发生在位内。关闭 BRS 后全帧使用标称速率。',
       '动态填充段从帧头到经典帧的 CRC 序列末或 FD 数据区末。对 n 位按 ⌊(n−1)/4⌋ 估计保守附加量，优先把前缀允许的填充分给慢段。10% 档按段估算，供典型值试算。未计错误帧、重传和其他流量。占用率低于 100% 仍须验证每个 ID 的最坏响应时间。聚合示例需要双端协议支持。'
     ],[['CiA · CAN FD 与 BRS','https://can-cia.org/can-knowledge/can-fd-the-basic-idea'],['Linux · 帧头、CRC 与填充','https://github.com/torvalds/linux/blob/v6.13/include/linux/can/length.h'],['总线时间轴','read.html?course=realtime#lab'],['运行时与反馈超时','read.html?course=real-runtime']]);
-  part('model','检查实验机 B93 的 31 个关节',
+  part('model','检查教学机器人的 31 个关节',
     '搜索「膝」对照左右膝的局部轴，点关节名在三维模型中查看。也可以载入自己的 URDF 或 MJCF，编辑 XML 后点「检查当前内容」。',modelLab,[
       '检查关节重名、局部轴、位置上下界和 URDF 的父子连杆引用。表中标出的非单位向量、非正速度和力矩等项目需要工程复核，有些解析器会补默认值。URDF 的 continuous 没有硬位置区间。MJCF 的 limited、autolimits 和 compiler angle 会影响范围含义。若 compiler 未指定角度单位，MJCF 按度读取。横移关节仍以米显示。',
       '这里只读取显式 XML，不访问网格或其他路径，不展开 Xacro、include、类继承或复制结构。默认轴只供未继承时参考。表的顺序来自文件声明，不代表策略、仿真或总线顺序。声明数包括固定、从动或自由关节，不能直接作为动作维数。连杆树、惯量、碰撞、传动和闭环还要在对应解析器中编译验证。'

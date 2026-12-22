@@ -1,5 +1,5 @@
 // A declarative policy format. The page accepts data, never executable model code.
-import {holdGains} from './physics-core.js?v=lab1';
+import {holdGains} from './physics-core.js?v=lab2';
 
 const D=31, format='b93-mlp-v1';
 const sizes=new Map(Object.entries({
@@ -34,10 +34,10 @@ function vector(v,n,lo,hi,key,scalar=true){
 }
 
 export function validatePolicy(p,joints){
-  check(p?.format===format,'需要 b93-mlp-v1 格式的 B93 策略 JSON');
+  check(p?.format===format,'请选择 b93-mlp-v1 格式的练习策略 JSON');
   check(Array.isArray(joints)&&joints.length===D&&new Set(joints).size===D&&
     Array.isArray(p.joints)&&p.joints.length===D&&new Set(p.joints).size===D&&p.joints.every(n=>joints.includes(n)),
-    '请按训练顺序列出 B93 的 31 个关节名，不能缺失或重复');
+    '请按训练顺序列出教学机器人的 31 个关节名，不能缺失或重复');
   check(Array.isArray(p.observations)&&p.observations.length&&p.observations.length<=64,'缺少观测顺序 observations 或观测组过多');
   let step=0;
   for(const key of p.observations){
@@ -119,7 +119,7 @@ export function runPolicy({clip,joints,base,policy,signal,onProgress}){
     signal?.throwIfAborted?.();
     check(globalThis.Worker&&globalThis.WebAssembly,'此浏览器缺少 Web Worker 或 WebAssembly 支持');
     const {fps,frames,rootWxyz}=clip;
-    const worker=new Worker(new URL('./replay-runtime.js?v=1',import.meta.url),{type:'module'});
+    const worker=new Worker(new URL('./replay-runtime.js?v=2',import.meta.url),{type:'module'});
     function finish(callback,value){
       signal?.removeEventListener('abort',abort);
       worker.terminate();

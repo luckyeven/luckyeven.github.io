@@ -1,6 +1,6 @@
 // B93 CPU Play. Called in an isolated module worker or synchronously by the tests.
-import {wasm} from './replay-runtime.js?v=b93';
-import {compileB93,local,matrix} from './b93-policy.js?v=1';
+import {wasm} from './replay-runtime.js?v=2';
+import {compileB93,local,matrix} from './b93-policy.js?v=2';
 import {axes,robotHash,solverIterations,lsIterations} from './b93-play-control.js?v=1';
 
 const deg=180/Math.PI,base=[30,0,1055],dt=.02,substeps=8;
@@ -12,9 +12,9 @@ function rpy([w,x,y,z]){
 function validateSequence(seq){
   const n=seq?.joint_pos?.length;
   if(!Number.isInteger(n)||n<2||n>6000||(seq.fps!=null&&seq.fps!==50))
-    throw Error('需要 50 Hz 的 B93 参考动作');
+    throw Error('请选择采样率为 50 Hz 的参考动作');
   if(seq.joint_names&&(seq.joint_names.length!==31||axes.some(([name],i)=>seq.joint_names[i]!==name)))
-    throw Error('动作关节顺序与 B93 不一致');
+    throw Error('动作中的关节顺序与教学机器人不一致');
   const fields={joint_pos:31,joint_vel:31,root_pos_w:3,root_quat_w:4,root_lin_vel_w:3,root_ang_vel_w:3};
   for(const [name,width] of Object.entries(fields)){
     const rows=seq[name];
@@ -27,14 +27,14 @@ function validateSequence(seq){
 }
 function configure(mj,m){
   if(m.nu!==31||m.nq!==38||m.nv!==37||m.ngeom!==42||m.opt.timestep*substeps!==dt)
-    throw Error('B93 模型关节、碰撞几何或时间步不一致');
+    throw Error('模型的关节数量、碰撞体数量或仿真步长不匹配');
   m.opt.iterations=solverIterations;
   m.opt.ls_iterations=lsIterations;
   for(const [i,[name,,,effort,kp,kd]] of axes.entries()){
     if(mj.mj_name2id(m,mj.mjtObj.mjOBJ_JOINT.value,name)!==i+1||
        mj.mj_name2id(m,mj.mjtObj.mjOBJ_ACTUATOR.value,name)!==i||
        m.actuator_trnid[2*i]!==i+1||m.actuator_gear[6*i]!==1)
-      throw Error('B93 模型关节与电机映射不一致');
+      throw Error('关节和电机的对应顺序不匹配');
     // Implicit position actuators. Targets are radians, limits are Nm.
     m.actuator_ctrllimited[i]=0;
     m.actuator_forcelimited[i]=1;
@@ -45,7 +45,7 @@ function configure(mj,m){
   }
   for(const name of ['L_FOOT_c0','L_FOOT_c1','R_FOOT_c0','R_FOOT_c1']){
     const i=mj.mj_name2id(m,mj.mjtObj.mjOBJ_GEOM.value,name);
-    if(i<0)throw Error('B93 模型缺少足底碰撞几何');
+    if(i<0)throw Error('教学机器人模型缺少足底碰撞体');
     m.geom_priority[i]=1;
   }
 }
@@ -115,12 +115,12 @@ async function modelXML(){
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),45000);
   try{
     const res=await fetch(new URL('./model/xuandun_b93.xml',import.meta.url),{signal:ctrl.signal});
-    if(!res.ok)throw Error('B93 模型加载失败');
+    if(!res.ok)throw Error('教学机器人模型加载失败');
     const bytes=await res.arrayBuffer();
     if(globalThis.crypto?.subtle){
       const hash=await crypto.subtle.digest('SHA-256',bytes);
       if(Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')!==robotHash)
-        throw Error('B93 模型与训练版本不一致，请刷新后重试');
+        throw Error('模型与训练所用的文件不一致，请刷新后重试');
     }
     return new TextDecoder().decode(bytes);
   }finally{clearTimeout(timer)}
@@ -133,6 +133,6 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
       ]);
       const mj=await init({wasmBinary});
       postMessage({result:simulateB93(mj,xml,data,progress=>postMessage({progress}))});
-    }catch(e){postMessage({error:e?.message||'B93 仿真失败，请核对动作和权重'})}
+    }catch(e){postMessage({error:e?.message||'仿真失败，请核对动作和权重'})}
   };
 }
