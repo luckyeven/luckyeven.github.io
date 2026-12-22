@@ -1,8 +1,7 @@
-import {clips,release} from './motions/policy-index.js?v=1';
-import {clips as recorded,release as playRelease} from './motions/verified-index.js?v=492900';
-import {getPlayback,referenceFrames,base} from './motions/policy-data.js?v=2';
-import {getSequence,getAuthor} from './motions/policy-source.js?v=3';
-import {inspectLocalB93,sameMotionPolicy,diagnoseB93,B93_PT_LIMIT,B93_FINGERPRINT} from './b93-weights.js?v=2';
+import {clips,release} from './motions/verified-index.js?v=492900';
+import {getPlayback,referenceFrames,base,iterationLabel} from './motions/policy-data.js?v=3';
+import {getSequence} from './motions/policy-source.js?v=4';
+import {inspectLocalB93,diagnoseB93,B93_PT_LIMIT,B93_FINGERPRINT} from './b93-weights.js?v=3';
 import {runB93} from './b93-policy.js?v=1';
 import {axes,robotHash} from './b93-play-control.js?v=1';
 import {seriesNames} from './motions/series.js?v=5';
@@ -14,14 +13,13 @@ const $=id=>document.getElementById(id);
 const data={clips,joints:release.joints,base};
 const params=new URL(location.href).searchParams;
 const lab=params.get('mode')==='lab';
-let actor,seq,localRef;
+let seq,localRef;
 $('tutorial').hidden=$('baseline').hidden=document.querySelector('.downloads').hidden=!lab;
-$('rerun').hidden=$('real').hidden=$('formats').hidden=$('guide').hidden=$('authorFile').hidden=lab;
+$('real').hidden=$('formats').hidden=$('guide').hidden=lab;
 if(lab){
  $('heading').textContent='小策略实验';
  $('toolTitle').textContent='练习策略';
  $('privacy').textContent='先观察 PD 基线，再用下方的训练工具拟合。如果已保存练习权重，可直接导入 JSON。';
- $('authorFile').hidden=true;
  $('mode').textContent='返回 SuperMimic 权重对比 →';
  $('load').textContent='导入练习 JSON';$('input').accept='.json';
 }
@@ -31,7 +29,6 @@ const local=[], configs=new Map(), runs=new Map();
 let uid=0,clip,draw,frame=0,rAF,controller,version=0,busy=0,left='ref',right='',lines=[],paths=[],manual=0;
 const ref={label:'参考动作',kind:'动作库参考'};
 const initial=params.get('clip')?.toLowerCase();
-if(!lab&&params.get('compare')===String(release.step))left='author';
 const opt=(label,key,where)=>where.append(new Option(label,key));
 const select=$('clip'), groups=new Map();
 for(const c of data.clips){
@@ -43,7 +40,7 @@ for(const c of data.clips){
 }
 select.value=data.clips.find(c=>c.id.toLowerCase()===initial)?.id||'L01';
 function enable(ok){
- for(const id of ['method','epochs','rerun','load','fit','baseline','play','seek','prev','next','tryPD','joint','left','right'])$(id).disabled=!ok;
+ for(const id of ['method','epochs','load','fit','baseline','play','seek','prev','next','tryPD','joint','left','right'])$(id).disabled=!ok;
  if(ok){
   $('fit').disabled=$('method').disabled=$('epochs').disabled=!!clip.displayOnly;
   const locked=$('method').options[1].disabled=clip.fps!==50;
@@ -65,7 +62,6 @@ function showChecks(){
  const items=[...new Set([left,right])].map(k=>configs.get(k)).filter(m=>m?.weights);
  host.hidden=!items.length;
  for(const item of items){
-  if(actor&&item.same==null)item.same=item.exact||sameMotionPolicy(item.weights,actor);
   const side=item.key===left?(left===right?'A / B':'A'):'B';
   const card=document.createElement('div');
   card.className='check';
@@ -73,11 +69,11 @@ function showChecks(){
   const conflict=!!diagnostic?.issues.length;
   const warning=conflict||!item.sourceMatch;
   card.classList.toggle('caution',warning);
-  const identity=item.hash===playRelease.checkpoint?'与 Windows 回放权重完全相同':item.exact?'与公开权重完全相同':item.same?'与公开权重推理参数相同':item.same===false?'与公开权重推理参数不同':'已读入本机策略';
+  const identity=item.exact?'与默认权重文件一致':'已读入本机策略';
   textNode('b',side+' · '+identity,card);
   if(conflict)textNode('p','配置与网页不同，结果仅供排查。',card);
   else if(!item.sourceMatch)textNode('p',diagnostic?'训练来源不同。仿真采用网页 B93 参数。':'训练来源不同。可按网页 B93 参数试跑，原训练环境的关节与控制设置待核对。',card);
-  else if(!item.exact)textNode('p','训练配置指纹相同，权重文件与公开版不同。',card);
+  else if(!item.exact)textNode('p','训练配置指纹相同，权重文件与默认权重不同。',card);
   const detail=document.createElement('details');
   textNode('summary','查看核对结果',detail);
   detail.open=!!item.detailOpen;
@@ -86,13 +82,11 @@ function showChecks(){
    ['文件',item.fileName],
    ['任务',item.task],
    ['结构','观测 103 · 目标 710 · 输出 31'],
-   ['推理张量',item.same==null?'未加载公开权重':item.same?'与公开版 32 个全部一致':'与公开版存在差异'],
-   ['来源指纹',item.sourceMatch?'与发布版相同':'与发布版不同'],
+   ['来源指纹',item.sourceMatch?'与默认配置相同':'与默认配置不同'],
    ['本机来源',item.fingerprint],
-   ['发布来源',B93_FINGERPRINT],
+   ['默认来源',B93_FINGERPRINT],
    ['本机 SHA-256',item.hash],
-   ['Play '+playRelease.step,playRelease.checkpoint],
-   ['公开 '+release.step,release.checkpoint]
+   [iterationLabel,release.checkpoint]
   ];
   for(const [title,value] of rows){
    const row=document.createElement('div');
@@ -139,26 +133,19 @@ function chooseProfile(item){
 function stop(){cancelAnimationFrame(rAF);rAF=0;$('play').textContent='播放'}
 function abort(){controller?.abort();busy++;$('process').hidden=true}
 function urlFor(id){
- const url=new URL(location.href);url.searchParams.set('clip',id);
+ const url=new URL(location.href);url.searchParams.set('clip',id);url.searchParams.delete('compare');
  $('mode').href='?clip='+encodeURIComponent(id)+(lab?'':'&mode=lab');
  $('refFile').textContent='选择 '+id+'.npz';
  history.replaceState(null,'',url);$('studio').href='motions.html?clip='+encodeURIComponent(id);
 }
-function recording(c,step,label){
- return {label:label+' · '+step,kind:'Play · '+step,record:c,step,
-  rmseDeg:c.jointRMSE,rootRmseM:c.rootRMSE,stop:c.stop,reason:c.reason};
-}
 function options(){
  configs.clear();configs.set('ref',ref);
- if(!lab){
-  configs.set('windows',recording(recorded.find(c=>c.id===clip.id),playRelease.step,'Windows 回放'));
-  configs.set('author',recording(clip,release.step,'作者'));
-  configs.set('web',{label:'网页复算 · '+release.step,kind:'网页 · '+release.step,author:true});
- }
+ if(!lab)configs.set('default',{label:iterationLabel,kind:iterationLabel,record:clip,
+   rmseDeg:clip.jointRMSE,rootRmseM:clip.rootRMSE,stop:clip.stop,reason:clip.reason});
  if(lab)configs.set('pd',{label:'参考角 PD 基线',kind:'MuJoCo · 教学',policy:templatePolicy(data.joints)});
  for(const item of local)if(!item.id||item.id===clip.id)configs.set(item.key,item);
  if(!configs.has(left))left='ref';
- if(right&&!configs.has(right))right=lab?'':left==='windows'?'ref':'windows';
+ if(right&&!configs.has(right))right=lab?'':left==='default'?'ref':'default';
  channels.forEach((el,i)=>{
   el.replaceChildren();if(i&&lab)opt('选择策略…','',el);
   for(const [key,item] of configs)opt(item.label,key,el);
@@ -169,9 +156,7 @@ function options(){
 function use(item){
  item.key='local'+(++uid);local.push(item);
  if(local.length>2)runs.delete(local.shift().key);
- // Match by the complete file digest. Step numbers and training fingerprints
- // alone do not identify weights. An imported policy always runs live.
- left=lab?(right||'ref'):item.exact?'author':'windows';
+ left=lab?(right||'ref'):'default';
  right=item.key;options();compare();
 }
 function setProgress(v,label){
@@ -180,42 +165,27 @@ function setProgress(v,label){
 }
 async function compare(){
  stop();abort();const token=busy,intent=manual;
- if(!lab){
-  // A shared link can reproduce this comparison without either checkpoint.
-  const url=new URL(location.href);
-  if(left==='author'&&right==='windows')url.searchParams.set('compare',release.step);
-  else url.searchParams.delete('compare');
-  if(url.href!==location.href)history.replaceState(null,'',url);
- }
  controller=new AbortController();
  const {signal}=controller;
  frame=0;lines=[];
  const selected=[left,right].map(k=>configs.get(k));
- const live=!lab&&selected.some(x=>x?.weights||x?.author);
+ const live=!lab&&selected.some(x=>x?.weights);
  const mixed=live&&selected.some(x=>x?.record);
  const pending=[],failures=[];
  showChecks();
  if(!lab){
-  $('availability').textContent=(mixed?'Play 3.3.3 / 网页 4.2.0':live?'网页 MuJoCo 4.2.0':'Play · MuJoCo 3.3.3')+' · 50 Hz';
-  $('how').textContent=mixed?'回放保留桌面逐帧结果。网页用同一动作从首帧重新仿真，接触时可能出现偏差。':live?'两侧可分别选择导入的权重。网页仿真从参考首帧开始。':'Windows 回放来自第 '+playRelease.step+' 步。可切换到作者第 '+release.step+' 步对比旧结果。';
+  $('availability').textContent='31 轴 · 50 Hz';
+  $('how').textContent=mixed?'导入的权重从同一参考首帧开始仿真。不同引擎的接触计算可能有差异。':live?'两侧可分别选择导入的权重。网页仿真从参考首帧开始。':'拖动时间轴，对照参考动作与策略回放的关节角度。';
  }
- $('rerun').textContent=live?'回到默认回放':'复算公开权重 '+release.step;
  for(const [i,key] of [left,right].entries()){
   const item=configs.get(key);
   if(item?.frames)lines[i]=item;
   else if(runs.has(key))lines[i]=runs.get(key);
   else if(item)pending.push([key,i,item]);
  }
- // Start a needed public download while the first local policy runs. An
- // unavailable public mirror must not prevent checking one's own weights.
- let request;
- if(!lab&&!actor&&pending.some(([, ,item])=>item.author)){
-  request=getAuthor(signal).then(model=>({model}),error=>({error}));
-  pending.sort((a,b)=>Number(!!a[2].author)-Number(!!b[2].author));
- }
  function sync(){
   const b=lines[1];
-  $('weights').disabled=!b?.policy||!!b.author;
+  $('weights').disabled=!b?.policy;
   $('empty').hidden=!lab||!!right;
   $('la').textContent=lines[0]?.kind||'';
   $('lb').textContent=b?.kind||'';
@@ -230,18 +200,9 @@ async function compare(){
    if(!runs.has(key)){
     const onProgress=f=>{if(token===busy)setProgress(f,label)};
     let result;
-    if(item.record)result=await getPlayback(item.record,signal,item.step);
+    if(item.record)result=await getPlayback(item.record,signal);
     else if(lab)result=await runPolicy({clip,joints:data.joints,base:data.base,policy:item.policy,signal,onProgress});
-    else{
-     if(item.author&&!actor){
-      setProgress(0,'正在从 GitHub 读取作者权重并校验');
-      const {model:official,error}=await request;
-      if(token!==busy)return;
-      if(error)throw error;
-      actor=official.weights;showChecks();
-     }
-     result=await runB93({weights:item.author?actor:item.weights,seq,signal,onProgress});
-    }
+    else result=await runB93({weights:item.weights,seq,signal,onProgress});
     if(token!==busy)return;
     runs.set(key,{...item,...result});
    }
@@ -249,8 +210,6 @@ async function compare(){
   }catch(e){
    if(token!==busy||signal.aborted)return;
    failures.push((i?'B':'A')+' 侧未生成轨迹。'+e.message);
-   if(item.author&&!actor)$('offline').open=true;
-   // Let a valid local policy run even if the public checkpoint is unreachable.
    if(token===busy)sync();
   }
  }
@@ -304,11 +263,9 @@ async function change(){
    left=lastA;right=last;
    $('labOptions').textContent='用同一条 V5 参考轨迹做简化实验。这里的 PD 和练习策略使用教学模型，可切回权重对比运行正式策略。';
   }else{
-   const row=recorded.find(r=>r.id===c.id);
-   if(row?.npz!==c.npz||row.count!==c.count||playRelease.fps!==release.fps||
-      playRelease.model!==robotHash||playRelease.joints.join()!==release.joints.join()||
-      axes.some(([name],i)=>name!==release.joints[i]))throw Error('Windows 回放与网页模型或参考动作版本不一致');
-   left=lastA;right=last||'windows';
+   if(release.model!==robotHash||release.fps!==50||axes.some(([name],i)=>name!==release.joints[i]))
+    throw Error('回放与网页模型或参考动作版本不一致');
+   left=lastA;right=last||'default';
   }
   options();enable(true);await compare();
  }catch(e){
@@ -426,41 +383,27 @@ $('input').onchange=async e=>{
    tell('正在本机核对训练任务、指纹和模型张量…');
    const model=await inspectLocalB93(await f.arrayBuffer());
    if(stale())return;
-   // A byte-identical copy has passed the same release digest, step and
-   // source checks. Avoid a redundant 15 MiB download on mobile data.
-   if(model.exact&&!actor)actor=model.weights;
    const slot='本机 '+(uid+1);
    use({...model,label:slot+' · '+model.step+' · '+f.name,kind:'网页 · '+model.step, fileName:f.name});
   }
  }catch(e){if(!stale())tell(e instanceof SyntaxError?'无法解析练习权重 JSON。':e.message,true)}
 };
-$('rerun').onclick=()=>{
- const live=[left,right].some(k=>configs.get(k)?.weights||k==='web');
- left=live?'ref':'author';right=live?'windows':'web';options();compare();
-};
-function chooseRaw(author){
+$('refFile').onclick=()=>{
  const input=$('raw'),id=select.value;
- input.value='';input.accept=author?'.pt':'.npz';
+ input.value='';input.accept='.npz';
  input.onchange=async()=>{
   const f=input.files[0];if(!f||id!==select.value)return;
   input.value='';
   try{
    $('localMsg').textContent='正在校验…';
-   if(author){
-    actor=(await getAuthor(undefined,f)).weights;
-    if(clip){left='author';right='web';options();compare()}
-   }else{
-    const seq=await getSequence(id,undefined,f);
-    if(id!==select.value)return;
-    localRef={id,seq};change();
-   }
-   $('localMsg').textContent='已通过发布版本校验。';
-  }catch(e){$('localMsg').textContent=e.message+(author?' 自己训练的权重请用「导入我的 .pt」。':'')}
+   const seq=await getSequence(id,undefined,f);
+   if(id!==select.value)return;
+   localRef={id,seq};change();
+   $('localMsg').textContent='已通过参考动作校验。';
+  }catch(e){$('localMsg').textContent=e.message}
  };
  input.click();
-}
-$('authorFile').onclick=()=>chooseRaw(true);
-$('refFile').onclick=()=>chooseRaw(false);
+};
 $('fit').onclick=async()=>{
  stop();abort();
  const ticket=version,token=busy,epochs=Number($('epochs').value);
@@ -488,12 +431,12 @@ $('fit').onclick=async()=>{
   use({label:clip.id+' · '+m.epochs+' 轮',kind:'本机训练 · MuJoCo',policy:m.policy});
  }catch(e){if(token===busy){$('process').hidden=true;tell(e.message,true)}}
 };
-$('clear').onclick=()=>{if(local.some(m=>m.weights===actor))actor=null;local.splice(0);runs.clear();left='ref';right=lab?'':'windows';$('loss').textContent='';$('clear').hidden=true;if(clip){options();compare()}};
+$('clear').onclick=()=>{local.splice(0);runs.clear();left='ref';right=lab?'':'default';$('loss').textContent='';$('clear').hidden=true;if(clip){options();compare()}};
 $('baseline').onclick=$('tryPD').onclick=()=>{left='ref';right='pd';options();compare()};
 $('load').onclick=()=>$('input').click();
-$('weights').onclick=()=>{if(lines[1]?.policy&&!lines[1].author)save(clip.id+'-actor.json',lines[1].policy)};
+$('weights').onclick=()=>{if(lines[1]?.policy)save(clip.id+'-actor.json',lines[1].policy)};
 $('cancel').onclick=()=>{
- right=lab?'':'windows';left='ref';options();compare();tell('已停止本次仿真。');
+ right=lab?'':'default';left='ref';options();compare();tell('已停止本次仿真。');
 };
 $('left').onchange=$('right').onchange=()=>{left=$('left').value;right=$('right').value;compare()};
 $('play').onclick=()=>{manual++;play()};$('prev').onclick=()=>seek(frame-1);$('next').onclick=()=>seek(frame+1);

@@ -13,7 +13,7 @@
 ## SuperMimic 学习地图与策略对比
 
 - [浮岛地图](https://luckyeven.github.io/#home) 的四个阶段共八课。课程对照 [B93 项目 d7666ed](https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0)，涵盖参考动作、关节与 PD、奖励、PPO、Actor 与 Critic、世界模型、训练和 Sim2Sim。自测进度和四份实验笔记按项目保存在本机。每课有独立地址，手机端可从目录跳节、调整字号和继续阅读。地图、阅读器、正文与交互实验分别见 `docs/sm-map.js`、`docs/sm-reader.js`、`docs/sm-course.js` 和 `docs/sm-visual.js`。
-- [策略对比](https://luckyeven.github.io/replay.html?clip=L01) 默认展示参考动作与作者原版回放。导入本地训练生成的完整 B93 V5 `latest.pt` 后，双方都在浏览器的单线程 MuJoCo 4.2.0 Worker 中从相同状态独立仿真。参考动作与复算使用的公开权重按需从固定提交读取，校验 SHA-256。网络受限时可手选仓库中的同版本文件。
+- [策略对比](https://luckyeven.github.io/replay.html?clip=L01) 默认展示参考动作与第 492,900 步的原始回放。导入完整的 B93 V5 `.pt` 后，左侧保留回放，右侧用导入的权重在浏览器中运行 MuJoCo 4.2.0。原始回放由 MuJoCo 3.3.3 生成。两边采用相同的碰撞体、31 轴 Kp、Kd 和限矩，求解器版本与浮点精度仍可能影响多点接触动作。参考动作按需从固定提交读取并校验 SHA-256，网络受限时可手选同版本 NPZ。
 - [文件说明](https://luckyeven.github.io/replay.html#formats) 仅支持该任务的 PyTorch ZIP 检查点，最多 48 MiB。按数据解析，不执行 Python。作者基线固定文件摘要和训练指纹。本机检查任务、归一化和 Actor 参数后，分别比较文件摘要、推理张量和训练来源。来源差异单独提示，可选配套 `config.json` 定位配置差异。仅凭指纹无法判断两份权重是否相同。个人模型只在本页内存中处理。通过兼容性检查后仍需观察跟踪误差、首次偏离和限矩比例。复杂接触状态容易受积分器版本和浮点误差影响。
 - [小策略实验](https://luckyeven.github.io/replay.html?clip=L01&mode=lab) 用简化的教学模型练习监督拟合、PD 和 8 步想象。这里的练习权重只在本实验中使用。完整 SuperMimic 训练请按 [第七课](https://luckyeven.github.io/#sm-7) 在本地训练环境执行。
 
@@ -34,19 +34,19 @@
 
 ## 实验机动作室
 
-[打开动作室](https://luckyeven.github.io/motions.html) 默认播放作者第 482,900 步权重在原版 CPU Play 中跟踪 V5 动作的结果，12 类、64 段、23,247 帧、50 Hz。当前版本的俯卧撑起和仰卧左翻起身分别在第 216 和 265 帧首次超出 Play 预警条件，页面保留后续帧，误差按全段计算。所有结果仅用于仿真。
+[打开动作室](https://luckyeven.github.io/motions.html) 查看第 492,900 步的 Play 原始回放，共 12 类、64 段、23,247 帧，采样率 50 Hz。三种起身动作都完成了站立。64 段回放均未触发 Play 的高度或倾斜偏差预警。判断动作质量还需结合逐帧姿态和跟踪误差，结果仅用于仿真。
 
-训练用 NPZ 和原始权重保留在 [SuperMimic](https://github.com/luckyeven/supermimic) 仓库。本站按段加载被压缩的仿真结果、索引和骨架预览。切到[原动作演示](https://luckyeven.github.io/motions.html?source=studio) 可查看原有 61 段编排与双机对练。网站不提供动作文件或视频导出入口。
+参考动作来自 [SuperMimic 的 V5 数据集](https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/data/b93_all_v5)。本站按段加载压缩的仿真结果、索引和骨架预览，不分发训练权重。切到[原动作演示](https://luckyeven.github.io/motions.html?source=studio) 可查看原有 61 段编排与双机对练。网站不提供动作文件或视频导出入口。
 
-更新播放数据时，使用项目固定版本的原仓库、MuJoCo 3.3.3、PyTorch 2.5.1 CPU、NumPy 和 SciPy。运行以下命令前核对生成器中的提交号、控制配置和权重版本。更新后同步页面缓存版本、来源指纹、课程实测值和回归样本。
+重建回放需要上述版本的源码、MuJoCo 3.3.3、PyTorch 2.5.1 CPU、NumPy 和 SciPy。将 `RUN` 指向保留了本次训练 `config.json` 和 `latest.pt` 的快照目录。生成器会核对步数和权重 SHA-256，遇到其他检查点即退出。课程的 L01 左膝曲线取自同一份参考 NPZ 和仿真回放，动作误差直接读取 `verified-index.js`。
+
+以下命令只核对文件。需要重建时，依次去掉两个打包命令的 `--check`，再刷新页面缓存版本并运行 `node scripts/pack-offline.cjs`。
 
 ```sh
-python scripts/pack-b93-control.py ../supermimic
-python scripts/pack-b93-play.py ../supermimic
-node scripts/pack-notes.cjs
-node scripts/pack-offline.cjs
-B93_PROJECT_DIR=../supermimic B93_V5_DIR=../supermimic/data/b93_all_v5 B93_V5_PT=../supermimic/checkpoints/latest/latest.pt B93_VERIFY_CPU=1 node --test tests/*.mjs
-python -m http.server 8080 --directory docs
+RUN=/path/to/frozen-run
+python scripts/pack-b93-play.py ../supermimic --run "$RUN" --check
+python scripts/pack-sm-lab.py ../supermimic --check
+B93_PROJECT_DIR=../supermimic B93_V5_DIR=../supermimic/data/b93_all_v5 node --test tests/*.mjs
 ```
 
 在另一个终端执行 `node tests/motions.cjs http://127.0.0.1:8080/`。需要 playwright-core 和 Edge，也可用环境变量 CHROMIUM 传入 Chromium 可执行文件路径。旧版演示仍由 `scripts/pack-motions.cjs`、`scripts/pack-rises.py` 和 `scripts/pack-approved.py` 维护，`scripts/pack-motion-previews.py` 可重建其预览。

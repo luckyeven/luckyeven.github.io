@@ -1,4 +1,12 @@
-// Keep lesson links and measurements tied to the same B93 checkpoint.
+// Website traces and the repository's training checkpoint are distinct.
+import {clips,release} from './motions/verified-index.js?v=492900';
+import {study} from './sm-lab-data.js?v=492900';
+const walk=clips.find(c=>c.id==='L01'),spin=clips.find(c=>c.id==='show-spin');
+const rises=clips.filter(c=>c.series==='rise'),riseWarnings=rises.filter(c=>c.stop!=null);
+const knee=study.knee[95],toDeg=n=>n*180/(1e6*Math.PI);
+const errors=study.knee.slice(94,97).map(([ref,actual])=>+((actual-ref)/1e6).toFixed(5));
+const sumSquares=errors.reduce((sum,e)=>sum+e*e,0),rms=Math.sqrt(sumSquares/errors.length);
+const label=release.step+' 步';
 const repo='https://github.com/luckyeven/supermimic';
 const revision='d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0';
 const blob=repo+'/blob/'+revision+'/',tree=repo+'/tree/'+revision+'/';
@@ -12,10 +20,10 @@ export const lessons=[
  html:String.raw`
  <h3>在回放中找到左膝</h3>
  <p>想知道机器人为何跟不上，先给这句判断配上数字。今天只追一条信号，<code>left_knee_pitch</code>。从动作文件的第 95 帧出发，后面会一直追到电机目标角和模型输出。</p>
- <ol><li>打开 <a href="replay.html?clip=L01">L01 策略对比</a>，让 A 保持「参考动作」，B 选「作者 · 482900」。先点播放，看完一个换脚，再暂停。</li>
+ <ol><li>打开 <a href="replay.html?clip=L01">L01 策略对比</a>，A 选「参考动作」，B 选「${label}」。点播放，看完一次换脚再暂停。</li>
  <li>在下方曲线区选择 <code>left_knee_pitch</code>。拖动播放条到 1.90 s 左右，用前后单帧按钮停在第 95 帧。曲线上的虚线是期望角度，B 线来自闭环仿真。</li>
- <li>先猜一猜，此处左膝是弯多了还是弯少了？读出两条线的值，按「实际减参考」计算误差。</li></ol>
- <details><summary>展开核对读数</summary><p>参考约 37.35°，实测约 35.28°。先用未四舍五入的数相减，得到 −2.06°。B93 左膝屈曲方向为正，因此这一帧弯少了。曲线的差是单轴瞬时误差，页面上 4.31° 是 31 轴整段的均方根误差。两者可以同时成立。</p></details>
+ <li>读出两条线的值，按「实际减参考」计算误差。</li></ol>
+ <details><summary>展开核对读数</summary><p>参考约 ${toDeg(knee[0]).toFixed(2)}°，回放约 ${toDeg(knee[1]).toFixed(2)}°。用未取整的数相减，得到 ${toDeg(knee[1]-knee[0]).toFixed(2)}°。B93 左膝屈曲方向为正，这一帧实际弯曲${knee[1]<knee[0]?'小于':'达到或超过'}参考值。页面的 ${walk.jointRMSE.toFixed(2)}° 统计整段动作的 31 个关节，和单帧左膝误差的范围不同。</p></details>
  <h3>把秒数换成帧号</h3>
  <p>打开 <a href="${repo}">玄盾 B93 项目</a> 的 <a href="${tree}">d7666ed 版本</a>，查看 <a href="${tree}data/b93_all_v5/">V5 目录</a> 里的<a href="${blob}data/b93_all_v5/manifest.json">动作清单</a>。12 类、64 段、23,247 帧，统一为 50 Hz。找到 L01，它有 434 帧。帧号和列号都从 0 起算。</p>
  <p>50 Hz 表示一秒有 50 个等长间隔，因此 <span data-tex="\Delta t=1/50=0.02\,\mathrm{s}"></span>。第 0 帧在起点，第 1 帧在 0.02 s，第 433 帧在 8.66 s。要从时间回到帧号，计算 1.90 ÷ 0.02 = 95。</p>
@@ -42,7 +50,7 @@ with np.load("data/b93_all_v5/L01.npz", allow_pickle=False) as m:
     print(len(q), (len(q)-1)/fps, j)
     print((q[96]-q[94])*fps/2, m["joint_vel"][95, j])</code></pre>
  <p>第一行应得到 <code>434 8.66 3</code>，第二行的两个值都约为 0.43696。在关节映射表里写下 L01、50 Hz、0–433 帧、左膝列 3 和第 95 帧的带符号误差。</p>
- <aside>后面的闭环实测用第 482,900 步权重与<a href="${play}">原版 CPU 播放器</a>，MuJoCo 3.3.3、PyTorch 2.5.1，从第 0 帧启动。网页点击复算会改用浏览器引擎。复现实测数字时先确认所在模式。</aside>`,
+ <aside>网页回放展示 ${label} 的闭环轨迹。后面拆解网络和控制量时，使用课程仓库随附的训练快照，便于你用<a href="${play}">本地播放器</a>逐行复算。两者共用 V5 参考动作，实际关节角会随权重改变。</aside>`,
  question:'第 95 帧的中心差分用第 94 和 96 帧，相减后该除以多长时间？',
  options:['0.02 秒','0.04 秒','0.06 秒'],correct:1,why:'第 94 帧到第 96 帧跨过两个 20 毫秒的间隔。'
 },
@@ -50,7 +58,7 @@ with np.load("data/b93_all_v5/L01.npz", allow_pickle=False) as m:
  title:'关节映射与 PD',summary:'从策略输出算到目标角和力矩，再从惯量推导仿真增益。',
  html:String.raw`
  <h3>左膝在四张表里的地址</h3>
- <p>第 95 帧，左膝比参考少弯了约 2.06°。先别改增益。假如第 3 个动作写到了脚踝，越大的增益只会让错误更明显。先沿着名字查清每一个索引。</p>
+ <p>本课用仓库 <code>checkpoints/latest</code> 随附的快照复现实验。它在第 95 帧的左膝比参考少弯约 2.06°。先沿着名字查清每个索引。如果把膝关节指令写到脚踝，调大增益只会让错误更明显。</p>
  <ol><li>动作文件第 3 列是 <code>left_knee_pitch</code>。在 <a href="${assets}xuandun_b93.xml">模型</a> 中搜索这个名字，确认它同时出现在关节和驱动器定义里。</li>
  <li>自由基座的位置有 3 个分量，四元数有 4 个分量，所以左膝位置地址是 <code>qpos[7+3]</code>。基座的线速度和角速度各 3 维，左膝速度地址是 <code>qvel[6+3]</code>。四元数有单位长度约束，描述其转动只需要 3 个角速度分量。</li>
  <li>自由基座没有对应的位置电机。B93 的 31 个执行器恰好按这组关节排序，左膝指令写到 <code>ctrl[3]</code>。换模型时要查地址和传动关系，不能普遍假定这三个偏移。</li></ol>
@@ -94,7 +102,7 @@ assert sim.m.actuator_trnid[a.id, 0] == j.id</code></pre>
  title:'观测与奖励',summary:'拼出 B93 实际使用的 103 维观测和 710 维目标，理解策略怎样得到反馈。',
  html:String.raw`
  <h3>分清当前状态、下一步目标和奖励</h3>
- <p>暂停在 L01 第 95 帧。机器人已经走到了这里，能看到自己的姿势和接下来的参考动作。它必须选一个控制量，等仿真推进后，才知道这一步做得怎样。把这次选择拆开，强化学习的几个变量就能对上代码。</p>
+ <p>用仓库随附的快照重放 L01，暂停在 第 95 帧。机器人已经走到了这里，能看到自己的姿势和接下来的参考动作。它必须选一个控制量，等仿真推进后，才知道这一步做得怎样。把这次选择拆开，强化学习的几个变量就能对上代码。</p>
  <ol><li><b>观测</b>回答现在身体怎样。左膝实际角为 0.615794 rad。</li>
  <li><b>目标</b>回答往哪里走。下一参考帧的左膝为 0.659581 rad。</li>
  <li><b>动作</b>由策略计算。左膝收到的 0.809743 经<a href="#sm-2">第 2 课</a>的换算，得到目标角 0.635971 rad。</li>
@@ -154,7 +162,7 @@ print(goal[620:623], goal[650:656])</code></pre>
  title:'Actor、Critic 与 PPO',summary:'沿着权重矩阵追踪一次前向计算，再比较 PPO 与 SuperMimic 的更新方法。',
  html:String.raw`
  <h3>先用一个数字检查归一化</h3>
- <p>从<a href="#sm-3">第 3 课</a>找到观测第 13 列。原始左膝角是 0.615794 rad。打开 <a href="${play}">Actor.norm</a>，看到它要从权重取这一列的均值和标准差。为什么不直接把角度送进去？如果一列是毫米、另一列是弧度，同样的权重乘上两列后，前者可能大出几个数量级。</p>
+ <p>从<a href="#sm-3">第 3 课</a>找到观测第 13 列。用仓库随附的快照重放时，左膝角是 0.615794 rad。打开 <a href="${play}">Actor.norm</a>，看到它要从权重取这一列的均值和标准差。为什么不直接把角度送进去？如果一列是毫米、另一列是弧度，同样的权重乘上两列后，前者可能大出几个数量级。</p>
  <p>这个存档的均值约 0.915392，标准差约 0.584005。按播放代码计算</p>
  <p><span data-tex="\frac{0.615794-0.915392}{0.584005+0.01}\approx -0.50437"></span></p>
  <p>负号只表示低于训练均值。观测用 <code>obs_normalizer</code>，目标用 <code>goal_normalizers.motion</code>。一次只播放一个环境也要沿用训练统计。若用单个样本重算均值，每一列都会被减成零。</p>
@@ -297,7 +305,7 @@ print(loss.item(), k.grad.item())</code></pre>
  <p>如果手边只有手机，先打开<a href="replay.html?clip=L01&amp;mode=lab">小策略实验</a>。选「监督拟合」，分别跑 20 和 80 轮，记录留出误差和闭环误差。它能帮你看清拟合与实测的区别。完整 B93 训练需要有 NVIDIA GPU 的 Linux 或 WSL Ubuntu，以下命令在电脑运行。</p>
  <p>先读<a href="${config}">随附配置</a>。<code>step = 482900</code> 是并行环境累计向前推进的轮数，<code>updates = 258391</code> 是执行联合更新的次数。两列的单位不同。训练脚本的 <code>--iterations</code> 指本次追加轮数。</p>
  <h3>固定代码、动作和依赖</h3>
- <p>在 Ubuntu 或 WSL Ubuntu 打开终端。先运行第一组命令。确认能看到显卡型号和显存、Git 和 uv 版本。WSL 用户需要在 Ubuntu 里检查显卡，单看 Windows 任务管理器还不能确认训练进程可见它。</p>
+ <p>在 Ubuntu 或 WSL Ubuntu 打开终端。先运行第一组命令。确认能看到显卡型号和显存、Git 和 uv 版本。WSL 用户需要在 Ubuntu 里检查显卡，单看宿主机任务管理器还不能确认训练进程可见它。</p>
  <pre data-lang="终端"><code>nvidia-smi
 git --version
 uv --version</code></pre>
@@ -313,7 +321,7 @@ cd supermimic
 git checkout ${revision}
 uv python install 3.13
 uv sync --locked --no-dev</code></pre>
- <p><a href="${blob}pyproject.toml">项目依赖</a>限定 Python 3.13，并固定了 mjlab 的研究分支提交。不要把<a href="#sm-8">第 8 课</a>的 Windows 播放依赖装到这里。后续命令都从仓库根目录执行。</p>
+ <p><a href="${blob}pyproject.toml">项目依赖</a>限定 Python 3.13，并固定了 mjlab 的研究分支提交。不要把<a href="#sm-8">第 8 课</a>的 CPU 播放依赖装到这里。后续命令都从仓库根目录执行。</p>
  <h3>把启动故障挡在训练之前</h3>
  <p>先让项目自己的解释器检查 PyTorch 能否使用 CUDA，再用训练入口的 <code>read_motions()</code> 验证动作和机型。检查过程不启动训练。</p>
  <pre data-lang="终端"><code>export B93_PYTHON="$PWD/.venv/bin/python"
@@ -379,8 +387,8 @@ PY</code></pre>
  <details><summary>1,096 个环境如何分配更新量？</summary>
  <p>每个环境的经验池保留 512 行。一次联合更新先取 2 批世界模型数据，每批 1024 条、每条 8 行，合计 16,384 行。策略再取一批 1024 个起点。<a href="${src}runners/supermimic_runner.py">训练循环</a>把平均更新频率设为 1096 × 8 ÷ 16384 ≈ 0.535 次/环境步，其中 8 是回放比例。环境数小于 1024 时批量改为 256，因此减小环境数同时改变了更新节奏。</p>
  <p>起身专项占重置抽样的 5%，回旋踢专项占 6%。这些比例指重置机会。不同动作持续时长、提前结束的频次都会影响最后采集的帧数。</p></details>
- <details><summary>在 Windows 管理 WSL 训练</summary>
- <p><a href="${blob}B93.ps1">B93.ps1</a> 通过名为 Ubuntu 的 WSL 发行版启动训练。先完成同一仓库的 Linux 环境准备。如果要开实时画面，再按<a href="#sm-8">第 8 课</a>安装 Windows 播放环境。下面两行在仓库根目录的 PowerShell 执行。它们是 Linux 命令的另一种入口，只需选一种。</p>
+ <details><summary>用 PowerShell 管理 WSL 训练</summary>
+ <p><a href="${blob}B93.ps1">B93.ps1</a> 通过名为 Ubuntu 的 WSL 发行版启动训练。先完成同一仓库的 Linux 环境准备。如果要开实时画面，再按<a href="#sm-8">第 8 课</a>安装本地播放环境。下面两行在仓库根目录的 PowerShell 执行。它们是 Linux 命令的另一种入口，只需选一种。</p>
  <pre data-lang="PowerShell"><code>.\B93.ps1 resume -Iterations 20000 -Envs 1096 -Gui
 .\B93.ps1 status</code></pre>
  <p>关闭预览后用 <code>.\B93.ps1 view</code> 重新打开，结束训练用 <code>.\B93.ps1 stop</code>。</p></details>
@@ -408,32 +416,32 @@ tail -n 5 "$run/train.log"</code></pre>
  options:['从第 0 步开始','从本地存档追加 20,000 步','固定从作者的第 482,900 步开始'],correct:1,why:'启动脚本优先查找本地已保存任务。iterations 是本次追加的预算。'
 },
 {
- title:'Sim2Sim 验收',summary:'先用同一份权重做对照，再换成自己的模型，沿第一处分叉判断问题出在输入、控制还是接触。',
+ title:'Sim2Sim 验收',summary:'先读回放误差，再用同一个文件对照本机和网页仿真，从第一处分叉检查输入、控制和接触。',
  html:String.raw`
- <h3>先做一次同权重对照</h3>
- <p>打开 <a href="replay.html?clip=L01">L01 策略对比</a>。默认回放用第 492,900 步，本课复现实验用第 482,900 步。先把 B 切换到「作者 · 482900」，记下关节误差和引擎版本。</p>
- <ol><li>点「导入我的 .pt」，选择仓库随附的 <code>checkpoints/latest/latest.pt</code>。检查是否显示「与公开权重完全相同」。</li>
- <li>A 选「作者 · 482900」，B 选刚读入的本机权重。对照同一权重的桌面记录与网页复算，比较第 0、1、95 帧的左膝读数，再看整段指标。</li>
- <li>导入自己的 <code>logs/任务名/latest.pt</code>，把 A 选为刚才导入的公开文件，B 选为自己的权重。两份文件都在同一网页引擎中运行。接着试 <a href="replay.html?clip=show-spin">助跑蓄力回旋踢</a> 和 <a href="replay.html?clip=rise-front">俯卧撑起</a>，分别检查快速位移和多点接触。</li></ol>
- <aside>桌面回放保留 MuJoCo 3.3.3 的原始轨迹。网页复算使用 MuJoCo 4.2.0。多点接触时，同一姿态在两个版本里可能生成不同数量的接触点。比较策略前，记录两侧的权重步数、摘要和引擎版本。</aside>
+ <h3>把回放对照和同权重复算分开</h3>
+ <p>打开 <a href="replay.html?clip=L01">L01 策略对比</a>。先让 A 显示「参考动作」，B 显示「${label}」，看第 95 帧的左膝角和全段误差。</p>
+ <ol><li>点「导入我的 .pt」，选择训练目录里的 <code>latest.pt</code>。在页面核对文件摘要，再拿同一份文件到本地播放器复算。课程仓库 <code>checkpoints/latest/latest.pt</code> 的步数和网页回放不同，复现实验要让两端读取同一文件。</li>
+ <li>把 B 切到刚导入的文件。记录第 0、1、95 帧的左膝角，对照本地播放器的同一帧。第一帧就偏了，先查初始状态。触地后才出现差异，再查接触条件。</li>
+ <li>比较两份自训权重时，分别导入文件并选到 A、B 两侧，让两边都使用浏览器引擎。再试 <a href="replay.html?clip=show-spin">助跑蓄力回旋踢</a> 和 <a href="replay.html?clip=rise-front">俯卧撑起</a>，分别检查快速位移和多点接触。</li></ol>
+ <aside>「${label}」保存了 MuJoCo ${release.mujoco} 的仿真轨迹。浏览器复算使用 MuJoCo 4.2.0。相同权重在不同引擎版本下也可能出现接触差异。记录每侧的步数、摘要和引擎版本，再解释偏差。</aside>
  <h3>文件、参数和训练来源分别看什么</h3>
  <p>看到相同的文件名和训练步数时，按下面三层依次判断。</p>
- <ol><li><b>整份文件。</b>SHA-256 核对全部字节。作者文件的摘要以 <code>d800d2f4654c</code> 开头。优化器状态或其他元数据变化也会改变整份文件的摘要。核对时请看页面上的完整摘要。</li>
- <li><b>推理参数。</b>网页比较实际用于动作预测的 32 个张量，包括编码器、解码器和归一化统计。文件不同，推理参数仍可能一样。此时固定输入与推理实现，两者应给出相同的动作。</li>
+ <ol><li><b>整份文件。</b>SHA-256 核对全部字节。网页「${label}」所用权重的摘要以 <code>${release.checkpoint.slice(0,12)}</code> 开头。优化器状态或其他元数据变化也会改变文件摘要。确认两个文件相同时，请核对完整摘要。</li>
+ <li><b>推理参数。</b>要进一步判断两个文件能否给出相同指令，可在本机逐一比较用于动作预测的 32 个张量，包括编码器、解码器和归一化统计。文件摘要不同，推理参数仍可能一样。</li>
  <li><b>训练来源。</b><code>fingerprint</code> 来自 <a href="${src}scripts/train_b93.py">训练入口</a>对 <code>source</code> 的计算，覆盖机器人、关节表、训练设置、动作文件和控制参数。仅改变一份动作也会改变指纹。同一训练来源可以产生很多份不同步数的模型。</li></ol>
  <p>对个人文件，来源有差异时网页会提示核对。若任务和网络等检查通过，仍可用网页 B93 参数试跑。在核对结果中选择同目录的 <code>config.json</code> 查看具体差异。该文件用于诊断，网页不会自动替换本地训练时的模型或 PD。若关节语义或缩放不同，先恢复相同条件再给模型排名。</p>
- <details><summary>我选的就是作者文件，怎样确认？</summary>
- <p>在仓库根目录选用一条命令，计算随附文件的完整摘要。再将路径改成自己上传的那一份，各算一次。字母大小写不影响十六进制的值，请对照全部 64 个字符。</p>
+ <details><summary>在本机核对文件摘要</summary>
+ <p>在仓库根目录选用一条命令，计算随附文件的完整摘要。再把路径换成实际导入的文件，核对全部 64 个字符。十六进制字母不区分大小写。</p>
  <pre data-lang="PowerShell"><code>(Get-FileHash .\checkpoints\latest\latest.pt -Algorithm SHA256).Hash</code></pre>
  <pre data-lang="终端"><code>sha256sum checkpoints/latest/latest.pt</code></pre>
- <p>若两个摘要与作者记录完全相同，它们对应同一份文件。若这时仍有来源差异，检查是否选到了其他任务的 config.json，并记录页面显示的版本与摘要。若摘要不同而推理参数相同，先读训练步数和来源字段，不能只凭文件名判断权重变过。</p></details>
- <p>作者公开文件仍按发布摘要和来源严格校验。个人导入需要 <code>SuperMimic-GenCoord-XuanDun</code> 任务的原始 PyTorch ZIP 检查点，最大 48 MiB。层缺失、输入维度不对、包含 NaN 或无穷值时换一份正常的完整存档。训练端续训和桌面播放器另有各自的校验规则。</p>
+ <p>网页回放的权重摘要为 <code>${release.checkpoint}</code>。同名文件也可能来自不同训练任务，遇到来源不一致时，再检查 <code>config.json</code> 和所选权重是否来自同一目录。</p></details>
+ <p>个人导入需要 <code>SuperMimic-GenCoord-XuanDun</code> 任务的原始 PyTorch ZIP 检查点，最大 48 MiB。层缺失、输入维度不对、包含 NaN 或无穷值时换一份正常的完整存档。训练端续训和桌面播放器另有各自的校验规则。</p>
  <h3>在本机重放第一步</h3>
- <p>Windows 用户在仓库根目录用 PowerShell 创建独立的 Python 3.10 播放环境。这个环境只负责 CPU 播放。依赖见 <a href="${blob}requirements-play.txt">requirements-play.txt</a>。</p>
+ <p>在仓库根目录用 PowerShell 创建独立的 Python 3.10 播放环境。这个环境只负责 CPU 播放。依赖见 <a href="${blob}requirements-play.txt">requirements-play.txt</a>。</p>
  <pre data-lang="PowerShell"><code>py -3.10 -m venv .venv-play
 .\.venv-play\Scripts\python.exe -m pip install -r requirements-play.txt
 .\B93-play.cmd</code></pre>
- <p>左右键选动作，空格暂停，R 重播，F5 重载。<a href="${blob}B93-play-four.cmd">B93-play-four.cmd</a> 集中展示三个起身和回旋踢。播放器优先读本地已保存的任务。要明确指定作者模型，退出播放器，将以下内容保存为仓库根目录下的 <code>check_step.py</code>。</p>
+ <p>左右键选动作，空格暂停，R 重播，F5 重载。<a href="${blob}B93-play-four.cmd">B93-play-four.cmd</a> 集中展示三个起身和回旋踢。播放器优先读本地已保存的任务。要明确指定仓库随附的训练快照，退出播放器，将以下内容保存为仓库根目录下的 <code>check_step.py</code>。</p>
  <pre data-lang="Python"><code>from pathlib import Path
 from scripts.b93_play_policy import Simulator
 s = Simulator(Path("checkpoints/latest"))
@@ -443,23 +451,23 @@ print("a0", s.action()[3])
 s.tick()
 print("q1", s.d.qpos[10], "v1", s.d.qvel[9])</code></pre>
  <pre data-lang="PowerShell"><code>.\.venv-play\Scripts\python.exe check_step.py</code></pre>
- <p>用原版依赖，预期首个左膝输出约 0.515524。执行一个控制周期后，左膝约 0.490753 rad、−0.403178 rad/s。换成自训策略时，应比较该策略在两个实现上的结果，不要求它也输出这些作者数值。</p>
+ <p>用课程仓库随附的快照和配套依赖，预期首个左膝输出约 0.515524。执行一个控制周期后，左膝约 0.490753 rad、−0.403178 rad/s。换成自训策略时，应比较该策略在两个实现上的结果，不要求它也输出这些数值。</p>
  <h3>从第一处分叉开始排错</h3>
  <ol><li><b>首帧姿势已经不同。</b>对照 <a href="${play}">Simulator.reset</a>。从首帧读根位姿、关节角、世界系根线速度与关节速度，世界系根角速度要左乘 <span data-tex="R_0^\top"></span>。初始目标设为当前关节角，上一次动作清零。</li>
  <li><b>姿势相同，首个动作不同。</b>比较 31 个原始输出。按<a href="#sm-3">第 3 课</a>检查 103 和 710 两个输入，重点查四元数顺序、未来窗口和逐块展平。然后按<a href="#sm-4">第 4 课</a>核对归一化和隐藏层，先不要改摩擦。</li>
  <li><b>首个动作相同，走一步就不同。</b>把同样的原始动作分别换成目标角，检查 ctrl、关节映射和力矩限制。两边都要推进 8 × 2.5 ms 再取状态。若一边记录控制前、一边记录控制后，曲线会错开一帧。</li>
  <li><b>过了几步才在触地时分开。</b>各自闭环运行，记录第一个明显差异出现在哪只脚落地。检查摩擦、足底几何、求解器迭代数、接触参数和浮点精度。必要时将双方切回相同引擎版本复测。</li></ol>
  <h3>从三个点算出跟踪误差</h3>
- <p><a href="${blob}scripts/b93_play.py">桌面播放器</a>显示的是当前帧的 31 轴平均绝对误差。网页关节 RMSE 看整段。先把范围限制在第 94–96 帧左膝，三个带符号误差约为 −0.02733、−0.03602、−0.04504 rad。</p>
- <ol><li>分别平方再相加，得 0.004073 rad²。正负误差不会抵消。</li><li>除以 3，再开方得到 0.03685 rad。乘 180/π 得约 2.11°。把第三帧的符号反过来，看看结果会不会变。</li></ol>
- ${slider('第三帧左膝误差（rad）',-.15,.15,-.04504,.00001,'rmse')}
+ <p><a href="${blob}scripts/b93_play.py">桌面播放器</a>显示当前帧的 31 轴平均绝对误差，网页关节 RMSE 看整段。先用网页「${label}」的 L01 左膝练习。第 94–96 帧的带符号误差约为 ${errors.map(e=>e.toFixed(5)).join('、')} rad。</p>
+ <ol><li>分别平方再相加，得 ${sumSquares.toFixed(7)} rad²。正负误差不会抵消。</li><li>除以 3，再开方得到 ${rms.toFixed(5)} rad。乘 180/π 得约 ${(rms*180/Math.PI).toFixed(2)}°。试着把第三帧的符号反过来，观察结果。</li></ol>
+ ${slider('第三帧左膝误差（rad）',-.15,.15,errors[2],.00001,'rmse')}
  <p>推广到 N 帧、D 个关节，把每帧每个关节的平方差都加起来，除以 ND 再开方。</p>
  <p><span data-tex="\mathrm{RMSE}=\sqrt{\frac{1}{ND}\sum_{t,j}(q_{tj}-q^{ref}_{tj})^2}"></span></p>
  <p>根位置则先求每帧三维距离的平方，除以帧数 N 后开方。这里没有再除以 3。两个镜头各自拍到居中的机器人，也可能存在明显的世界坐标位移差。</p>
  <h3>检查第一次超限并写下结论</h3>
  <p>沿用 Play 的条件，根高度差超过 0.25 m，或基座竖轴对世界竖直方向的投影差超过 0.8，就记录首次超限。投影是夹角余弦，0.8 没有角度单位。对单位四元数 (w, x, y, z)，这个投影为 <span data-tex="1-2(x^2+y^2)"></span>。和同一时刻的参考投影相减取绝对值，才是要判定的量。</p>
- <p>第 482,900 步的公开回放中，L01 的 434 帧关节 RMSE 为 4.31°，根位置 RMSE 为 2.63 cm。回旋踢没有越阈，根位置误差却达到 34.61 cm。俯卧撑起在第 216 帧触发倾斜预警，仰卧左翻起身在第 265 帧触发高度预警。用同一权重在 Windows 上复跑时，俯卧撑起的首次预警出现在第 214 帧。切换到第 492,900 步的回放，三个起身都没有触发预警。</p>
- <p>在原版回放点超限帧，向前退 10 帧，观察支撑膝、足底或手腕是否已经偏离。越阈后仍保留后续帧。全段 RMSE 衡量最终效果，若要追查起因，另算双方首个超限之前的共同区间，并注明截断帧号。</p>
+ <p>「${label}」中，L01 的 ${walk.count} 帧关节 RMSE 为 ${walk.jointRMSE.toFixed(2)}°，根位置 RMSE 为 ${(walk.rootRMSE*100).toFixed(2)} cm。回旋踢${spin.stop==null?'全段未触发预警':'在第 '+spin.stop+' 帧触发预警'}，根位置误差为 ${(spin.rootRMSE*100).toFixed(2)} cm。${rises.length} 段起身中有 ${rises.length-riseWarnings.length} 段未触发预警。高度和倾斜只反映两类偏差，还要检查脚底滑移与落点。</p>
+ <p>若导入的策略触发预警，点击超限帧，向前退 10 帧，观察支撑膝、足底或手腕是否已经偏离。越阈后仍保留后续帧。全段 RMSE 衡量最终效果，若要追查起因，另算双方首个超限之前的共同区间，并注明截断帧号。</p>
  <p>在跨仿真报告里写下两份存档的步数与摘要、动作、引擎、起点、误差、限矩比例、首次超限帧和下一轮只改的一个变量。仿真结果只用于评估此模型和环境。<a href="read.html?course=mujoco#closed-loop">继续检查 MuJoCo 闭环</a></p>`,
  question:'两端喂入完全相同的观测和目标，第一帧网络输出就不一致。应优先排查什么？',
  options:['模型版本、张量顺序和归一化','地面摩擦和接触刚度','第二秒的足滑'],correct:0,why:'固定输入后，物理求解器还没有参与第一次网络计算。先把推理接口对齐，再比较闭环。'
@@ -485,7 +493,7 @@ const calculators={
  },
  pick:r=>`门槛 ${r}%　A 90.63%　B 96.88%　`+(r<=100*58/64?'两者都达标，按误差选 A。':r<=100*62/64?'仅 B 达标，选 B。':'两者都未达标。'),
  rmse(e){
-  const err=Math.hypot(.02733,.03602,e)/Math.sqrt(3);
+  const err=Math.hypot(errors[0],errors[1],e)/Math.sqrt(3);
   return `误差 ${e.toFixed(5)} rad　RMSE = ${err.toFixed(5)} rad ≈ ${(err*180/Math.PI).toFixed(2)}°`;
  }
 };

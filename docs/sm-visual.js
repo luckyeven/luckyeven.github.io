@@ -1,6 +1,7 @@
 // The small diagrams work locally, including inside the reading pack.
-import {study} from './sm-lab-data.js?v=8';
-const labTitle=['左膝跟上了吗？','从动作到力矩','拆开一帧观测','沿着网络读形状','世界模型预测什么？','梯度从哪里回来？','这次训练会停在哪一步？','先找出需要复查的动作'];
+import {study} from './sm-lab-data.js?v=492900';
+import {release,clips} from './motions/verified-index.js?v=492900';
+const labTitle=['左膝跟上了吗？','从动作到力矩','拆开一帧观测','沿着网络读形状','世界模型预测什么？','梯度从哪里回来？','这次训练会停在哪一步？','逐段核对动作误差'];
 const trace=[
  ['基座','10 维','高度 1、重力投影 3、机身线速度 3、机身角速度 3。占观测的第 0–9 列。'],
  ['关节角','31 维','第 10–40 列按 B93 轴表排列。第 95 帧的左膝在第 13 列，约 0.615794 rad。'],
@@ -44,8 +45,8 @@ function knee(host){
  const angles=curve.flat().map(angle),lo=Math.floor(Math.min(...angles)/10)*10,hi=Math.ceil(Math.max(...angles)/10)*10;
  const x=k=>10+k/(n-1)*480,y=v=>95-85*(angle(v)-lo)/(hi-lo);
  const line=c=>curve.map((a,k)=>(k?'L':'M')+x(k).toFixed(1)+' '+y(a[c]).toFixed(1)).join('');
- host.innerHTML=`<small>L01 前行 · 50 Hz · 拖动滑块逐帧看误差</small>
- <div class="knee-chart"><svg viewBox="0 0 500 106" aria-label="左膝角度曲线，蓝色为参考，橙色为作者仿真" role="img" fill="none" stroke-width="2.5">
+ host.innerHTML=`<small>L01 前行 · ${release.step} 步 · ${release.fps} Hz · 拖动滑块逐帧看误差</small>
+ <div class="knee-chart"><svg viewBox="0 0 500 106" aria-label="左膝角度曲线，蓝色为参考，橙色为策略回放" role="img" fill="none" stroke-width="2.5">
  <path d="M10 10H490M10 52H490M10 95H490" stroke="currentColor" opacity=".12" stroke-width="1"/>
  <path d="${line(0)}" stroke="var(--blue)"/><path d="${line(1)}" stroke="var(--ember)"/>
  <line y1="3" y2="103" stroke="currentColor" opacity=".58" stroke-width="1.5"/><circle r="5" fill="var(--blue)"/><circle r="4" fill="var(--ember)"/></svg></div>
@@ -62,7 +63,7 @@ function knee(host){
  input.oninput();
 }
 function motor(host){
- host.innerHTML=`<small>L01 · 第 95 帧 · 调节左膝策略输出</small>
+ host.innerHTML=`<small>仓库快照 · L01 · 第 95 帧 · 调节左膝策略输出</small>
  <div class="motor-scale"><div class="motor-arc"><svg viewBox="0 0 160 128" stroke="currentColor" stroke-linecap="round" stroke-width="11" fill="none" role="img" aria-label="左膝实测角与指令角对照">
  <path d="M82 12V62"/><path d="M82 62V115" stroke="var(--ember)" transform="rotate(35.282 82 62)"/>
  <g stroke="var(--blue)" stroke-width="5" stroke-dasharray="5 7"><path d="M82 62V121"/></g><circle cx="82" cy="62" r="9" fill="var(--surface)" stroke-width="5"/></svg></div>
@@ -79,7 +80,7 @@ function motor(host){
  };input.oninput();
 }
 function plan(host){
- host.innerHTML=`<div class="plan-pick"><button type="button">从头训练</button><button type="button">从作者存档续训</button></div>
+ host.innerHTML=`<div class="plan-pick"><button type="button">从头训练</button><button type="button">从仓库快照续训</button></div>
  <div class="plan-rail"><span><small>起始步</small><b></b></span><i><em>+20,000</em></i><span><small>目标步</small><b></b></span></div>
  <p class="explain" aria-live="polite"></p>`;
  const buttons=host.querySelectorAll('button');
@@ -92,23 +93,25 @@ function plan(host){
  buttons.forEach((b,j)=>b.onclick=()=>update(j));update(1);
 }
 function score(host){
- host.innerHTML=`<small>作者权重 · 482,900 步 · 原版 CPU Play</small>
- <div class="score-grid"></div><div class="score-caption"><span>62 段未触发预警</span><span>2 段超限</span></div>
+ const warnings=clips.filter(c=>c.stop!=null);
+ host.innerHTML=`<small>${release.step} 步</small>
+ <div class="score-grid"></div><div class="score-caption"><span>${clips.length-warnings.length} 段未触发预警</span><span>${warnings.length} 段超限</span></div>
  <div class="score-pick"><select aria-label="选择验收动作"></select><a>同步对比 ↗</a></div><p aria-live="polite"></p>`;
  const sel=host.querySelector('select'),grid=host.querySelector('.score-grid');
  function set(i){
-  const [id,,err,root,stop,cause]=study.scores[i];
+  const {id,jointRMSE:err,rootRMSE:root,stop,reason:cause}=clips[i];
   sel.selectedIndex=i;
   host.querySelector('a').href='replay.html?clip='+id;
-  host.querySelector('p').textContent=(stop!=null?'第 '+stop+' 帧'+cause+'超限':'未触发高度或倾斜预警')+'。全段关节误差 '+err.toFixed(2)+'°，根位置误差 '+(root*100).toFixed(1)+' cm。';
+  host.querySelector('p').textContent=(stop!=null?'第 '+stop+' 帧'+cause+'超限':'未触发高度或倾斜预警')+'。全段关节误差 '+err.toFixed(2)+'°，根位置误差 '+(root*100).toFixed(2)+' cm。';
   [...grid.children].forEach((el,j)=>el.classList.toggle('selected',j===i));
  }
- study.scores.forEach(([id,title,,,stop],i)=>{
+ clips.forEach(({id,title,stop},i)=>{
   sel.add(new Option(id+' · '+title,id));
   const tile=document.createElement('span');tile.className=stop==null?'':'warning';
   tile.title=title;tile.onclick=()=>set(i);grid.append(tile);
  });
- sel.onchange=()=>set(sel.selectedIndex);set(study.scores.findIndex(c=>c[4]!=null));
+ sel.onchange=()=>set(sel.selectedIndex);
+ set(Math.max(0,clips.findIndex(c=>c.id==='L01')));
 }
 export function mountVisual(el,i){
  el.innerHTML='<div class="viz-head"><h2>'+labTitle[i]+'</h2></div><div class="viz-content"></div>';

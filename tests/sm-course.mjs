@@ -8,6 +8,10 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {lessons,mountLesson} from '../docs/sm-course.js';
+import {mountVisual} from '../docs/sm-visual.js';
+import {study} from '../docs/sm-lab-data.js';
+import {clips,release} from '../docs/motions/verified-index.js';
+import {decodePlay} from '../docs/motions/policy-data.js';
 
 const project=process.env.B93_PROJECT_DIR;
 const git='https://github.com/luckyeven/supermimic';
@@ -58,6 +62,43 @@ test('course routes use the V5 folder, project code and two distinct playback mo
  assert.ok(lessons[7].html.includes('href="replay.html?clip=L01"'));
  assert.match(lessons[7].html,/latest\.pt/);
  assert.match(lessons[7].html,/fingerprint/);
+});
+
+test('web lessons use the measured L01 knee trajectory and one playback label',async()=>{
+ const web=[lessons[0],lessons[7]].map(l=>l.html).join('\n');
+ assert.doesNotMatch(web,/Windows|482,?900|复算作者|复算公开|与公开权重完全相同/);
+ assert.ok(web.includes('「'+release.step+' 步」'));
+ assert.ok(web.includes(release.checkpoint));
+ const walk=clips.find(c=>c.id==='L01');
+ const packed=readFileSync(new URL('../docs/motions/'+release.step+'/L01.bin',import.meta.url));
+ const {frames}=await decodePlay(walk,packed);
+ assert.equal(study.knee.length,frames.length);
+ frames.forEach((row,i)=>assert.equal(study.knee[i][1],Math.round(row[3]*Math.PI/180*1e6),'frame '+i));
+ assert.ok(lessons[0].html.includes(frames[95][3].toFixed(2)+'°'));
+ assert.ok(lessons[7].html.includes(walk.jointRMSE.toFixed(2)+'°'));
+ assert.ok(lessons[7].html.includes((walk.rootRMSE*100).toFixed(2)+' cm'));
+});
+
+test('the course score grid opens on L01, including when no clip triggers a warning',t=>{
+ const grid={children:[],append(el){this.children.push(el)}},link={},caption={};
+ const select={options:[],add(el){this.options.push(el)}};
+ const host={querySelector:q=>({'.score-grid':grid,select,a:link,p:caption})[q]};
+ const names=['document','Option'];
+ t.after(()=>names.forEach(k=>delete globalThis[k]));
+ globalThis.document={createElement:()=>({classList:{toggle(){}}})};
+ globalThis.Option=class {constructor(title,id){this.value=id}};
+ mountVisual({lastElementChild:host},7);
+ assert.equal(grid.children.length,clips.length);
+ assert.ok(host.innerHTML.includes(release.step+' 步'));
+ assert.ok(host.innerHTML.includes(clips.filter(c=>c.stop!=null).length+' 段超限'));
+ assert.equal(link.href,'replay.html?clip=L01');
+ for(const [i,c] of clips.entries()){
+  grid.children[i].onclick();
+  assert.equal(link.href,'replay.html?clip='+c.id);
+  assert.equal(select.options[select.selectedIndex].value,c.id);
+  assert.ok(caption.textContent.includes(c.jointRMSE.toFixed(2)+'°'));
+  assert.ok(caption.textContent.includes((c.rootRMSE*100).toFixed(2)+' cm'));
+ }
 });
 
 test('training walkthrough includes the smoke test, state fields and separate run pointers',()=>{
@@ -121,8 +162,8 @@ test('eight live experiments match the examples, clip limits and boundary cases'
  assert.match(pick(),/仅 B/);
  assert.match(pick(90),/选 A/);
  assert.match(pick(97),/都未达标/);
- assert.match(rmse(),/0\.03685 rad.*2\.11°/);
- assert.match(rmse(.04504),/0\.03685 rad/);
+ assert.match(rmse(),/0\.01602 rad.*0\.92°/);
+ assert.match(rmse(.02259),/0\.01602 rad/);
 });
 
 test('pinned repository links, all 64 original motions and bundled training profile',{skip:!project},()=>{

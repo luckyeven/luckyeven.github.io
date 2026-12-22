@@ -2,7 +2,7 @@
 // No pickle execution, reflection, filesystem, dynamic imports, or remote calls.
 // Checkpoint format, training inputs and file identity are separate checks.
 import {axes,robotHash,solverIterations,lsIterations,fingerprint as publishedSource} from './b93-play-control.js?v=1';
-import {release,clips} from './motions/policy-index.js?v=1';
+import {release,clips} from './motions/verified-index.js?v=492900';
 export const B93_PT_LIMIT=48*1024*1024;
 export const B93_TASK='SuperMimic-GenCoord-XuanDun';
 // SHA-256(json.dumps(config["source"], sort_keys=True).encode()), b93_all_v5.
@@ -250,7 +250,7 @@ export async function readB93(buffer,{published=false}={}){
   const model=actorData(metadata(unpack(buffer)));
   // Only the release loader pins training provenance. A different digest can
   // be as small a change as a single reference clip in a compatible run.
-  if(published)check(model.sourceMatch&&model.step===release.step,'作者权重的来源或步数与发布版本不符。');
+  if(published)check(model.sourceMatch&&model.step===release.step,'默认权重的来源或步数不符。');
   return model;
  }
  catch(e){

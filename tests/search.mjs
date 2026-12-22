@@ -7,7 +7,7 @@ import {lessons} from '../docs/study-path.js';
 import {model} from './helpers/b93.mjs';
 import {lessonsB93} from '../docs/b93-path.js';
 import {clips} from '../docs/motions/catalog.js';
-import {clips as v5} from '../docs/motions/policy-index.js';
+import {clips as v5} from '../docs/motions/verified-index.js';
 
 const {joints,courses:chapters}=JSON.parse(readFileSync(new URL('../docs/search-index.json',import.meta.url)));
 const entries=[...lessonsB93,...experiments.map(e=>({...e,kind:'实验'})),

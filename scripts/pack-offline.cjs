@@ -7,18 +7,18 @@ function collect(dir=''){
  for(const e of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){
    const file=dir+e.name;
    if(e.isDirectory()){
-     if(['lessons','examples','examples/sim_basics','examples/sim_workshop','vendor','vendor/katex','vendor/katex/fonts','vendor/three'].includes(file))collect(file+'/');
+     if(['motions','lessons','examples','examples/sim_basics','examples/sim_workshop','vendor','vendor/katex','vendor/katex/fonts','vendor/three'].includes(file))collect(file+'/');
      continue;
    }
    if(!e.isFile())continue;
    if(!dir&&!extra.has(file)&&(!/\.(?:css|js|svg|json)$/.test(file)||/^(?:replay(?:-|\.)|physics(?:-|\.)|workbench|motion\.|atlas-cache|offline-list|axis-data|engineering-math|xuandun\.)/.test(file)))continue;
-   if(dir&&!/^(?:vendor\/katex\/(?:katex\.min\.(?:js|css)|fonts\/[\w-]+\.woff2)|vendor\/three\/core\.js|examples\/(?:sim_basics\/|sim_workshop\/)?[\w.-]+\.(?:py|md|json|urdf)|lessons\/[\w.-]+\.json)$/.test(file))continue;
+   if(dir&&file!=='motions/verified-index.js'&&!/^(?:vendor\/katex\/(?:katex\.min\.(?:js|css)|fonts\/[\w-]+\.woff2)|vendor\/three\/core\.js|examples\/(?:sim_basics\/|sim_workshop\/)?[\w.-]+\.(?:py|md|json|urdf)|lessons\/[\w.-]+\.json)$/.test(file))continue;
    const data=fs.readFileSync(path.join(root,file));
    names.add(file);files.push([file,crypto.createHash('sha256').update(data).digest('hex')]);bytes+=data.length;
  }
 }
 collect();
-for(const file of [...extra,'compare-weights.js','vendor/three/core.js','sim-traces.json','desk.js','reading.min.js','notebook.min.js','lessons/index.json']){
+for(const file of [...extra,'motions/verified-index.js','compare-weights.js','vendor/three/core.js','sim-traces.json','desk.js','reading.min.js','notebook.min.js','lessons/index.json']){
  if(!names.has(file))throw Error('Missing offline resource '+file);
 }
 const output=JSON.stringify({bytes,files:files.sort()})+'\n';

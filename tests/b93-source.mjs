@@ -1,16 +1,15 @@
 // node --test tests/b93-source.mjs
-// Set B93_V5_DIR=/path/to/data/b93_all_v5 and B93_V5_PT=/path/to/latest.pt
-// to also compare every original motion and the full author checkpoint.
+// Set B93_V5_DIR=/path/to/data/b93_all_v5
+// to also compare every original motion.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {getSequence,getAuthor} from '../docs/motions/policy-source.js';
-import {clips,release} from '../docs/motions/policy-index.js?v=1';
-import {B93_TASK,B93_FINGERPRINT} from '../docs/b93-weights.js';
+import {getSequence} from '../docs/motions/policy-source.js';
+import {clips,release} from '../docs/motions/verified-index.js?v=492900';
 
-const {B93_V5_DIR:dir,B93_V5_PT:pt}=process.env;
+const {B93_V5_DIR:dir}=process.env;
 const spin=clips.find(c=>c.id==='show-spin');
 const raw='https://raw.githubusercontent.com/luckyeven/supermimic/'+release.revision+'/';
 const cdn='https://cdn.jsdelivr.net/gh/luckyeven/supermimic@'+release.revision+'/';
@@ -20,7 +19,6 @@ test('an invalid clip or a mismatched local file never contacts a server',async 
   await assert.rejects(getSequence('../latest'),/未找到/);
   await assert.rejects(getSequence(spin,undefined,new Blob(['bad'])),/SHA-256/);
   await assert.rejects(getSequence(spin,undefined,new Uint8Array(1024*1024+1)),/过大|大小/);
-  await assert.rejects(getAuthor(undefined,new Uint8Array([80,75]).buffer),/SHA-256/);
   assert.equal(http.mock.callCount(),0);
 });
 
@@ -35,8 +33,7 @@ test('published hashes override caller metadata and protect both download paths'
     return new Response(data);
   });
   await assert.rejects(getSequence({...spin,npz:hash}),/SHA-256/);
-  await assert.rejects(getAuthor(),/SHA-256/);
-  assert.deepEqual(urls,['data/b93_all_v5/show-spin.npz','checkpoints/latest/latest.pt']
+  assert.deepEqual(urls,['data/b93_all_v5/show-spin.npz']
     .flatMap(path=>[raw+path,cdn+path]));
 });
 
@@ -48,7 +45,6 @@ test('abort never triggers a retry',async t=>{
     return new Response('unexpected');
   });
   await assert.rejects(getSequence(spin,ctl.signal),{name:'AbortError'});
-  await assert.rejects(getAuthor(ctl.signal),{name:'AbortError'});
   assert.equal(http.mock.callCount(),1);
 });
 
@@ -122,17 +118,4 @@ test('a stale rise mirror cannot override a pinned V5 reference',async t=>{
   assert.equal(urls[0].split('?')[0],local.href);
   assert.deepEqual(urls.slice(1),[raw+path,cdn+path]);
   assert.deepEqual(seq,await getSequence('rise-front',undefined,bytes));
-});
-
-test('the release checkpoint loads via HTTP fallback and as an offline Blob',{skip:!pt},async t=>{
-  const bytes=readFileSync(pt);
-  const http=t.mock.method(globalThis,'fetch',async url=>url.startsWith(raw)?
-    new Response(null,{status:503}):new Response(bytes));
-  const author=await getAuthor();
-  assert.equal(author.step,release.step);
-  assert.equal(author.task,B93_TASK);
-  assert.equal(author.fingerprint,B93_FINGERPRINT);
-  assert.equal(Object.keys(author.weights).length,32);
-  assert.deepEqual(await getAuthor(undefined,new Blob([bytes])),author);
-  assert.equal(http.mock.callCount(),2);
 });

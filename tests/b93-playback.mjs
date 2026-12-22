@@ -3,10 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {clips,release} from '../docs/motions/policy-index.js';
-import {previews} from '../docs/motions/policy-thumbs.js';
-import {clips as measured,release as verified} from '../docs/motions/verified-index.js';
-import {previews as measuredPreviews} from '../docs/motions/verified-thumbs.js';
+import {clips,release} from '../docs/motions/verified-index.js';
+import {previews} from '../docs/motions/verified-thumbs.js';
 import {base,decodePlay,getPlayback,referenceFrames} from '../docs/motions/policy-data.js';
 import {getSequence} from '../docs/motions/policy-source.js';
 
@@ -14,7 +12,7 @@ const data=process.env.B93_V5_DIR;
 const play=(c,step=release.step)=>readFileSync(new URL('../docs/motions/'+step+'/'+c.id+'.bin',import.meta.url));
 const upright=q=>1-2*(q[1]**2+q[2]**2);
 const rises=['rise-front','rise-left','rise-right'];
-test('V5 author cache contains all 23,247 simulated frames, with finite poses and matched previews',async()=>{
+test('V5 replay cache contains all 23,247 simulated frames, with finite poses and matched previews',async()=>{
  assert.equal(new Set(clips.map(c=>c.id)).size,64);
  assert.equal(new Set(clips.map(c=>c.series)).size,12);
  assert.equal(clips.reduce((n,c)=>n+c.count,0),23247);
@@ -33,36 +31,19 @@ test('V5 author cache contains all 23,247 simulated frames, with finite poses an
  const bytes=play(clips[0]);bytes[27]^=1;
  await assert.rejects(decodePlay(clips[0],bytes));
 });
-test('CPU Play cache matches the frozen checkpoint, all 64 V5 references and preview entries',async()=>{
- assert.equal(verified.step,492900);
- assert.equal(verified.checkpoint,'79a177d754767f894d6eae0a80f0d9d3578a5b86e8d6b92fecf9cdbce7b1f5a1');
- assert.equal(verified.fps,release.fps);
- assert.deepEqual(verified.joints,release.joints);
- const identity=({id,count,npz,series})=>({id,count,npz,series});
- assert.deepEqual(measured.map(identity),clips.map(identity));
- assert.deepEqual(Object.keys(measuredPreviews).sort(),clips.map(c=>c.id).sort());
- for(const c of measured){
-  const bytes=play(c,verified.step);
-  assert.equal(createHash('sha256').update(bytes).digest('hex'),c.checksum,c.id);
-  const {frames,rootWxyz}=await decodePlay(c,bytes);
-  assert.equal(frames.length,c.count,c.id);
-  assert.ok(frames.every(f=>f.length===37&&f.every(Number.isFinite)),c.id);
-  assert.ok(rootWxyz.every(q=>Math.abs(Math.hypot(...q)-1)<1e-6),c.id);
-  assert.equal(Buffer.from(measuredPreviews[c.id][1],'base64').length,21*38,c.id);
- }
-});
-test('default playback uses Windows Play and the original release remains selectable',async t=>{
+test('the only default recording comes from the validated checkpoint',async t=>{
+ assert.equal(release.step,492900);
+ assert.equal(release.checkpoint,'79a177d754767f894d6eae0a80f0d9d3578a5b86e8d6b92fecf9cdbce7b1f5a1');
+ assert.deepEqual(Object.keys(previews).sort(),clips.map(c=>c.id).sort());
  const urls=[];
  t.mock.method(globalThis,'fetch',async url=>{
   urls.push(String(url));
   return new Response(readFileSync(new URL(url)));
  });
  for(const id of rises){
-  const current=measured.find(c=>c.id===id),original=clips.find(c=>c.id===id);
-  await getPlayback(current);
-  await getPlayback(original,undefined,release.step);
-  const path=(c,step)=>new URL('../docs/motions/'+step+'/'+id+'.bin?v='+c.checksum.slice(0,12),import.meta.url).href;
-  assert.deepEqual(urls.splice(0),[path(current,verified.step),path(original,release.step)]);
+  const c=clips.find(c=>c.id===id);
+  await getPlayback(c);
+  assert.deepEqual(urls.splice(0),[new URL('../docs/motions/492900/'+id+'.bin?v='+c.checksum.slice(0,12),import.meta.url).href]);
  }
 });
 async function checkMetrics(c,step,bytes){
@@ -88,15 +69,12 @@ async function checkMetrics(c,step,bytes){
 test('Check all displayed error metrics and first deviation markers against the original V5 motions',{skip:!data},async()=>{
  for(const c of clips)await checkMetrics(c,release.step,readFileSync(join(data,c.id+'.npz')));
 });
-test('Recalculate all verified CPU Play metrics and warnings from the original V5 motions',{skip:!data},async()=>{
- for(const c of measured)await checkMetrics(c,verified.step,readFileSync(join(data,c.id+'.npz')));
-});
 for(const id of rises)test('Verified CPU Play ends upright and settled for half a second: '+id,async()=>{
- const c=measured.find(c=>c.id===id);
+ const c=clips.find(c=>c.id===id);
  const bytes=readFileSync(new URL('../docs/motions/v5/'+id+'.npz',import.meta.url));
- const {frames,rootWxyz}=await checkMetrics(c,verified.step,bytes);
+ const {frames,rootWxyz}=await checkMetrics(c,release.step,bytes);
  assert.equal(c.stop,null);
- const start=frames.length-1-verified.fps/2;
+ const start=frames.length-1-release.fps/2;
  // A replay regression check: floor-level start, standing root and under
  // 30 mm of translation in the closing half-second. No contact data in qpos.
  assert.ok(base[2]+frames[0][33]<500);

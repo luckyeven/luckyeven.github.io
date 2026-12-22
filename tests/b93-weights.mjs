@@ -114,8 +114,8 @@ test('allow foreign training data with the same task and architecture, without c
  assert.ok(sameMotionPolicy(a.weights,b.weights));
  b.weights['decoder.9.bias'][3]=.25;
  assert.equal(sameMotionPolicy(a.weights,b.weights),false);
- await assert.rejects(readB93(changed,{published:true}),/作者权重/);
- await assert.rejects(readB93(fixture(),{published:true}),/作者权重/);
+ await assert.rejects(readB93(changed,{published:true}),/默认权重/);
+ await assert.rejects(readB93(fixture(),{published:true}),/默认权重/);
  assert.equal(net.mock.callCount(),0);
 });
 test('reject mismatched task, malformed provenance, layer shape and corrupt tensors',async()=>{
@@ -130,15 +130,24 @@ test('reject mismatched task, malformed provenance, layer shape and corrupt tens
  await assert.rejects(readB93(bad('obs_normalizer._var',v=>v.data.writeFloatLE(.25))),/标准差/);
 });
 
-if(process.env.B93_V5_PT)test('482900-step release matches PyTorch CPU float32 tensors byte-for-byte',async()=>{
+if(process.env.B93_V5_PT)test('The course snapshot matches PyTorch CPU float32 tensors byte-for-byte',async()=>{
  const hash=buf=>createHash('sha256').update(buf).digest('hex');
  const file=readFileSync(process.env.B93_V5_PT);
  assert.equal(hash(file),'d800d2f4654cb050169152f69f6b0f8544775708bc663ef80ab1378c3d878586');
  const {weights,step,exact,sourceMatch}=await inspectLocalB93(Uint8Array.from(file).buffer);
- assert.equal(exact,true);assert.equal(sourceMatch,true);
+ assert.equal(exact,false);assert.equal(sourceMatch,true);
  assert.equal(step,482900);
  const tensors=Object.fromEntries(Object.keys(weights).sort().map(k=>[k,hash(weights[k])]));
  assert.equal(hash(JSON.stringify(tensors)),'7b3f2cf1c8ff3875b4ee2c9935cbfb1aba2ed482379e57901ab6908f181cedf7');
+});
+
+if(process.env.B93_VERIFIED_PT)test('default recording matches the local checkpoint without uploading it',async t=>{
+ const net=t.mock.method(globalThis,'fetch',()=>{throw Error('unexpected HTTP')});
+ const file=readFileSync(process.env.B93_VERIFIED_PT);
+ const model=await inspectLocalB93(Uint8Array.from(file).buffer);
+ assert.ok(model.exact&&model.sourceMatch);
+ assert.equal(model.step,492900);
+ assert.equal(net.mock.callCount(),0);
 });
 
 if(process.env.B93_PROJECT_DIR)test('pair config.json with this training source before diagnosing a control or reference difference',async()=>{

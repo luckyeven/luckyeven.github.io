@@ -1,7 +1,7 @@
 import {openLibrary} from './library.js?v=b9401';
 import {revision} from './catalog.js?v=b9302';
 import {seriesNames} from './series.js?v=5';
-import {openPolicyLibrary,playRelease} from './policy-data.js?v=2';
+import {openPolicyLibrary,iterationLabel} from './policy-data.js?v=3';
 const query=new URLSearchParams(location.search);
 const studio=query.get('source')==='studio'||query.has('raw')||query.get('mode')==='focus';
 import {loadModel} from '../b93-model.js?v=7';
@@ -41,7 +41,7 @@ function loadingPreview(clip,animate){
     const box=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('small');
     box.className='motion-preview';
     title.textContent=(numbered(clip)?clip.id+' · ':'')+clip.title;
-    detail.textContent=(studio?'参考动作':'Windows Play · '+playRelease.step)+' · 正在载入 3D';
+    detail.textContent=(studio?'参考动作':iterationLabel)+' · 正在载入 3D';
     box.append(canvas,title,detail);status.replaceWith(box);
     const t0=performance.now(),motion=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
     const p=new Float32Array(stride);
@@ -122,7 +122,7 @@ async function main(){
     $('provenance').textContent='参考动作演示 · 仅供仿真';
   }else{
     $('mode').querySelector('[value=focus]').remove();
-    $('provenance').textContent='Windows Play · '+playRelease.step+' 步 · MuJoCo 3.3.3';
+    $('provenance').textContent=iterationLabel;
   }
   const initial=Math.max(0,data.clips.findIndex(c=>c.id.toLowerCase()===params.get('clip')?.toLowerCase()));
   // The list and its click handlers do not depend on Three.js, the hull

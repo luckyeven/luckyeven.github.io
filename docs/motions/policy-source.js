@@ -1,7 +1,5 @@
-// Only the published SuperMimic inputs are accepted here. Personal checkpoints
-// go directly to readB93. No local bytes are sent to either source.
-import {release,clips} from './policy-index.js?v=1';
-import {readB93,B93_PT_LIMIT} from '../b93-weights.js?v=2';
+// Fetch reference motions only. Imported weights never leave the browser.
+import {release,clips} from './verified-index.js?v=492900';
 
 const sources=[
   'https://raw.githubusercontent.com/luckyeven/supermimic/'+release.revision+'/',
@@ -36,7 +34,7 @@ async function bounded(stream,limit){
 async function download(url,signal,limit){
   const ctl=new AbortController(),cancel=()=>ctl.abort();
   signal?.addEventListener('abort',cancel,{once:true});
-  const timer=setTimeout(cancel,limit===npzLimit?12000:45000);
+  const timer=setTimeout(cancel,12000);
   try{
     const r=await fetch(url,{signal:ctl.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'force-cache'});
     if(!r.ok||!r.body||Number(r.headers.get('content-length'))>limit){
@@ -164,10 +162,4 @@ export async function getSequence(clip,signal,file){
   check(row&&Number.isInteger(row.count)&&row.count>=2&&row.count<=6000,'未找到该 B93 动作。');
   const bytes=await original('data/b93_all_v5/'+id+'.npz',row.npz,npzLimit,signal,file);
   return sequence(bytes,row.count,signal);
-}
-export async function getAuthor(signal,file){
-  const bytes=await original('checkpoints/latest/latest.pt',release.checkpoint,B93_PT_LIMIT,signal,file);
-  const model=await readB93(bytes,{published:true});
-  active(signal);
-  return model;
 }

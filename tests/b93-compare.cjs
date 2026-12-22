@@ -10,7 +10,7 @@ async function compare(browser,width){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{
-    if(r.method()!=='GET'||r.url().endsWith('.pt'))errors.push(r.method()+' '+r.url());
+    if(r.method()!=='GET'||/\.pt(?:$|\?)|\/482900\/|policy-(?:index|thumbs)\.js/.test(r.url()))errors.push(r.method()+' '+r.url());
   });
   const ready=async(id,side)=>{
     await page.waitForFunction(([id,side])=>{
@@ -22,33 +22,27 @@ async function compare(browser,width){
     assert.doesNotMatch(await page.textContent('#message'),/正在读取|正在仿真/);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   };
-  await page.goto(new URL('replay.html?clip=rise-front',base).href);
+  await page.goto(new URL('replay.html?clip=rise-front&compare=482900',base).href);
   await ready(ids[0],'492900');
-  assert.equal(await page.inputValue('#right'),'windows');
+  assert.equal(await page.inputValue('#right'),'default');
   assert.match(await page.textContent('#gains'),/Kp 513\.966 .*Kd 32\.720 .*±300/);
   await page.selectOption('#joint','1');
   assert.match(await page.textContent('#gains'),/Kp 476\.805 .*Kd 30\.354 .*±300/);
   await page.selectOption('#joint','3');
-  await page.selectOption('#right','author');
-  await ready(ids[0],'482900');
-  assert.match(await page.innerText('#metrics'),/216/);
-  await page.selectOption('#right','windows');
-  await ready(ids[0],'492900');
-  await page.selectOption('#left','author');
-  await page.waitForURL(/compare=482900/);
-  await page.reload();
-  await ready(ids[0],'492900');
-  assert.equal(await page.inputValue('#left'),'author');
-  assert.match(await page.innerText('#metrics'),/216/);
-  await page.selectOption('#left','ref');
+  for(const side of ['left','right']){
+    const labels=await page.locator('#'+side+' option').allTextContents();
+    assert.deepEqual(labels,['参考动作','492900 步']);
+  }
+  assert.doesNotMatch(await page.textContent('body'),/Windows|482,?900|公开权重|作者权重/);
+  assert.equal(await page.textContent('#lb'),'492900 步');
   assert.ok(!new URL(page.url()).searchParams.has('compare'));
   if(checkpoint)await page.setInputFiles('#input',checkpoint);
   for(const id of ids){
     if(id!==ids[0])await page.selectOption('#clip',id);
     await ready(id,checkpoint?'网页':'492900');
     if(checkpoint){
-      assert.match(await page.textContent('#checks'),/与 Windows 回放权重完全相同/);
-      assert.equal(await page.inputValue('#left'),'windows');
+      assert.match(await page.textContent('#checks'),/与默认权重文件一致/);
+      assert.equal(await page.inputValue('#left'),'default');
       assert.match(await page.textContent('#lb'),/492900/);
     }
     assert.equal(await page.locator('#metrics button').count(),0);
@@ -59,7 +53,7 @@ async function compare(browser,width){
   if(checkpoint){
     await page.click('#clear');
     await ready(ids[2],'492900');
-    assert.equal(await page.inputValue('#right'),'windows');
+    assert.equal(await page.inputValue('#right'),'default');
     assert.equal(await page.inputValue('#left'),'ref');
   }
   assert.deepEqual(errors,[]);

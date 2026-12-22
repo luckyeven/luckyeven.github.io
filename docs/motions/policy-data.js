@@ -1,6 +1,6 @@
 // SI units in Play, degrees and millimetres in the existing B93 viewer.
 import {clips,release} from './verified-index.js?v=492900';
-export {release as playRelease};
+export const iterationLabel=release.step+' 步';
 import {openLibrary} from './library.js?v=b9401';
 export const base=[30,0,1055];
 const degrees=180/Math.PI;
@@ -36,8 +36,8 @@ export async function decodePlay(c,packed){
   });
   return {frames,rootWxyz,look};
 }
-export async function getPlayback(c,signal,step=release.step){
-  const url=new URL('./'+step+'/'+c.id+'.bin?v='+c.checksum.slice(0,12),import.meta.url);
+export async function getPlayback(c,signal){
+  const url=new URL('./'+release.step+'/'+c.id+'.bin?v='+c.checksum.slice(0,12),import.meta.url);
   for(let i=0;i<2;i++){
     signal?.throwIfAborted();
     const job=new AbortController(),timer=setTimeout(()=>job.abort(),18000);
@@ -55,7 +55,7 @@ export function openPolicyLibrary(){
   const mesh=openLibrary(),jobs=new Map();
   const data={joints:release.joints,base,clips:clips.map(c=>{
     const period=(c.count-1)/release.fps;
-    const events=[{frame:0,label:'Windows Play · '+release.step}];
+    const events=[{frame:0,label:iterationLabel}];
     if(c.stop!=null)events.push({frame:c.stop,label:c.reason+'超限 · 第 '+c.stop+' 帧'});
     return {...c,fps:release.fps,seconds:period,period,group:c.series,events,flights:[],
       angle:['fight','walk','run','locomotion'].includes(c.series)?-65:-32,travel:true,height:1.89,reach:.94};
