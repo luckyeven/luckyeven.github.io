@@ -176,7 +176,7 @@ export async function renderRslGuide({section, link}) {
   }
   addProjects(chapters.querySelector('.rsl-projects'), labVersion, modern, version === '5.5.2');
   bindBatch(chapters.querySelector('.rsl-batch'));
-  document.title = 'RSL-RL ' + version + ' 入门 · 人形机器人笔记';
+  document.title = 'RSL-RL ' + version + ' 入门 · 人形机器人开源社区';
   document.querySelector('#back').href = './#training-chain';
   document.querySelector('#eyebrow').textContent = '常用训练库 · 强化学习';
   document.querySelector('#readerTitle').textContent = '用 RSL-RL 训练第一个控制策略';

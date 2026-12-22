@@ -26,6 +26,7 @@ body.physics{--green:#00786d;--amber:#ad4f10;--curve:#215edf;--subtle:#eef4fb;fo
 .phys-head nav a,.phys-brand{font-size:.9rem;color:var(--muted);text-decoration:none;font-weight:600}
 .phys-brand{display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-size:1.05rem;white-space:nowrap}
 .phys-head .theme-toggle{display:grid;place-items:center;padding:0;width:37px;min-width:37px;height:37px}
+.phys-head nav a{white-space:nowrap}
 .phys-head nav a:hover{color:var(--blue)}
 .lab-top{justify-content:space-between;flex-wrap:wrap;margin:18px 0}
 .lab-top h1{font-size:1.78rem;line-height:1.4;font-weight:750}
@@ -142,6 +143,10 @@ body:has(.expanded){overflow:hidden}
  .camera{bottom:9px}
  .camera button{min-width:44px}
  .phys-heading h2{font-size:1rem}
+}
+@media(max-width:400px){
+ .phys-head nav a span{display:none}
+ .phys-head nav a{display:grid;place-items:center;min-height:36px;min-width:28px}
 }
 @media(max-width:380px){
  .phys-head,.phys-head nav{gap:6px}

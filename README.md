@@ -1,4 +1,4 @@
-# 人形机器人笔记
+# 人形机器人开源社区
 
 [阅读笔记](https://luckyeven.github.io/) · [学习地图](https://luckyeven.github.io/#home)
 
