@@ -1,0 +1,20 @@
+{
+  "name": "人形机器人笔记",
+  "short_name": "机器人笔记",
+  "lang": "zh-CN",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./#training-chain",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#204fca",
+  "icons": [
+    {"src":"notes-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"notes-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"humanoid.svg","sizes":"any","type":"image/svg+xml"}
+  ],
+  "shortcuts": [
+    {"name":"带载实验","url":"./derive.html#experiment"},
+    {"name":"逐帧对照","url":"./compare.html?fault=swap&frame=7"}
+  ]
+}

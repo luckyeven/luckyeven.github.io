@@ -1,4 +1,5 @@
 import {courses,topics,experiments,tools,problems,normalize,indexRows,lookup} from './engineering.js?v=atlas1';
+import {reviewStatus} from './status-label.js';
 import {isRead} from './study-state.js?v=eng1';
 const $ = id => document.getElementById(id);
 let lessonIndex = {papers:{},repos:{}};
@@ -67,7 +68,13 @@ function lessonAction(row, type) {
     box.append(pd);
   }
   if (read) box.append(node('span','已读','lesson-status lesson-read'));
-  else if (entry.level==='abstract') box.append(node('span','摘要导读','lesson-status'));
+  if(type==='paper'){
+    const [short,level,record]=reviewStatus(key,entry.level);
+    const badge=node('span',short,'source-badge');
+    badge.dataset.level=level;
+    badge.title=record?.label||'阅读状态与原文核验范围分开记录';
+    box.append(badge);
+  }else if (entry.level==='abstract') box.append(node('span','摘要导读','lesson-status'));
   else if (entry.level==='unavailable') box.append(node('span','来源待核验','lesson-status'));
   return box;
 }
@@ -156,6 +163,7 @@ $('status').before(statusLine);
 statusLine.append($('status'),clearFilters);
 clearFilters.onclick=()=>{
   $('query').value='';
+  $('reviewFilter').value='';
   $('kind').value='';
   $('sort').value='category';
   selectCategory('');
@@ -199,7 +207,15 @@ function catalogRows(tokens){
     n.hidden=!tokens.length;
     n.textContent=String(tabs[view].length);
   }
-  const rows=tabs[state.view];
+  let rows=tabs[state.view];
+  if(state.view==='papers'){
+    const f=$('reviewFilter'),level=r=>reviewStatus(r.id,lessonIndex.papers[r.id]?.level)[1];
+    const reviewed=r=>['checked','partial'].includes(level(r));
+    const n=rows.filter(reviewed).length;
+    f.options[1].textContent='有核验记录 · '+n;
+    f.options[2].textContent='待核验 · '+(rows.length-n);
+    if(f.value)rows=rows.filter(r=>reviewed(r)===(f.value==='reviewed'));
+  }
   const kind=$('kind');
   const facet=row=>state.view==='papers'?row.date.slice(0,4):row.kind;
   const selected=state.category;
@@ -243,7 +259,7 @@ function render() {
   const globalHref=(q?'?'+new URLSearchParams({q}):'')+'#search';
   $('allSearch').href=globalHref;
   $('allSearch').classList.add('library-global');
-  clearFilters.hidden=isRemote||!(q||category||$('kind').value||sort!=='category');
+  clearFilters.hidden=isRemote||!(q||category||$('reviewFilter').value||$('kind').value||sort!=='category');
   if(!ready&&!isRemote){
     $('status').textContent='正在加载目录…';
     return;
@@ -342,6 +358,8 @@ function render() {
 }
 function switchView(view) {
   state.view = view;
+  $('reviewFilter').value='';
+  $('reviewScope').hidden=view!=='papers';
   state.category = '';
   state.page = 12;
   for (const button of document.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed', String(button.dataset.view===view));
@@ -459,10 +477,11 @@ function remember(push=false){
  if(term)p.set('q',term);
  if(!ready&&!push){
    const original=new URLSearchParams(location.search);
-   for(const field of ['filter','direction']){
+   for(const field of ['filter','direction','review']){
      if(original.has(field))p.set(field,original.get(field));
    }
  }
+ if($('reviewFilter').value)p.set('review',$('reviewFilter').value);
  if(state.category)p.set('direction',state.category);
  if($('kind').value)p.set('filter',$('kind').value);
  if($('sort').value)p.set('sort',$('sort').value);
@@ -491,6 +510,7 @@ function restoreCatalog(){
  for(const [field,param] of [['kind','filter'],['sort','sort']]){
     if([...$(field).options].some(o=>o.value===p.get(param)))$(field).value=p.get(param);
  }
+ if(tab==='papers'&&['reviewed','pending'].includes(p.get('review')))$('reviewFilter').value=p.get('review');
  state.page=Math.max(12,Math.min(1000,parseInt(p.get('n'),10)||12));
  if(categories.includes(p.get('direction')))state.category=p.get('direction');
  render();
@@ -504,7 +524,7 @@ for (const button of document.querySelectorAll('[data-view]')) button.addEventLi
  remember(true);
  if(state.view==='repos')refresh();
 });
-for (const id of ['query','kind','sort']) $(id).addEventListener(id==='query'?'input':'change',()=>{state.page=12;render();remember();});
+for (const id of ['query','kind','sort','reviewFilter']) $(id).addEventListener(id==='query'?'input':'change',()=>{state.page=12;render();remember();});
 $('more').addEventListener('click',()=>{state.page+=12;render();remember();});
 $('refresh').addEventListener('click',()=>refresh(true));
 $('provider').addEventListener('change',()=>{$('remoteQuery').placeholder='例如 '+defaults[$('provider').value];});

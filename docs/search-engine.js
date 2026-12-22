@@ -96,6 +96,10 @@ export function catalogIndex(entries,chapters={},names=jointNames){
       heading:kind==='章节'?title:'',parts:key(headings),expression:key(formula),alias:key(tag),term:key(row.joint)});
   }
   entries.forEach(add);
+  add({href:'compare.html?fault=swap&frame=7',kind:'实验',title:'训练与部署逐帧对照',
+    desc:'定位第一处差异 · 23 关节 / 380 维 / 64 帧',tags:'输入错位 历史倒序 左右膝对调 动作缩放 默认角 IMU 关节顺序 PyTorch ONNX Runtime 逐帧找偏差'});
+  add({href:'derive.html?sim=1&kp=80&kd=4#experiment',kind:'实验',title:'离散控制与传动误差',
+    desc:'从带载阶跃检查驱动力矩',tags:'40 ms 延迟 力矩饱和 摩擦 回程间隙 测量噪声 零阶保持 采样率'});
   for(const [id,title,tags] of [
     ['velocity','角速度与角加速度','中心差分 编码器 三帧 位移 速度求导 匀加速'],
     ['inertia','转动惯量与平行轴定理','动能 URDF 转轴 转子 惯性张量'],

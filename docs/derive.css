@@ -35,16 +35,8 @@ html:has(.derivation){scroll-padding-top:96px}
 .proof-body ul{padding-left:1.2em}
 .go-lab{font-size:.94em;margin:6px 0}
 .step-panel{padding:20px;margin:20px 0;border:1px solid var(--rule);border-radius:18px;background:var(--soft);font-size:.91em;font-variant-numeric:tabular-nums}
-.plot-label,.step-presets{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.plot-label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .plot-label>span:first-child{margin-right:auto;color:var(--muted)}
-#stepPlot{margin:12px 0 16px}
-.step-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
-.step-controls label{font-weight:600}
-.step-controls output{float:right;font-weight:500;color:var(--compare)}
-.step-controls input{display:block;width:100%;padding:0;accent-color:var(--compare);margin:0}
-.step-presets{margin:10px 0 14px;gap:8px}
-.step-presets button{font-size:.94em;font-weight:620;color:var(--blue);background:var(--surface);border:1px solid var(--rule);padding:6px 14px;border-radius:11px;min-height:44px}
-.step-presets button:hover{border-color:currentColor}
 #readout{border-radius:12px;background:var(--surface);padding:14px 16px}
 #condition{color:var(--compare)}
 @media(max-width:910px){
@@ -52,7 +44,6 @@ html:has(.derivation){scroll-padding-top:96px}
  .proof-layout{grid-template-columns:minmax(0,1fr);gap:15px}
  .proof-nav{top:80px;display:flex;overflow-x:auto;max-height:none;border-radius:16px;padding:5px;scrollbar-width:thin}
  .proof-nav a{min-height:39px;font-size:.875rem}
- .step-controls{grid-template-columns:1fr}
 }
 @media(max-width:600px){
  html:has(.derivation){scroll-padding-top:130px}
@@ -67,10 +58,7 @@ html:has(.derivation){scroll-padding-top:96px}
  .proof-body .eq,.proof-body details .eq{font-size:.86rem}
  .proof-body .example,.proof-body details{padding:12px}
  .step-panel{margin:12px -6px;padding:10px;font-size:.87rem}
- .step-presets{display:grid;grid-template-columns:1fr 1fr}
- .step-presets button{padding:5px}
  #readout{padding:9px 12px}
- #stepPlot .plot-grid text{font-size:19px}
 }
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){
  .derivation .proof-nav,.proof-body{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -89,4 +77,71 @@ html:has(.derivation){scroll-padding-top:96px}
  .proof-body #quadratic .eq,.proof-body #response .eq,.proof-body details .eq{font-size:.77rem}
  .derivation .head .brand-title{font-size:.81rem}
  .derivation .head{gap:4px}
+}
+/* An instrument panel with a common cursor for the ideal and sampled models. */
+.step-panel{line-height:1.6;--sampled:#a64b08}
+[data-theme=dark] .step-panel{--sampled:#ffb675}
+.step-panel button{background:var(--surface);color:var(--blue);border:1px solid var(--rule);font:inherit;font-weight:600;cursor:pointer;padding:5px 10px;min-height:41px;border-radius:11px}
+.step-panel button:hover,.step-panel button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.step-panel button[aria-pressed=true]{background:var(--blue);color:var(--surface);border-color:transparent}
+.step-panel button:active{transform:scale(.98)}
+.step-presets{margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.step-presets button{padding:6px 2px}
+.step-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;color:var(--muted);font-size:.85rem;margin:18px 0 14px}
+.step-stats>div+div{border-left:1px solid var(--rule)}
+.step-stats strong{color:var(--compare);display:block;font-size:1.17rem}
+.step-tools,.step-scrub,.step-extra,.step-switch,.step-controls label{display:flex;align-items:center;gap:7px}
+.step-tools{justify-content:space-between;gap:3px}
+.step-tools>div{display:flex;gap:3px}
+.step-tools button{font-size:.9rem;padding:3px 9px;min-width:42px}
+.step-controls{display:grid;grid-template-columns:1fr;gap:7px;margin:15px 0}
+.step-controls label{font-weight:600;flex-wrap:wrap;justify-content:space-between;min-height:40px;gap:0 10px}
+.step-controls output{margin-left:auto;font-weight:500;color:var(--compare)}
+.step-controls input,.step-scrub input{min-width:0;width:100%;height:32px;padding:0;accent-color:var(--compare);margin:0;cursor:pointer}
+.step-scrub label{flex:none;min-width:107px;font-weight:600}
+.step-scrub input{accent-color:var(--trace)}
+.step-extra{flex-wrap:wrap;margin:5px 0 12px}
+#stepCopy{margin-left:auto}
+#stepURL{width:100%;font-size:16px;margin:6px 0}
+#stepShare:not(:empty){padding:4px 0 10px;color:var(--compare)}
+#stepPlot{margin:0;user-select:none;touch-action:pan-y;cursor:crosshair}
+#stepPlot svg{width:100%;max-width:100%}
+#stepPlot .plot-grid text{font-size:12px}
+#stepPlot .sampled,#simKey{color:var(--sampled)}
+#simKey:before{border-top-style:dotted}
+#stepPlot .sampled path{stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-dasharray:2.5 2}
+#stepPlot .step-cursor line{stroke:var(--ink);opacity:.7;stroke-width:1;stroke-dasharray:3 3}
+#stepPlot .contrast path{stroke-width:2.2;stroke-dasharray:6 5}
+.step-panel .plot-label{gap:7px;font-size:.83rem;margin:12px 0 3px}
+.step-panel .chain-key{gap:4px}
+.step-panel .chain-key::before{width:13px}
+#stepData{font-size:.88rem;margin:2px 0 11px;text-align:center;color:var(--muted)}
+#stepTakeaway,#sampleResult{font-size:.92rem;padding:9px 11px;background:var(--surface);border-radius:11px;border-left:3px solid var(--compare)}
+#sampleResult{border-color:var(--sampled)}
+.step-switch{cursor:pointer;font-weight:650;color:var(--blue);min-height:48px;margin:6px 0}
+.step-switch input{width:18px;height:18px;accent-color:var(--blue);margin:0}
+#samplePanel select{border-radius:9px;padding:6px;background:var(--surface);border:1px solid var(--rule);color:var(--blue);font-size:16px}
+.step-panel small{display:block;color:var(--muted);font-size:.84rem}
+@media(min-width:660px){
+ .step-controls label input{flex:0 0 44%}
+ #samplePanel .step-controls label:first-child{justify-content:flex-start}
+}
+@media(max-width:660px){
+ .step-panel{padding:10px;line-height:1.55}
+ .step-controls{gap:3px;margin:11px 0}
+ .step-controls label{font-size:.88rem}
+ .step-stats strong{font-size:.97rem}
+ .step-stats{margin:13px 0;font-size:.8rem}
+ .step-presets{grid-template-columns:repeat(2,1fr)}
+ .step-panel button{font-size:.85rem;min-height:41px}
+ .step-extra{gap:5px}
+ .step-extra button{padding:4px 7px}
+ #stepData{font-size:.83rem}
+ .step-tools button{min-width:39px;padding:4px 7px}
+}
+@media(max-width:370px){
+ .step-stats strong{font-size:.82rem}
+ .step-panel .plot-label{font-size:.77rem;gap:6px}
+ .step-panel .chain-key::before{width:10px}
+ .step-extra button{padding:5px;font-size:.79rem}
 }

@@ -85,7 +85,20 @@ async function check(){
     assert.equal(count(''),data.filter(r=>r.date.startsWith(year)).length);
     assert.equal(count(name),data.filter(r=>r.date.startsWith(year)&&r.category===name).length);
     assert.equal(options()[0].textContent,'全部年份 · '+data.filter(r=>r.category===name).length);
-    console.log('PASS · 资料库联动计数、跨栏查询、阅读返回及重置');
+    document.querySelector('#library .library-clear').click();
+    const {reviewIds}=await import('../docs/evidence.js');
+    choose('reviewFilter','reviewed');
+    assert.equal(search().get('review'),'reviewed');
+    assert.equal(count(''),reviewIds.length);
+    assert.ok(all('.source-badge').every(b=>b.dataset.level==='partial'||b.dataset.level==='checked'));
+    choose('reviewFilter','pending');
+    assert.equal(count(''),data.length-reviewIds.length);
+    assert.ok(all('.source-badge').every(b=>b.dataset.level==='pending'));
+    tab('repos').click();
+    assert.equal(search().has('review'),false);
+    route('/?view=papers&review=reviewed#index');
+    assert.equal(count(''),reviewIds.length);
+    console.log('PASS · 资料库联动计数、跨栏查询、阅读返回、核验记录及重置');
   }finally{w.close();}
 }
 check().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1);});

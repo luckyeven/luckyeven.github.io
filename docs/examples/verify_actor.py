@@ -4,7 +4,7 @@ python3 -m pip install numpy
 python3 verify_actor.py --self-test
 
 下面是完整对照实验的实测版本，建议在单独的 Python 3.12 环境运行。
-python3 -m pip install torch==2.9.1 onnx==1.19.1 onnxruntime==1.23.2 onnxscript==0.5.6
+python3 -m pip install torch==2.9.1 onnx==1.19.1 onnxruntime==1.23.2 onnxscript==0.5.6 onnx_ir==0.1.12
 python3 verify_actor.py --export lesson.onnx
 python3 verify_actor.py --export faulty.onnx --inject nan
 

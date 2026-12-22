@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash,webcrypto} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
+
+const read=p=>readFileSync(new URL('../docs/'+p,import.meta.url));
+const list=JSON.parse(read('offline-list.json'));
+test('离线包只包含站内静态内容，下载清单与实际内容一致',()=>{
+ const seen=new Set();let bytes=0;
+ for(const [path,sha] of list.files){
+   assert.ok(!seen.has(path)&&!path.includes('..')&&!/[?#:]|^\/|\.bin$|\.mp4$|^model\//.test(path),path);
+   seen.add(path);const raw=read(path);bytes+=raw.length;
+   assert.equal(createHash('sha256').update(raw).digest('hex'),sha,path);
+ }
+ assert.equal(bytes,list.bytes);
+ for(const p of ['index.html','read.html','compare.html','derive.html','reading.min.js','lessons/index.json','desk.js','compare-weights.js'])assert.ok(seen.has(p));
+});
+test('在线优先读取新内容，断网时带锚点、查询参数的课程从已完成的包中恢复',async()=>{
+ const root='https://example.org/',handlers={};let online=true;
+ const scope={registration:{scope:root},addEventListener:(k,fn)=>handlers[k]=fn};
+ const paths=new Set(list.files.map(([file])=>root+file));
+ const cache={match:async (url,{cacheName})=>{
+   if(url===root+'offline-ready')return {json:async()=>({slot:'notebook-reading-/-test'})};
+   assert.equal(cacheName,'notebook-reading-/-test');
+   return paths.has(url)?url:undefined;
+ }};
+ runInNewContext(read('atlas-cache.js').toString(),{self:scope,caches:cache,URL,TextEncoder,crypto:webcrypto,fetch:async()=>{if(online)return 'network';throw Error('offline')}});
+ function visit(path,method='GET'){
+   let result;
+   handlers.fetch({request:{url:new URL(path,root).href,method,headers:new Headers()},respondWith:r=>result=r});
+   return result;
+ }
+ assert.equal(await visit('read.html?paper=2404.05695'),'network');
+ online=false;
+ assert.equal(await visit('#training-chain'),root+'index.html');
+ assert.equal(await visit('derive.html#roots'),root+'derive.html');
+ assert.equal(await visit('compare.html?fault=swap&frame=7'),root+'compare.html');
+ assert.equal(await visit('read.html?course=bode#joint'),root+'read.html');
+ assert.equal(await visit('lessons/papers-0.json?v=study3'),root+'lessons/papers-0.json');
+ assert.equal(visit('https://example.net/index.html'),undefined);
+ assert.equal(visit('read.html','POST'),undefined);
+ assert.equal(visit('other-project/index.html'),undefined);
+});

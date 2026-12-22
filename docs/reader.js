@@ -1,4 +1,5 @@
 import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=atlas1';
+import {placeReview} from './status-label.js';
 import {readerState,courseKey,isRead} from './study-state.js?v=eng2';
 import {paperDemo} from './paper-labs.js?v=eng1';
 import {sharedDerivations} from './shared-derivations.js';
@@ -224,8 +225,9 @@ if(type==='course'&&key==='ppo-amp'){
 }else{
   const entry=index[type==='paper'?'papers':'repos'][key];
   if(!entry)throw Error('这条内容尚未收录，请返回目录重新选择。');
-  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=study2'),json(type==='paper'?'papers.json?v=wm1':'repos.json?v=svm1')]);
+  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=study3'),json(type==='paper'?'papers.json?v=wm1':'repos.json?v=svm1')]);
   lesson=all.find(x=>(x.id||x.repo)===key);
+  $('article').dataset.scope=entry.level;
   row=catalog.find(x=>(x.id||x.repo)===key);
   if(lesson?.visualMimic==='paper')repoLesson=all.find(x=>x.repo===row?.repo);
 }
@@ -458,6 +460,10 @@ function addPrerequisites(){
  });
 }
 function showReader(){
+  if(type==='paper')placeReview(key,$('article').dataset.scope);
+  if(type==='course'&&['policy-io','export-policy','acceptance','twin','real-runtime','faults','toolkit'].includes(key)){
+    $('readingMeta').prepend(link('逐帧对照 · 找到首个偏差','compare.html?fault=swap&frame=7'));
+  }
   addPrerequisites();
   if(type==='course'&&['world-model','identification','actuator-sysid'].includes(key)){
     $('readingMeta').append(link('WMsysID · 世界模型辨识与负载适应','read.html?paper=2612.25700'));
@@ -482,6 +488,7 @@ function showReader(){
   }
   $('loading').hidden=true;$('reader').hidden=false;markState();mathRender();if(!window.katex)window.addEventListener('load',mathRender,{once:true});
   attachStudy(type,key,$('article'),$('formulaRail'));
+  window.dispatchEvent(new Event('lesson-ready'));
   readProgress();
   window.addEventListener('scroll',readProgress,{passive:true});
   window.addEventListener('resize',()=>{lastSection=null;readProgress();});

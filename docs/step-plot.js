@@ -1,9 +1,9 @@
 // Both the course overview and the derivation use the same analytical step.
 import {step,tuning,responseMetrics} from './pd-math.js?v=step2';
 export const kp=40, goal=.2;
-export function values(J,kd){
- const {omega,zeta}=tuning(J,kp,kd);
- const {overshoot,t90}=responseMetrics(J,kp,kd);
+export function values(J,kd,stiffness=kp){
+ const {omega,zeta}=tuning(J,stiffness,kd);
+ const {overshoot,t90}=responseMetrics(J,stiffness,kd);
  const peak=zeta<1?Math.PI/(omega*Math.sqrt((1-zeta)*(1+zeta))):null;
  return {omega,zeta,overshoot,t90,peak};
 }

@@ -91,7 +91,7 @@ async function audit(){
   const results=[scan()];w.close();
   // The catalog's tabs are hash routes with dynamic contents, not DOM IDs.
   results[0].ids.push('papers','repos','communities');
-  for(const page of ['xuandun.html','engineering.html','physics.html','derive.html']){
+  for(const page of ['xuandun.html','engineering.html','physics.html','derive.html','compare.html']){
     const view=install(page);results.push(scan());view.close();
   }
   for(let i=0;i<keys.length;i+=45){

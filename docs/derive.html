@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="notes.webmanifest">
 <meta name="theme-color" content="#eaf0ff">
 <meta name="description" content="从三帧关节角和转动动能出发，推导折算惯量、PD 特征根和阶跃超调。调节负载，核对计算结果。">
 <title>从角速度到阶跃超调 · 人形机器人笔记</title>
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" href="notebook.min.css?v=8e75b8076b">
+<link rel="stylesheet" href="notebook.min.css?v=993c4a1249">
 <link rel="stylesheet" href="surface.min.css?v=c2b61fb9d0">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
-<link rel="stylesheet" href="derive.css?v=1">
+<link rel="stylesheet" href="derive.css?v=2">
 <script defer src="theme.js?v=guide2"></script>
 <script defer src="vendor/katex/katex.min.js"></script>
-<script type="module" src="derive.js?v=2"></script>
+<script type="module" src="derive.js?v=3"></script>
+<script type="module" src="desk.js?v=1"></script>
 </head>
 <body class="reader-page derivation">
 <header class="header"><div class="wrap head glass">
@@ -167,24 +169,64 @@
    </section>
    <section id="experiment">
     <h2>带载实验与阻尼调整</h2>
-    <p>基准取 <i>J</i> = 0.10 kg·m²、<i>Kd</i> = 2。两条曲线都从静止出发，目标为 0.20 rad，<i>Kp</i> 固定为 40 N·m/rad，物理阻尼为零。所有数值均为连续模型计算。</p>
+    <p>从静止转到 0.20 rad。先让惯量加倍，再分别恢复阻尼比和整条角度曲线。切到力矩图，比较起步的代价。</p>
     <div class="step-panel">
-     <div class="plot-label"><span>角度 / rad</span><span class="chain-key">基准</span><span class="chain-key alt">当前</span></div>
+     <div class="step-presets" role="group" aria-label="四组阶跃对照">
+      <button type="button" data-case="reset">恢复基准</button>
+      <button type="button" data-case="load">惯量加倍</button>
+      <button type="button" data-case="ratio">恢复阻尼比</button>
+      <button type="button" data-case="both">恢复响应</button>
+     </div>
+     <div class="step-stats" aria-label="当前连续模型">
+      <div>首峰时间<strong id="peakStat"></strong></div><div>超调量<strong id="overStat"></strong></div><div>初始力矩<strong id="effortStat"></strong></div>
+     </div>
+     <div class="step-tools">
+      <div role="group" aria-label="纵轴"><button type="button" data-plot="q">角度</button><button type="button" data-plot="tau">力矩</button></div>
+      <div role="group" aria-label="围绕游标缩放时间"><button type="button" data-zoom="1">1×</button><button type="button" data-zoom="2">2×</button><button type="button" data-zoom="4">4×</button></div>
+     </div>
+     <div class="plot-label"><span id="stepUnits">rad　横轴 ms</span><span class="chain-key">基准</span><span class="chain-key alt">当前</span><span id="simKey" class="chain-key" hidden>离散</span></div>
      <div id="stepPlot"></div>
+     <div class="step-scrub"><label for="stepMs">游标 <output id="msReading" for="stepMs">200 ms</output></label><input type="range" id="stepMs" min="0" max="1000" step="1" value="200"></div>
+     <div class="step-values" id="stepData"></div>
+     <div id="stepTakeaway"></div>
      <div class="step-controls">
       <label>总惯量 J <output id="jReading" for="inertiaInput">0.20 kg·m²</output><input type="range" id="inertiaInput" min="0.05" max="0.30" step="0.01" value="0.2"></label>
-      <label>速度增益 Kd <output id="dReading" for="dampingInput">2.00 N·m·s/rad</output><input type="range" id="dampingInput" min="0" max="9" step="0.01" value="2"></label>
+      <label>位置增益 Kp <output id="pReading" for="stiffnessInput">40 N·m/rad</output><input type="range" id="stiffnessInput" min="10" max="120" step="1" value="40"></label>
+      <label>速度增益 Kd <output id="dReading" for="dampingInput">2.00 N·m·s/rad</output><input type="range" id="dampingInput" min="0" max="14" step="0.01" value="2"></label>
      </div>
-     <div class="step-presets"><button type="button" data-case="load">惯量加倍</button><button type="button" data-case="critical">临界阻尼</button><button type="button" data-case="heavy">过阻尼</button><button type="button" data-case="reset">恢复基准</button></div>
+     <div class="step-extra"><button type="button" data-case="critical">临界阻尼</button><button type="button" data-case="heavy">过阻尼</button><button type="button" id="stepCopy">复制实验链接</button></div>
+     <div id="stepShare" role="status"></div>
+     <input type="text" id="stepURL" aria-label="实验链接" readonly hidden>
      <div id="readout" role="status" aria-atomic="true">
       <strong id="condition"></strong>
       <div id="substitution"></div>
       <div id="poles"></div>
       <div id="prediction"></div>
      </div>
+     <label class="step-switch"><input type="checkbox" id="stepSim">叠加离散控制与传动误差</label>
+     <div id="samplePanel" hidden>
+      <div id="sampleResult" role="status"></div>
+      <div class="step-controls">
+       <label>PD 更新率 <select id="stepHz"><option value="50">50 Hz</option><option value="200" selected>200 Hz</option><option value="1000">1 kHz</option></select></label>
+       <label>指令延迟 <output for="stepDelay"></output><input id="stepDelay" type="range" min="0" max="60" value="40"></label>
+       <label>反馈延迟 <output for="stepLag"></output><input id="stepLag" type="range" min="0" max="60" value="0"></label>
+       <label>力矩上限 <output for="stepLimit"></output><input id="stepLimit" type="range" min="1" max="50" value="10"></label>
+       <label>黏性摩擦 b <output for="stepDrag"></output><input id="stepDrag" type="range" min="0" max="2" step=".1" value="0"></label>
+       <label>回程间隙全宽 <output for="stepGap"></output><input id="stepGap" type="range" min="0" max="30" value="0"></label>
+       <label>测角噪声幅值 <output for="stepNoise"></output><input id="stepNoise" type="range" min="0" max="10" value="0"></label>
+      </div>
+      <details><summary>逐拍计算与模型边界</summary>
+       <p>策略从 0 ms 开始，每 20 ms 重发同一个目标。指令延迟只推迟目标，PD 在到达后的第一个更新点（含同刻）读取。反馈延迟让 PD 读取过去的轴角和速度，零时刻前两者均取零。两种延迟在闭环中的作用不同。</p>
+       <p id="sampleMath"></p>
+       <p>每 1 ms 记录一次。先算控制力矩，按正负上限裁剪，保持到下一次 PD 更新。每段按 J dv/dt = τ − bv 积分。若 b = 0，速度增量为 τΔt/J，角度增量为 vΔt + τΔt²/(2J)。若 b &gt; 0，令 a = b/J、F = (1 − exp(−aΔt))/a、A = (τ − bv)/J，则 Δv = AF，Δq = vΔt + A(Δt − F)/a。</p>
+       <p>测角噪声用固定种子的均匀伪随机序列，速度独立读出。回程间隙只影响图上的输出角。每步把上一输出角限制在驱动轴角 ± 半间隙内，驱动轴按关节侧折算，反馈取自驱动轴。此简化模型忽略啮合冲击、反作用力矩及静摩擦。</p>
+       <p>图上力矩为驱动器输出，未扣除摩擦。离散读数统计 0 至 1 s，峰值取 1 ms 网格上的最大值，不能据此判断长期稳定性。可选“恢复响应”，把上限从 20 降到 10 N·m，观察限幅时长和轨迹变化。</p>
+      </details>
+     </div>
+     <small>基准为 J = 0.10、Kp = 40、Kd = 2。蓝线和绿线均为连续理想模型，上方三个数值对应绿线。拖动游标读数，可双指缩放时间轴。</small>
     </div>
     <details><summary>想让带载曲线回到基准，应该怎么调？</summary>
-     <p>只调 Kd 可以恢复阻尼比。若惯量加倍，为保持 ζ = 0.5，Kd 应乘 √2，约为 2.83。试着拖动滑块，检查超调是否回到 16.3% 附近。此时首峰仍然比基准晚。</p>
+     <p>只调 Kd 可以恢复阻尼比。若惯量加倍，为保持 ζ = 0.5，Kd 应乘 √2，约为 2.83。点“恢复阻尼比”，超调回到 16.30%，首峰却推迟至 256.5 ms。因为 ωₙ 降为原来的 1/√2，阻尼比又相同，所以首峰时间变为原来的 √2 倍。</p>
      <p>若还想保持 ωₙ，就得按<a href="#pd">增益公式</a>把 Kp 与 Kd 一起加倍，得到 80 和 4。这时归一化阶跃曲线会重合。0.20 rad 阶跃需要的初始转矩也会从 8 增至 16 N·m。真实关节还需检查限幅和离散时延。</p>
     </details>
     <a class="go-lab" href="read.html?course=beyondmimic-pd#lab">换成 G1 参数，分别调节频率和阻尼比 →</a>
@@ -197,6 +239,7 @@
      <li><a href="https://modernrobotics.northwestern.edu/chapters/chapter8/">Modern Robotics 第 8 章</a>　拉格朗日动力学与速度乘积项。<a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/8-9-actuation-gearing-and-friction/">§8.9</a> 讨论传动与转子折算惯量。</li>
      <li><a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/11-2-2-2-second-order-error-dynamics/">Modern Robotics §11.2.2.2</a>　特征方程、阻尼比和自然频率。<a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/11-4-motion-control-with-torque-or-force-inputs-part-1-of-3/">§11.4</a> 讨论力矩输入下的单轴控制。</li>
      <li><a href="https://pressbooks.library.torontomu.ca/controlsystems/chapter/7-2response-specifications-for-the-second-order-underdamped-system/">Introduction to Control Systems §7.2</a>　欠阻尼系统的峰值时间和超调量。</li>
+     <li>离散实验使用<a href="https://www.mathworks.com/help/simulink/slref/zeroorderhold.html">零阶保持</a>与<a href="https://www.mathworks.com/help/simulink/slref/backlash.html">回程间隙</a>的简化模型。参数和噪声由本站设定。</li>
      <li><a href="https://arxiv.org/html/2508.08241v4">BeyondMimic 附录表 S3、S4</a>　区分驱动器折算惯量与特定姿态下的关节有效惯量。</li>
     </ul>
    </section>

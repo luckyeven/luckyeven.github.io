@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="notes.webmanifest">
 <meta name="description" content="实验机 B93 三维模型与 URDF 下载。人形机器人建模、运动控制、强化学习和部署笔记，附交互实验、日志分析工具及论文与源码索引。">
 <meta name="theme-color" content="#eaf0ff">
 <title>人形机器人笔记 · 课程与交互实验</title>
@@ -22,10 +23,11 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
   }
 }
 </script>
-<link rel="stylesheet" href="notebook.min.css?v=8e75b8076b">
+<link rel="stylesheet" href="notebook.min.css?v=993c4a1249">
 <link rel="stylesheet" href="surface.min.css?v=c2b61fb9d0">
 <script defer src="theme.js?v=guide2"></script>
-<script type="module" src="notebook.min.js?v=9c74dd0d3b"></script>
+<script type="module" src="notebook.min.js?v=4a36b50557"></script>
+<script type="module" src="desk.js?v=1"></script>
 </head>
 <body class="portal">
 <header class="header"><div class="wrap head glass">
@@ -79,6 +81,8 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <div class="switch-row" id="chooseRole"></div><div id="suggestions"></div></div>
 <section class="route glass"><div class="home-title"><h2>最近更新</h2></div>
 <ul class="releases">
+<li><time datetime="2026-12-22">12.22</time><a href="./?view=papers&amp;review=reviewed#index">论文核验记录 · 查看原文图表与实验条件</a></li>
+<li><time datetime="2026-12-22">12.22</time><a href="compare.html?fault=swap&amp;frame=7">训练与部署对照 · 从输入到力矩找第一处偏差</a></li>
 <li><time datetime="2026-12-22">12.22</time><a href="derive.html">关节动力学推导 · 从角速度到阶跃超调</a></li>
 <li><time datetime="2026-12-21">12.21</time><a href="read.html?paper=2612.25700">WMsysID · 用世界模型辨识负载与关节参数</a></li>
 <li><time>新</time><a href="motions.html?clip=D01&amp;mode=group">实验机动作室 · 新增舞蹈、全向行走等 40 段动作，共 61 段</a></li>
@@ -145,6 +149,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
     <div><span>目标 0.20 rad · 固定 PD 增益</span><b>调节惯量 ↗</b></div>
   </a>
 </div>
+<div class="desk-quick"><button data-desk="terms">中英术语</button><button data-desk="notes">我的批注</button><button data-desk="data">学习备份与离线阅读</button></div>
 <nav class="chain-nav" aria-label="训练与部署章节">
   <a href="#chain-model">建模<span>与仿真</span></a>
   <a href="#control-response">控制<span>基础</span></a>
@@ -171,7 +176,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <article class="route-card"><h4><a href="read.html?course=rsl-rl">常用训练库 · RSL-RL</a></h4><p>对照 Isaac Lab 的 G1 任务与 RSL-RL 的 PPO 实现，完成单关节训练、检查点保存与回放。</p></article>
 <article class="route-card"><h4><a href="read.html?course=policy-io">从速度命令到 29 个关节动作</a></h4><p>以左膝为例，对照速度指令、8 帧历史观测、768 维输入和 4 次 PD 更新。</p><ul><li><a href="read.html?course=policy-io#flow">播放完整一拍</a></li><li><a href="read.html?course=policy-io#tensor">逐列查模型输入</a></li><li><a href="read.html?course=policy-io#debug">排查观测错位</a></li></ul></article>
 <article class="route-card"><h4><a href="read.html?course=train-gait">训练站立与全向步态</a></h4><p>比较 G1 在平地行走、原地转向、急停、摆臂和上下台阶时的表现。<a href="read.html?course=train-gait#gait-papers">步态论文索引</a>，或<a href="read.html?course=train-gait#evaluation">复算步态日志</a>。</p></article>
-<article class="route-card"><h4><a href="read.html?course=export-policy">策略导出：PyTorch 与 ONNX 对齐</a></h4><p>导出 ONNX 时一并保存观测顺序、归一化参数和动作缩放。用同一帧观测比较 PyTorch 与 ONNX 的输出。</p></article>
+<article class="route-card"><h4><a href="read.html?course=export-policy">策略导出：PyTorch 与 ONNX 对齐</a></h4><p>导出 ONNX 时一并保存观测顺序、归一化参数和动作缩放。用同一帧观测比较 PyTorch 与 ONNX 的输出。</p><ul><li><a href="compare.html?fault=swap&amp;frame=7">逐帧找偏差</a></li><li><a href="compare.html?fault=clock&amp;frame=12">控制周期错位</a></li></ul></article>
 <article class="route-card"><h4><a href="read.html?course=parallel-ankle">并联踝部署 · 从脚板到双推杆</a></h4><p>调整 G1 左踝的俯仰和横滚角，核对脚板角与双电机角的映射，复现电机超限和复位弹跳。</p><ul><li><a href="read.html?course=parallel-ankle#mechanism">双推杆动画</a></li><li><a href="read.html?course=parallel-ankle#deploy">八步接入</a></li><li><a href="read.html?course=parallel-ankle#torque">力矩分配</a></li><li><a href="read.html?course=parallel-ankle#reset">复位对照</a></li><li><a href="read.html?paper=closing-the-loop#study">Closing the loop 精读</a></li></ul></article>
 </div></section>
 <section class="route-phase" id="chain-deploy" aria-labelledby="chain-04"><header><h3 id="chain-04"><span>04</span>部署与验收</h3><p>对齐时钟和单位，再定位第一处轨迹偏差。</p></header>
@@ -216,6 +221,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <label class="search"><span class="sr">在线检索关键词</span><input id="remoteQuery" type="search" maxlength="180" placeholder="使用英文关键词" autocomplete="off"></label>
 <button class="outline" type="submit">在线检索</button>
 </form>
+<div id="reviewScope" hidden><label><span>原文核验</span><select id="reviewFilter" aria-label="按原文核验记录筛选"><option value="">全部资料</option><option value="reviewed">有核验记录</option><option value="pending">待核验</option></select></label><small>展开笔记顶部的核验记录可查看图表与出处。</small></div>
 <div id="githubPanel" class="github-panel" hidden>
 <div><strong id="metricState">等待加载</strong><small id="metricTime"></small></div>
 <div><span>近 30 天有推送且未归档 / 近 1 小时已更新</span><strong id="activeCount">—</strong></div>
@@ -232,6 +238,6 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 </div>
 </main><footer class="wrap notebook-footer">
 <span>人形机器人笔记</span>
-<nav aria-label="页脚"><a href="./#roadmap">学习路线</a><a href="./#sources">数据来源</a></nav></footer>
+<nav aria-label="页脚"><button data-desk="menu">学习工具</button><a href="./#roadmap">学习路线</a><a href="./#sources">数据来源</a></nav></footer>
 </body>
 </html>

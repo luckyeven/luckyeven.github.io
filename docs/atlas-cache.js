@@ -1,5 +1,5 @@
 // Only these published, content-checked resources are served cache-first.
-// Editing the manifest creates a new cache. Pages, user data and queries bypass it.
+// Editing the manifest creates a new cache. Downloaded reading packs are separate and used only when the network fails.
 const assets = {
   "b93-data.js?v=7": "4c8f9710546f2644eb82d846be9cf807479c682c8b04750b774fde33ddf18ac6",
   "model/preview-0.bin?v=brace1": "27793e1ca1165ead66519d62ca4e4f10260d438fb4306bc803900cb8bae47c1c",
@@ -62,9 +62,28 @@ async function load(request,key,event) {
   }
   return response;
 }
+// The optional pack is published as a unit. Ignore query parameters for
+// matching static files only. They remain in the URL for the page to interpret.
+async function offlineOrFail(url,error){
+  const name='notebook-reading-'+new URL(base).pathname;
+  const record=await caches.match(new URL('offline-ready',base).href,{cacheName:name});
+  if(!record)throw error;
+  const {slot}=await record.json();
+  if(!slot?.startsWith(name+'-'))throw error;
+  const path=url.split('?')[0].split('#')[0];
+  const copy=await caches.match(path===base?base+'index.html':path,{cacheName:slot});
+  if(!copy)throw error;
+  return copy;
+}
 self.addEventListener('fetch',event=>{
   const req=event.request;
   if(req.method!=='GET'||!req.url.startsWith(base)||req.headers.has('range'))return;
-  const key=req.url.slice(base.length);
-  if(Object.hasOwn(assets,key))event.respondWith(load(req,key,event));
+  const key=req.url.slice(base.length).split('#',1)[0];
+  if(Object.hasOwn(assets,key)){
+    event.respondWith(load(req,key,event).catch(e=>offlineOrFail(req.url,e)));
+    return;
+  }
+  // No other project on this github.io origin is within the reading library.
+  if(!/^(?:(?:vendor\/katex\/(?:fonts\/)?|examples\/(?:sim_basics\/|sim_workshop\/)?|lessons\/)?[a-z0-9_.-]+\.(?:js|css|json|woff2|jpg|webp|png|svg|py|md|urdf|webmanifest)|(?:index|read|derive|compare)\.html|)$/i.test(key.split('?')[0]))return;
+  event.respondWith(fetch(req).catch(e=>offlineOrFail(req.url,e)));
 });

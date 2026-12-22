@@ -176,7 +176,7 @@ function route(){
  const p=new URLSearchParams(location.search);
  if(tab==='training-chain'){
    trackChapter();
-   if(!$('chainPlot').childElementCount)import('./step-plot.js?v=1')
+   if(!$('chainPlot').childElementCount)import('./step-plot.js?v=2')
      .then(({drawResponse})=>drawResponse($('chainPlot'),.2,2,true))
      .catch(()=>{$('chainPlot').textContent='惯量加倍后，超调从 16.3% 增至 30.5%。';});
  }

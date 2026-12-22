@@ -17,6 +17,14 @@
 - 修改论文公式、推导步骤、论文索引或步态专题路由后，先运行 `node scripts/pack-derivations.cjs`，再运行 `node scripts/pack-notes.cjs`。前者可加 `--check`。仅当公式和有序步骤完全一致时，生成器才会把重复推导链接到组内 ID 最小的条目。推导来源页是站内讲解的存放位置，原论文仍见各自的来源区。原始笔记保持独立。
 - 安装 jsdom 后，执行 `NODE_PATH=/tmp/notes-dom/node_modules node tests/shared-derivations.cjs` 逐个核对公式和跳转目标。执行 `NODE_PATH=/tmp/notes-dom/node_modules node tests/derivation-labs.cjs` 复算阶跃、带载、辨识、GAE、PPO、AMP 和策略子步。站内链接审计用 `tests/site-audit.cjs`，不包含外部资料的内容核查。
 
+## 阅读、核验与实验
+
+- [论文核验记录](https://luckyeven.github.io/?view=papers&review=reviewed#index) 按已对照原文的项目筛选。展开论文顶部的“部分核验”查看原文版本、图表及适用工况。编辑记录在 `docs/evidence.js`，不沿用全文可得性或已读状态推断核验程度。2026 年 12 月 22 日的两轮共记录 61 篇的部分核验范围，第二轮修订 22 篇正文。
+- [带载阶跃实验](https://luckyeven.github.io/derive.html#experiment) 在同一个目标下切换四组惯量与增益。打开“叠加离散控制与传动误差”比较延迟、力矩上限、噪声和简化间隙。可分享参数、游标和缩放。离散模型是单轴教学算例。
+- [训练与部署逐帧对照](https://luckyeven.github.io/compare.html?fault=swap&frame=7) 使用 23 关节、5 帧、380 维合成 Actor。浏览器按已导出权重复算，并与 64 帧 PyTorch 和 ONNX Runtime 录制输出比较。安装 `docs/examples/verify_actor.py` 列出的依赖后可运行 `node tests/compare-export.mjs --generate` 更新对照数据。此实验只检查数值流程，不验证机器人稳定性。
+- 阅读页点公式，或通过底部的“章节”查看推导。选中一段文字后点“批注选段”可保留摘录并高亮所在段落。“工具”提供专注阅读、中英术语、批注和备份。个人学习数据保存在当前浏览器，清理站点数据前请导出 JSON。导入先预览，确认后按记录合并。
+- [训练到真机](https://luckyeven.github.io/#training-chain) 下的“学习备份与离线阅读”可下载阅读包。下载时逐个校验静态文件，全部通过才切换版本。在线访问优先取网络版本，离线包支持读文、搜索、公式和两个独立实验。3D、视频、物理引擎及外部内容不在包内。每次更新站点后，在其他打包步骤完成后运行 `node scripts/pack-offline.cjs` 并提交 `docs/offline-list.json`，用 `--check` 校验清单。注册的 Service Worker 仍为 `docs/atlas-cache.js`。
+
 ## 实验机动作室
 
 [打开动作室](https://luckyeven.github.io/motions.html) 可播放 10 个系列共 61 段动作，默认循环播放「格斗」系列的 12 段双机对练。另有特警姿态、前后扑地、倒地起身、舞蹈律动、全向行走、交通示意、接待引导、巡查协作和作业演示。可在站内搜索标题或编号，用 `motions.html?clip=D01&mode=group` 从指定动作开始连播同系列。页面复用站内 B93 模型，按需请求动作及声音。下载单段使用浏览器的 H.264 编码能力，页面底部可直接下载 [45 秒格斗合集](https://luckyeven.github.io/motions/fight.mp4)。动作只供三维演示。
@@ -53,7 +61,7 @@ node --test tests/*.mjs
 - [学习路线](https://luckyeven.github.io/#roadmap)用 `study-path.js` 管理 10 个阶段的 37 门课。阅读、练习和阶段自查分别保存在当前浏览器。公式索引支持跳转，关节增益、反馈、现代机器人学、动力学、模型和电机选型六门课的重点符号可打开独立的实验机算例。代码定位按同名标识符匹配。
 - [物理实验室](https://luckyeven.github.io/physics.html)在浏览器工作线程运行 MuJoCo 4.2.0，可比较 31 个关节的单轴响应及双足接触。求解器保留训练模型的碰撞体，去掉显示网格。背景、边界条件和 CSV 列含义见实验页。引擎来源与复现方法见 [运行库说明](docs/vendor/mujoco/README.md)。
 - [工程中心](https://luckyeven.github.io/engineering.html#parallel)提供关节编号、驱动表、四组连杆几何、两版模型记录和 [MJCF 模型包](https://luckyeven.github.io/model/xuandun_b93_mjcf.zip)。分解视图按运动树展开 32 个刚体。并联计算采用零位分支，单独核对杆长和雅可比，训练模型仍使用等效输出坐标。仿真记录无法证明实物能完成相同动作。
-- `python scripts/pack-engineering.py` 从仓库文件核对运动树并重打 URDF 和 MJCF 两个模型包。更新项目数据时追加 B93 原始导出目录参数，脚本只选取公开的工程字段。执行 `node --test tests/*.mjs` 检查模型、课程和计算。静态缓存仅收录 `docs/atlas-cache.js` 中按地址和 SHA-256 核对的模型与引擎资源。更新这些分片时用提交版本的字节重算摘要。缓存写入失败时浏览器仍能直接加载资源。
+- `python scripts/pack-engineering.py` 从仓库文件核对运动树并重打 URDF 和 MJCF 两个模型包。更新项目数据时追加 B93 原始导出目录参数，脚本只选取公开的工程字段。执行 `node --test tests/*.mjs` 检查模型、课程和计算。优先从缓存读取的资源仅包括 `docs/atlas-cache.js` 中按地址和 SHA-256 核对的模型与引擎资源。更新这些分片时用提交版本的字节重算摘要。缓存写入失败时浏览器仍能直接加载资源。
 
 ## 物理实验室首次加载
 

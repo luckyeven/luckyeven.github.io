@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="notes.webmanifest">
+<meta name="theme-color" content="#eaf0ff">
+<meta name="description" content="回放 23 关节的 64 帧合成记录，逐列定位训练与部署之间的观测、动作及力矩差异。">
+<title>训练与部署逐帧对照 · 人形机器人笔记</title>
+<link rel="icon" href="shifeng.jpg" type="image/jpeg">
+<script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<link rel="stylesheet" href="notebook.min.css?v=993c4a1249">
+<link rel="stylesheet" href="surface.min.css?v=c2b61fb9d0">
+<link rel="stylesheet" href="compare-lab.css?v=1">
+<script defer src="theme.js?v=guide2"></script>
+<script type="module" src="compare-lab.js?v=1"></script>
+</head>
+<body class="reader-page comparing">
+<header class="header"><div class="wrap head glass">
+  <div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a class="brand-title" href="./">人形机器人笔记</a></div>
+  <a class="return-link" href="./#chain-policy">← 训练与验证</a>
+  <div class="reader-tools"><button class="theme-toggle" type="button" aria-label="切换深色模式">◐</button></div>
+</div></header>
+<main class="wrap">
+  <div class="c-head">
+    <div><div class="c-kicker">策略导出　/　23 关节 · 5 帧 · 380 维</div>
+    <h1>训练与部署逐帧对照</h1></div>
+    <button id="share">复制实验链接</button>
+  </div>
+  <input id="shareText" aria-label="实验链接，长按复制" readonly hidden>
+  <p class="c-lead">回放同一段合成记录。每次只改部署端的一处设置，沿着数据流找到第一个差异。</p>
+  <p id="loadMessage" role="status">正在校验 64 帧参考输出…</p>
+  <noscript>启用 JavaScript 后可以逐帧对照。<a href="examples/verify_actor.py">查看 Python 源码</a></noscript>
+  <div id="experiment" hidden>
+    <div class="c-grid">
+      <section class="c-card c-diagnosis">
+        <h2><label for="fault">部署端设置</label></h2>
+        <select id="fault"></select>
+        <div class="c-find" role="status"><strong id="finding"></strong><span id="context"></span></div>
+        <p id="cause"></p>
+        <button id="firstFrame">跳到首个异常帧</button>
+      </section>
+      <section class="c-card c-chart">
+        <div class="c-toolbar"><h2>轨迹对照</h2>
+          <select id="joint" aria-label="查看关节"></select>
+          <select id="quantity" aria-label="查看信号">
+            <option value="target">目标角</option><option value="action">动作</option><option value="tau">力矩</option>
+          </select>
+        </div>
+        <div class="c-legend"><span>训练端 <strong id="trainValue"></strong></span><span>部署端 <strong id="deployValue"></strong></span></div>
+        <svg id="chart" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="训练和部署曲线"></svg>
+        <div class="c-play">
+          <button id="prev" aria-label="上一帧">−</button>
+          <button id="play">慢放</button>
+          <button id="next" aria-label="下一帧">＋</button>
+          <output id="time" for="frame"></output>
+        </div>
+        <input type="range" id="frame" min="0" max="63" step="1" aria-label="回放帧号">
+      </section>
+    </div>
+    <section class="c-card c-flow">
+      <h2>这一帧，差异从哪里开始？</h2>
+      <p>沿帧序列、观测、动作、目标角、力矩依次排查。每项显示首个超出容差的位置，一致时对照最新槽或所选关节。索引从 0 开始。</p>
+      <div id="stages"></div>
+      <div class="c-work">
+        <h3 id="worked"></h3><p id="inputTrace"></p>
+        <div><p id="trainCalc"></p><p id="deployCalc"></p></div>
+      </div>
+    </section>
+  </div>
+  <details class="c-card c-notes">
+    <summary>复算方式、参考数据与误差界</summary>
+    <p id="verification"></p>
+    <h3>从 76 个数到 380 列</h3>
+    <p>每帧按角速度 3、重力投影 3、相对位置 23、关节速度 23、上一拍动作 23 和相位 1 排列。五整帧由旧到新拼接，开始时复制首帧补齐。最新帧的左膝相对角在槽 4 中的索引 9，即 x[4 × 76 + 6 + 3] = x[313]。时钟每拍前进 20 ms。本页帧号从 0 到 63，第一帧时间为 0 ms。上一拍动作取自日志，两条分支都不会改写后续观测。</p>
+    <p>输入来自 <a href="examples/verify_actor.py">verify_actor.py</a> 的合成序列。训练侧按原顺序拼接参考帧。部署侧先用默认角还原关节位置，再按自己的时钟、索引与单位独立编码。两端使用同一组权重。帧号和输入逐项精确比较。</p>
+    <h3>用倒序故障检查首帧补齐</h3>
+    <p>选择“历史倒序”，回到帧 0。两端都读 [0, 0, 0, 0, 0]。推进一拍，训练端读 [0, 0, 0, 0, 1]，部署端却读 [1, 0, 0, 0, 0]。输入形状始终相同，只检查形状或首帧都会漏掉这个问题。</p>
+    <h3>从动作到关节力矩</h3>
+    <p>网络为 380 → 32 → 23，两层均用 tanh。训练侧回放 PyTorch 2.9.1 CPU 的实际输出。部署侧用 JavaScript 复算从 ONNX 文件提取的矩阵、偏置和激活，乘加用双精度，层间转回 float32。页面加载时用 ONNX Runtime 1.23.2 的 64 帧无故障输出复核。故障分支由浏览器本地计算。</p>
+    <p>控制器用 q* = q₀ + s a，左膝和右膝的 q₀ 为 0.4 rad，其他关节为 0，s = 0.25 rad。按 τ = 80(q* − q) − 3 dq 计算同一时刻的未限幅力矩，增益单位依次为 N·m/rad 和 N·m·s/rad。此处固定反馈 q、dq，不做闭环积分。力矩差只说明这拍控制请求的变化，不能预测整机是否稳定。</p>
+    <p>动作与目标角满足 |部署值 − 参考值| ≤ 10⁻⁵ + 10⁻⁴ |参考值| 时判为一致。力矩绝对容差取 0.001 N·m。这些值用于本页数值对照。</p>
+    <p><a href="read.html?course=export-policy#code">查看 PyTorch 与 ONNX 校验代码</a>　·　<a href="read.html?course=policy-io#tensor">对照另一个 29 关节案例</a>。后者按字段拼接八帧，共 768 维，两套接口不能混用。</p>
+  </details>
+</main>
+<footer class="wrap notebook-footer"><span>人形机器人笔记</span><nav aria-label="页脚"><a href="./#roadmap">学习路线</a><a href="./#sources">数据来源</a></nav></footer>
+</body>
+</html>
