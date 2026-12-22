@@ -176,7 +176,7 @@ async function route(){
  reader.innerHTML='<div class="lesson-pending" role="status">正在载入第 '+num(i)+' 课…</div>';
  window.scrollTo(0,0);
  try{
-  const [{openLesson},course]=await Promise.all([import('./sm-reader.js?v=10'),import('./sm-course.js?v=11')]);
+  const [{openLesson},course]=await Promise.all([import('./sm-reader.js?v=10'),import('./sm-course.js?v=12')]);
   if(task!==id)return;
   view=openLesson({reader,dialog,i,course,stages,titles,I,num,lesson,pop,close,map,
    passed:win(i),award:()=>notebook(i>>1),pass:()=>{

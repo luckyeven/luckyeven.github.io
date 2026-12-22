@@ -1,6 +1,6 @@
 // Browser-only, single-thread MuJoCo. No shared memory, model upload or CDN.
 import {derive,dt} from './physics-core.js?v=lab2';
-import {compileActor} from './replay-engine.js?v=2';
+import {compileActor} from './replay-engine.js?v=3';
 
 const D=31, rad=Math.PI/180, clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
 const postProgress=progress=>postMessage({progress});
@@ -183,12 +183,19 @@ export function simulate(mj,xml,actor,payload,progress=()=>{}){
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
   self.onmessage=async({data})=>{
     try{
-      const actor=compileActor(data.policy,data.joints);
+      const actor=data.experiment?null:compileActor(data.policy,data.joints);
       const [{default:init},wasmBinary,xml]=await Promise.all([
         import('./vendor/mujoco/mujoco.js'),wasm(),fetchLocal('./model/xuandun_b93.xml'),
       ]);
       const mj=await init({wasmBinary});
-      postMessage({result:simulate(mj,new TextDecoder().decode(xml),actor,data,postProgress)});
+      const model=new TextDecoder().decode(xml);
+      if(data.experiment){
+        const {experiment}=await import('./replay-experiment.js');
+        const result=experiment(data.clip,data.joints,data.experiment,(policy,index)=>
+          simulate(mj,model,compileActor(policy,data.joints),{...data,policy},
+            value=>postProgress(.3+(.7*index+value-.3)/3)));
+        postMessage({result});
+      }else postMessage({result:simulate(mj,model,actor,data,postProgress)});
     }catch(e){postMessage({error:e?.message||'MuJoCo 仿真失败，请检查模型和动作配置'})}
   };
 }

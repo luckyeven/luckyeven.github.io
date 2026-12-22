@@ -104,6 +104,7 @@ export function catalogIndex(entries,chapters={},names=jointNames){
   add({href:'./#home',kind:'课程',title:'SuperMimic 学习地图',desc:'教学机器人动作跟踪 · 4 阶段 8 课',tags:'浮岛 训练项目 参考动作 强化学习 世界模型'});
   add({href:'./#delay-lab',kind:'实验',title:'控制延迟与跟踪误差',desc:'拖动滑块，比较左膝目标与延后 0–5 拍的轨迹',tags:'40 ms 40毫秒 两拍 相位滞后 左膝延迟 50Hz'});
   add({href:'./#roadmap',kind:'课程',title:'机器人基础课程',desc:'按知识点选择课程、练习和阶段自测',tags:'学习路线 通用课程 数学 控制 强化学习'});
+  add({href:'replay.html?clip=L01&mode=lab',kind:'实验',title:'动作跟踪实验',desc:'同一动作训练 20 轮和 80 轮，比较指令拟合与仿真误差',tags:'小策略实验 MuJoCo 监督拟合 世界模型 PD 训练轮数 动作回放 闭环'});
   add({href:'replay.html',kind:'实验',title:'教学机器人策略对比',desc:'导入自己的 .pt 权重 · MuJoCo 闭环验证',tags:'B93 策略对比 SuperMimic 跟踪误差 双机 策略 权重 对比 同步回放 来源指纹不符 权重检查 config.json latest.pt 训练来源指纹'});
   ['选动作，验帧率','关节映射与 PD','观测与奖励','Actor、Critic 与 PPO','学习动力学','想象轨迹与 BPTT','训练诊断与权重选择','Sim2Sim 验收'].forEach((title,i)=>{
     add({href:'./#sm-'+(i+1),kind:'课程',title,desc:'SuperMimic · 第 '+(i+1)+' 课',tags:['NPZ 训练数据','关节映射','奖励','价值网络 MLP','可微世界模型','梯度 GAE','训练脚本 续训 resume iterations 训练环境 日志 latest.pt 32 步 显存 起身成功率 评测 验证集 权重选择','跨仿真验证 检查点 推理参数 指纹不符 跟踪误差 config.json'][i]});

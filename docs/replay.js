@@ -7,22 +7,33 @@ import {axes,robotHash} from './b93-play-control.js?v=1';
 import {seriesNames} from './motions/series.js?v=5';
 import {loadModel} from './b93-model.js?v=8';
 import {viewer} from './replay-view.js?v=2';
-import {templatePolicy,validatePolicy,runPolicy} from './replay-engine.js?v=2';
+import {validatePolicy,runPolicy} from './replay-engine.js?v=3';
+import {jointLabel} from './b93-names.js';
 
 const $=id=>document.getElementById(id);
 const data={clips,joints:release.joints,base};
 const params=new URL(location.href).searchParams;
 const lab=params.get('mode')==='lab';
 let seq,localRef;
-$('tutorial').hidden=$('baseline').hidden=document.querySelector('.downloads').hidden=!lab;
+$('tutorial').hidden=$('labAdvanced').hidden=$('labIntro').hidden=!lab;
 $('real').hidden=$('formats').hidden=$('guide').hidden=lab;
 if(lab){
- $('heading').textContent='小策略实验';
- $('toolTitle').textContent='练习策略';
- $('privacy').textContent='先运行 PD 基线，再选训练方法和轮数。已有练习权重时可直接导入 JSON。';
- $('mode').textContent='返回 SuperMimic 权重对比 →';
+ document.body.classList.add('tracking');
+ document.title='教学机器人 · 动作跟踪实验｜人形机器人笔记';
+ $('heading').textContent='动作跟踪实验';
+ $('mode').textContent='返回策略对比 · 导入 .pt';
+ $('privacy').hidden=$('toolTitle').hidden=true;
+ const files=$('labFiles');
+ files.append($('actions'),$('weights'),$('clear'));
  $('load').textContent='导入练习 JSON';$('input').accept='.json';
+ const back=document.querySelector('header nav a');
+ back.href='./#sm-7';back.textContent='第 7 课';
+ document.querySelector('.tools hr').hidden=true;
+ document.querySelector('#stats h2').textContent='逐帧看关节角';
+ document.querySelector('#stats .plot + #values + p').textContent='虚线是参考动作。点曲线定位到对应帧，比较实际关节角。上方关节误差汇总全部关节，限矩比例表示电机指令达到力矩上限的占比。';
 }
+let labRuns=[],focusFrame=null,labView,preview=false;
+const labUI=lab?import('./replay-lab.js'):null;
 const robot=loadModel();
 const channels=[$('left'),$('right')],colors=['--blue','--orange'];
 const local=[], configs=new Map(), runs=new Map();
@@ -40,13 +51,7 @@ for(const c of data.clips){
 }
 select.value=data.clips.find(c=>c.id.toLowerCase()===initial)?.id||'L01';
 function enable(ok){
- for(const id of ['method','epochs','load','fit','baseline','play','seek','prev','next','tryPD','joint','left','right'])$(id).disabled=!ok;
- if(ok){
-  $('fit').disabled=$('method').disabled=$('epochs').disabled=!!clip.displayOnly;
-  const locked=$('method').options[1].disabled=clip.fps!==50;
-  if(locked)$('method').value='supervised';
-  $('method').options[1].textContent=locked?'8 步想象 · 仅 50 Hz':'世界模型 · 8 步想象';
- }
+ for(const id of ['method','load','fit','play','seek','prev','next','joint','left','right'])$(id).disabled=!ok;
  $('weights').disabled=!ok;
 }
 function tell(text,bad=false){
@@ -130,8 +135,8 @@ function chooseProfile(item){
  };
  input.click();
 }
-function stop(){cancelAnimationFrame(rAF);rAF=0;$('play').textContent='播放'}
-function abort(){controller?.abort();busy++;$('process').hidden=true}
+function stop(){preview=false;cancelAnimationFrame(rAF);rAF=0;$('play').textContent='播放'}
+function abort(){$('labWait').hidden=true;controller?.abort();busy++;$('process').hidden=true}
 function urlFor(id){
  const url=new URL(location.href);url.searchParams.set('clip',id);url.searchParams.delete('compare');
  $('mode').href='?clip='+encodeURIComponent(id)+(lab?'':'&mode=lab');
@@ -142,13 +147,17 @@ function options(){
  configs.clear();configs.set('ref',ref);
  if(!lab)configs.set('default',{label:iterationLabel,kind:iterationLabel,record:clip,
    rmseDeg:clip.jointRMSE,rootRmseM:clip.rootRMSE,stop:clip.stop,reason:clip.reason});
- if(lab)configs.set('pd',{label:'参考角 PD 基线',kind:'MuJoCo · 教学',policy:templatePolicy(data.joints)});
+ for(const item of labRuns)configs.set(item.key,item);
  for(const item of local)if(!item.id||item.id===clip.id)configs.set(item.key,item);
  if(!configs.has(left))left='ref';
- if(right&&!configs.has(right))right=lab?'':left==='default'?'ref':'default';
+ if(right&&!configs.has(right))right=lab?(labRuns.length?'round20':''):left==='default'?'ref':'default';
  channels.forEach((el,i)=>{
-  el.replaceChildren();if(i&&lab)opt('选择策略…','',el);
-  for(const [key,item] of configs)opt(item.label,key,el);
+  el.replaceChildren();if(i&&lab&&!right)opt('计算结果…','',el);
+  for(const [key,item] of configs){
+   if(lab&&i&&key==='ref')continue;
+   opt(item.label,key,el);
+   if(lab&&key===(i?left:right))el.lastElementChild.disabled=true;
+  }
   el.value=i?right:left;
  });
  $('clear').hidden=!local.length;
@@ -156,10 +165,14 @@ function options(){
 function use(item){
  item.key='local'+(++uid);local.push(item);
  if(local.length>2)runs.delete(local.shift().key);
- left=lab?(right||'ref'):'default';
+ left=lab?'ref':'default';
  right=item.key;options();compare();
 }
 function setProgress(v,label){
+ if(lab){
+  $('labWait').hidden=false;
+  $('labWait').textContent=label+'　'+Math.round(100*v)+'%';
+ }
  $('process').hidden=false;$('process').querySelector('progress').value=v;
  tell(label+'　'+Math.round(100*v)+'%');
 }
@@ -186,8 +199,8 @@ async function compare(){
  function sync(){
   const b=lines[1];
   $('weights').disabled=!b?.policy;
-  $('empty').hidden=!lab||!!right;
-  $('la').textContent=lines[0]?.kind||'';
+  if(lab&&labView)focusFrame=labView.showFocus(clip,lines,right,data.joints);
+  $('la').textContent=(lab&&lines[0]===ref?'参考动作':lines[0]?.kind)||'';
   $('lb').textContent=b?.kind||'';
   scores();refresh();
  }
@@ -204,6 +217,7 @@ async function compare(){
     else if(lab)result=await runPolicy({clip,joints:data.joints,base:data.base,policy:item.policy,signal,onProgress});
     else result=await runB93({weights:item.weights,seq,signal,onProgress});
     if(token!==busy)return;
+    if(lab)Object.assign(result,labView.inspectTrack(clip,result));
     runs.set(key,{...item,...result});
    }
    lines[i]=runs.get(key);sync();
@@ -214,7 +228,7 @@ async function compare(){
   }
  }
  if(token===busy){
-  $('process').hidden=true;
+  $('labWait').hidden=true;$('process').hidden=true;
   tell('');
   if(failures.length){
    if(!lines[0])$('la').textContent='未生成轨迹';
@@ -226,8 +240,8 @@ async function compare(){
    const imported=lines.filter(x=>x?.weights);
    const status=imported.some(x=>!x.sourceMatch)?'模型结构检查通过。':imported.length?'权重检查通过。':'';
    tell(status+(bad?'检测到偏离，点下方超限帧查看。':'仿真完成，本段未触发高度或倾斜预警。'),!!bad);
-  }else if(lines.some(x=>x?.policy))tell('已完成本机仿真。两侧按同一时间轴播放。');
-  if(intent===manual&&!rAF&&!document.hidden&&right&&pending.some(([, ,x])=>!x.record)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
+  }
+  if(!lab&&intent===manual&&!rAF&&!document.hidden&&right&&pending.some(([, ,x])=>!x.record)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
  }
 }
 async function change(){
@@ -237,10 +251,11 @@ async function change(){
  const {signal}=controller;
  const c=data.clips.find(c=>c.id===select.value);
  const last=right,lastA=left;
+ if(lab){labRuns=[];focusFrame=null;left='ref';right='';$('labResults').hidden=$('labFocus').hidden=$('fit').hidden=true;options();$('la').textContent=$('lb').textContent='';}
  if(localRef?.id!==c.id)localRef=null;
  $('clear').disabled=true;$('checks').hidden=true;
  clip=null;lines=[];paths=[];runs.clear();frame=0;urlFor(c.id);
- $('loss').textContent='';$('availability').textContent='正在载入动作…';tell('');
+ $('availability').textContent='正在载入动作…';tell('');
  $('hint').hidden=false;$('hint').firstChild.textContent='正在载入 '+c.title+'…';
  $('metrics').replaceChildren();$('values').replaceChildren();$('plot').getContext('2d').clearRect(0,0,$('plot').width,$('plot').height);
  try{
@@ -249,7 +264,7 @@ async function change(){
   if(model.joints.some((j,i)=>j.name!==data.joints[i]))throw Error('关节表与动作的轴顺序不一致');
   draw??=viewer(model,refresh);
   if(!$('joint').options.length){
-   data.joints.forEach((name,i)=>opt(name,String(i),$('joint')));
+   data.joints.forEach((name,i)=>opt(lab?jointLabel(name):name,String(i),$('joint')));
    $('joint').value='3';
   }
   seq=reference;
@@ -259,10 +274,8 @@ async function change(){
   $('seek').max=clip.frames.length-1;
   $('hint').hidden=true;lines=[ref];refresh();
   $('clear').disabled=false;
-  if(lab){
-   left=lastA;right=last;
-   $('labOptions').textContent='PD 和练习策略跟踪同一条参考轨迹。要测试训练得到的 .pt 文件，请切回策略对比。';
-  }else{
+  if(lab)return runExperiment();
+  else{
    if(release.model!==robotHash||release.fps!==50||axes.some(([name],i)=>name!==release.joints[i]))
     throw Error('回放与当前模型或参考动作不匹配');
    left=lastA;right=last||'default';
@@ -275,14 +288,15 @@ async function change(){
   tell(e.message,true);$('availability').textContent='可从本机选择对应的 '+c.id+'.npz 再试。';$('offline').open=true;
  }
 }
-function play(){
+function play(endFrame){
  if(!clip||!lines.some(Boolean))return;
  if(rAF){stop();return}
- if(frame>=clip.frames.length-1)frame=0;
+ if(preview||frame>=clip.frames.length-1)frame=0;
+ preview=false;
  const start=performance.now(),first=frame,speed=Number($('speed').value);
  $('play').textContent='暂停';
  function step(now){
-  const last=clip.frames.length-1,t=Math.min(last,first+Math.floor(Math.max(0,now-start)*clip.fps*speed/1000));
+  const last=endFrame??clip.frames.length-1,t=Math.min(last,first+Math.floor(Math.max(0,now-start)*clip.fps*speed/1000));
   if(t!==frame){frame=t;refresh()}
   if(t===last)stop();else rAF=requestAnimationFrame(step);
  }
@@ -306,13 +320,13 @@ function scores(){
    const s=document.createElement('small');s.textContent=x?'跟踪目标 · 不计作策略结果':'等待仿真结果';el.append(s);
   }else{
    const row=document.createElement('div');row.className='row';
-   for(const [name,val] of [['关节',x.rmseDeg.toFixed(2)+'°'],['根位置',x.rootRmseM.toFixed(3)+' m'],['限矩',Number.isFinite(x.saturation)?(100*x.saturation).toFixed(1)+'%':'—']]){
+   for(const [name,val] of [['关节',x.rmseDeg.toFixed(2)+'°'],lab?['骨盆位置',(100*x.rootRmseM).toFixed(1)+' cm']:['根位置',x.rootRmseM.toFixed(3)+' m'],['限矩',Number.isFinite(x.saturation)?(100*x.saturation).toFixed(1)+'%':'—']]){
     const cell=document.createElement('span'),strong=document.createElement('strong');strong.textContent=val;cell.append(name+' ',strong);row.append(cell);
    }
    el.append(row);
-   if(!lab){
+   if(!lab||x.stop!=null){
     if(x.stop!=null){
-     const jump=document.createElement('button');jump.textContent='第 '+x.stop+' 帧 · '+x.reason+'超限 ↗';
+     const jump=document.createElement('button');jump.textContent='第 '+x.stop+' 帧 · '+x.reason+(lab?'':'超限')+' ↗';
      jump.onclick=()=>seek(x.stop);el.append(jump);
     }else{
      const ok=document.createElement('small');ok.textContent='未触发高度或倾斜预警';el.append(ok);
@@ -404,41 +418,95 @@ $('refFile').onclick=()=>{
  };
  input.click();
 };
-$('fit').onclick=async()=>{
- stop();abort();
- const ticket=version,token=busy,epochs=Number($('epochs').value);
- try{
-  if($('method').value==='imagine'){
-   controller=new AbortController();
-   if(!runs.has('pd')){
-    const item=configs.get('pd');
-    setProgress(0,'正在采集 PD 日志');
-    const result=await runPolicy({clip,joints:data.joints,base:data.base,policy:item.policy,signal:controller.signal,onProgress:p=>{if(token===busy)setProgress(p,'正在采集 PD 日志')}});
-    if(token!==busy)return;
-    runs.set('pd',{...item,...result});
-   }
-   const [{imagine},model]=await Promise.all([import('./replay-imagine.js?v=2'),robot]);
-   if(token!==busy)return;
-   const m=imagine(clip,runs.get('pd'),model.joints,epochs);
-   $('loss').textContent='测试段的单步预测误差 '+m.oneStep.toFixed(3)+'°，8 步想象跟踪 RMSE 从 '+m.initial.toFixed(3)+'° 变为 '+m.final.toFixed(3)+'°。下方展示全段闭环仿真结果。';
-   right='pd';
-   use({label:clip.id+' · 想象 '+epochs+' 轮',kind:'本机想象训练 · MuJoCo',policy:m.policy});
-   return;
-  }
-  const {trainSmall}=await import('./replay-fit.js?v=2');if(ticket!==version||token!==busy)return;
-  const m=trainSmall(clip,data.joints,{epochs});
-  $('loss').textContent='训练 '+m.trainCount+' 帧，测试 '+m.testCount+' 帧。测试段的目标角 RMSE 从 '+m.rmseBefore.toFixed(3)+'° 变为 '+m.rmseAfter.toFixed(3)+'°。下方展示全段闭环仿真结果。';
-  use({label:clip.id+' · '+m.epochs+' 轮',kind:'本机训练 · MuJoCo',policy:m.policy});
- }catch(e){if(token===busy){$('process').hidden=true;tell(e.message,true)}}
+function selectPair(a,b){
+ left=a;right=b;
+ options();compare();
+}
+function replayFocus(){
+ if(focusFrame==null||!clip)return;
+ const end=Math.min(clip.frames.length-1,focusFrame+Math.round(.7*clip.fps));
+ seek(Math.max(0,focusFrame-Math.round(.9*clip.fps)));
+ $('player').scrollIntoView({block:'nearest'});
+ $('speed').value='.5';
+ play(end);
+}
+$('slow').onclick=replayFocus;
+$('compareRounds').onclick=()=>{
+ selectPair('round20','round80');
+ replayFocus();
 };
-$('clear').onclick=()=>{local.splice(0);runs.clear();left='ref';right=lab?'':'default';$('loss').textContent='';$('clear').hidden=true;if(clip){options();compare()}};
-$('baseline').onclick=$('tryPD').onclick=()=>{left='ref';right='pd';options();compare()};
+async function runExperiment(){
+ if(!lab||!clip)return;
+ stop();abort();enable(false);
+ controller=new AbortController();
+ const {signal}=controller,token=busy,selected=$('method').value;
+ const fresh=()=>token===busy&&!signal.aborted;
+ const imagine=selected==='imagine';
+ labRuns=[];left='ref';right='';
+ lines=[ref];frame=0;paths=[];focusFrame=null;
+ $('clear').disabled=true;
+ $('fit').hidden=$('labResults').hidden=$('labFocus').hidden=true;
+ $('la').textContent='参考动作';$('lb').textContent='仿真中';
+ $('labType').textContent=imagine?'8 步推演':'指令拟合';
+ $('labOptions').textContent=imagine
+ ?'用简化模型推演接下来 8 步，再到仿真里检查整段表现。点表格左列切换右侧回放。'
+ :'只训练关节跟随，不训练身体平衡。点下表左列，切换右侧机器人。';
+ options();scores();refresh();
+ const progress=p=>{
+  if(!fresh())return;
+  const title=p<.3?'准备仿真环境':p<.5333?'1/3　直接跟随参考角':p<.7666?'2/3　训练并仿真 20 轮':'3/3　训练并仿真 80 轮';
+  setProgress(p,title);
+ };
+ try{
+  progress(0);
+  const [model,ui]=await Promise.all([robot,labUI]);
+  if(!fresh())return;
+  const limits=model.joints.map(({name,lower,upper})=>({name,lower,upper}));
+  const batch=await runPolicy({clip,joints:data.joints,base:data.base,experiment:{method:selected,limits},
+    signal,onProgress:progress});
+  if(!fresh())return;
+  labRuns=batch.runs.map(r=>Object.assign(r,ui.inspectTrack(clip,r),{
+   key:r.epochs?'round'+r.epochs:'pd',label:r.epochs?r.epochs+' 轮':'直接跟随',
+   kind:r.epochs?'训练 '+r.epochs+' 轮':'仅 PD 控制'
+  }));
+  $('labWait').hidden=true;$('process').hidden=true;enable(true);$('clear').disabled=false;
+  labView=ui;
+  ui.reportLab(batch,key=>{
+   selectPair('ref',key);
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)replayFocus();
+   else{
+    if(focusFrame!=null)seek(focusFrame);
+    $('player').scrollIntoView({block:'nearest'});
+   }
+  });
+  selectPair('ref','round20');
+  // The first frame is identical by construction. Show a meaningful starting point.
+  if(focusFrame!=null){seek(focusFrame);preview=true;$('play').textContent='从头播放'}
+ }catch(e){
+  if(!fresh())return;
+  labFailed(e.message||'仿真未完成，请重试。');
+ }
+}
+function labFailed(message){
+ $('labWait').hidden=$('process').hidden=$('labResults').hidden=$('labFocus').hidden=true;
+ $('fit').hidden=false;
+ $('lb').textContent='等待重试';
+ enable(true);$('clear').disabled=false;$('weights').disabled=true;
+ $('left').disabled=$('right').disabled=true;
+ tell(message,true);
+}
+$('method').onchange=$('fit').onclick=runExperiment;
+$('clear').onclick=()=>{
+ local.splice(0);runs.clear();$('clear').hidden=true;
+ if(clip)selectPair('ref',lab?(labRuns.length?'round20':''):'default');
+};
 $('load').onclick=()=>$('input').click();
 $('weights').onclick=()=>{if(lines[1]?.policy)save(clip.id+'-actor.json',lines[1].policy)};
 $('cancel').onclick=()=>{
- right=lab?'':'default';left='ref';options();compare();tell('已停止本次仿真。');
+ if(lab&&!labRuns.length){abort();labFailed('已停止，可以重新运行。');return}
+ selectPair('ref',lab?'round20':'default');tell('已停止本次仿真。');
 };
-$('left').onchange=$('right').onchange=()=>{left=$('left').value;right=$('right').value;compare()};
+$('left').onchange=$('right').onchange=()=>selectPair($('left').value,$('right').value);
 $('play').onclick=()=>{manual++;play()};$('prev').onclick=()=>seek(frame-1);$('next').onclick=()=>seek(frame+1);
 $('speed').onchange=()=>{if(rAF){stop();play()}};
 $('seek').oninput=e=>seek(+e.target.value);

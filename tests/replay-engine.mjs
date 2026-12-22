@@ -6,6 +6,8 @@ import {gunzipSync} from 'node:zlib';
 import {compileActor,runPolicy,templatePolicy,validatePolicy} from '../docs/replay-engine.js';
 import {simulate} from '../docs/replay-runtime.js';
 import {trainSmall} from '../docs/replay-fit.js';
+import {experiment} from '../docs/replay-experiment.js';
+import {inspectTrack,peakDifference,describe} from '../docs/replay-lab.js';
 import init from '../docs/vendor/mujoco/mujoco.js';
 
 const read=name=>readFileSync(new URL('../docs/'+name,import.meta.url));
@@ -53,6 +55,41 @@ test('held-out rows are excluded from fit and repeated training is deterministic
 test('aborted jobs do not start physics',async()=>{
   const c=new AbortController();c.abort();
   await assert.rejects(runPolicy({signal:c.signal}),{name:'AbortError'});
+});
+test('both teaching methods use the same reference, initial state and PD gains',async()=>{
+ const wasmBinary=gunzipSync(Buffer.concat(Array.from({length:6},(_,i)=>read('vendor/mujoco/core-4.2.0-'+i+'.bin'))));
+ const mj=await init({wasmBinary});
+ const run=policy=>simulate(mj,xml,compileActor(policy,joints),{clip,joints,base,policy});
+ const limits=joints.map(name=>({name,lower:-2,upper:2}));
+ for(const method of ['supervised','imagine']){
+  const batch=experiment(clip,joints,{method,limits},run);
+  assert.deepEqual(batch.runs.map(x=>x.epochs),[0,20,80]);
+  for(const r of batch.runs){
+   assert.deepEqual(r.policy.kp,batch.runs[0].policy.kp);
+   assert.deepEqual(r.policy.kd,batch.runs[0].policy.kd);
+   assert.equal(r.frames.length,clip.frames.length);
+   assert.deepEqual(r.frames[0],batch.runs[0].frames[0]);
+   assert.ok(Number.isFinite(r.score)&&r.rmseDeg>=0);
+  }
+  assert.match(describe(batch).title,/关节误差/);
+ }
+});
+test('first warning compares against the matching frame, not absolute floor height',()=>{
+ const r=structuredClone(clip);
+ r.frames[1][33]=-250;
+ r.frames[2][33]=-251;
+ r.frames[4][34]=90;
+ assert.equal(inspectTrack(clip,r).stop,2);
+ r.frames[2][33]=0;
+ assert.equal(inspectTrack(clip,r).stop,4);
+ assert.equal(inspectTrack(r,r).stop,null);
+ r.frames[1][4]=10;r.frames[7][5]=95;
+ assert.deepEqual(peakDifference(clip.frames,r.frames,4),{index:1,joint:4,peak:10});
+});
+test('summary separates reduction of the training target error from physical tracking',()=>{
+ const report=describe({method:'supervised',runs:[{}, {score:.036,rmseDeg:6.6,rootRmseM:1.177},{score:.005,rmseDeg:6.66,rootRmseM:1.192}]});
+ assert.match(report.title,/指令误差下降，关节误差上升/);
+ assert.match(report.detail,/1\.5 cm/);
 });
 test('MuJoCo rollout preserves source FPS, independent joint permutations and actuator clipping',async()=>{
   const wasmBinary=gunzipSync(Buffer.concat(Array.from({length:6},(_,i)=>read('vendor/mujoco/core-4.2.0-'+i+'.bin'))));

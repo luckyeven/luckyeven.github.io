@@ -1,27 +1,31 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#eef5ff"><title>教学机器人 · 策略对比｜人形机器人笔记</title>
-<link rel="icon" href="shifeng.jpg"><link rel="stylesheet" href="avatar.css?v=1"><link rel="stylesheet" href="replay.css?v=6">
+<link rel="icon" href="shifeng.jpg"><link rel="stylesheet" href="avatar.css?v=1"><link rel="stylesheet" href="replay.css?v=7">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="theme.js?v=guide2"></script>
 <link rel="modulepreload" href="motions/library.js?v=b9401">
 <link rel="modulepreload" href="motions/verified-index.js?v=492900">
 <link rel="modulepreload" href="b93-model.js?v=8">
-<link rel="modulepreload" href="replay-engine.js?v=2">
+<link rel="modulepreload" href="replay-engine.js?v=3">
 <link rel="stylesheet" href="site-surface.css?v=1">
 <script type="module" src="site-surface.js?v=2"></script>
-<script type="module" src="replay.js?v=10"></script></head><body class="sf-replay">
+<script type="module" src="replay.js?v=11"></script></head><body class="sf-replay">
 <header><div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="查看 LinkedIn 主页"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./">人形机器人笔记</a></div>
 <nav><a href="./#sm-8">第 8 课</a><a id="studio" href="motions.html">动作库</a><button class="theme-toggle" aria-label="切换主题">◐</button></nav></header>
 <main>
 <div class="title"><div><small>SuperMimic · 教学机器人</small><h1 id="heading">策略对比</h1></div><label class="choose"><span>参考动作</span><select id="clip" aria-label="选择动作"></select></label></div>
+<p id="labIntro" hidden>左边是示范，右边是仿真。点「慢放片段」看机器人从哪里开始跟不上。</p>
 <div class="grid">
 <section id="player" aria-label="同步回放">
 <div id="slots"><label><b>A</b><select id="left" aria-label="左侧策略"></select></label><label><b>B</b><select id="right" aria-label="右侧策略"></select></label></div>
 <div id="stage">
 <canvas id="view" aria-label="教学机器人同步回放，左右拖动可旋转视角"></canvas><canvas id="fallback" hidden></canvas>
-<div id="hint"><span>正在载入参考动作…</span></div><div id="empty" hidden><button id="tryPD">试跑 PD 基线</button><small>或导入自己的策略</small></div>
+<div id="hint"><span>正在载入参考动作…</span></div><div id="labWait" hidden></div>
 <div id="leg"><span id="la"></span><span id="lb"></span></div>
+</div>
+<div id="labFocus" hidden>
+ <span id="focusText"></span><button type="button" id="slow" disabled>慢放片段</button>
 </div>
 <div id="transport">
 <div class="row"><button id="play" class="primary" disabled>播放</button><button id="prev" aria-label="上一帧" disabled>‹</button><button id="next" aria-label="下一帧" disabled>›</button>
@@ -32,12 +36,12 @@
 <aside class="tools">
 <div class="toolHead"><h2 id="toolTitle">我的权重</h2><button id="clear" hidden>移除本机模型</button></div>
 <p id="privacy">从训练目录选择 <code>latest.pt</code>。本页最多同时保留两份权重，文件不上传，刷新后清空。</p>
-<div class="row" id="actions"><button id="load" class="primary" disabled>导入我的 .pt</button><button id="baseline" disabled>PD 基线</button></div>
+<div class="row" id="actions"><button id="load" class="primary" disabled>导入我的 .pt</button></div>
 <input type="file" id="input" hidden accept=".pt">
 <div class="row info"><a id="guide" href="#formats">导入说明</a></div>
 <div id="checks" hidden></div>
 <input type="file" id="profile" hidden accept=".json,application/json">
-<div id="process" hidden><progress max="1"></progress><button id="cancel">取消</button></div>
+<div id="process" hidden><progress aria-label="仿真进度" max="1"></progress><button id="cancel">取消</button></div>
 <p id="message" role="status"></p>
 <hr>
 <div id="real">
@@ -47,14 +51,38 @@
 <a href="https://github.com/luckyeven/supermimic" rel="noopener noreferrer" target="_blank">GitHub · SuperMimic ↗</a>
 </div>
 <div id="tutorial" hidden>
-<h2>训练一个小策略</h2><p id="labOptions"></p>
-<p>用动作的前 80% 训练，剩下 20% 测试。再把策略放回仿真，观察全段跟踪误差。</p>
-<select id="method" aria-label="训练方法"><option value="supervised">监督拟合 · 关节反馈</option><option value="imagine">世界模型 · 8 步想象</option></select>
-<div class="row"><select id="epochs" aria-label="训练轮数"><option value="20">20 轮</option><option value="80">80 轮</option></select><button id="fit" disabled>训练并仿真</button></div>
-<p id="loss"></p>
-<details><summary>训练目标与误差</summary><p><b>监督拟合</b>　给关节角加入 ±3° 扰动。输入为角度误差和参考角速度，目标为 20 ms 后的参考角加上当前误差的 10%。测试误差衡量策略对这个目标角的拟合程度。</p><p><b>8 步想象</b>　先用 PD 控制器在 MuJoCo 中跟踪 50 Hz 动作。对每个关节，用前一帧的位移和当前的目标角误差预测下一帧位移。固定预测模型，用接下来 8 步的跟踪误差更新策略。测试时，每段预测都从 PD 记录的状态开始。全段仿真则由策略连续控制，误差可能逐步累积。</p><p>练习模型忽略关节间耦合、基座运动和接触，也不训练 Critic。完整的 SuperMimic 训练过程见 <a href="./#sm-7">第 7 课</a>。</p></details>
+ <div class="lab-head"><h2>训练前后对照</h2><span id="labType">指令拟合</span></div>
+ <p id="labOptions">用同一个动作比较直接跟随、训练 20 轮和训练 80 轮。</p>
+ <div id="labResults" hidden>
+  <table class="lab-table" aria-label="三组误差，数值越小越好">
+   <thead><tr><th scope="col">右侧播放</th><th id="fitMetric" scope="col">指令误差</th><th scope="col">关节误差</th><th scope="col">位置误差</th></tr></thead>
+   <tbody id="labRows"></tbody>
+  </table>
+  <div class="lab-key"><span>位置按骨盆计算，误差越小越好</span><span>最小值</span></div>
+  <div id="reading" aria-live="polite"><h3 id="verdict"></h3><p id="evidence"></p></div>
+  <button id="compareRounds" type="button">慢放对比 · 20 轮与 80 轮</button>
+  <details id="labLearn">
+   <summary>三列误差怎么算</summary>
+   <p>一轮训练会遍历一遍参与学习的样本。20 轮和 80 轮都从同一组初始参数开始。</p>
+   <p id="fitDefinition"></p>
+   <p><b>关节误差</b>　从动作首帧开始连续仿真。每帧比较 31 个关节与参考角的差值，按所有帧和关节计算均方根误差。</p>
+   <p><b>位置误差</b>　骨盆实际位置与参考位置的三维距离，按全段计算均方根。镜头跟着各自的机器人移动，水平位移要看这一列。</p>
+   <p>高度差超过 25 cm，或躯干竖直轴在世界竖直方向的投影与参考相差超过 0.8 时，标记首次偏离。用于定位画面，不能单独判定跌倒。</p>
+   <p>三组使用相同的 PD 增益和力矩上限，每 20 毫秒更新一次目标角。只让每个关节学两个系数，分别响应角度偏差和参考速度。策略没有身体倾角和足底接触反馈，可能很早就失去平衡。</p>
+   <p>前 80% 用于训练，后 20% 用于检查拟合，两个区间独立取样。全段仿真也包含训练段。这里比较同一动作上的表现，不能据此判断换动作后的效果。</p>
+   <p id="labSamples"></p>
+  </details>
+ </div>
+ <button class="primary" type="button" id="fit" hidden>重新运行训练前后对照</button>
 </div>
-<p id="changeMode"><a id="mode" href="?mode=lab">去做小策略训练实验 →</a></p>
+<details id="labAdvanced" hidden>
+ <summary>换训练方法或保存模型</summary>
+ <label>训练方法<select id="method"><option value="supervised">拟合下一步指令</option><option value="imagine">世界模型推演 8 步</option></select></label>
+ <p>切换后自动重跑三组。两种方法的训练目标不同，跨方法只比较关节和位置误差。</p>
+ <div id="labFiles"></div>
+ <p>这里使用练习模型 JSON，保存在本机。要评测完整的 SuperMimic 权重，请返回策略对比。</p>
+</details>
+<p id="changeMode"><a id="mode" href="?mode=lab">动作跟踪实验 · 比较训练前后 →</a></p>
 </aside>
 </div>
 <section id="stats">
@@ -64,7 +92,7 @@
 <div class="plot"><canvas id="plot" aria-label="所选关节的实际与参考角度曲线，点选定位帧"></canvas></div>
 <div id="values"></div>
 <p>点曲线可定位到对应帧。关节 RMSE 汇总全段 31 个关节的角度误差，根位置 RMSE 汇总世界坐标中的三维距离。两侧镜头分别跟随根部，位移差以数值为准。</p>
-<div class="row downloads" hidden><button id="weights" disabled>保存练习权重</button></div>
+<div class="row downloads" hidden><button id="weights" disabled>保存右侧模型</button></div>
 </section>
 <details id="formats"><summary>权重格式与结果判读</summary>
 <h3>选择本机检查点</h3>
@@ -82,5 +110,5 @@
 <p>参考动作按需从 <a href="https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/data/b93_all_v5" target="_blank" rel="noopener noreferrer">动作数据目录 ↗</a> 读取。也可选择仓库里的同名 NPZ 文件，校验通过后再使用。自己的权重请用上方「导入我的 .pt」。</p>
 <div class="row"><button id="refFile">选择当前动作 NPZ</button><input id="raw" hidden type="file"><span id="localMsg" role="status"></span></div>
 </details>
-<footer><a href="./#sm-7">← 训练与选权重</a><a href="./#sm-8">回到 Sim2Sim 验收 →</a></footer>
+<footer><a href="./#sm-7">← 训练诊断与权重选择</a><a href="./#sm-8">回到 Sim2Sim 验收 →</a></footer>
 </main></body></html>

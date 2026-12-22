@@ -1,6 +1,6 @@
 // A local supervised learning exercise. There is no reward or world-model
 // training here. Physics-level error is measured separately by runPolicy.
-import {templatePolicy} from './replay-engine.js?v=2';
+import {templatePolicy} from './replay-engine.js?v=3';
 
 const D=31,rad=Math.PI/180,period=.020;
 export function trainSmall(clip,joints,options={}){

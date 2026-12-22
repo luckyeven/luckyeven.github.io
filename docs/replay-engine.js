@@ -114,12 +114,12 @@ export function compileActor(p,joints){
 }
 
 // One isolated worker per run. Aborting a switch also frees its model and WASM heap.
-export function runPolicy({clip,joints,base,policy,signal,onProgress}){
+export function runPolicy({clip,joints,base,policy,experiment,signal,onProgress}){
   return new Promise((resolve,reject)=>{
     signal?.throwIfAborted?.();
     check(globalThis.Worker&&globalThis.WebAssembly,'此浏览器缺少 Web Worker 或 WebAssembly 支持');
     const {fps,frames,rootWxyz}=clip;
-    const worker=new Worker(new URL('./replay-runtime.js?v=2',import.meta.url),{type:'module'});
+    const worker=new Worker(new URL('./replay-runtime.js?v=3',import.meta.url),{type:'module'});
     function finish(callback,value){
       signal?.removeEventListener('abort',abort);
       worker.terminate();
@@ -135,7 +135,7 @@ export function runPolicy({clip,joints,base,policy,signal,onProgress}){
       else if(data.result)finish(resolve,data.result);
       else onProgress?.(data.progress);
     };
-    try{worker.postMessage({clip:{fps,frames,rootWxyz},joints,base,policy})}
+    try{worker.postMessage({clip:{fps,frames,rootWxyz},joints,base,policy,experiment})}
     catch(e){finish(reject,e)}
   });
 }
