@@ -52,6 +52,34 @@
 .eng #axes button{background:none;color:var(--blue);padding:0;border:0;min-height:26px;font-weight:600}
 #axes button:hover{text-decoration:underline}
 #csv{font-size:.9rem}
+.drive-focus{margin:16px 0;border:1px solid var(--edge);border-radius:14px;padding:16px 20px;background:linear-gradient(120deg,var(--tab),transparent 95%);font-variant-numeric:tabular-nums}
+.drive-focus .eng-line{justify-content:flex-start;gap:16px;font-size:.94rem}
+.drive-focus .drive-picker{position:relative}
+.drive-picker::after{content:"";position:absolute;top:42%;right:14px;width:6px;height:6px;color:var(--blue);border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.eng #driveJoint{appearance:none;font-weight:600;font-size:1rem;min-height:42px;padding-right:32px}
+.drive-meta,#controlValues{display:flex;gap:4px 20px;flex-wrap:wrap;font-size:.86rem;color:var(--muted);margin-top:10px}
+.eng .torque-strip{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--edge);padding:14px 0;margin-block:12px}
+.eng .torque-strip div{display:block;padding:0 0 0 12%;border:0;border-left:1px solid var(--edge)}
+.eng .torque-strip div:first-child{padding:0;border:0}
+.eng .torque-strip dd{text-align:left;font-size:.83rem;font-weight:500;line-height:1.35;margin-top:4px}
+.eng .torque-strip b{font-size:1.65rem;letter-spacing:-.03em;font-weight:650}
+.eng .torque-strip div:last-child dd,.eng .drive-table td:nth-child(4){color:var(--blue);font-weight:650}
+.eng #driveNote,.eng p.drive-units{margin:9px 0 0;font-size:.85rem;line-height:1.65}
+.eng .drive-table{font-variant-numeric:tabular-nums}
+.eng .drive-table :is(td,th):nth-child(n+2):nth-child(-n+8){text-align:right}
+.eng #axes tr.is-current td{background:var(--tab)}
+.eng #axes tr.is-current td:first-child{box-shadow:inset 3px 0 var(--blue)}
+.eng .drive-table :is(td,th):first-child{background-color:var(--surface);z-index:1}
+@media(max-width:600px){
+ .drive-focus{padding:12px;margin-block:12px}
+ .drive-focus .eng-line{justify-content:space-between;font-size:.84rem}
+ .drive-meta,#controlValues{font-size:.78rem;gap:4px 12px}
+ .eng .torque-strip{padding-block:10px;margin-block:10px}
+ .eng .torque-strip div{padding-left:8%}
+ .eng .torque-strip dt,.eng .torque-strip dd{font-size:clamp(.68rem,3.3vw,.8rem)}
+ .eng .torque-strip b{display:block;font-size:clamp(.95rem,5vw,1.34rem)}
+ .eng .drive-table :is(td,th){padding-inline:6px}
+}
 .filters{margin:16px 0}
 #filter{flex:1}
 #matches{font-size:.84rem;color:var(--muted)}

@@ -10,12 +10,12 @@
 <link rel="stylesheet" href="glass.css?v=inline1">
 <link rel="stylesheet" href="experience.css?v=atlas1">
 <link rel="stylesheet" href="studio.css?v=atlas1">
-<link rel="stylesheet" href="workbench.css?v=frost1">
+<link rel="stylesheet" href="workbench.css?v=torque1">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="theme.js?v=guide2"></script>
 <link rel="modulepreload" href="b93-data.js?v=7">
 <link rel="preload" href="model/b93-engineering.json" as="fetch" crossorigin>
-<script type="module" src="workbench.js?v=8"></script>
+<script type="module" src="workbench.js?v=9"></script>
 <link rel="stylesheet" href="surface.min.css?v=ec078c9ad2">
 <link rel="stylesheet" href="site-surface.css?v=1">
 <script type="module" src="site-surface.js?v=2"></script>
@@ -53,14 +53,28 @@
 <section id="drives" class="eng-view" hidden>
 <div class="eng-panel">
 <div class="eng-line"><h2>31 轴驱动表</h2><a id="csv" download="教学机器人_关节参数.csv">导出 CSV ↓</a></div>
+<div class="drive-focus">
+<div class="eng-line"><label class="drive-picker"><select id="driveJoint" aria-label="切换关节"></select></label><a href="#assembly">整机定位 →</a></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="drive-meta"><a id="driveModel" target="_blank" rel="noopener noreferrer"></a><span id="driveInput"></span></div>
+<dl class="torque-strip">
+<div><dt>单机额定 S2</dt><dd><b id="rated"></b> N·m</dd></div>
+<div><dt>单机峰值</dt><dd><b id="peak"></b> N·m</dd></div>
+<div><dt>训练限矩</dt><dd><b id="cap"></b> N·m</dd></div>
+</dl>
+<div id="controlValues"></div>
+<p id="driveNote"></p>
+</div></div>
 <div class="filters"><input type="search" id="filter" placeholder="按部位、型号、轴名或电机编号查找" aria-label="筛选关节"><select id="kind" aria-label="传动方式"><option value="all">全部传动</option><option value="direct">单轴直连</option><option value="coupled">并联输出</option></select><output id="matches" aria-live="polite"></output></div>
-<p class="sf-tabletip">点关节名在整机上定位，向左滑动查看限位、力矩和转速。</p>
-<div class="eng-scroll" tabindex="0" role="region" aria-label="31 轴驱动表，可横向浏览"><table><thead><tr><th>关节</th><th>输入编号</th><th>模组</th><th>角度 °</th><th>力矩 N·m</th><th>转速 rad/s</th><th>传动</th></tr></thead><tbody id="axes"></tbody></table></div>
-<p>表中力矩和转速来自 URDF 的 effort 与 velocity，各自代表仿真限制。每组并联机构的两行共用一对驱动输入，统计时按电机编号去重。</p>
+<p class="drive-units">扭矩单位为 N·m。点关节名查看整机位置，横向滚动可查看控制增益、模组和角度范围。</p>
+<div class="eng-scroll" tabindex="0" role="region" aria-label="31 轴驱动表，可横向浏览">
+<table class="drive-table"><thead><tr><th>关节</th><th>额定 S2</th><th>峰值</th><th>训练限矩</th><th>URDF 限矩</th><th>URDF 速度<br>rad/s</th><th>Kp<br>N·m/rad</th><th>Kd<br>N·m·s/rad</th><th>模组</th><th>输入编号</th><th>角度 °</th><th>传动</th></tr></thead><tbody id="axes"></tbody></table>
+</div>
+<p>踝、腰、颈的每组并联机构共用两台电机。额定与峰值均按单台列出，统计电机数量时按输入编号去重。</p>
 </div>
 <div class="eng-panel">
 <h2>项目配置中的模组</h2>
-<div class="eng-scroll" tabindex="0" role="region" aria-label="模组参数，可横向浏览"><table><thead><tr><th>型号与资料</th><th>台数</th><th>减速比</th><th>S2 力矩 N·m</th><th>峰值 N·m</th><th>额定 rpm</th></tr></thead><tbody id="motors"></tbody></table></div>
+<div class="eng-scroll" tabindex="0" role="region" aria-label="模组参数，可横向浏览"><table><thead><tr><th>型号与资料</th><th>台数</th><th>减速比</th><th>额定扭矩 S2 N·m</th><th>峰值扭矩 N·m</th><th>额定 rpm</th></tr></thead><tbody id="motors"></tbody></table></div>
 <p>数据来自教学机器人的模组清单。S2 指短时工作制，连续能力、峰值持续时间及速度与力矩的组合边界仍需核实。这里记录设计选型，不代表实机采购验收。</p>
 <div class="eng-links"><a href="read.html?course=motor-sizing#lab">减速器选型实验 →</a><a href="read.html?course=beyondmimic-pd">关节增益推导 →</a></div></div>
 </section>
@@ -120,9 +134,10 @@
 <div class="download-row">
 <a download href="model/xuandun_b93.zip">URDF + 网格 <small>三维查看与运动学</small></a>
 <a download href="model/xuandun_b93_mjcf.zip">MJCF + 网格 <small>MuJoCo 浮动基座模型</small></a>
-<a download href="model/b93-engineering.json">工程参数 <small>驱动清单、几何与验证记录</small></a>
+<a download href="model/b93-engineering.json">工程参数 <small>模组、训练限矩、增益与几何记录</small></a>
 </div>
 <p>仿真模型用于研究四点支撑起身。左右髋屈曲方向分别放宽至 −134°、+134°，膝上限为 135°，踝俯仰下限为 −46°，腰俯仰上限为 +24°。屈膝超过约 94.7° 时膝部外壳会干涉。这些范围不能用作实机限位。</p>
+<p>训练和策略回放会覆盖基础模型的力矩限制。复现实验时请按关节名读取<a href="#drives">驱动表</a>中的训练限矩、Kp 和 Kd。</p>
 <p>两个压缩包各含 89 个轻量化网格。解压后保留 meshes 目录与模型文件的相对位置。发布模型用于仿真与教学，未提供加工图或可直接下发的控制参数。</p>
 </section>
 </main></body></html>

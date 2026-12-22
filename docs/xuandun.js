@@ -182,7 +182,7 @@ async function main(){
     $('values').replaceChildren(...[
       ['位置范围',labelAngle(j.lower)+' 至 '+labelAngle(j.upper)],
       ['轴向 · 局部坐标',j.axis.map(v=>+v.toFixed(3)).join(' / ')],
-      ['力矩上限',+j.effort.toFixed(2)+' N·m'],['速度上限',+j.velocity.toFixed(2)+' rad/s'],
+      ['URDF 限矩',+j.effort.toFixed(2)+' N·m'],['URDF 限速',+j.velocity.toFixed(2)+' rad/s'],
       ['父连杆',j.parent],['子连杆',j.child]
     ].map(([label,v])=>{const row=make('div','');row.append(make('dt',label),make('dd',v));return row;}));
     readTime=-Infinity;

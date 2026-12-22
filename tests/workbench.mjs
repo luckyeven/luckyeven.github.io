@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {model} from './helpers/b93.mjs';
-import {closure,driveInfo} from '../docs/engineering-math.js';
+import {closure,driveInfo,driveCsv} from '../docs/engineering-math.js';
+import {axes} from '../docs/b93-play-control.js';
 
 const data=JSON.parse(readFileSync(new URL('../docs/model/b93-engineering.json',import.meta.url),'utf8'));
 
@@ -18,6 +19,31 @@ test('工程中心与 B93 运动树相符，成对驱动的电机不重复计数
   assert.deepEqual(ids.sort(),Object.values(data.drives).flatMap(m=>m.modules).sort());
   assert.equal(Object.keys(data.parallel).length,4);
   assert.throws(()=>driveInfo(model,{...data,revision:'B92'}));
+});
+
+test('按关节名匹配回放参数，区分短时额定、单机峰值、基础限矩与训练限矩',()=>{
+  const rows=driveInfo(model,data,[...axes].reverse());
+  assert.deepEqual(rows,driveInfo(model,data));
+  assert.throws(()=>driveInfo(model,data,axes.slice(1)));
+  assert.throws(()=>driveInfo(model,data,[axes[1],...axes.slice(1)]));
+  for(const j of rows){
+    const [,,,limit,kp,kd]=axes.find(a=>a[0]===j.name);
+    assert.deepEqual([j.trainingEffort,j.kp,j.kd],[limit,kp,kd]);
+    if(j.transmission==='direct'){
+      assert.equal(j.effort,j.drive.s2);
+      assert.equal(limit,j.drive.peak);
+    }else{
+      assert.ok(Math.abs(j.effort/j.drive.s2-limit/j.drive.peak)<1e-6);
+    }
+  }
+  const [header,...records]=driveCsv(rows).split('\r\n').map(line=>line.split(','));
+  assert.equal(records.length,31);
+  const get=name=>Object.fromEntries(header.map((k,i)=>[k,records.find(r=>r[0]===name)[i]]));
+  const knee=get('right_knee_pitch'),ankle=get('right_ankle_pitch');
+  assert.deepEqual([knee.model,knee.motor_rated_S2_Nm,knee.motor_peak_Nm,knee.urdf_effort_Nm,knee.training_effort_Nm],
+    ['PA100-20-18','60','300','60','300']);
+  assert.equal(+ankle.motor_peak_Nm,90);
+  assert.ok(Math.abs(+ankle.training_effort_Nm-86.776668)<1e-6);
 });
 
 for(const [name,g] of Object.entries(data.parallel)){

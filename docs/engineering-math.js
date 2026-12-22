@@ -1,3 +1,6 @@
+// 与策略回放共用一份控制参数。并联轴按训练配置读取等效限值。
+import {axes as playAxes} from './b93-play-control.js?v=1';
+
 import {add,sub,cross,dot,rotation,mv} from './b93-fk.js';
 const times=(v,k)=>v.map(x=>x*k);
 const turn=(axis,angle,v)=>mv(rotation(axis,angle),v);
@@ -34,7 +37,9 @@ export function closure(g,q){
   return {rods,pivot,condition,residual:Math.max(...rods.map((m,i)=>Math.abs(m.length-g.rod_mm[i])))};
 }
 
-export function driveInfo(model,data){
+export function driveInfo(model,data,profile=playAxes){
+  const control=new Map(profile.map(a=>[a[0],a]));
+  if(control.size!==profile.length||control.size!==model.joints.length)throw Error('关节控制表有重复或缺项');
   const used=new Set();
   const rows=model.joints.map((j,i)=>{
     const ax=data.axes[j.name],drive=data.drives[ax?.model];
@@ -43,8 +48,19 @@ export function driveInfo(model,data){
     if(group?!group.joint_names.includes(j.name):ax.transmission!=='direct')throw Error('传动映射不一致');
     ax.motors.forEach(m=>used.add(m));
     const link=model.links.find(l=>l.name===j.child);
-    return {...j,...ax,drive,index:i,link};
+    const [,,,trainingEffort,kp,kd]=control.get(j.name)??[];
+    if(![drive.s2,drive.peak,trainingEffort,kp,kd].every(x=>Number.isFinite(x)&&x>0)
+      ||drive.s2>drive.peak||(!group&&trainingEffort>drive.peak+1e-6))
+      throw Error('模组与控制参数不匹配 '+j.name);
+    return {...j,...ax,drive,index:i,link,trainingEffort,kp,kd};
   });
   if(used.size!==31||data.revision!=='B93'||Math.abs(data.simulation.mass_kg-model.mass)>1e-5)throw Error('模型与工程记录版本不符');
   return rows;
+}
+
+export function driveCsv(rows){
+  return ['joint,parent,child,model,motors,transmission,min_rad,max_rad,urdf_effort_Nm,urdf_velocity_rad_s,link_mass_kg,locked_tree_kg_m2,armature_sim_kg_m2,motor_rated_S2_Nm,motor_peak_Nm,training_effort_Nm,training_kp_Nm_per_rad,training_kd_Nm_s_per_rad',
+    ...rows.map(j=>[j.name,j.parent,j.child,j.model,j.motors.join('+'),j.transmission,j.lower,j.upper,
+      j.effort,j.velocity,j.link.mass,j.locked,j.armature,j.drive.s2,j.drive.peak,j.trainingEffort,j.kp,j.kd].join(','))
+  ].join('\r\n');
 }

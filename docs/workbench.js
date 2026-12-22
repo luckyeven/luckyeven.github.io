@@ -1,7 +1,7 @@
 import {loadModel,poseFromFrame,RAD} from './b93-model.js?v=8';
 import {jointLabel} from './b93-names.js';
 import {frameLink} from './b93-lesson.js';
-import {closure,driveInfo} from './engineering-math.js?v=atlas1';
+import {closure,driveInfo,driveCsv} from './engineering-math.js?v=atlas2';
 const $=id=>document.getElementById(id);
 const el=(tag,t)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;return e;};
 const fmt=(x,n=2)=>Number(x.toFixed(n)).toString().replace('-','−');
@@ -164,11 +164,26 @@ async function boot(){
  const pair=coupling(info,model,current.transmission);
  for(const j of rows){
    const text=jointLabel(j.name)+'　'+j.name;
+   $('driveJoint').add(new Option(jointLabel(j.name),j.name));
    for(const n of ['joint','traceJoint'])$(n).add(new Option(text,j.name));
  }
  function choose(j,change=false){
    current=j;
-   $('joint').value=j.name;
+   $('joint').value=$('driveJoint').value=j.name;
+   $('driveModel').textContent=j.model+' ↗';
+   $('driveModel').href=j.drive.source;
+   const direct=j.transmission==='direct';
+   $('driveInput').textContent=(direct?'直连':title[j.transmission]+'并联')+' · '+join(j);
+   $('rated').textContent=fmt(j.drive.s2);
+   $('peak').textContent=fmt(j.drive.peak);
+   $('cap').textContent=fmt(j.trainingEffort,3);
+   $('controlValues').replaceChildren(...[
+     'URDF 限矩 '+fmt(j.effort,3)+' N·m','Kp '+fmt(j.kp,3)+' N·m/rad','Kd '+fmt(j.kd,3)+' N·m·s/rad'
+   ].map(t=>el('span',t)));
+   $('driveNote').textContent=direct?
+     'S2 表示短时工作制。该轴训练和回放时采用模组峰值，覆盖基础 URDF 的限矩。':
+     'S2 表示短时工作制。两台电机共同驱动两个方向，训练和回放使用该轴的折算限矩。实际可用扭矩随姿态和另一轴负载变化。';
+   for(const tr of $('axes').rows)tr.classList.toggle('is-current',tr.dataset.joint===j.name);
    $('jointLabel').textContent=jointLabel(j.name);
    $('driveType').textContent=j.transmission==='direct'?'单轴直连':title[j.transmission]+'并联';
    $('chain').textContent=j.parent+'  →  '+j.child;
@@ -176,7 +191,10 @@ async function boot(){
     ['驱动模组',j.model],['输入编号',join(j)],
     ['局部轴向',j.axis.map(x=>fmt(x,3)).join(' / ')],
     ['角度范围',angle(j.lower)+' 至 '+angle(j.upper)],
-    ['仿真力矩上限',fmt(j.effort,3)+' N·m'],['仿真转速上限',fmt(j.velocity,3)+' rad/s'],
+    ['单机额定 S2',fmt(j.drive.s2)+' N·m'],['单机峰值',fmt(j.drive.peak)+' N·m'],
+    ['训练限矩',fmt(j.trainingEffort,3)+' N·m'],
+    ['训练 Kp',fmt(j.kp,3)+' N·m/rad'],['训练 Kd',fmt(j.kd,3)+' N·m·s/rad'],
+    ['URDF 力矩上限',fmt(j.effort,3)+' N·m'],['URDF 速度上限',fmt(j.velocity,3)+' rad/s'],
     ['子连杆质量',fmt(j.link.mass,3)+' kg'],['零位锁轴惯量',fmt(j.locked,6)+' kg·m²']
    ]);
    const query='?joint='+encodeURIComponent(j.name);
@@ -190,7 +208,7 @@ async function boot(){
    }
    stage?.focus(j.index,mode);
  }
- $('joint').onchange=e=>choose(rows[e.target.selectedIndex],true);
+ $('driveJoint').onchange=$('joint').onchange=e=>choose(rows[e.target.selectedIndex],true);
  choose(current);
  function explode(val){
   $('explode').value=val;
@@ -229,7 +247,12 @@ async function boot(){
    $('axes').replaceChildren(...subset.map(j=>{
      const btn=el('button',jointLabel(j.name));
      btn.onclick=()=>{choose(j,true);location.hash='assembly';};
-     return cell(el('tr'),[btn,join(j),j.model,fmt(j.lower/RAD)+' ~ '+fmt(j.upper/RAD),fmt(j.effort,3),fmt(j.velocity,3),title[j.transmission]]);
+     const tr=cell(el('tr'),[btn,fmt(j.drive.s2),fmt(j.drive.peak),fmt(j.trainingEffort,3),
+       fmt(j.effort,3),fmt(j.velocity,3),fmt(j.kp,3),fmt(j.kd,3),j.model,join(j),
+       fmt(j.lower/RAD)+' ~ '+fmt(j.upper/RAD),title[j.transmission]]);
+     tr.dataset.joint=j.name;
+     tr.classList.toggle('is-current',j===current);
+     return tr;
    }));
  }
  $('filter').oninput=filter;$('kind').onchange=filter;filter();
@@ -237,8 +260,14 @@ async function boot(){
   const a=el('a',name+' ↗');a.href=drive.source;a.target='_blank';a.rel='noopener noreferrer';
   $('motors').append(cell(el('tr'),[a,drive.modules.length,drive.ratio,drive.s2,drive.peak,drive.rpm]));
  }
- const csv=['joint,parent,child,model,motors,transmission,min_rad,max_rad,effort_Nm,velocity_rad_s,link_mass_kg,locked_tree_kg_m2,armature_sim_kg_m2',
- ...rows.map(j=>[j.name,j.parent,j.child,j.model,j.motors.join('+'),j.transmission,j.lower,j.upper,j.effort,j.velocity,j.link.mass,j.locked,j.armature].join(','))].join('\r\n');
+ const csv=driveCsv(rows);
+ const axes=Object.fromEntries(rows.map(j=>[j.name,{...info.axes[j.name],
+   urdf_effort_Nm:j.effort,urdf_velocity_rad_s:j.velocity,training_effort_Nm:j.trainingEffort,
+   training_kp_Nm_per_rad:j.kp,training_kd_Nm_s_per_rad:j.kd}]));
+ const jsonUrl=URL.createObjectURL(new Blob([JSON.stringify({...info,axes},null,2)],{type:'application/json'}));
+ for(const a of document.querySelectorAll('a[download][href="model/b93-engineering.json"]')){
+   a.href=jsonUrl;a.download='教学机器人_工程参数.json';
+ }
  $('csv').href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
  const sim=info.simulation;
  bars('metrics',[['项目仿真版本','MuJoCo '+sim.version],['站立回放',sim.steps+' 步 / '+sim.steps*sim.dt+' s'],['最大绝对关节角',angle(sim.max_abs_q)],['力矩上限占比峰值',fmt(100*sim.max_tau_ratio,2)+'%']]);
