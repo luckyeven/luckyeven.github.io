@@ -16,6 +16,8 @@ const html=lessons.map(l=>l.html).join('\n');
 const links=[...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&'));
 const sourceLinks=links.filter(x=>x.startsWith(git+'/'));
 const text=path=>readFileSync(new URL('../docs/'+path,import.meta.url),'utf8');
+const examples=lesson=>[...lesson.html.matchAll(/<pre data-lang="([^"]+)"><code>([\s\S]*?)<\/code><\/pre>/g)]
+ .map(([,language,code])=>({language,code:code.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')}));
 
 test('eight map lessons each have one answer and a worked explanation',()=>{
  const map=text('sm-map.js');
@@ -28,6 +30,13 @@ test('eight map lessons each have one answer and a worked explanation',()=>{
   assert.equal(l.options.length,3);
   assert.equal(new Set(l.options).size,l.options.length);
   assert.ok(Number.isInteger(l.correct)&&l.options[l.correct]);
+  assert.match(l.html,/^\s*<h3>/);
+  const headings=[...l.html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m=>m[1]);
+  assert.ok(headings.length>=5&&new Set(headings).size===headings.length,l.title);
+  assert.equal(examples(l).length,l.html.match(/<pre\b/g).length,l.title);
+  assert.equal(l.html.match(/data-sm-calc=/g).length,1,l.title);
+  assert.match(l.html,/<details><summary>.+?<\/summary>/);
+  assert.doesNotMatch(l.html,/<\/p>\s*<\/p>/);
   assert.doesNotMatch(l.html,/\$\{|undefined|NaN rad|<script/i);
  }
  assert.doesNotMatch(text('sm-course.js'),/data-sm-npz|toNpz|canExportReference|referenceArrays|\.download\b|createObjectURL|HybridRobotics|b93-mlp-v1|G1\b/);
@@ -40,6 +49,7 @@ test('course routes use the V5 folder, project code and two distinct playback mo
  }
  for(const link of sourceLinks)assert.ok(['blob','tree'].some(k=>link.startsWith([git,k,rev,''].join('/'))),link);
  for(const link of links.filter(x=>!x.startsWith('https://'))){
+  if(link.startsWith('#')){assert.match(link,/^#sm-[1-8]$/);continue}
   assert.ok(existsSync(new URL('../docs/'+link.split(/[?#]/)[0],import.meta.url)),link);
   assert.doesNotMatch(link,/\.(csv|npz|mp4|pt)(?:[?#]|$)/);
  }
@@ -48,6 +58,19 @@ test('course routes use the V5 folder, project code and two distinct playback mo
  assert.ok(lessons[7].html.includes('href="replay.html?clip=L01"'));
  assert.match(lessons[7].html,/latest\.pt/);
  assert.match(lessons[7].html,/fingerprint/);
+});
+
+test('training walkthrough includes the smoke test, state fields and separate run pointers',()=>{
+ const commands=examples(lessons[6]).filter(e=>e.language==='终端').map(e=>e.code);
+ assert.ok(commands.includes('bash scripts/b93.sh resume --iterations 32 --envs 256'));
+ for(const key of ['B93-current.txt','B93-checkpoint.txt','status.json','samples_this_run','weight_max_delta','wm_frames','policy_starts','STOP']){
+  assert.ok(commands.some(c=>c.includes(key)),key);
+ }
+ assert.match(lessons[6].html,/482932/);
+ assert.match(lessons[6].html,/502932/);
+ if(process.platform==='linux'){
+  for(const cmd of commands)execFileSync('bash',['-n'],{input:cmd+'\n'});
+ }
 });
 
 test('actor, critic, dynamics and time windows match the B93 interfaces',()=>{
@@ -76,9 +99,12 @@ function slider(lesson,kind){
  };
 }
 
-test('seven live experiments match the examples, clip limits and boundary cases',()=>{
- assert.equal((html.match(/data-sm-calc=/g)||[]).length,7);
+test('eight live experiments match the examples, clip limits and boundary cases',()=>{
+ assert.equal((html.match(/data-sm-calc=/g)||[]).length,8);
  mountLesson({querySelectorAll:()=>[]});
+ const clock=slider(lessons[0],'clock');
+ assert.match(clock(),/8\.66 s.*1\.900 s.*0\.43696 rad/);
+ assert.match(clock(60),/7\.22 s.*1\.583 s.*0\.52436 rad/);
  const [pd,reward,ppo,wm,bptt,pick,rmse]=['pd','reward','ppo','wm','bptt','pick','rmse'].map((kind,i)=>slider(lessons[i+1],kind));
  assert.match(pd(),/0\.63597 rad.*10\.09 N·m/);
  assert.match(pd(0),/-300\.00 N·m.*限幅/);
@@ -110,6 +136,7 @@ test('pinned repository links, all 64 original motions and bundled training prof
  const data='data/b93_all_v5/';
  const m=JSON.parse(read(data+'manifest.json'));
  assert.equal(cfg.step,482900);
+ assert.equal(cfg.updates,258391);
  assert.equal(cfg.dt,1/50);
  assert.equal(cfg.source.control.version,'peak-bm10-z2-free-hip-match-v2');
  assert.equal(cfg.runner_cfg.wm.horizon,8);
@@ -129,7 +156,7 @@ test('pinned repository links, all 64 original motions and bundled training prof
 
 test('original CPU player reproduces the L01 lesson, spin drift and first rise threshold',{skip:!process.env.B93_VERIFY_CPU},()=>{
  assert.ok(project,'B93_PROJECT_DIR is required');
- const example=lessons[0].html.match(/<pre><code>([^<]+)<\/code>/)[1];
+ const example=examples(lessons[0])[0].code;
  execFileSync(process.env.PYTHON||'python3',['-c',example+String.raw`
 from pathlib import Path
 from scripts.b93_play_policy import Simulator
@@ -148,7 +175,7 @@ for key in ("L01","show-spin","rise-front"):
     rows=[sim.d.qpos.copy()]
     for i in range(len(ref)-1):
         if i==95 and key=="L01":
-            assert np.allclose([sim.d.qpos[10],sim.d.qvel[9],sim.action()[3]],[.615794,.008654,.80974],atol=1e-5)
+            assert np.allclose([sim.d.qpos[10],sim.d.qvel[9],sim.prev[3],sim.action()[3]],[.615794,.008654,.787465,.80974],atol=1e-5)
         rows.append(sim.tick())
     x=np.array(rows)
     err=x-ref

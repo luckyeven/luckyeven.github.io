@@ -1,0 +1,150 @@
+/* The map, fundamentals, practice, tools and library share a single navigation hierarchy. */
+.portal .site-dock{display:none}
+.portal .header .head.glass{max-width:1160px}
+.portal main.wrap,.portal .notebook-footer{max-width:1160px}
+.portal .header button.desk-menu{display:grid;place-items:center;min-width:36px;height:38px;width:38px;padding:0;border-radius:13px;border:1px solid var(--stroke);background:var(--chip);color:var(--ink)}
+.portal .header .head.glass #navLinks a{min-height:46px}
+.portal #home .next-shelf{max-width:1160px;margin:0 auto 20px}
+.portal #home .next-shelf h2{letter-spacing:-.03em;font-size:1.35rem;margin:0 0 14px}
+.portal #home .start-grid{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0}
+.portal #home .start-card{padding:17px 17px 17px 21px;text-decoration:none;align-items:center;min-height:100px}
+.portal #home .start-card strong{font-size:1.12rem}
+.portal #home .start-card img{max-width:34%;height:auto;position:static}
+.portal #home #smTrail{margin-bottom:30px}
+.portal #smTrail .continue{background:#2059d8;color:white;border-radius:13px;font-weight:620;font-size:14px;padding:12px;margin-top:13px;width:100%}
+.portal #smTrail .continue svg:last-child{margin-left:auto}
+.portal #smTrail .rlist button.here{background:var(--chip-on)}
+.portal #smTrail .mapintro p{text-wrap:pretty}
+.portal #smTrail .plaque .prize{min-height:30px}
+.portal #smTrail .plaque .entry{min-height:44px}
+.portal #smTrail .railInner{max-height:calc(100dvh - 104px);overflow:auto;scrollbar-width:thin}
+.portal #smTrail .rail{align-self:stretch}
+.portal #lab-nav,.portal #course-nav{width:fit-content;max-width:100%;display:flex;flex-wrap:wrap;gap:3px;margin:0 0 18px;padding:4px;border-radius:16px;background:var(--veil);border:1px solid var(--rim);box-shadow:var(--elevation)}
+.portal :is(#course-nav,#lab-nav) a{background:none;border:0;color:var(--muted);font-size:.92rem;font-weight:600;text-decoration:none;border-radius:12px;white-space:nowrap;min-height:40px;padding:9px 16px;display:flex;align-items:center;justify-content:center}
+.portal :is(#course-nav,#lab-nav) a[aria-current=true]{color:var(--blue);background:var(--chip-on);box-shadow:0 1px 6px #12365c13}
+.portal .route.glass{border-radius:25px;box-shadow:var(--elevation);padding:clamp(20px,3vw,36px);margin-top:0}
+.portal .route-head h2,.portal .learning-banner h2{line-height:1.24;font-size:clamp(1.44rem,2.5vw,2rem);letter-spacing:-.035em;margin:0 0 7px}
+.portal .route-head p{max-width:50em;font-size:.94rem;line-height:1.75;color:var(--muted);margin:5px 0}
+.portal .route-head a{font-weight:600;color:var(--blue)}
+.portal .route-head{align-items:baseline}
+.portal .route>.gates,.portal #b93Cards .gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.portal .portal-card{gap:7px;padding:19px 18px;border-radius:17px;box-shadow:none;transition:transform .2s,box-shadow .2s;background:var(--paper);border:1px solid var(--stroke)}
+.portal .portal-card div{font-size:.78rem;color:var(--blue);font-weight:600}
+.portal .portal-card strong{font-size:1.06rem;line-height:1.5}
+.portal .portal-card>span{line-height:1.7;font-size:.91rem}
+.portal .switch-row button{min-height:40px;padding:8px 12px;border-radius:12px;line-height:1.45}
+.portal .switch-row{gap:6px}
+.portal .switch-row button[aria-pressed=true]{background:#2059d8;color:white}
+.portal .gateways{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.portal .portal-tile{display:flex;flex-direction:row;gap:12px;border-radius:16px;min-height:84px;background:var(--paper);box-shadow:none;align-items:center;justify-content:start}
+.portal .portal-tile small{line-height:1.5}
+.portal .portal-tile .portal-icon{background:var(--tab);color:var(--blue)}
+.portal #tools h3,.portal #xuandun #b93Cards h3{font-size:1.13rem;margin:28px 0 12px}
+.portal #xuandun>.route-head{margin-top:34px}
+.portal #xuandun .intro.glass{min-height:0}
+.portal #xuandun .intro h1{font-size:clamp(1.65rem,3vw,2.65rem)}
+.portal .goal-picker{margin:14px 0;padding:0;border-block:1px solid var(--stroke)}
+.portal .goal-picker summary,.portal .quick-knee summary,.portal .updates summary{font-weight:620;color:var(--blue);cursor:pointer;line-height:1.5;padding:13px 0;font-size:.93rem}
+.portal #roadmap .goal-picker[open]{padding-bottom:15px}
+.portal #roadmap #suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 24px}
+.portal #roadmap .path-overview{margin:0 0 16px;padding:4px 0}
+.portal #roadmap .path-top{border:1px solid var(--stroke);border-radius:19px;background:linear-gradient(115deg,var(--tab),color-mix(in srgb,var(--positive,#16b891) 8%,var(--surface)))}
+.portal #roadmap .path-exercise{border:1px solid var(--stroke);padding:18px;border-radius:17px;box-shadow:none;background:var(--paper)}
+.portal #roadmap .path-tab{min-height:49px;border-radius:13px}
+.portal #roadmap .path-tab[aria-current=step]{box-shadow:0 1px 5px #1735580a;background:var(--chip-on)}
+.portal #roadmap .path-choose{align-items:center}
+.portal #roadmap .path-picker select{font-size:16px}
+.portal .featured-labs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0 10px}
+.portal .featured-labs a{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 14px;background:linear-gradient(110deg,var(--tab),var(--chip));padding:16px 20px;border-radius:17px;border:1px solid var(--stroke);text-decoration:none}
+.portal .featured-labs a+a{background:linear-gradient(110deg,color-mix(in srgb,#24b78e 12%,var(--chip)),var(--chip))}
+.portal .featured-labs span{grid-row:1/3;font-size:1.65rem;color:var(--blue);font-weight:680;letter-spacing:-.07em}
+.portal .featured-labs a+a span{color:var(--accent)}
+.portal .featured-labs strong{font-size:1.13rem;color:var(--ink)}
+.portal .featured-labs small{color:var(--muted)}
+.portal #delay-lab{border:1px solid var(--stroke);border-radius:16px;background:var(--chip);margin:12px 0 22px;padding:0 18px}
+.portal .delay-demo{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:18px;padding:14px 6px 23px}
+.portal .delay-demo p{font-size:.93rem;line-height:1.7;color:var(--muted)}
+.portal .delay-demo h3{font-size:1.2rem;margin:0}
+.portal .delay-demo label{font-weight:610}
+.portal .delay-demo small{color:var(--muted)}
+#delayReadout{float:right;color:var(--blue)}
+#delaySteps{display:block;width:100%;height:32px;accent-color:var(--blue)}
+.portal #delay-lab .bench{width:100%;margin:0;box-shadow:none}
+.portal #library>.counts{display:flex;flex-wrap:wrap;margin:0 0 16px;gap:6px 24px;color:var(--muted);font-size:.88rem}
+.portal #library .learning-banner{margin-bottom:4px}
+.portal #library .updates{padding:0 22px;border-radius:18px;margin-top:22px}
+.portal #library .updates li{line-height:1.65}
+.portal #library .releases{max-height:none;overflow:visible}
+.portal #library .workspace,.portal #library .sidebar{border-radius:21px}
+.portal #index .toolbar :is(input,select){min-height:43px}
+.portal #search .finder input{min-height:44px}
+.portal #library .status{line-height:1.6}
+@media(hover:hover){
+ .portal :is(.portal-card,.start-card,.portal-tile,.featured-labs a):hover{box-shadow:var(--float);transform:translateY(-2px);border-color:var(--blue)}
+ .portal :is(#course-nav,#lab-nav) a:hover{color:var(--blue)}
+}
+@media(max-width:960px){
+ .portal .route>.gates,.portal #b93Cards .gates{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .portal #home .start-card img{max-width:27%}
+}
+@media(max-width:900px){
+ .portal .header,.portal main.wrap{max-width:100%}
+ .portal .header .head.glass{width:calc(100% - 20px)}
+ .portal .site-dock{position:fixed;z-index:12;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:5px 6px;box-shadow:0 4px 27px #1b40632b,inset 0 1px #fff3;backdrop-filter:var(--frost);-webkit-backdrop-filter:var(--frost);background:color-mix(in srgb,var(--surface) 81%,transparent);border:1px solid var(--rim);bottom:calc(9px + env(safe-area-inset-bottom));width:min(490px,calc(100% - 24px));left:50%;transform:translateX(-50%);border-radius:23px}
+ .portal .site-dock a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:50px;border-radius:17px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:610}
+ .portal .site-dock a[aria-current=true]{color:var(--blue);background:var(--tab)}
+ .portal .site-dock svg{display:block;width:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ .portal .notebook-footer{margin-bottom:calc(86px + env(safe-area-inset-bottom))}
+ .portal #home .next-shelf{max-width:670px}
+ .portal #home .start-grid{grid-template-columns:1fr;gap:10px}
+ .portal #home .start-card{min-height:78px;padding:9px 18px}
+ .portal #home .start-card img{max-width:82px}
+ .portal .gateways{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:has(.site-dock){scroll-padding-bottom:96px}
+ .portal:has(.desk-drawer[open]) .site-dock,.portal:has(.head-search:focus-within) .site-dock,.portal:has(.finder input:focus) .site-dock{visibility:hidden}
+}
+@media(max-width:650px){
+ .portal .header button.desk-menu{width:38px;height:39px}
+ .portal .route.glass{padding:17px 14px;border-radius:21px}
+ .portal :is(#course-nav,#lab-nav){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:100%;margin:0 0 13px}
+ .portal :is(#course-nav,#lab-nav) a{font-size:clamp(11px,3.25vw,14px);padding:6px 0;min-height:40px}
+ .portal #roadmap .route-head,.portal #roadmap #suggestions{display:block}
+ .portal #roadmap .route-head output{font-size:.8rem}
+ .portal .route-head p{font-size:.88rem;line-height:1.7}
+ .portal #roadmap .path-exercise,.portal #roadmap .path-top{padding:14px}
+ .portal .route>.gates,.portal #b93Cards .gates{grid-template-columns:minmax(0,1fr);gap:9px}
+ .portal .portal-card{padding:14px;gap:4px;border-radius:14px}
+ .portal .portal-card strong{font-size:1rem}
+ .portal .portal-card>span{font-size:.88rem}
+ .portal .gateways{gap:8px}
+ .portal .portal-tile{padding:12px 9px;gap:8px;min-height:74px}
+ .portal .portal-tile .portal-icon{height:27px;width:27px;border-radius:10px}
+ .portal .portal-tile .portal-icon svg{width:18px}
+ .portal .portal-tile strong{font-size:.92rem}
+ .portal .portal-tile small{font-size:.73rem}
+ .portal .featured-labs{gap:8px;margin:10px 0}
+ .portal .featured-labs a{display:block;padding:12px;border-radius:14px}
+ .portal .featured-labs strong{font-size:.96rem}
+ .portal .featured-labs small{display:block;font-size:.73rem}
+ .portal .featured-labs span{display:none}
+ .portal #delay-lab{padding:0 12px}
+ .portal #delay-lab summary{font-size:.85rem}
+ .portal .delay-demo{grid-template-columns:1fr;padding:8px 1px 14px}
+ .portal #labFilters,.portal #b93Groups{flex-wrap:wrap;margin-bottom:15px}
+ .portal .switch-row button{font-size:.82rem;min-height:38px;padding:7px 10px}
+ .portal #library>.counts{gap:2px 12px}
+ .portal #library .counts strong{font-size:.92rem}
+ .portal #xuandun.route.glass{border:none;padding:0;background:none;box-shadow:none}
+ .portal #xuandun>.route-head{margin-top:23px}
+ .portal #home .start-card strong{font-size:1rem}
+}
+@media(max-width:370px){
+ .portal .portal-tile .portal-icon{display:none}
+ .portal .header .head-actions{gap:3px}
+ .portal .header .head-actions button,.portal .header .head-actions #showSearch{width:34px;min-width:34px;height:36px}
+}
+@media(prefers-reduced-transparency:reduce){
+ .portal .site-dock,#smReader .reading-bottom,#smReader .lesson-top{background:var(--surface)}
+}
+
+#home .map-label{position:absolute;clip-path:inset(50%);inline-size:1px;block-size:1px;overflow:hidden;white-space:nowrap;margin:0}

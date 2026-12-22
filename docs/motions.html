@@ -4,6 +4,9 @@
 <title>实验机 B93 动作室 · 人形机器人笔记</title>
 <meta name="description" content="实验机 B93 的 64 段 SuperMimic 策略实测回放。切换视角、慢放、逐帧观察，也可以导入自己的权重进行同步对比。">
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
+<meta name="theme-color" content="#edf5ff">
+<script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<script defer src="theme.js?v=guide2"></script>
 <link rel="stylesheet" href="avatar.css?v=1">
 <link rel="stylesheet" href="motions/style.css?v=b9501">
 <link rel="modulepreload" href="motions/main.js?v=b9501">
@@ -20,13 +23,16 @@
 <link rel="modulepreload" href="b93-buffers.js?v=7">
 <link rel="modulepreload" href="b93-data.js?v=7">
 <script type="module" src="motions/main.js?v=b9501"></script>
+<link rel="stylesheet" href="site-surface.css?v=1">
+<script type="module" src="site-surface.js?v=1"></script>
 </head>
-<body>
+<body class="sf-motions">
 <main id="studio">
 <header>
   <a class="back" href="./" aria-label="回到人形机器人笔记首页" title="人形机器人笔记"><svg viewBox="0 0 24 24" width="19" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <div class="word"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a>
     <strong>实验机</strong><span>B93</span><i></i><h1>动作室</h1></div>
+  <button class="theme-toggle" aria-label="切换深色模式" type="button">◐</button>
   <div class="links" inert>
     <a id="switch" href="?source=studio" title="切换到参考动作和双机对练">原动作演示</a>
     <button id="hd" type="button" title="切换模型精度" aria-pressed="false">高清</button>

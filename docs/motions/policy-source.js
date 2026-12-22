@@ -1,7 +1,7 @@
 // Only the published SuperMimic inputs are accepted here. Personal checkpoints
 // go directly to readB93. No local bytes are sent to either source.
 import {release,clips} from './policy-index.js?v=1';
-import {readB93,B93_PT_LIMIT} from '../b93-weights.js?v=1';
+import {readB93,B93_PT_LIMIT} from '../b93-weights.js?v=2';
 
 const sources=[
   'https://raw.githubusercontent.com/luckyeven/supermimic/'+release.revision+'/',
@@ -162,8 +162,7 @@ export async function getSequence(clip,signal,file){
 }
 export async function getAuthor(signal,file){
   const bytes=await original('checkpoints/latest/latest.pt',release.checkpoint,B93_PT_LIMIT,signal,file);
-  const model=await readB93(bytes);
+  const model=await readB93(bytes,{published:true});
   active(signal);
-  check(model.step===release.step,'作者权重与当前动作库版本不一致。');
   return model;
 }

@@ -10,11 +10,11 @@ body{line-height:1.6}
 .head-actions button{border-radius:12px;width:37px;height:37px}
 .head nav{scrollbar-width:none}
 .head nav::-webkit-scrollbar{display:none}
-#home .intro.glass{backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;grid-template-columns:1fr 1fr;gap:0;overflow:hidden;background:var(--surface);border-radius:24px;border:1px solid var(--edge);box-shadow:var(--lift)}
+#xuandun .intro.glass{backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;grid-template-columns:1fr 1fr;gap:0;overflow:hidden;background:var(--surface);border-radius:24px;border:1px solid var(--edge);box-shadow:var(--lift)}
 .intro .intro-copy{padding:clamp(26px,3.7vw,56px);padding-right:clamp(20px,3vw,42px)}
 .intro .kicker{letter-spacing:.12em;display:flex;align-items:center;gap:10px;font-size:.85rem}
 .kicker i{width:24px;height:3px;background:currentColor}
-#home h1{font-size:clamp(2.3rem,4.55vw,4rem);letter-spacing:-.04em;line-height:1.22;font-weight:770}
+#xuandun h1{font-size:clamp(2.3rem,4.55vw,4rem);letter-spacing:-.04em;line-height:1.22;font-weight:770}
 .intro .tagline{line-height:1.85;font-size:clamp(.93rem,1.18vw,1.05rem)}
 .hero-actions{display:flex;align-items:center;gap:23px;flex-wrap:wrap;margin:24px 0 31px}
 .hero-actions a,.lab-header a.primary,.secondary,.primary{display:inline-flex;align-items:center;text-decoration:none;gap:12px;font-weight:640;font-size:.94rem;line-height:1.5}
@@ -89,7 +89,7 @@ body{line-height:1.6}
  .intro .samples{gap:7px 12px}
 }
 @media(max-width:800px){
- #home .intro.glass{grid-template-columns:1fr}
+ #xuandun .intro.glass{grid-template-columns:1fr}
  .robot-preview{height:400px}
  .gateways{grid-template-columns:repeat(2,minmax(0,1fr))}
  .intro .intro-copy{display:contents}
@@ -109,9 +109,9 @@ body{line-height:1.6}
  .head .brand-title{font-size:.97rem}
  .head.glass nav a{font-size:.83rem;padding:5px 9px}
  .head-actions button{width:33px;height:33px}
- #home .intro.glass{border-radius:18px}
+ #xuandun .intro.glass{border-radius:18px}
  .intro .intro-copy>*{margin-inline:17px}
- #home h1{font-size:2.1rem}
+ #xuandun h1{font-size:2.1rem}
  .intro .intro-copy .kicker{margin-top:16px;font-size:.72rem}
  .intro .tagline{font-size:.855rem;line-height:1.7}
  .hero-actions{gap:16px;margin-block:13px 16px}

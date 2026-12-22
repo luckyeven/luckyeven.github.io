@@ -54,7 +54,7 @@ html body:is(.portal,.reader-page,.eng,.lab-page,.physics){
 .portal .header .head.glass #navLinks.is-open a[aria-current=true]{background:var(--chip-on)}
 .header button:is(:hover,:focus-visible),.reader-tools button[aria-pressed=true]{color:var(--blue);background:var(--chip-on)}
 /* Stationary cards use the gradient beneath them without a per-card filter. */
-.portal #home .intro.glass,.portal #home .start-card,.portal #home .portal-tile,.portal .route.glass,
+.portal #xuandun .intro.glass,.portal #home .start-card,.portal #home .portal-tile,.portal .route.glass,
 .portal #library .glass,.reader-page .reading-hero.glass,.reader-page .study-side.glass,
 .eng .eng-panel,.eng .eng-machine,.lab-page .workstation>*,.physics .rig>section,
 .physics .phys-info>section,.physics .lab-tabs{
@@ -68,23 +68,23 @@ html body:is(.portal,.reader-page,.eng,.lab-page,.physics){
   -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)
 }
 @media(max-width:850px){.reader-page .reading-toc .study-index nav{background:var(--surface)}}
-.portal #home .robot-preview{
+.portal #xuandun .robot-preview{
   background:radial-gradient(ellipse at 53% 45%,#fbfdffcd,#e2efff99 56%,#bcd9ff70),linear-gradient(136deg,#a5cfff80,#d3e7ff90 48%,#a9eee170);
 }
-[data-theme=dark] .portal #home .robot-preview{
+[data-theme=dark] .portal #xuandun .robot-preview{
   background:radial-gradient(ellipse at 50% 43%,#547294,#294567 58%,#193150)
 }
-#home .part-picker,.portal #course-nav,.portal #search #findForm{
+#xuandun .part-picker,.portal #course-nav,.portal #search #findForm{
   background:var(--chip);border:1px solid var(--stroke);border-radius:14px
 }
-#home .pose-tabs,.portal #home .pose-view :is(a,button),.lab-page .stage-box .pose-tabs,
+#xuandun .pose-tabs,.portal #xuandun .pose-view :is(a,button),.lab-page .stage-box .pose-tabs,
 .eng .eng-machine .pose-tabs,.physics .camera{
   background:var(--veil);border:1px solid var(--rim);box-shadow:var(--elevation);
   -webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);
 }
-#home .pose-tabs{border-radius:15px}
-#home .pose-tabs button{border-radius:11px}
-#home .pose-tabs button[aria-pressed=true]{background:var(--chip-on);box-shadow:0 1px 5px #12365c1a}
+#xuandun .pose-tabs{border-radius:15px}
+#xuandun .pose-tabs button{border-radius:11px}
+#xuandun .pose-tabs button[aria-pressed=true]{background:var(--chip-on);box-shadow:0 1px 5px #12365c1a}
 .portal #course-nav{width:fit-content;max-width:100%;padding:4px;gap:4px}
 .portal #course-nav a{background:none;border-color:transparent;color:var(--muted);font-weight:590}
 .portal #course-nav a[aria-current=true]{color:var(--blue);background:var(--chip-on);box-shadow:0 1px 5px #12365c1c}
@@ -126,24 +126,24 @@ html body:is(.portal,.reader-page,.eng,.lab-page,.physics){
   .portal .header #showSearch{width:39px;min-height:39px;height:39px}
   .portal #course-nav{width:100%;gap:2px}
   .portal #course-nav a{padding-inline:2px;letter-spacing:-.01em}
-  .portal #home .intro .kicker{display:none}
-  #home .intro h1{margin-top:16px;font-size:clamp(1.66rem,7.4vw,2rem);line-height:1.25}
-  .portal #home .intro .tagline{margin-bottom:13px;font-size:clamp(.8rem,3.6vw,.9rem)}
-  #home .robot-preview{height:clamp(286px,37.5svh,358px)}
-  #home .robot-preview .b-stage{bottom:50px}
-  .portal #home .pose-view :is(a,button){width:39px;height:39px;border-radius:13px}
-  #home .pose-tabs button{min-height:37px;font-size:.83rem}
-  #home .model-bar{bottom:8px}
-  #home .model-hint{font-size:.7rem}
-  #home .intro-copy .part-picker{margin-top:12px}
-  #home .part-picker button{min-height:39px;font-size:.88rem;border-radius:10px}
-  #home .part-head{padding-bottom:5px}
-  #home .part-head a{padding:4px 0;font-size:.82rem}
-  #home .part-readout{margin-top:8px}
-  #home #partLessons a{min-height:40px;padding:7px 0;gap:10px}
-  #home .intro-copy .hero-actions{margin-block:7px 15px;gap:9px}
-  #home .hero-actions a{display:inline-flex;justify-content:center;align-items:center;min-height:44px;flex:1;white-space:nowrap;padding:8px 7px;border-radius:13px;gap:6px}
-  #home .hero-actions .secondary{background:var(--chip);border:1px solid var(--stroke)}
+  .portal #xuandun .intro .kicker{display:none}
+  #xuandun .intro h1{margin-top:16px;font-size:clamp(1.66rem,7.4vw,2rem);line-height:1.25}
+  .portal #xuandun .intro .tagline{margin-bottom:13px;font-size:clamp(.8rem,3.6vw,.9rem)}
+  #xuandun .robot-preview{height:clamp(286px,37.5svh,358px)}
+  #xuandun .robot-preview .b-stage{bottom:50px}
+  .portal #xuandun .pose-view :is(a,button){width:39px;height:39px;border-radius:13px}
+  #xuandun .pose-tabs button{min-height:37px;font-size:.83rem}
+  #xuandun .model-bar{bottom:8px}
+  #xuandun .model-hint{font-size:.7rem}
+  #xuandun .intro-copy .part-picker{margin-top:12px}
+  #xuandun .part-picker button{min-height:39px;font-size:.88rem;border-radius:10px}
+  #xuandun .part-head{padding-bottom:5px}
+  #xuandun .part-head a{padding:4px 0;font-size:.82rem}
+  #xuandun .part-readout{margin-top:8px}
+  #xuandun #partLessons a{min-height:40px;padding:7px 0;gap:10px}
+  #xuandun .intro-copy .hero-actions{margin-block:7px 15px;gap:9px}
+  #xuandun .hero-actions a{display:inline-flex;justify-content:center;align-items:center;min-height:44px;flex:1;white-space:nowrap;padding:8px 7px;border-radius:13px;gap:6px}
+  #xuandun .hero-actions .secondary{background:var(--chip);border:1px solid var(--stroke)}
   .portal .portal-tile{padding:13px;gap:8px}
   .portal .start-grid{margin-top:12px}
   .portal .start-card{border-radius:17px}
@@ -196,9 +196,9 @@ html body:is(.portal,.reader-page,.eng,.lab-page,.physics){
   .reader-page .header .head.glass{padding-inline:4px;gap:3px}
   .portal #course-nav a{font-size:.75rem}
   .portal .path-steps a{font-size:.82rem}
-  #home .pose-tabs button{padding-inline:7px}
-  #home .model-hint{font-size:.66rem}
-  .portal #home .pose-view :is(a,button){width:35px;height:35px}
+  #xuandun .pose-tabs button{padding-inline:7px}
+  #xuandun .model-hint{font-size:.66rem}
+  .portal #xuandun .pose-view :is(a,button){width:35px;height:35px}
   .eng .eng-header,.lab-page .lab-header,.physics .phys-head{padding-inline:6px}
 }
 .eng #meshDetail,.view-actions #meshDetail{min-height:39px;font-size:.8rem;font-weight:640;padding-inline:4px;color:var(--blue)}
@@ -212,7 +212,7 @@ html body:is(.portal,.reader-page,.eng,.lab-page,.physics){
 }
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){
   :root,:root[data-theme=dark]{--veil:var(--surface);--chip:var(--page);--pane:var(--surface);--paper:var(--surface);--frost:none}
-  .portal #home .pose-view :is(a,button),#home .pose-tabs,.lab-page .stage-box .pose-tabs,.eng .eng-machine .pose-tabs,.physics .camera{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .portal #xuandun .pose-view :is(a,button),#xuandun .pose-tabs,.lab-page .stage-box .pose-tabs,.eng .eng-machine .pose-tabs,.physics .camera{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   :root,:root[data-theme=dark]{--veil:var(--surface);--pane:var(--surface);--paper:var(--surface)}

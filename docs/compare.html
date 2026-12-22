@@ -9,11 +9,13 @@
 <title>训练与部署逐帧对照 · 人形机器人笔记</title>
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" href="notebook.min.css?v=993c4a1249">
-<link rel="stylesheet" href="surface.min.css?v=c2b61fb9d0">
+<link rel="stylesheet" href="notebook.min.css?v=2d4e70f26e">
+<link rel="stylesheet" href="surface.min.css?v=ec078c9ad2">
 <link rel="stylesheet" href="compare-lab.css?v=1">
 <script defer src="theme.js?v=guide2"></script>
 <script type="module" src="compare-lab.js?v=1"></script>
+<link rel="stylesheet" href="site-surface.css?v=1">
+<script type="module" src="site-surface.js?v=1"></script>
 </head>
 <body class="reader-page comparing">
 <header class="header"><div class="wrap head glass">
@@ -23,12 +25,12 @@
 </div></header>
 <main class="wrap">
   <div class="c-head">
-    <div><div class="c-kicker">策略导出　/　23 关节 · 5 帧 · 380 维</div>
+    <div><div class="c-kicker">部署排查　/　23 关节 · 5 帧 · 380 维</div>
     <h1>训练与部署逐帧对照</h1></div>
     <button id="share">复制实验链接</button>
   </div>
   <input id="shareText" aria-label="实验链接，长按复制" readonly hidden>
-  <p class="c-lead">回放同一段合成记录。每次只改部署端的一处设置，沿着数据流找到第一个差异。</p>
+  <p class="c-lead">先选一个故障，再拖动时间轴，找出训练端和部署端首次出现偏差的那一列。这里用 23 轴合成数据。<a href="replay.html">对比 B93 真实权重 ↗</a></p>
   <p id="loadMessage" role="status">正在校验 64 帧参考输出…</p>
   <noscript>启用 JavaScript 后可以逐帧对照。<a href="examples/verify_actor.py">查看 Python 源码</a></noscript>
   <div id="experiment" hidden>
@@ -83,6 +85,6 @@
     <p><a href="read.html?course=export-policy#code">查看 PyTorch 与 ONNX 校验代码</a>　·　<a href="read.html?course=policy-io#tensor">对照另一个 29 关节案例</a>。后者按字段拼接八帧，共 768 维，两套接口不能混用。</p>
   </details>
 </main>
-<footer class="wrap notebook-footer"><span>人形机器人笔记</span><nav aria-label="页脚"><a href="./#roadmap">学习路线</a><a href="./#sources">数据来源</a></nav></footer>
+<footer class="wrap notebook-footer"><span>人形机器人笔记</span><nav aria-label="页脚" class="sf-footer"><a href="./#home">项目地图</a><a href="./#roadmap">基础课程</a><a href="./#sources">数据来源</a></nav></footer>
 </body>
 </html>

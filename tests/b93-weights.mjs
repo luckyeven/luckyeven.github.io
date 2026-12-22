@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {readB93,B93_PT_LIMIT,B93_TASK,B93_FINGERPRINT} from '../docs/b93-weights.js';
+import {inspectLocalB93,sameMotionPolicy,diagnoseB93,readB93,B93_PT_LIMIT,B93_TASK,B93_FINGERPRINT} from '../docs/b93-weights.js';
 
 function crc(bytes){
  let x=-1;
@@ -72,6 +72,7 @@ function fixture({fingerprint=B93_FINGERPRINT,task=B93_TASK,change=()=>{}}={}){
 
 test('extract only the motion policy from typed tensor records',async()=>{
  const x=await readB93(fixture());
+ assert.equal(x.sourceMatch,true);
  assert.equal(x.step,57);assert.equal(x.task,B93_TASK);assert.equal(x.fingerprint,B93_FINGERPRINT);
  assert.equal(Object.keys(x.weights).length,32);
  assert.ok(Object.values(x.weights).every(a=>a instanceof Float32Array));
@@ -102,9 +103,25 @@ test('unsupported pickle operations or types never instantiate objects',async()=
  await assert.rejects(readB93(stream('('.repeat(70)+'.')));
  await assert.rejects(readB93(stream('h\x01.')));
 });
-test('reject mismatched task, control fingerprint, layer shape and corrupt tensors',async()=>{
+test('allow foreign training data with the same task and architecture, without certifying file identity',async t=>{
+ const net=t.mock.method(globalThis,'fetch',()=>{throw Error('unexpected HTTP')});
+ const changed=fixture({fingerprint:'0'.repeat(64)}),a=await inspectLocalB93(changed),b=await inspectLocalB93(fixture());
+ assert.equal(a.sourceMatch,false);
+ assert.equal(b.sourceMatch,true);
+ assert.equal(a.exact,false);assert.equal(b.exact,false);
+ assert.notEqual(a.hash,b.hash);
+ assert.equal(a.hash,createHash('sha256').update(Buffer.from(changed)).digest('hex'));
+ assert.ok(sameMotionPolicy(a.weights,b.weights));
+ b.weights['decoder.9.bias'][3]=.25;
+ assert.equal(sameMotionPolicy(a.weights,b.weights),false);
+ await assert.rejects(readB93(changed,{published:true}),/作者权重/);
+ await assert.rejects(readB93(fixture(),{published:true}),/作者权重/);
+ assert.equal(net.mock.callCount(),0);
+});
+test('reject mismatched task, malformed provenance, layer shape and corrupt tensors',async()=>{
  await assert.rejects(readB93(fixture({task:'G1'})),/任务不匹配/);
- await assert.rejects(readB93(fixture({fingerprint:'0'.repeat(64)})),/指纹/);
+ await assert.rejects(readB93(fixture({fingerprint:'not-a-source-digest'})),/指纹/);
+ await assert.rejects(readB93(fixture({fingerprint:'0'.repeat(64),change:(key,v)=>{if(key==='decoder.9.bias')v.shape=[30]}})),/维度/);
  const bad=(name,f)=>fixture({change:(key,v)=>{if(key===name)f(v)}});
  await assert.rejects(readB93(bad('decoder.9.bias',v=>v.shape=[30])),/维度/);
  await assert.rejects(readB93(bad('decoder.9.weight',v=>v.data.writeFloatLE(Infinity))),/无穷大/);
@@ -117,8 +134,32 @@ if(process.env.B93_V5_PT)test('482900-step release matches PyTorch CPU float32 t
  const hash=buf=>createHash('sha256').update(buf).digest('hex');
  const file=readFileSync(process.env.B93_V5_PT);
  assert.equal(hash(file),'d800d2f4654cb050169152f69f6b0f8544775708bc663ef80ab1378c3d878586');
- const {weights,step}=await readB93(Uint8Array.from(file).buffer);
+ const {weights,step,exact,sourceMatch}=await inspectLocalB93(Uint8Array.from(file).buffer);
+ assert.equal(exact,true);assert.equal(sourceMatch,true);
  assert.equal(step,482900);
  const tensors=Object.fromEntries(Object.keys(weights).sort().map(k=>[k,hash(weights[k])]));
  assert.equal(hash(JSON.stringify(tensors)),'7b3f2cf1c8ff3875b4ee2c9935cbfb1aba2ed482379e57901ab6908f181cedf7');
+});
+
+if(process.env.B93_PROJECT_DIR)test('pair config.json with this training source before diagnosing a control or reference difference',async()=>{
+ const raw=readFileSync(process.env.B93_PROJECT_DIR+'/checkpoints/latest/config.json','utf8');
+ const m={task:B93_TASK,fingerprint:B93_FINGERPRINT,sourceMatch:true};
+ assert.deepEqual(await diagnoseB93(raw,m),{issues:[],changes:[]});
+ await assert.rejects(diagnoseB93(raw,{...m,fingerprint:'f'.repeat(64)}),/日志目录/);
+ await assert.rejects(diagnoseB93(raw,{...m,task:'G1'}),/任务/);
+ await assert.rejects(diagnoseB93('!',m),/无法解析/);
+ await assert.rejects(diagnoseB93(' '.repeat(512*1024+1),m),/512/);
+ // These fields are outside config.source. Check them separately.
+ const swapped=raw.replace('"joints": [','"joints": ["extra",').replace('"history_length": 1,','"history_length": 2,').replace('"dt": 0.02','"dt": 0.01');
+ const {issues}=await diagnoseB93(swapped,m);
+ assert.ok(issues.some(i=>i.includes('关节顺序')));
+ assert.ok(issues.some(i=>i.includes('观测')));
+ assert.ok(issues.some(i=>i.includes('20 ms')));
+ // SHA-256 of the changed config.source calculated by train_b93.fingerprint().
+ const changed=raw.replace(/"L01": "[a-f0-9]{64}"/,'"L01": "'+'9'.repeat(64)+'"');
+ const onlyData=await diagnoseB93(changed,{...m,sourceMatch:false,fingerprint:'30485823dab81fd38e8c5710766907d2296e1c809019f259eea16f461892a710'});
+ assert.equal(onlyData.issues.length,0);assert.match(onlyData.changes.join(),/L01/);
+ const gains=changed.replace('"stiffness": 25.58111523237732','"stiffness": 25.681115232377323');
+ const changedPD=await diagnoseB93(gains,{...m,sourceMatch:false,fingerprint:'2aa720daf12b9775de7a18d6a403251bbf7d1ce53630bb8cdf363902e959dc2a'});
+ assert.match(changedPD.issues.join(),/left_ankle_pitch/);
 });

@@ -88,5 +88,9 @@ test('关节中英文名称与 B93 一一对应，整机、工程和物理页保
 test('从搜索进入 SuperMimic 地图、课程与策略比较',()=>{
   assert.equal(match('SuperMimic 学习地图').href,'./#home');
   assert.equal(match('B93 策略对比').href,'replay.html');
+  assert.equal(match('控制延迟与跟踪误差').href,'./#delay-lab');
+  assert.equal(match('机器人基础课程').href,'./#roadmap');
+  assert.ok(findGroups(index,'指纹不符').some(g=>g.match.href==='replay.html'));
+  assert.ok(findGroups(index,'续训').some(g=>g.match.href==='./#sm-7'));
   assert.equal(match('想象轨迹与 BPTT').href,'./#sm-6');
 });

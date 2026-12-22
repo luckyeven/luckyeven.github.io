@@ -31,10 +31,10 @@ function badge(i){
  svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');p.setAttribute('d',symbols[i]);svg.append(p);box.append(svg);return box;
 }
 for(const [i,[title,desc,href]] of [
- ['工程中心','机构分解与模型下载','engineering.html'],['训练到真机','环境、策略与部署','#training-chain'],['物理实验','关节响应与接触力','physics.html'],
- ['工程工具箱','检查模型与日志','#tools'],['故障排查','七组故障日志','#cases'],['教材与笔记','公式推导与原书','#book-shelf']
+ ['工程中心','机构分解与工程参数','engineering.html'],['实验机 3D','查看关节与限位','xuandun.html'],['物理实验','关节响应与接触力','physics.html'],
+ ['模型下载','URDF 与网格','model/xuandun_b93.zip'],['故障排查','七组故障日志','#cases'],['策略对比','本机测试 B93 权重','replay.html']
 ].entries()){
- const a=link(href,undefined,'portal-tile');
+ const a=link(href,undefined,'portal-tile');if(href.endsWith('.zip'))a.download='';
  const copy=el('span');copy.append(el('strong',title),el('small',desc));a.append(badge(i),copy);$('gateways').append(a);
 }
 function cards(id,rows){
@@ -124,21 +124,24 @@ function go(hash,params=''){
  if(url!==location.pathname+location.search+location.hash)history.pushState(null,'',url);
  route();
 }
-const toggle=document.querySelector('.nav-toggle');
-function showNav(open){
-  toggle.setAttribute('aria-expanded',String(open));
-  toggle.setAttribute('aria-label',open?'收起导航':'展开导航');
-  $('navLinks').classList.toggle('is-open',open);
+// Primary navigation shares the same URLs on touch and desktop layouts.
+const dock=document.querySelector('.site-dock');
+const icons=[
+ 'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16',
+ 'M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1ZM12 5v16',
+ 'M9 3h6m-5 0v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M7 14h10',
+ 'M4 7h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM8 7V4h8v3M2 12h20M10 12v2h4v-2',
+ 'M4 3v18M9 3v18M13 5l5-1 3 16-5 1ZM4 7h5M4 17h5'
+];
+for(const [i,a] of [...$('navLinks').children].entries()){
+ const b=link(a.hash,['项目','课程','实验','工具','资料'][i]);
+ b.setAttribute('aria-label',a.textContent);
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ path.setAttribute('d',icons[i]);svg.append(path);b.prepend(svg);dock.append(b);
 }
-toggle.onclick=()=>showNav(toggle.getAttribute('aria-expanded')!=='true');
-document.addEventListener('click',e=>{
- if(!toggle.contains(e.target))showNav(false);
-});
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true'){showNav(false);toggle.focus();}
-});
 const routeIds=['roadmap','training-chain','book-shelf','sim2real'];
-const panes=['home','xuandun','labs','tools','cases','search','library',...routeIds];
+const panes=['smReader','home','xuandun','labs','tools','cases','search','library',...routeIds];
 const chapterLinks=[...document.querySelectorAll('.chain-nav a')];
 const chapters=chapterLinks.map(a=>$(a.hash.slice(1)));
 const sectionRoutes=Object.fromEntries(chapters.map(s=>[s.id,'training-chain']));
@@ -161,16 +164,24 @@ function trackChapter(){
 }
 addEventListener('scroll',trackChapter,{passive:true});
 addEventListener('resize',trackChapter);
-const aliases={...sectionRoutes,'gait-stage':'roadmap','walking-papers':'book-shelf',index:'library',repos:'library',papers:'library',communities:'library',sources:'library'};
-function route(){
+const aliases={...sectionRoutes,smMore:'home','delay-lab':'labs','gait-stage':'roadmap','walking-papers':'book-shelf',index:'library',repos:'library',papers:'library',communities:'library',sources:'library'};
+let routedURL;
+function route(event){
+ // Traversal between fragments can send popstate and then hashchange.
+ // A second scroll reset would undo the map's saved reading position.
+ if(event?.type==='hashchange'&&routedURL===location.href)return;
+ routedURL=location.href;
  const target=location.hash.slice(1);
  if(target==='roadmap')document.dispatchEvent(new Event('study-roadmap'));
- const tab=Object.hasOwn(aliases,target)?aliases[target]:panes.includes(target)?target:'home';
+ const lesson=/^sm-[1-8]$/.test(target);
+ const tab=lesson?'smReader':Object.hasOwn(aliases,target)?aliases[target]:target!=='smReader'&&panes.includes(target)?target:'home';
+ document.body.dataset.pane=tab;
  for(const id of panes)$(id).hidden=id!==tab;
  document.documentElement.classList.remove('route-pending');
  $('course-nav').hidden=!routeIds.includes(tab);
+ $('lab-nav').hidden=!['labs','xuandun'].includes(tab);
  const nav=tab==='cases'?'tools':tab==='xuandun'?'labs':routeIds.includes(tab)?'roadmap':tab==='library'?'index':tab;
- for(const a of document.querySelectorAll('.head nav a,#course-nav a')){
+ for(const a of document.querySelectorAll('.head nav a,#course-nav a,#lab-nav a,.site-dock a')){
    a.setAttribute('aria-current',String(a.hash==='#'+(a.closest('nav')?nav:tab)));
  }
  const p=new URLSearchParams(location.search);
@@ -181,6 +192,8 @@ function route(){
      .catch(()=>{$('chainPlot').textContent='惯量加倍后，超调从 16.3% 增至 30.5%。';});
  }
  if(tab==='home')resume();
+ if(tab==='smReader'){document.dispatchEvent(new Event('study-project'));return;}
+ if(target==='delay-lab')$('delay-lab').open=true;
  if(tab==='xuandun')b93Courses(p.get('subject'));
  const selected=document.querySelector('.head nav [aria-current=true]');
  if(selected && selected.parentNode.scrollWidth>selected.parentNode.clientWidth){
@@ -194,6 +207,7 @@ function route(){
  if(tab==='library')document.dispatchEvent(new Event('notes-library'));
  if(target&&target!==tab&&$(target)&&!['index','repos','papers','communities'].includes(target))$(target).scrollIntoView();
  else window.scrollTo(0,0);
+ document.dispatchEvent(new Event('study-project'));
 }
 for(const b of document.querySelectorAll('.counts [data-nav]'))b.onclick=()=>go('#'+b.dataset.nav);
 addEventListener('hashchange',route);
@@ -207,7 +221,7 @@ route();
 // One second in trajectory time, shown over four seconds. No inference runs here.
 async function intro(){
  const {poseFigure}=await import('./policy-figure.js?v=obs1');
- const fig=poseFigure(),tau=2*Math.PI,delay=.04;
+ const fig=poseFigure(),tau=2*Math.PI;let delay=.04,phase=.22;
  $('sketch').append(fig.svg);
  const q=t=>.46+.34*Math.sin(t*tau);
  const curve=lag=>Array.from({length:121},(_,i)=>(i?'L':'M')+(2+i/120*178).toFixed(2)+' '+(77-83*q(i/120-lag)).toFixed(2)).join(' ');
@@ -221,19 +235,30 @@ async function intro(){
    return a;
  }
  function show(t){
-   const v=q(t-delay);
+   phase=t;const v=q(t-delay);
    $('kneeAngle').textContent=v.toFixed(3)+' rad';
    $('dot').setAttribute('cx',2+178*t);$('dot').setAttribute('cy',77-83*v);
    fig.draw({q:joints(t-delay),target:joints(t),view:.13});
-   fig.svg.setAttribute('aria-label','左膝弯曲角滞后目标 40 毫秒的教学姿态');
+   fig.svg.setAttribute('aria-label','左膝延迟 '+Math.round(delay*1000)+' 毫秒的教学姿态');
  }
- let tick,elapsed=0;show(.22);
+ let tick,elapsed=0;
+ const slider=$('delaySteps');
+ slider.oninput=()=>{
+   const n=Number(slider.value);
+   delay=n*.02;
+   $('actual').setAttribute('d',curve(delay));
+   $('delayReadout').textContent=n+' 拍 · '+(20*n)+' ms';
+   $('delayMath').textContent='相位滞后 '+(360*delay).toFixed(1)+'°，最大角度差约 '+(2*.34*Math.sin(Math.PI*delay)*180/Math.PI).toFixed(1)+'°。';
+   show(phase);
+ };
+ slider.oninput();
+ $('delay-lab').addEventListener('toggle',()=>{if(!$('delay-lab').open)pause()});
  function pause(){cancelAnimationFrame(tick);tick=0;$('preview').textContent=elapsed?'继续播放':'播放一个周期';}
  $('preview').onclick=()=>{
    if(tick){pause();return;}
    const start=performance.now()-elapsed;
    function frame(now){
-     if($('home').hidden||document.hidden){pause();return;}
+     if($('labs').hidden||document.hidden){pause();return;}
      elapsed=Math.max(0,now-start);show(Math.min(1,elapsed/4000));
      if(elapsed>=4000){elapsed=0;pause();return;}
      tick=requestAnimationFrame(frame);

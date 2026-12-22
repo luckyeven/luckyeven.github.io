@@ -45,7 +45,7 @@ body.portal{display:flex;flex-direction:column;min-height:100vh;min-height:100sv
 .portal:has(#search:not([hidden])) .head-search :is(input,kbd){display:none}
 @media (pointer:coarse){
  /* The preview accepts horizontal drags while a vertical swipe scrolls the page. */
- #home #stage canvas{touch-action:pan-y pinch-zoom!important}
+ #xuandun #stage canvas{touch-action:pan-y pinch-zoom!important}
 }
 .portal .glass,.reader-page .glass:not(.head){background:var(--surface);box-shadow:var(--lift);border:1px solid var(--edge);border-radius:17px;backdrop-filter:none}
 .portal #course-nav{gap:8px;margin:0 0 18px}

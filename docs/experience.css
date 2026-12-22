@@ -156,7 +156,7 @@ html[data-theme=dark] .glass{border-color:var(--edge);box-shadow:0 8px 28px #060
 html[data-theme=dark] .intro.glass{background:linear-gradient(118deg,#172844f7,#122039cc)}
 html[data-theme=dark] .bench{background:radial-gradient(ellipse at 22% 60%,#355273,transparent 65%),#192b44;border-color:var(--edge)}
 html[data-theme=dark] #sketch path[stroke="#e3edf7"]{stroke:#789ec6;opacity:.23}
-html[data-theme=dark] #home .intro input{background:transparent}
+html[data-theme=dark] #xuandun .intro input{background:transparent}
 html[data-theme=dark] input::placeholder{color:var(--muted)}
 html[data-theme=dark] :is(.head nav a:hover,.topic-grid button[aria-pressed=true],.topic-grid button:hover,.tabs,.github-panel,.outline:hover,.reader-tools button[aria-pressed=true],.reading-toc a[aria-current=true],.reading-toc a:hover,.reading-meta a,.reading-meta span){background:var(--tab);color:var(--blue);border-color:var(--edge)}
 html[data-theme=dark] :is(.route-card,.card,.card:hover,.deployment-table,.tabs [aria-pressed=true],.lesson-link,.reader-tools button,.reading-toc,.topic-grid button:hover,.load-panel,.outline){background-color:var(--surface);border-color:var(--edge);color:var(--ink)}

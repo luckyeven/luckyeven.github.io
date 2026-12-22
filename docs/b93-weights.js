@@ -1,10 +1,12 @@
 // A narrow *data* reader for B93 local_session.py torch.save checkpoints.
 // No pickle execution, reflection, filesystem, dynamic imports, or remote calls.
-// These checks establish schema compatibility, not trust in a file's author.
+// Checkpoint format, training inputs and file identity are separate checks.
+import {axes,robotHash,solverIterations,lsIterations,fingerprint as publishedSource} from './b93-play-control.js?v=1';
+import {release,clips} from './motions/policy-index.js?v=1';
 export const B93_PT_LIMIT=48*1024*1024;
 export const B93_TASK='SuperMimic-GenCoord-XuanDun';
 // SHA-256(json.dumps(config["source"], sort_keys=True).encode()), b93_all_v5.
-export const B93_FINGERPRINT='c926ed91cc100a1396a35c1ad34988d94573326431eb9bf77a6b049e44f7bfea';
+export const B93_FINGERPRINT=publishedSource;
 function check(ok,msg='检查点结构异常，请选用 B93 训练生成的完整 latest.pt。'){
  if(!ok)throw Error(msg);
 }
@@ -210,7 +212,7 @@ for(const [prefix,input,out] of [['encoders.motion',710,32],['encoders.velocity'
 function actorData(ck){
  const task=ck.get('task_id'),step=ck.get('step'),fingerprint=ck.get('fingerprint'),actor=ck.get('actor');
  check(task===B93_TASK,'任务不匹配。需要玄盾 B93 的 '+B93_TASK+' 检查点。');
- check(fingerprint===B93_FINGERPRINT,'训练来源指纹不符。请核对 B93 V5 动作版本、模型、关节和控制配置。');
+ check(typeof fingerprint==='string'&&/^[0-9a-f]{64}$/i.test(fingerprint),'训练来源指纹缺失或格式异常。请使用训练目录中完整的 .pt 检查点。');
  check(integer(step),'训练步数无效。');
  check(actor instanceof Map,'检查点缺少 Actor 策略网络。');
  const tensors=new Map(),seen=new Set(),weights=Object.create(null);
@@ -240,13 +242,109 @@ function actorData(ck){
   check(std.every((x,i)=>x>=0&&variance[i]>=0&&Math.abs(x-Math.sqrt(variance[i]))<=1e-6*Math.max(1,x)),
         name+' 的标准差与方差不匹配，请重新导出。');
  }
- return {weights,step,task,fingerprint};
+ return {weights,step,task,fingerprint:fingerprint.toLowerCase(),sourceMatch:fingerprint.toLowerCase()===B93_FINGERPRINT};
 }
 
-export async function readB93(buffer){
- try{return actorData(metadata(unpack(buffer)))}
+export async function readB93(buffer,{published=false}={}){
+ try{
+  const model=actorData(metadata(unpack(buffer)));
+  // Only the release loader pins training provenance. A different digest can
+  // be as small a change as a single reference clip in a compatible run.
+  if(published)check(model.sourceMatch&&model.step===release.step,'作者权重的来源或步数与发布版本不符。');
+  return model;
+ }
  catch(e){
   if(e instanceof RangeError||e instanceof TypeError)throw Error('文件截断、编码错误或超出读取范围，请重新选择完整的 B93 latest.pt。');
   throw e;
  }
+}
+
+async function sha256(bytes){
+ check(globalThis.crypto?.subtle,'请在 HTTPS 页面打开策略对比，才能校验本机文件。');
+ const hash=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// Parse and hash the same snapshot. The author's step and provenance alone
+// cannot establish byte identity. No filenames or bytes leave the browser.
+export async function inspectLocalB93(bytes){
+ check(bytes instanceof ArrayBuffer&&bytes.byteLength<=B93_PT_LIMIT,'单个文件不超过 48 MiB。');
+ const snapshot=bytes.slice(0);
+ const hash=await sha256(snapshot),exact=hash===release.checkpoint;
+ return {...await readB93(snapshot,{published:exact}),hash,exact};
+}
+
+// Compare only the 32 tensors consumed by motion inference, including both
+// normalizers. Equality here says nothing about the optimizer or critic.
+export function sameMotionPolicy(a,b){
+ const keys=Object.keys(a);
+ return keys.length===32&&Object.keys(b).length===32&&keys.every(key=>{
+  const x=a[key],y=b[key];
+  if(!(x instanceof Float32Array&&y instanceof Float32Array)||x.length!==y.length)return false;
+  const p=new Uint32Array(x.buffer,x.byteOffset,x.length),q=new Uint32Array(y.buffer,y.byteOffset,y.length);
+  for(let j=0;j<p.length;j++)if(p[j]!==q[j])return false;
+  return true;
+ });
+}
+
+// Reproduce train_b93.py's fingerprint of config.source, not of config.json.
+// local_session.write_json emits Python number tokens: 10.0 and 10 hash
+// differently. Preserve each token through sorting. Reviver source is absent
+// in older browsers, where these source values are all floating-point gains.
+function profileSource(raw){
+ const literal=Symbol();
+ const source=JSON.parse(raw,(_k,v,ctx)=>{
+  if(typeof v!=='number')return v;
+  check(Number.isFinite(v),'训练配置包含无效数值。');
+  return {[literal]:ctx?.source??(Number.isInteger(v)?v+'.0':String(v))};
+ })?.source;
+ const string=s=>JSON.stringify(s).replace(/[\x7f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+ function sorted(x,depth=0){
+  check(depth<12,'训练配置嵌套过深。');
+  if(x===null||typeof x!=='object')return string(x);
+  if(x[literal]!=null)return x[literal];
+  if(Array.isArray(x))return '['+x.map(v=>sorted(v,depth+1)).join(', ')+']';
+  return '{'+Object.keys(x).sort().map(k=>string(k)+': '+sorted(x[k],depth+1)).join(', ')+'}';
+ }
+ check(source&&typeof source==='object'&&!Array.isArray(source),'配置缺少 source，请选择同一次训练生成的 config.json。');
+ return sorted(source);
+}
+
+// Optional, diagnostic only. Never apply local gains, paths or joint names to
+// the web simulator. Require the config's source to match the imported .pt.
+export async function diagnoseB93(raw,model){
+ check(typeof raw==='string'&&raw.length<=512*1024,'配置文件应小于 512 KiB。');
+ let cfg,source;
+ try{cfg=JSON.parse(raw);source=profileSource(raw)}
+ catch(e){
+  if(e instanceof SyntaxError||e instanceof RangeError)throw Error('无法解析配置，请使用同一次训练生成的原始 config.json。');
+  throw e;
+ }
+ check(cfg.task_id===model.task,'配置文件的训练任务与这份权重不匹配。');
+ check(await sha256(new TextEncoder().encode(source))===model.fingerprint,
+       '配置的来源指纹与所选权重不同。请在保存该权重的日志目录中选择原始 config.json。');
+ const s=cfg.source,control=s.control,issues=[],changes=[];
+ const sameOrder=Array.isArray(cfg.joints)&&cfg.joints.length===axes.length&&axes.every(([n],i)=>cfg.joints[i]===n);
+ if(!sameOrder)issues.push('31 轴关节顺序或名称不同');
+ if(cfg.dt!==.02)issues.push('策略周期与 20 ms 不同');
+ if(cfg.runner_cfg?.history_length!==1||cfg.runner_cfg?.actor_obs!=='rep_state')issues.push('观测与单帧 rep_state 不同');
+ if(s.robot!==robotHash)issues.push('机器人 XML 摘要不同');
+ if(s.joints!=='15ed6ff9a44f29c55162819b8585333b2a4ce27d4911bd615e9f35283ccb4830')issues.push('关节参数表摘要不同');
+ if(s.settings!=='05fa2e91c2d7b031ec3bf9e01d0fcc958305269f10a0fc8abd4749ec9adb1a60')issues.push('训练设置文件摘要不同，需核对动作缩放');
+ if(!Array.isArray(control?.axes)||control.axes.length!==axes.length||control.action_map!=='unchanged')issues.push('控制轴表或动作映射不同');
+ else{
+  const diff=axes.filter(([name,,,effort,kp,kd],i)=>{
+   const a=control.axes[i];
+   return a?.name!==name||a.effort!==effort||a.stiffness!==kp||a.damping!==kd;
+  });
+  if(diff.length)issues.push(diff.length+' 个关节的次序、PD 增益或力矩上限不同，首个为 '+diff[0][0]);
+ }
+ if(cfg.solver_iterations!==solverIterations||cfg.ls_iterations!==lsIterations)issues.push('MuJoCo 求解器迭代次数不同');
+ if(cfg.dataset!=='b93_all_v5')changes.push('训练数据集名称不同');
+ const hashes=s.clips;
+ const different=clips.filter(c=>hashes?.[c.id]!==c.npz),extra=Object.keys(hashes??{}).filter(k=>!clips.some(c=>c.id===k));
+ if(different.length)changes.push(different.length+' 段动作缺失或内容不同，首段为 '+different[0].id);
+ if(extra.length)changes.push('训练数据另有 '+extra.length+' 段动作');
+ if(!model.sourceMatch&&!issues.length&&!changes.length)changes.push('其他来源字段或序列化方式存在差异');
+ return {issues,changes};
 }

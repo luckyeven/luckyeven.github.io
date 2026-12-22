@@ -1,7 +1,7 @@
 import {clips,release} from './motions/policy-index.js?v=1';
 import {getPlayback,referenceFrames,base} from './motions/policy-data.js?v=1';
-import {getSequence,getAuthor} from './motions/policy-source.js?v=1';
-import {readB93,B93_PT_LIMIT} from './b93-weights.js?v=1';
+import {getSequence,getAuthor} from './motions/policy-source.js?v=2';
+import {inspectLocalB93,sameMotionPolicy,diagnoseB93,B93_PT_LIMIT,B93_FINGERPRINT} from './b93-weights.js?v=2';
 import {runB93} from './b93-policy.js?v=1';
 import {seriesNames} from './motions/series.js?v=5';
 import {loadModel} from './b93-model.js?v=7';
@@ -16,6 +16,9 @@ $('tutorial').hidden=$('baseline').hidden=document.querySelector('.downloads').h
 $('rerun').hidden=$('real').hidden=$('formats').hidden=$('guide').hidden=$('authorFile').hidden=lab;
 if(lab){
  $('heading').textContent='小策略实验';
+ $('toolTitle').textContent='练习策略';
+ $('privacy').textContent='先观察 PD 基线，再用下方的训练工具拟合。如果已保存练习权重，可直接导入 JSON。';
+ $('authorFile').hidden=true;
  $('mode').textContent='返回 SuperMimic 权重对比 →';
  $('load').textContent='导入练习 JSON';$('input').accept='.json';
 }
@@ -47,6 +50,86 @@ function enable(ok){
 }
 function tell(text,bad=false){
  $('message').textContent=text;$('message').className=bad?'error':'';
+}
+// Provenance stays visible after progress and playback messages change.
+function textNode(tag,text,parent){
+ const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+}
+function showChecks(){
+ const host=$('checks');
+ host.replaceChildren();
+ const items=[...new Set([left,right])].map(k=>configs.get(k)).filter(m=>m?.weights);
+ host.hidden=!items.length;
+ for(const item of items){
+  if(actor&&item.same==null)item.same=item.exact||sameMotionPolicy(item.weights,actor);
+  const side=item.key===left?(left===right?'A / B':'A'):'B';
+  const card=document.createElement('div');
+  card.className='check';
+  const diagnostic=item.diagnostic;
+  const conflict=!!diagnostic?.issues.length;
+  const warning=conflict||!item.sourceMatch;
+  card.classList.toggle('caution',warning);
+  const identity=item.exact?'与作者文件完全相同':item.same?'推理参数相同':item.same===false?'推理参数不同':'已读入本机策略';
+  textNode('b',side+' · '+identity,card);
+  if(conflict)textNode('p','配置与网页不同，结果仅供排查。',card);
+  else if(!item.sourceMatch)textNode('p',diagnostic?'训练来源不同。仿真采用网页 B93 参数。':'训练来源不同。可按网页 B93 参数试跑，原训练环境的关节与控制设置待核对。',card);
+  else if(!item.exact)textNode('p','来源指纹与作者相同，完整文件不同。',card);
+  const detail=document.createElement('details');
+  textNode('summary','查看核对结果',detail);
+  detail.open=!!item.detailOpen;
+  detail.ontoggle=()=>{if(detail.isConnected)item.detailOpen=detail.open};
+  const rows=[
+   ['文件',item.fileName],
+   ['任务',item.task],
+   ['结构','观测 103 · 目标 710 · 输出 31'],
+   ['推理张量',item.same==null?'等待作者权重':item.same?'32 个全部一致':'与作者存在差异'],
+   ['来源指纹',item.sourceMatch?'与发布版相同':'与发布版不同'],
+   ['本机来源',item.fingerprint],
+   ['发布来源',B93_FINGERPRINT],
+   ['本机 SHA-256',item.hash],
+   ['发布 SHA-256',release.checkpoint]
+  ];
+  for(const [title,value] of rows){
+   const row=document.createElement('div');
+   textNode('span',title,row);textNode('code',value,row);detail.append(row);
+  }
+  card.append(detail);
+  if(!item.exact){
+   const button=textNode('button','核对训练配置（可选）',card);
+   button.className='profileButton';
+   button.onclick=()=>chooseProfile(item);
+   if(diagnostic){
+    const report=[...diagnostic.issues,...diagnostic.changes];
+    textNode('p','config.json 与该权重来源一致。',card);
+    if(!diagnostic.issues.length)textNode('p','关节顺序、观测和控制参数与网页一致。',card);
+    if(report.length){
+     const list=document.createElement('ul');
+     for(const issue of report)textNode('li',issue,list);
+     card.append(list);
+    }
+   }
+   if(item.profileMsg)textNode('p',item.profileMsg,card).setAttribute('role','status');
+  }
+  host.append(card);
+ }
+}
+function chooseProfile(item){
+ const input=$('profile');
+ input.value='';
+ input.onchange=async()=>{
+  const file=input.files[0];
+  input.value='';if(!file)return;
+  const id=item.profileRequest=(item.profileRequest||0)+1;
+  let result,message='';
+  try{
+   if(file.size>512*1024)throw Error('请选择原始 config.json，最大 512 KiB。');
+   result=await diagnoseB93(await file.text(),item);
+  }catch(e){message=e.message}
+  if(id!==item.profileRequest||!local.includes(item))return;
+  item.diagnostic=result;item.profileMsg=message;
+  showChecks();
+ };
+ input.click();
 }
 function stop(){cancelAnimationFrame(rAF);rAF=0;$('play').textContent='播放'}
 function abort(){controller?.abort();busy++;$('process').hidden=true}
@@ -86,15 +169,26 @@ async function compare(){
  const {signal}=controller;
  frame=0;lines=[];
  const live=!lab&&(recompute||[left,right].some(k=>configs.get(k)?.weights));
- const pending=[];
+ const pending=[],failures=[];
+ showChecks();
  const liveAuthor={label:'作者 · '+release.step,kind:'作者 · 网页复算',author:true};
- if(!lab)$('availability').textContent=live?'本机闭环 · MuJoCo 4.2.0 · 50 Hz。各策略独立从参考首帧起步。':'默认显示作者第 '+release.step+' 步权重的原版 Sim2Sim 回放。';
+ if(!lab){
+  $('availability').textContent=live?'本机闭环 · MuJoCo 4.2.0 · 50 Hz':'原版回放 · MuJoCo 3.3.3 · 50 Hz';
+  $('how').textContent=live?'各策略独立从参考首帧起步。拖动时间轴可同步查看关节曲线。':'默认对照参考动作与作者第 '+release.step+' 步的仿真结果。导入后，两份权重会在同一个网页引擎中重新仿真。';
+ }
  $('rerun').textContent=live?'回到原版回放':'复算作者权重';
  for(const [i,key] of [left,right].entries()){
   const item=live&&key==='author'?liveAuthor:configs.get(key);
   if(item?.frames)lines[i]=item;
   else if(runs.has(key))lines[i]=runs.get(key);
   else if(item)pending.push([key,i,item]);
+ }
+ // Start a needed public download while the first local policy runs. An
+ // unavailable public mirror must not prevent checking one's own weights.
+ let request;
+ if(!lab&&!actor&&pending.some(([, ,item])=>item.author)){
+  request=getAuthor(signal).then(model=>({model}),error=>({error}));
+  pending.sort((a,b)=>Number(!!a[2].author)-Number(!!b[2].author));
  }
  function sync(){
   const b=lines[1];
@@ -117,9 +211,10 @@ async function compare(){
     else{
      if(item.author&&!actor){
       setProgress(0,'正在从 GitHub 读取作者权重并校验');
-      const official=await getAuthor(signal);
+      const {model:official,error}=await request;
       if(token!==busy)return;
-      actor=official.weights;
+      if(error)throw error;
+      actor=official.weights;showChecks();
      }
      result=await runB93({weights:item.author?actor:item.weights,seq,signal,onProgress});
     }
@@ -129,18 +224,24 @@ async function compare(){
    lines[i]=runs.get(key);sync();
   }catch(e){
    if(token!==busy||signal.aborted)return;
-   tell(e.message,true);$('process').hidden=true;
+   failures.push((i?'B':'A')+' 侧未生成轨迹。'+e.message);
    if(item.author&&!actor)$('offline').open=true;
-   (i?$('lb'):$('la')).textContent='未生成轨迹';
-   return;
+   // Let a valid local policy run even if the public checkpoint is unreachable.
+   if(token===busy)sync();
   }
  }
  if(token===busy){
   $('process').hidden=true;
-  if(left===right)tell('两侧选择了同一条轨迹。可切换左侧来源作对照。');
+  if(failures.length){
+   if(!lines[0])$('la').textContent='未生成轨迹';
+   if(!lines[1])$('lb').textContent='未生成轨迹';
+   tell(failures.join(' '),true);
+  }else if(left===right)tell('两侧选择了同一条轨迹。可切换左侧来源作对照。');
   else if(live){
    const bad=lines.find(x=>x?.stop!=null);
-   tell((lines.some(x=>x?.weights)?'权重检查通过。':'')+(bad?'检测到偏离，点下方超限帧查看。':'仿真完成，本段未触发高度或倾斜预警。'),!!bad);
+   const imported=lines.filter(x=>x?.weights);
+   const status=imported.some(x=>!x.sourceMatch)?'模型结构检查通过。':imported.length?'权重检查通过。':'';
+   tell(status+(bad?'检测到偏离，点下方超限帧查看。':'仿真完成，本段未触发高度或倾斜预警。'),!!bad);
   }else if(lines.some(x=>x?.policy))tell('已完成本机仿真。两侧按同一时间轴播放。');
   if(intent===manual&&!rAF&&!document.hidden&&right&&pending.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
  }
@@ -153,7 +254,7 @@ async function change(){
  const c=data.clips.find(c=>c.id===select.value);
  const last=right,lastA=left;
  if(localRef?.id!==c.id)localRef=null;
- $('clear').disabled=true;
+ $('clear').disabled=true;$('checks').hidden=true;
  clip=null;lines=[];paths=[];source=null;runs.clear();frame=0;urlFor(c.id);
  $('loss').textContent='';$('availability').textContent='正在载入动作…';tell('');
  $('hint').hidden=false;$('hint').firstChild.textContent='正在载入 '+c.title+'…';
@@ -176,13 +277,12 @@ async function change(){
   $('clear').disabled=false;
   if(lab){
    left=lastA;right=last;
-   $('availability').textContent='用同一条 V5 参考轨迹做简化实验。这里的 PD 和练习策略使用教学模型，可切回权重对比运行正式策略。';
+   $('labOptions').textContent='用同一条 V5 参考轨迹做简化实验。这里的 PD 和练习策略使用教学模型，可切回权重对比运行正式策略。';
   }else{
    source={label:'作者 · '+release.step,kind:'作者回放 · 3.3.3',author:true,
      frames:cached?.frames,rmseDeg:c.jointRMSE,rootRmseM:c.rootRMSE,stop:c.stop,reason:c.reason};
    if(!cached)recompute=true;
-   const own=local.some(item=>item.key===last);
-   left=own?lastA:'ref';right=own?last:'author';
+   left=lastA;right=last||'author';
   }
   options();enable(true);await compare();
  }catch(e){
@@ -293,9 +393,13 @@ $('input').onchange=async e=>{
   }else{
    if(!/\.pt$/i.test(f.name))throw Error('请选择完整的 B93 V5 .pt 训练检查点。');
    tell('正在本机核对训练任务、指纹和模型张量…');
-   const {weights,step}=await readB93(await f.arrayBuffer());
+   const model=await inspectLocalB93(await f.arrayBuffer());
    if(stale())return;
-   use({label:'本机 '+step+' · '+f.name,kind:'本机 · 第 '+step+' 步',weights});
+   // A byte-identical copy has passed the same release digest, step and
+   // source checks. Avoid a redundant 15 MiB download on mobile data.
+   if(model.exact&&!actor)actor=model.weights;
+   const slot='本机 '+(uid+1);
+   use({...model,label:slot+' · '+model.step+' · '+f.name,kind:slot+' · '+model.step+' 步',fileName:f.name});
   }
  }catch(e){if(!stale())tell(e instanceof SyntaxError?'无法解析练习权重 JSON。':e.message,true)}
 };
@@ -320,7 +424,7 @@ function chooseRaw(author){
     localRef={id,seq};change();
    }
    $('localMsg').textContent='已通过发布版本校验。';
-  }catch(e){$('localMsg').textContent=e.message}
+  }catch(e){$('localMsg').textContent=e.message+(author?' 自己训练的权重请用「导入我的 .pt」。':'')}
  };
  input.click();
 }
@@ -353,7 +457,7 @@ $('fit').onclick=async()=>{
   use({label:clip.id+' · '+m.epochs+' 轮',kind:'本机训练 · MuJoCo',policy:m.policy});
  }catch(e){if(token===busy){$('process').hidden=true;tell(e.message,true)}}
 };
-$('clear').onclick=()=>{local.splice(0);runs.clear();recompute=!!source&&!source.frames;left='ref';right=source?'author':'';$('loss').textContent='';$('clear').hidden=true;if(clip){options();compare()}};
+$('clear').onclick=()=>{if(local.some(m=>m.weights===actor))actor=null;local.splice(0);runs.clear();recompute=!!source&&!source.frames;left='ref';right=source?'author':'';$('loss').textContent='';$('clear').hidden=true;if(clip){options();compare()}};
 $('baseline').onclick=$('tryPD').onclick=()=>{left=source?'author':'ref';right='pd';options();compare()};
 $('load').onclick=()=>$('input').click();
 $('weights').onclick=()=>{if(lines[1]?.policy&&!lines[1].author)save(clip.id+'-actor.json',lines[1].policy)};

@@ -17,36 +17,49 @@ if(location.hash&&location.hash!=='#home'){
   poster.rel='preload';poster.as='image';poster.href='islands.webp';poster.fetchPriority='high';document.head.append(poster);
 }
 </script>
-<link rel="stylesheet" href="notebook.min.css?v=993c4a1249">
-<link rel="stylesheet" href="surface.min.css?v=c2b61fb9d0">
+<link rel="stylesheet" href="notebook.min.css?v=2d4e70f26e">
+<link rel="stylesheet" href="surface.min.css?v=ec078c9ad2">
 <script defer src="theme.js?v=guide2"></script>
-<script type="module" src="notebook.min.js?v=0c5feeb6be"></script>
+<script type="module" src="notebook.min.js?v=bbb131ae1a"></script>
 <script type="module" src="desk.js?v=1"></script>
-<link rel="stylesheet" href="sm-map.css?v=1">
-<script type="module" src="sm-map.js?v=5"></script>
+<link rel="stylesheet" href="sm-map.css?v=8">
+<script type="module" src="sm-map.js?v=8"></script>
+<link rel="stylesheet" href="learning-shell.css?v=8">
+<link rel="stylesheet" href="sm-reader.css?v=8">
 </head>
 <body class="portal">
 <header class="header"><div class="wrap head glass">
 <button type="button" hidden id="smLocate" aria-label="定位当前学习进度"></button><div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a class="brand-title" href="./">人形机器人笔记</a></div>
 <nav aria-label="站点导航" id="navLinks">
-<a href="#home">首页</a><a href="#roadmap">学习路线</a><a href="#labs">交互实验</a><a href="xuandun.html">实验机 3D</a><a href="engineering.html">工程中心</a><a href="#tools">工具箱</a><a href="#index">资料库</a></nav>
+<a href="#home">项目地图</a><a href="#roadmap">基础课程</a><a href="#labs">交互实验</a><a href="#tools">工具箱</a><a href="#index">资料库</a></nav>
 <div class="head-actions">
 <form class="head-search" id="quickForm" role="search"><button id="showSearch" type="button" aria-label="全站搜索" title="全站搜索 (/)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
 <input id="quickQuery" type="search" enterkeyhint="search" maxlength="100" autocomplete="off" placeholder="搜索课程、关节…" aria-label="搜索课程、公式、关节名或故障现象">
 <kbd aria-hidden="true">/</kbd></form>
-<button type="button" class="theme-toggle" aria-label="切换深色模式">◐</button><button type="button" class="nav-toggle" aria-controls="navLinks" aria-label="展开导航" aria-expanded="false"><svg width="19" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8"><path d="M1 4h18M1 10h18M1 16h18"/></svg></button></div>
+<button type="button" class="theme-toggle" aria-label="切换深色模式">◐</button><button type="button" data-desk="menu" class="desk-menu" aria-label="我的学习工具" title="我的学习工具"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4a2 2 0 012-2h12v20H7a2 2 0 01-2-2zm0 16a2 2 0 012-2h12M10 2v10l2.5-2 2.5 2V2"/></svg></button></div>
 </div></header>
 <main class="wrap">
-<section id="home" class="front" aria-labelledby="title">
+<section id="home" class="front" aria-label="项目地图">
+<h1 class="map-label">SuperMimic 训练与跨仿真项目地图</h1>
 <div id="smTrail" role="region" aria-label="SuperMimic 学习地图">
 <div class="placeholder"><strong>SuperMimic</strong><p>从参考动作到跨仿真测试</p><a href="motions.html">打开动作库</a>　<a href="replay.html">策略对比</a></div>
 </div>
-<div class="home-title" id="smMore"><h2>探索 B93 与更多课程</h2><a href="#roadmap">全部课程 →</a></div>
+<section id="smMore" class="next-shelf" aria-labelledby="keepLearning">
+<h2 id="keepLearning">继续探索</h2>
 <div id="lastStudy" hidden></div>
+<div class="start-grid">
+<a href="#roadmap" class="start-card"><span><strong>补基础</strong><small>数学、控制与强化学习</small></span><img src="path-art.svg" width="92" height="68" loading="lazy" decoding="async" alt=""></a>
+<a href="#xuandun" class="start-card"><span><strong>按部位选课</strong><small>在 B93 上查看关节参数</small></span><img src="joint-art.svg" width="92" height="68" loading="lazy" decoding="async" alt=""></a>
+<a href="#labs" class="start-card"><span><strong>做实验</strong><small>动手调参，观察响应</small></span><img src="signal-art.svg" width="92" height="68" loading="lazy" decoding="async" alt=""></a>
+</div></section></section>
+<section id="smReader" hidden aria-labelledby="smTopic"></section>
+<div id="course-nav" class="switch-row" hidden><a href="#roadmap">基础课程</a><a href="#training-chain">训练到真机</a><a href="#book-shelf">教材笔记</a><a href="#sim2real">Sim2Real</a></div>
+<div id="lab-nav" class="switch-row" hidden><a href="#labs">交互实验</a><a href="#xuandun">按部位选课</a><a href="motions.html">动作室 ↗</a><a href="replay.html">策略对比 ↗</a></div>
+<section class="route glass" id="xuandun" hidden aria-labelledby="xuandun-heading">
 <div class="intro glass">
 <div class="intro-copy">
 <p class="kicker"><i aria-hidden="true"></i>实验机 B93 <span>交互教材</span></p>
-<h1 id="title">从关节到<span>步态</span></h1>
+<h1 id="title">按部位<span>选课</span></h1>
 <p class="tagline">点选部位，查看关节参数、课程和实验。</p>
 <div class="part-picker" role="group" aria-label="按身体部位选课" id="partPicker"></div>
 <div class="part-readout" aria-live="polite">
@@ -69,59 +82,24 @@ if(location.hash&&location.hash!=='#home'){
 </div></section>
 </div>
 
-<div class="start-grid" aria-label="学习入口">
-<a href="#roadmap" class="start-card"><span><strong>学习路线</strong><small>10 个阶段 · 37 门课程</small></span><img src="path-art.svg" width="110" height="84" loading="lazy" decoding="async" alt=""></a>
-<a href="#labs" class="start-card"><span><strong>交互实验</strong><small>从单轴控制到全身运动</small></span><img src="signal-art.svg" width="110" height="84" loading="lazy" decoding="async" alt=""></a>
-<a href="#xuandun" class="start-card"><span><strong>实验机联动课程</strong><small>对照三维模型读公式</small></span><img src="joint-art.svg" width="110" height="84" loading="lazy" decoding="async" alt=""></a>
-</div>
-<div class="home-title"><h2>常用工具与资料</h2><a href="#index">浏览资料库 →</a></div>
-<div class="gateways" id="gateways"></div>
-<div class="home-split">
-<div class="route glass"><div class="home-title"><h2>按目标选课</h2><a href="#roadmap">完整路线 →</a></div>
-<div class="switch-row" id="chooseRole"></div><div id="suggestions"></div></div>
-<section class="route glass"><div class="home-title"><h2>最近更新</h2></div>
-<ul class="releases">
-<li><time>新</time><a href="replay.html?clip=L01">B93 策略对比 · 在本机导入权重和训练小模型</a></li>
-<li><time datetime="2026-12-22">12.22</time><a href="./?view=papers&amp;review=r3#index">本轮校订 326 篇 · 原文、实验与推导</a></li>
-<li><time datetime="2026-12-22">12.22</time><a href="compare.html?fault=swap&amp;frame=7">训练与部署对照 · 从输入到力矩找第一处偏差</a></li>
-<li><time datetime="2026-12-22">12.22</time><a href="derive.html">关节动力学推导 · 从角速度到阶跃超调</a></li>
-<li><time datetime="2026-12-21">12.21</time><a href="read.html?paper=2612.25700">WMsysID · 用世界模型辨识负载与关节参数</a></li>
-<li><time>新</time><a href="motions.html?clip=D01&amp;mode=group">玄盾 B93 · 用 SuperMimic 第 482,900 步权重回放 64 段动作</a></li>
-<li><time>新</time><a href="#roadmap">分阶段自测与学习进度</a></li>
-<li><time>新</time><a href="read.html?course=beyondmimic-pd#choice">过阻尼与负载 · G1 左膝对照</a></li>
-<li><time>新</time><a href="physics.html">MuJoCo · 关节响应与接触实验</a></li>
-<li><time>新</time><a href="engineering.html">实验机工程中心 · 传动、参数和模型</a></li>
-<li><time>12.20</time><a href="read.html?course=beyondmimic-pd">BeyondMimic · Kp、Kd 推导与关节动画</a></li>
-<li><time>12.20</time><a href="xuandun.html">实验机 B93 · 31 轴交互模型与步态回放</a></li>
-<li><time>12.20</time><a href="read.html?course=twin#lab">虚拟机器人与双日志对照</a></li>
-<li><time>12.20</time><a href="#tools">工程工具箱与本地文件检查</a></li>
-<li><time>12.20</time><a href="#cases">七种训练与部署故障回放</a></li>
-<li><time>12.20</time><a href="read.html?course=export-policy#code">ONNX 校验与扫频数据导入修正</a></li>
-<li><time>12.19</time><a href="read.html?paper=closing-the-loop#study">Closing the loop · G1 推杆踝精读</a></li>
-</ul></section></div>
-<div class="counts" aria-label="目录收录数量">
-<button data-nav="papers"><strong id="paperCount">387</strong><span>篇研究资料</span></button>
-<button data-nav="repos"><strong id="repoCount">56</strong><span>个仓库</span></button>
-<button data-nav="communities"><strong id="communityCount">16</strong><span>个社区入口</span></button>
-</div>
-<details class="quick-knee glass"><summary>左膝轨迹对照 · 延迟 40 ms</summary><aside class="bench" aria-label="左膝跟踪演示"><div id="sketch"></div><div class="bench-info">
-<div class="eyeline">左膝 · 轨迹预览</div><strong id="kneeAngle">—</strong>
-<svg viewBox="0 0 182 75" id="previewPlot" role="img" aria-label="一周期目标轨迹与延迟轨迹"><path d="M2 14H180M2 38H180M2 62H180" fill="none" stroke="currentColor" opacity=".12"/><path id="goal" fill="none" stroke="#049480" stroke-width="2" stroke-dasharray="4 3"/><path id="actual" fill="none" stroke="currentColor" stroke-width="2.5"/><circle id="dot" r="4.5" fill="#ef7927" stroke="white"/></svg>
-<small>虚线为目标角，实线滞后 40 ms</small>
-<button id="preview" type="button">播放一个周期</button><a href="read.html?course=twin#lab">进入虚拟机器人 →</a></div></aside></details>
-</section>
-<div id="course-nav" class="switch-row" hidden><a href="#home">SuperMimic 地图</a><a href="#roadmap">学习路线</a><a href="#training-chain">训练到真机</a><a href="#book-shelf">教材与笔记</a><a href="#sim2real">Sim2Real</a></div>
-<section class="route glass" id="xuandun" hidden aria-labelledby="xuandun-heading">
 <div class="route-head"><div><h2 id="xuandun-heading">实验机 B93 联动课程</h2>
 <p>实验参数与三维姿态同步。点击「展开当前姿态」可在整机页继续调节关节。</p>
 <div class="b93-direct"><a href="xuandun.html">整机 3D ↗</a><a href="engineering.html">工程中心</a><a href="physics.html">物理实验</a><a href="model/xuandun_b93.zip" download>下载模型包</a></div>
 </div></div>
 <div class="switch-row" id="b93Groups"></div><div id="b93Cards"></div></section>
-<section class="route glass" id="labs"  hidden><div class="route-head"><div><h2>交互实验</h2><p>按主题挑选练习，或直接打开 <a href="physics.html">MuJoCo 物理实验室</a>、<a href="derive.html#experiment">惯量与阶跃实验</a>和<a href="#xuandun">实验机联动课程</a>。</p></div></div><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
-<section class="route glass" id="tools" hidden><div class="route-head"><div><h2>机器人工具箱</h2><p class="quick-model"><a href="#cases">故障排查</a> <a href="engineering.html">工程中心</a> <a href="physics.html">物理实验</a> <a href="model/xuandun_b93.zip" download>下载实验机 URDF 与网格</a></p><p>文件在浏览器内解析，不上传到服务器。</p></div></div><div id="toolList" class="gates"></div></section>
+<section class="route glass" id="labs"  hidden><div class="route-head"><div><h2>交互实验</h2><p>选一个问题，调参数，沿曲线找出变化的原因。</p></div></div><div class="featured-labs"><a href="physics.html"><span>01</span><strong>关节与接触</strong><small>打开 MuJoCo 实验室 ↗</small></a><a href="derive.html#experiment"><span>02</span><strong>惯量与阶跃</strong><small>改变负载，查看超调 ↗</small></a></div><details class="quick-knee" id="delay-lab"><summary>动手试一试　指令晚两拍，左膝会差多少？</summary>
+<div class="delay-demo"><div><h3>控制延迟与跟踪误差</h3><p>一条正弦屈膝指令，每秒重复一次。控制器以 50 Hz 更新，每拍间隔 20 ms。试着增加延迟，观察同一时刻虚线与实线之间的距离。</p>
+<label for="delaySteps">延迟 <output id="delayReadout">2 拍 · 40 ms</output></label>
+<input id="delaySteps" type="range" min="0" max="5" value="2" step="1">
+<p id="delayMath"></p><small>这里只把目标曲线向后平移。示例中的延迟是可调假设，实际电机还存在惯量、摩擦和限矩。</small></div><aside class="bench" aria-label="左膝跟踪演示"><div id="sketch"></div><div class="bench-info">
+<div class="eyeline">左膝 · 轨迹预览</div><strong id="kneeAngle">—</strong>
+<svg viewBox="0 0 182 75" id="previewPlot" role="img" aria-label="一周期目标轨迹与延迟轨迹"><path d="M2 14H180M2 38H180M2 62H180" fill="none" stroke="currentColor" opacity=".12"/><path id="goal" fill="none" stroke="#049480" stroke-width="2" stroke-dasharray="4 3"/><path id="actual" fill="none" stroke="currentColor" stroke-width="2.5"/><circle id="dot" r="4.5" fill="#ef7927" stroke="white"/></svg>
+<small>虚线为目标角，实线为延迟后的角度</small>
+<button id="preview" type="button">播放一个周期</button><a href="read.html?course=twin#lab">进入虚拟机器人 →</a></div></aside></div></details><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
+<section class="route glass" id="tools" hidden><div class="route-head"><div><h2>工程工具箱</h2><p>查参数、检查文件或对照日志排查故障。本机文件只在浏览器内解析。</p></div></div><div class="gateways" id="gateways"></div><h3>检查与计算</h3><div id="toolList" class="gates"></div></section>
 <section class="route glass" id="cases" hidden><div class="route-head"><div><h2>工程故障排查</h2><a href="#tools">← 返回工具箱</a><p>按故障现象查找案例。对照实验使用合成日志。</p></div></div><div class="gates" id="caseList"></div></section>
 
-<section id="roadmap" hidden class="route glass" aria-labelledby="routeTitle"><div class="route-head"><div><h2 id="routeTitle">人形机器人学习路线</h2></div><output id="routeProgress" aria-live="polite"></output></div><div id="routeStages"></div></section>
+<section id="roadmap" hidden class="route glass" aria-labelledby="routeTitle"><div class="route-head"><div><h2 id="routeTitle">机器人基础课程</h2><p>按知识点学习 10 个阶段。想跟着项目训练一个策略，去 <a href="#home">SuperMimic 项目地图 →</a></p></div><output id="routeProgress" aria-live="polite"></output></div><details class="goal-picker"><summary>按目标找课</summary><div class="switch-row" id="chooseRole"></div><div id="suggestions"></div></details><div id="routeStages"></div></section>
 <section id="book-shelf" hidden class="route glass" aria-labelledby="book-title"><div class="route-head"><div><h2 id="book-title">在线教材与中文笔记</h2></div></div>
 <section class="route-phase"><h3>数学与机器人建模</h3><div class="route-stages">
 <article class="route-card"><h4>Mathematics for Machine Learning</h4><p class="book-author">Deisenroth、Faisal、Ong</p><p>用三帧膝关节数据演示反向传播，对比 Adam、AdamW 和 Muon，并复算 23 维策略的一次 PPO 更新。</p><ul><li><a href="read.html?course=book-math">中文笔记</a></li><li><a href="read.html?course=book-math#descent">梯度下降动画</a></li><li><a href="read.html?course=book-math#optimizers">Adam 与 AdamW</a></li><li><a href="read.html?course=book-math#muon">Muon 矩阵实验</a></li><li><a href="https://mml-book.com" target="_blank" rel="noopener noreferrer">在线原书</a></li></ul></article>
@@ -208,6 +186,11 @@ if(location.hash&&location.hash!=='#home'){
 <section class="route glass" id="search" hidden><div class="home-title"><h2>全站搜索</h2><a href="#index">分类浏览资料库 →</a></div>
 <form class="finder" id="findForm" role="search"><input type="search" id="findQuery" maxlength="100" autocomplete="off" aria-label="搜索课程、工具和资料" placeholder="搜索课程、公式、关节名或故障现象"><button type="submit">搜索</button></form><div id="searchFilters" class="switch-row"></div><p id="searchInfo" role="status"></p><div id="searchItems"></div><button type="button" id="showMore" class="outline more" hidden>显示更多</button></section>
 <div id="library" hidden><section class="learning-banner" aria-label="资料库"><div><h2>资料库</h2><a id="allSearch" href="#search">搜索全站内容</a></div></section>
+<div class="counts" aria-label="目录收录数量">
+<button data-nav="papers"><strong id="paperCount">387</strong><span>篇研究资料</span></button>
+<button data-nav="repos"><strong id="repoCount">56</strong><span>个仓库</span></button>
+<button data-nav="communities"><strong id="communityCount">16</strong><span>个社区入口</span></button>
+</div>
 <div class="layout">
 <aside class="glass sidebar" aria-labelledby="topics-heading"><h2 id="topics-heading">研究方向</h2><div id="topics" class="topic-grid"></div></aside>
 <section class="workspace glass" id="index" aria-label="研究索引">
@@ -233,13 +216,33 @@ if(location.hash&&location.hash!=='#home'){
 <button id="more" class="outline more" hidden>显示更多</button>
 </section>
 </div>
+<details class="updates glass"><summary>最近更新</summary><ul class="releases">
+<li><time>新</time><a href="replay.html?clip=L01">B93 策略对比 · 在本机导入权重和训练小模型</a></li>
+<li><time datetime="2026-12-22">12.22</time><a href="./?view=papers&amp;review=r3#index">本轮校订 326 篇 · 原文、实验与推导</a></li>
+<li><time datetime="2026-12-22">12.22</time><a href="compare.html?fault=swap&amp;frame=7">训练与部署对照 · 从输入到力矩找第一处偏差</a></li>
+<li><time datetime="2026-12-22">12.22</time><a href="derive.html">关节动力学推导 · 从角速度到阶跃超调</a></li>
+<li><time datetime="2026-12-21">12.21</time><a href="read.html?paper=2612.25700">WMsysID · 用世界模型辨识负载与关节参数</a></li>
+<li><time>新</time><a href="motions.html?clip=D01&amp;mode=group">玄盾 B93 · 用 SuperMimic 第 482,900 步权重回放 64 段动作</a></li>
+<li><time>新</time><a href="#roadmap">分阶段自测与学习进度</a></li>
+<li><time>新</time><a href="read.html?course=beyondmimic-pd#choice">过阻尼与负载 · G1 左膝对照</a></li>
+<li><time>新</time><a href="physics.html">MuJoCo · 关节响应与接触实验</a></li>
+<li><time>新</time><a href="engineering.html">实验机工程中心 · 传动、参数和模型</a></li>
+<li><time>12.20</time><a href="read.html?course=beyondmimic-pd">BeyondMimic · Kp、Kd 推导与关节动画</a></li>
+<li><time>12.20</time><a href="xuandun.html">实验机 B93 · 31 轴交互模型与步态回放</a></li>
+<li><time>12.20</time><a href="read.html?course=twin#lab">虚拟机器人与双日志对照</a></li>
+<li><time>12.20</time><a href="#tools">工程工具箱与本地文件检查</a></li>
+<li><time>12.20</time><a href="#cases">七种训练与部署故障回放</a></li>
+<li><time>12.20</time><a href="read.html?course=export-policy#code">ONNX 校验与扫频数据导入修正</a></li>
+<li><time>12.19</time><a href="read.html?paper=closing-the-loop#study">Closing the loop · G1 推杆踝精读</a></li>
+</ul></details>
 <section id="sources" class="sources glass"><h2>数据来源</h2>
 <p>研究目录收录 arXiv 论文和标明出处的技术文章。在线检索使用 <a href="https://api.crossref.org/">Crossref</a> 和 <a href="https://github.com/search">GitHub</a>。仓库数据来自 <a href="https://docs.github.com/en/rest/repos/repos#get-a-repository">GitHub API</a>，开放事项包括未关闭的议题和拉取请求。</p>
 </section>
 </div>
 </main><footer class="wrap notebook-footer">
 <span>人形机器人笔记</span>
-<nav aria-label="页脚"><button data-desk="menu">学习工具</button><a href="./#roadmap">学习路线</a><a href="./#sources">数据来源</a></nav></footer>
-<dialog id="smReader" aria-labelledby="smTopic"></dialog>
+<nav aria-label="页脚"><button data-desk="menu">学习工具</button><a href="./#roadmap">基础课程</a><a href="./#sources">数据来源</a></nav></footer>
+<dialog id="smPanel" aria-labelledby="panelTitle"></dialog>
+<nav class="site-dock" aria-label="主导航"></nav>
 </body>
 </html>

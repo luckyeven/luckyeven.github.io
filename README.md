@@ -4,7 +4,7 @@
 
 本站在本仓库维护。GitHub Pages 从 `main` 分支的 `docs/` 目录发布。修改后提交到 `main` 即会更新网站。
 
-首页和学习路线在 `docs/index.html`、`docs/roadmap.js`。论文与开源项目笔记在 `docs/lessons/`，教材和部署课程在 `docs/book-notes.json` 和 `docs/deployment-course.json`。交互实验在 `docs/labs.js`。
+首页是 SuperMimic 项目地图。[基础课程](https://luckyeven.github.io/#roadmap) 按知识点分组，[控制延迟实验](https://luckyeven.github.io/#delay-lab) 可调节延迟拍数。入口和基础课程在 `docs/index.html`、`docs/roadmap.js`。论文与开源项目笔记在 `docs/lessons/`，教材和部署课程在 `docs/book-notes.json` 和 `docs/deployment-course.json`。交互实验在 `docs/labs.js`。
 
 - 在首页按 `/` 打开[全站搜索](https://luckyeven.github.io/#search)。可以搜课程小节、公式、资料、故障现象和关节名。用上下方向键选择结果，回车打开，Esc 回首页。最近五次搜索只保留在当前标签页的会话中，可手动清除。
 - 课程进度和 20 道阶段自测的作答记录保存在当前浏览器。分享阶段或自测链接不会传递个人进度。
@@ -12,9 +12,9 @@
 
 ## SuperMimic 学习地图与策略对比
 
-- [浮岛地图](https://luckyeven.github.io/#home) 的四个阶段共八课。课程对照 [B93 项目 d7666ed](https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0)，涵盖参考动作、关节与 PD、奖励、PPO、Actor 与 Critic、世界模型、训练和 Sim2Sim。自测进度和四份实验笔记按项目保存在本机。地图、课程与计算器见 `docs/sm-map.js` 和 `docs/sm-course.js`。
+- [浮岛地图](https://luckyeven.github.io/#home) 的四个阶段共八课。课程对照 [B93 项目 d7666ed](https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0)，涵盖参考动作、关节与 PD、奖励、PPO、Actor 与 Critic、世界模型、训练和 Sim2Sim。自测进度和四份实验笔记按项目保存在本机。每课有独立地址，手机端可从目录跳节、调整字号和继续阅读。地图、阅读器、正文与交互实验分别见 `docs/sm-map.js`、`docs/sm-reader.js`、`docs/sm-course.js` 和 `docs/sm-visual.js`。
 - [策略对比](https://luckyeven.github.io/replay.html?clip=L01) 默认展示参考动作与作者原版回放。导入本地训练生成的完整 B93 V5 `latest.pt` 后，双方都在浏览器的单线程 MuJoCo 4.2.0 Worker 中从相同状态独立仿真。参考动作与复算使用的公开权重按需从固定提交读取，校验 SHA-256。网络受限时可手选仓库中的同版本文件。
-- [文件说明](https://luckyeven.github.io/replay.html#formats) 仅支持该任务的 PyTorch ZIP 检查点，最多 48 MiB。按数据解析，不执行 Python，核对任务、来源指纹、归一化和 Actor 参数。个人模型只在本页内存中处理。通过兼容性检查后仍需观察跟踪误差、首次偏离和限矩比例。复杂接触状态容易受积分器版本和浮点误差影响。
+- [文件说明](https://luckyeven.github.io/replay.html#formats) 仅支持该任务的 PyTorch ZIP 检查点，最多 48 MiB。按数据解析，不执行 Python。作者基线固定文件摘要和训练指纹。本机检查任务、归一化和 Actor 参数后，分别比较文件摘要、推理张量和训练来源。来源差异单独提示，可选配套 `config.json` 定位配置差异。仅凭指纹无法判断两份权重是否相同。个人模型只在本页内存中处理。通过兼容性检查后仍需观察跟踪误差、首次偏离和限矩比例。复杂接触状态容易受积分器版本和浮点误差影响。
 - [小策略实验](https://luckyeven.github.io/replay.html?clip=L01&mode=lab) 用简化的教学模型练习监督拟合、PD 和 8 步想象。这里的练习权重只在本实验中使用。完整 SuperMimic 训练请按 [第七课](https://luckyeven.github.io/#sm-7) 在本地训练环境执行。
 
 ## 训练到真机与公共推导
