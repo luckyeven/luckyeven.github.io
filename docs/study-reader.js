@@ -11,6 +11,47 @@ const anchor=(title,url,cls)=>{
 };
 const num=index=>String(index).padStart(2,'0');
 
+// Shortcuts stay local to the current course. The site audit resolves each section ID.
+const practiceSteps={
+  'book-math':[['gradient','偏导数'],['simulation','梯度实验'],['optimizer-ppo','优化器选型']],
+  'robot-model':[['equations','角度换算'],['b93-contract','逐轴检查'],['calculation','编码器复算']],
+  'book-modern-robotics':[['equations','阻尼逆解'],['simulation','双杆逆解'],['practical','工程实践']],
+  'isaac-sim':[['urdf','导入模型'],['bench','单轴阶跃'],['practical','工程检查']],
+  'dynamics':[['derive','质量矩阵'],['lab','双杆实验'],['algorithms','动力学算法']],
+  'motor-sizing':[['inertia','惯量折算'],['lab','速比实验'],['heat','电流与铜损']],
+  'actuator-sysid':[['equations','摩擦模型'],['simulation','参数辨识'],['walking-test','滞后复核']],
+  'identification':[['theory','力矩标定'],['lab','惯量辨识'],['practice','残差分析']],
+  'book-feedback':[['equations','二阶闭环'],['simulation','调节增益'],['calculation','带载复算']],
+  'first-order':[['equation','误差方程'],['step','阶跃实验'],['filter','滤波实现']],
+  'beyondmimic-pd':[['match','增益推导'],['lab','关节响应'],['transfer','带载实验']],
+  'bode':[['joint','共振与带宽'],['bode-lab','扫频实验'],['sweep','日志分析']],
+  'twin':[['model','目标延迟'],['lab','闭环回放'],['experiments','四组对照']],
+  'book-rl':[['equations','优势推导'],['simulation','裁剪实验'],['calculation','截断复算']],
+  'policy-io':[['tensor','历史堆叠'],['output','动作还原'],['debug','错位排查']],
+  'rsl-rl':[['environment','环境接口'],['rollout','策略更新'],['checkpoint','保存回放']],
+  'training-debug':[['theory','优势估计'],['lab','裁剪实验'],['practice','异常排查']],
+  'book-underactuated':[['equations','倒立摆'],['simulation','支撑点实验'],['calculation','捕获点']],
+  'balance':[['derive','支撑约束'],['lab','冲击实验'],['capture','落脚估计']],
+  'isaac-lab':[['environment','环境单步'],['simulation','控制周期'],['your-humanoid','整机配置']],
+  'train-gait':[['commands','指令采样'],['b93-phase','步态对照'],['evaluation','分组验收']],
+  'retarget':[['theory','关节映射'],['lab','腿长对照'],['practice','源码对照']],
+  'ppo-amp':[['equations','风格奖励'],['simulation','权重实验'],['frameworks','框架对照']],
+  'export-policy':[['equations','误差界'],['simulation','动作还原'],['code','逐帧复算']],
+  'mujoco':[['motor','单轴输入'],['trace','阶跃记录'],['closed-loop','策略闭环']],
+  'parallel-ankle':[['geometry','几何推导'],['mechanism','双杆实验'],['deploy','接口校验']],
+  'toolkit':[['model','模型检查'],['can','总线预算'],['onnx','推理接口']],
+  'humanoid-imu':[['imu-product','坐标变换'],['imu-rate','积分回放'],['imu-check','策略接入']],
+  'book-estimation':[['equations','滤波公式'],['simulation','噪声对照'],['calculation','一维校正']],
+  'estimation':[['theory','足底约束'],['lab','脚滑实验'],['practice','日志复核']],
+  'microduck-bam':[['voltage','力矩推导'],['replay','换向回放'],['transfer','膝踝迁移']],
+  'realtime':[['theory','采样时钟'],['lab','滞后实验'],['practice','周期对齐']],
+  'real-runtime':[['equations','反馈时延'],['simulation','超时实验'],['walking-test','停步对齐']],
+  'acceptance':[['equations','跟踪误差'],['simulation','双日志对照'],['calculation','偏差复算']],
+  'faults':[['symptoms','定位异常'],['mismatch','仿真偏差'],['yaw','转向排查']],
+  'wbc':[['derive','零空间'],['lab','伸手实验'],['floating','浮动基座']],
+  'world-model':[['theory','潜在状态'],['lab','梯度传播'],['practice','误差验证']],
+};
+
 function courseOverview(lesson,hero){
   const i=lessons.indexOf(lesson),previous=lessons[i-1],next=lessons[i+1];
   const stage=stages[lesson.stage-1],store=browserStore();
@@ -41,6 +82,14 @@ function courseOverview(lesson,hero){
   practice.append(summary);
   for(const [title,text] of [['任务',lesson.exercise],['自查',lesson.goal]]){
     const p=node('p');p.append(node('b',title),node('span',text));practice.append(p);
+  }
+  if(practiceSteps[lesson.id]){
+    const steps=node('nav',undefined,'practice-steps');
+    steps.setAttribute('aria-label','本课练习步骤');
+    for(const [id,title] of practiceSteps[lesson.id]){
+      steps.append(anchor(title,'#'+id));
+    }
+    practice.append(steps);
   }
   const flag=node('input');flag.type='checkbox';
   const confirm=node('label');

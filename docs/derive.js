@@ -9,7 +9,7 @@ function refresh(){
  const a=kd/(2*J),r=omega*Math.sqrt(Math.abs(1-zeta*zeta));
  byId('jReading').textContent=f(J)+' kg·m²';
  byId('dReading').textContent=(critical?'≈ ':'')+f(kd)+' N·m·s/rad';
- byId('condition').textContent=(zeta===0?'无阻尼':zeta<1?'欠阻尼':zeta===1?'临界阻尼':'过阻尼')+'　ζ = '+f(zeta,4);
+ byId('condition').textContent=(zeta===0?'无阻尼':zeta<1?'欠阻尼':zeta===1?'临界阻尼':'过阻尼')+'　ζ = '+f(zeta,zeta!==1&&Math.abs(zeta-1)<.00005?6:4);
  byId('substitution').textContent='ωₙ = √(40 / '+f(J)+') ≈ '+f(omega)+' rad/s，ζ = '+(critical?'1':f(kd)+' / (2√(40 × '+f(J)+'))')+'。';
  byId('poles').textContent='特征根　'+(zeta<1?(a===0?'':'−'+f(a)+' ')+'± j'+f(r):zeta===1?'−'+f(a)+'（重根）':f(-a+r)+' 与 '+f(-a-r))+' s⁻¹';
  byId('prediction').textContent=peak===null?

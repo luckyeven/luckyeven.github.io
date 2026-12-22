@@ -18,6 +18,12 @@
 .study-practice summary span{color:var(--muted);margin-left:14px;font-size:.85rem}
 .study-practice p{display:flex;gap:12px;margin:7px 0}
 .study-practice p b{font-size:.85rem;flex-shrink:0;color:var(--muted)}
+.practice-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:38rem;margin:13px 0;counter-reset:step}
+.practice-steps a{counter-increment:step;display:flex;justify-content:center;align-items:center;gap:6px;padding:6px 3px;min-height:44px;text-align:center;line-height:1.4;font-size:.87rem;font-weight:600;text-decoration:none;border-radius:11px;background:var(--tab);color:var(--blue)}
+.practice-steps a::before{content:counter(step,decimal-leading-zero);color:var(--muted);font-size:.74rem;font-variant-numeric:tabular-nums}
+.practice-steps a:is(:hover,:focus-visible){outline:2px solid var(--blue);outline-offset:1px}
+@media(max-width:560px){.practice-steps a{flex-direction:column;gap:1px;font-size:.81rem}}
+@media(max-width:359px){.practice-steps{grid-template-columns:1fr}.practice-steps a{flex-direction:row;gap:8px}}
 .study-practice label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--blue);margin-right:12px}
 .study-practice input{accent-color:var(--key);width:16px;height:16px}
 .study-practice.done :is(label,summary span){color:var(--accent)}

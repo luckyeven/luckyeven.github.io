@@ -22,6 +22,11 @@ function scan(){
   for(const footer of all('footer.wrap')){
     if(!footer.textContent.includes(siteName))notes.push('footer missing site name');
   }
+  if(url.searchParams.has('course')){
+    const targets=all('.study-practice .practice-steps a').map(a=>a.hash);
+    if(targets.length!==3||new Set(targets).size!==3||targets.some(id=>!ids.includes(id.slice(1))))
+      notes.push('missing or duplicate practice step');
+  }
   for(const a of all('a[href]')){
     const u=new URL(a.href,location.href);
     if(url.origin!==u.origin)continue;
