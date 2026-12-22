@@ -15,7 +15,6 @@
 .portal #smTrail .continue svg:last-child{margin-left:auto}
 .portal #smTrail .rlist button.here{background:var(--chip-on)}
 .portal #smTrail .mapintro p{text-wrap:pretty}
-.portal #smTrail .plaque .prize{min-height:30px}
 .portal #smTrail .plaque .entry{min-height:44px}
 .portal #smTrail .railInner{max-height:calc(100dvh - 104px);overflow:auto;scrollbar-width:thin}
 .portal #smTrail .rail{align-self:stretch}

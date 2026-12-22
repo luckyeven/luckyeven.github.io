@@ -16,6 +16,10 @@ async function walk(browser,width,height){
  await page.goto(host);
  await visible('#smLand3');
  assert.equal(await at('#delay-lab').isVisible(),false);
+ assert.equal(await at('#smTrail .plaque').count(),4);
+ assert.equal(await at('#smTrail .plaque button').count(),8);
+ assert.equal(await at('#smTrail [data-award],#smTrail [data-lesson="-1"]').count(),0);
+ assert.equal(await at('#smTrail .end').getAttribute('href'),'replay.html');
  const seventh=at('.entry[data-lesson="6"]');
  for(const back of ['history','button']){
   await seventh.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
@@ -52,6 +56,32 @@ async function walk(browser,width,height){
   assert.equal(await at('.command pre').evaluateAll(els=>els.filter(el=>el.scrollWidth>el.clientWidth+1).length),0);
   await fits();
  }
+ // Notes from earlier releases are still available, without a worksheet step on the map.
+ await page.evaluate(()=>{
+  const key='b93-supermimic-map-v1';
+  const old=JSON.parse(localStorage.getItem(key));
+  for(let i=0;i<8;i++)old['pass'+i]=true;
+  old.n00='L01 参考帧';old.n32='足滑记录';localStorage.setItem(key,JSON.stringify(old));
+ });
+ await page.reload();
+ await visible('#smReader .quiz');
+ await at('#smReader [data-note-open]:visible').first().click();
+ assert.equal(await at('#smPanel [data-note="n32"]').inputValue(),'足滑记录');
+ await at('#smPanel [data-all-notes]').click();
+ await at('#smPanel [data-notebook="0"]').click();
+ assert.equal(await at('#smPanel [data-note="n00"]').inputValue(),'L01 参考帧');
+ await at('#smPanel [data-all-notes]').click();
+ const download=page.waitForEvent('download');
+ await at('#smPanel [data-export]').click();
+ const md=require('node:fs').readFileSync(await (await download).path(),'utf8');
+ assert.ok(md.includes('L01 参考帧')&&md.includes('足滑记录'));
+ await at('#smPanel .smtop [data-close]').click();
+ await at('#smReader .smnav [data-next]').evaluate(e=>e.scrollIntoView({block:'center'}));
+ await at('#smReader .smnav [data-next]').click();
+ await visible('#smTrail');
+ assert.equal(await at('#smTrail .entry.done').count(),8);
+ assert.equal(await at('#smTrail [data-lesson="-1"]').count(),0);
+ assert.equal(await at('dialog[open]').count(),0);
  await page.goto(host+'#delay-lab');
  await visible('#delaySteps');
  await at('#delaySteps').evaluate(el=>el.value='0');

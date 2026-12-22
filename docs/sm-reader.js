@@ -52,7 +52,7 @@ function writePref(name,value){
  try{localStorage.setItem('sm-reading-'+name,String(value))}catch{}
 }
 
-export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,titles,I,num,lesson,pop,close,map,passed,award,pass}){
+export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,titles,I,num,lesson,pop,close,map,passed,openNotes,pass}){
  const m=course.lessons[i],stage=i>>1,select=s=>reader.querySelector(s);
  const key=(i===6?'at-v4-':i===0?'at-v3-':'at-v2-')+i,previous=Number(readPref(key));
  const icon=(n,size=18)=>I(n,size),theme=document.querySelector('.header .theme-toggle');
@@ -78,7 +78,7 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
    <nav class="chapter-list" aria-label="本课目录"></nav>
    <div class="lesson-arrows">
     <button data-previous ${i===0?'disabled':''}>${icon('back',16)}上一课</button>
-    <button data-next>${i===7?'项目记录':'下一课'}${icon('right',16)}</button>
+    <button data-next>${i===7?'返回地图':'下一课'}${icon('right',16)}</button>
    </div>
   </aside>
   <article class="lesson-page${i===6?' sm-training':''}">
@@ -101,7 +101,7 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
     </section>
     <div class="smnav">
      <button data-note-open>${icon('edit')} 实验笔记</button>
-     <button class="smGo" data-next>${i===7?'查看项目记录':'下一课 · '+titles[i+1]} ${icon('right',17)}</button>
+     <button class="smGo" data-next>${i===7?'返回地图':'下一课 · '+titles[i+1]} ${icon('right',17)}</button>
     </div>
    </div>
   </article>
@@ -185,7 +185,7 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
    if(init&&j>=0){
     clearTimeout(timer);timer=setTimeout(()=>writePref(key,j),220);
    }
-   next.innerHTML=j===names.length-1?(i===7?'项目记录':'下一课')+icon('right',16):
+   next.innerHTML=j===names.length-1?(i===7?'返回地图':'下一课')+icon('right',16):
     (j===names.length-2?'随堂自测':j<0?'开始阅读':'下一节')+icon('down',16);
   }
   init=true;
@@ -250,10 +250,12 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
   else if('font'in d)typography();
   else if('themeSwitch'in d){theme.click();b.innerHTML=theme.innerHTML}
   else if('previous'in d)lesson(i-1);
-  else if('noteOpen'in d)award();
+  else if('noteOpen'in d)openNotes();
   else if('answer'in d)answer(+d.answer,b);
   else if('forward'in d&&cursor<names.length-1)jump(cursor+1);
-  else if('next'in d||'forward'in d)lesson(i===7?-1:i+1);
+  else if('next'in d||'forward'in d){
+   if(i===7)map();else lesson(i+1);
+  }
  },listen);
  window.addEventListener('scroll',schedule,{...listen,passive:true});
  window.addEventListener('resize',schedule,listen);

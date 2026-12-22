@@ -20,7 +20,6 @@ Object.assign(svg,{
   swap:'M4 8h15l-4-4m5 12H5l4 4',layers:'M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5',
   turn:'M6 3v10q0 4 4 4h10m-5-5 5 5-5 5',
   arrow:'M12 3v17m-6-6 6 6 6-6', compass:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM16 8l-2.5 5.5L8 16l2.5-5.5Z',
-  medal:'M5 4h14v4q0 8-7 8T5 8ZM5 6H2q0 6 5 6m12-6h3q0 6-5 6m-7 4v3l-3 2h10l-3-2v-3'
 })
 function artSvg(content,w,h,name='',params=''){return `<svg class="${name}" aria-hidden="true" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" ${params}>${content}</svg>`}
 function clouds(){
@@ -39,7 +38,6 @@ const $=s=>document.querySelector(s), root=$('#smTrail'), dialog=$('#smPanel'), 
 const stages=['准备参考动作','强化学习基础','可微世界模型','训练与验收'];
 const names=['参考动作','策略与奖励','世界模型','训练与评测'];
 const titles=['选动作与重定向','关节映射与 PD','观测与奖励','Actor、Critic 与 PPO','学习动力学','想象轨迹与 BPTT','训练、Play 与权重选择','Sim2Sim 验收'];
-const awards=['关节映射表','策略输入输出表','梯度对照记录','跨仿真报告'];
 const fields=[
  ['动作 ID、帧率和起止帧','关节名、顺序、零点和方向','角度单位、PD 增益和控制周期'],
  ['Actor 观测分组、维度与历史顺序','Critic 额外输入和回报目标','动作缩放、裁剪和目标角换算'],
@@ -64,19 +62,19 @@ function paint(){
  root.innerHTML=`<aside class="rail"><div class="railInner">${intro}<h2 class="pcpick">SuperMimic</h2>${goal}
  <div class="metarow">${picker()}<b>自测　${k} / 8</b></div>${bar}
  <div class="rlist">${stages.map((s,i)=>`<button data-jump="${i}" class="${i===n>>1?'here':''}"><span>${win(i*2)&&win(i*2+1)?I('check',15):num(i)}</span>${s}${I('chev',15)}</button>`).join('')}</div>
- <button class="smGo" data-lesson="${n}">${k===8?'查看学习记录':(k||state.last!=null)?'继续第 '+num(n)+' 课':'从第 01 课开始'}${I('right',18)}</button>${links}</div></aside>
+ <button class="smGo" data-lesson="${n<0?0:n}">${n<0?'从第 01 课复习':(k||state.last!=null)?'继续第 '+num(n)+' 课':'从第 01 课开始'}${I('right',18)}</button>${links}</div></aside>
  <div class="map"><div class="mapbody"><div class="mapintro">${intro}<div class="hrow"><h2>SuperMimic</h2>${picker()}</div>${goal}
  <div class="progress"><span>4 阶段 · 8 课</span>${bar}<b>自测 ${k} / 8</b></div>
- ${state.last!=null?`<button class="continue" data-lesson="${n}">${I('play',14)} ${n<0?'查看项目记录':'继续第 '+num(n)+' 课　'+titles[n]}${I('chev',14)}</button>`:''}${links}</div>
+ ${state.last!=null?`<button class="continue" data-lesson="${n<0?0:n}">${I('play',14)} ${n<0?'从第 01 课复习':'继续第 '+num(n)+' 课　'+titles[n]}${I('chev',14)}</button>`:''}${links}</div>
  <div class="skyarea">${clouds()}${airWay()}${balloon()}
  ${names.map((name,j)=>`<article id="smLand${j}" class="port s${j} ${j%2?'flip':''}">
  <button class="islandShell" aria-label="进入${name}" data-lesson="${j*2+(win(2*j)&&!win(2*j+1)?1:0)}"><span class="isle isle${j}" aria-hidden="true"></span>
  ${j===n>>1?'<img class="pilot" src="trailbot.webp" alt="教学机器人">':''}</button>
  <div class="plaque"><div class="over"><strong>${num(j)}</strong> ${stages[j]}</div><h2>${name}</h2>
  <div class="smallrows">${[j*2,j*2+1].map(i=>`<button class="entry ${win(i)?'done':i===n?'now':''}" data-lesson="${i}" aria-label="第 ${num(i)} 课 ${titles[i]}${win(i)?'，自测通过':''}" ${i===n?'aria-current="step"':''}><span class="num">${win(i)?I('check',14):num(i)}</span><b>${titles[i]}</b>${I('chev',13)}</button>`).join('')}</div>
- <button class="prize" data-award="${j}">${I('medal',15)} ${awards[j]}${I('chev',12)}</button></div></article>`).join('')}</div>
- <div class="end" data-lesson="-1"><span class="cup">${I('medal',26)}</span><div><small>项目终点 · 自测 ${k} / 8</small><h2>完成 Sim2Sim 对照报告</h2></div><button aria-label="查看项目记录" data-lesson="-1">${I('right',17)}</button></div>
- <div class="foot"><span>${saved?'自测与实验笔记保存在本机':'当前仅在本页保存进度'}</span><a href="replay.html">策略对比 ${I('ext',12)}</a></div></div></div>`;
+ </div></article>`).join('')}</div>
+ <a class="end" href="replay.html"><span class="cup">${I('flag',24)}</span><div><small>项目终点 · 自测 ${k} / 8</small><h2>进入策略对比</h2></div><span class="end-arrow">${I('right',17)}</span></a>
+ <div class="foot">${saved?'自测进度保存在本机':'当前仅在本页保存进度'}</div></div></div>`;
  updateLocate();
 }
 function jump(i){$('#smLand'+i)?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
@@ -104,7 +102,6 @@ dialog.onclick=e=>{
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();
 };
 function lesson(i){
- if(i===-1)return summary();
  if(!titles[i])return;
  if(dialog.open)close();
  if(i===active)return;
@@ -120,15 +117,15 @@ function map(){
  else location.hash='home';
 }
 function notebook(j){
- pop(awards[j],`<p>记录自己的实验结果。写入本机后可在终点导出。</p>${fields[j].map((label,i)=>`<label>${label}<textarea rows="3" maxlength="3000" data-note="n${j}${i}"></textarea></label>`).join('')}<div class="smnav"><button data-close>返回</button><button data-lesson="-1" class="smGo">全部记录</button></div><p role="status" id="noteStatus"></p>`);
+ pop(stages[j]+' · 笔记',`<p>按需记录实验结果，留空不影响自测进度。可在「全部笔记」中导出。</p>${fields[j].map((label,i)=>`<label>${label}<textarea rows="3" maxlength="3000" data-note="n${j}${i}"></textarea></label>`).join('')}<div class="smnav"><button data-close>返回</button><button data-all-notes class="smGo">全部笔记</button></div><p role="status" id="noteStatus"></p>`);
  for(const el of dialog.querySelectorAll('textarea')){
   el.value=state[el.dataset.note]||'';
   el.oninput=()=>{state[el.dataset.note]=el.value;write();$('#noteStatus').textContent=saved?'已保存在本机':'存储不可用，请导出记录'}
  }
 }
 function summary(){
- pop('SuperMimic · 项目记录',`<h2>已通过 ${count()} / 8 节自测</h2><p>通过自测只记录理解进度。把实际训练和跨仿真的数据填入下表，再导出实验报告。</p><div class="smrows">${awards.map((v,j)=>`<button data-award="${j}">${v}<small>${fields[j].filter((_,i)=>state['n'+j+i]?.trim?.()).length} / 3 已填写</small></button>`).join('')}</div>
- <div class="smnav"><a href="replay.html">策略对比 ↗</a><button class="smGo" data-export>导出 Markdown</button></div>`);
+ pop('SuperMimic · 全部笔记',`<div class="smrows">${stages.map((v,j)=>`<button data-notebook="${j}">${v}<small>${fields[j].some((_,i)=>state['n'+j+i]?.trim?.())?'已记录':'未记录'}</small></button>`).join('')}</div>
+ <div class="smnav"><button data-close>返回课程</button><button class="smGo" data-export>导出 Markdown</button></div>`);
 }
 function saveNotes(){
  let out='# SuperMimic · 教学机器人实验记录\n\n';
@@ -145,7 +142,8 @@ function handle(e){
  else if('pick'in d)pop('切换项目',`<div class="smrows"><button data-close><span>SuperMimic<small>动作跟踪 · 4 阶段 8 课</small></span>${I('circle',20)}</button></div><p>当前开放 SuperMimic。每个项目会单独保存学习进度。</p>`);
  else if('jump'in d)jump(+d.jump);
  else if('lesson'in d)lesson(+d.lesson);
- else if('award'in d)notebook(+d.award);
+ else if('notebook'in d)notebook(+d.notebook);
+ else if('allNotes'in d)summary();
  else if('export'in d)saveNotes();
 }
 root.addEventListener('click',handle);
@@ -177,12 +175,12 @@ async function route(){
  window.scrollTo(0,0);
  try{
   const [{openLesson},course,picker]=await Promise.all([
-   import('./sm-reader.js?v=14'),import('./sm-course.js?v=16'),
+   import('./sm-reader.js?v=15'),import('./sm-course.js?v=16'),
    i===0?import('./sm-motion-picker.js?v=2'):null
   ]);
   if(task!==id)return;
   view=openLesson({reader,dialog,i,course,picker,stages,titles,I,num,lesson,pop,close,map,
-   passed:win(i),award:()=>notebook(i>>1),pass:()=>{
+   passed:win(i),openNotes:()=>notebook(i>>1),pass:()=>{
     state['pass'+i]=true;write();
     return saved;
    }});
