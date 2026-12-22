@@ -19,6 +19,7 @@ async function compare(browser,width){
         ($('message').className==='error'||$('lb').textContent.includes(side));
     },[id,side],{timeout:60000});
     assert.notEqual(await page.getAttribute('#message','class'),'error',await page.textContent('#message'));
+    assert.doesNotMatch(await page.textContent('#message'),/正在读取|正在仿真/);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   };
   await page.goto(new URL('replay.html?clip=rise-front',base).href);
@@ -33,6 +34,14 @@ async function compare(browser,width){
   assert.match(await page.innerText('#metrics'),/216/);
   await page.selectOption('#right','windows');
   await ready(ids[0],'492900');
+  await page.selectOption('#left','author');
+  await page.waitForURL(/compare=482900/);
+  await page.reload();
+  await ready(ids[0],'492900');
+  assert.equal(await page.inputValue('#left'),'author');
+  assert.match(await page.innerText('#metrics'),/216/);
+  await page.selectOption('#left','ref');
+  assert.ok(!new URL(page.url()).searchParams.has('compare'));
   if(checkpoint)await page.setInputFiles('#input',checkpoint);
   for(const id of ids){
     if(id!==ids[0])await page.selectOption('#clip',id);

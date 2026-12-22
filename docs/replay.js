@@ -12,7 +12,8 @@ import {templatePolicy,validatePolicy,runPolicy} from './replay-engine.js?v=1';
 
 const $=id=>document.getElementById(id);
 const data={clips,joints:release.joints,base};
-const lab=new URL(location.href).searchParams.get('mode')==='lab';
+const params=new URL(location.href).searchParams;
+const lab=params.get('mode')==='lab';
 let actor,seq,localRef;
 $('tutorial').hidden=$('baseline').hidden=document.querySelector('.downloads').hidden=!lab;
 $('rerun').hidden=$('real').hidden=$('formats').hidden=$('guide').hidden=$('authorFile').hidden=lab;
@@ -29,7 +30,8 @@ const channels=[$('left'),$('right')],colors=['--blue','--orange'];
 const local=[], configs=new Map(), runs=new Map();
 let uid=0,clip,draw,frame=0,rAF,controller,version=0,busy=0,left='ref',right='',lines=[],paths=[],manual=0;
 const ref={label:'参考动作',kind:'动作库参考'};
-const initial=new URL(location.href).searchParams.get('clip')?.toLowerCase();
+const initial=params.get('clip')?.toLowerCase();
+if(!lab&&params.get('compare')===String(release.step))left='author';
 const opt=(label,key,where)=>where.append(new Option(label,key));
 const select=$('clip'), groups=new Map();
 for(const c of data.clips){
@@ -178,6 +180,13 @@ function setProgress(v,label){
 }
 async function compare(){
  stop();abort();const token=busy,intent=manual;
+ if(!lab){
+  // A shared link can reproduce this comparison without either checkpoint.
+  const url=new URL(location.href);
+  if(left==='author'&&right==='windows')url.searchParams.set('compare',release.step);
+  else url.searchParams.delete('compare');
+  if(url.href!==location.href)history.replaceState(null,'',url);
+ }
  controller=new AbortController();
  const {signal}=controller;
  frame=0;lines=[];
@@ -247,6 +256,7 @@ async function compare(){
  }
  if(token===busy){
   $('process').hidden=true;
+  tell('');
   if(failures.length){
    if(!lines[0])$('la').textContent='未生成轨迹';
    if(!lines[1])$('lb').textContent='未生成轨迹';
