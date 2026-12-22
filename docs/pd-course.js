@@ -31,6 +31,7 @@ export function renderPD({section,link,el,meta}){
   p('先固定 10 Hz，依次点「欠阻尼 0.35」「临界 1」「过阻尼 2」。蓝线跟随当前参数，绿虚线始终按同一自然频率下的临界阻尼计算。拖动曲线，可停在任一时刻看关节角度和力矩。');
   responseLab(s);
   p('首次到 18° 表示完成了 90% 的行程。欠阻尼时关节可能很早就经过 18°，随后超过目标再折返。要比较停稳的快慢，还要看曲线最后一次离开允许误差带的时刻。');
+  cards(['从角度到角速度与角加速度','derive.html#velocity'],['写出单轴 PD 方程','derive.html#pd'],['由特征根画出阶跃曲线','derive.html#response']);
   h('两种调法，四个量');
   p('「频率与阻尼」适合先定动作快慢和超调程度。「Kp 与 Kd」适合读已有配置。给定转动惯量 J，只需要输入一对数，另一对就能算出来。');
   equation(tex`K_p=J(2\pi f_n)^2,\qquad K_d=2\zeta J(2\pi f_n)`,true);
@@ -39,7 +40,7 @@ export function renderPD({section,link,el,meta}){
   detail('动画的计算范围','单轴从静止起步，目标速度单独设为零，播放速度为真实时间的 0.1 倍。使用连续方程的解析解，忽略重力、摩擦、限幅和延迟。G1 预设只计驱动折算惯量。手填 J 时按给定的总惯量计算。');
 
   chapter('choice','BeyondMimic 选用过阻尼的原因');
-  p('把电机装到膝盖上，输出轴还要带动小腿和脚。BeyondMimic 用电机和减速器折算到关节侧的惯量来算增益，少计了这些连杆的惯量。作者把设计阻尼比设为 2，给这部分负载留出余量。');
+  p('把电机装到膝盖上，输出轴还要带动小腿和脚。下游连杆绕关节轴的惯量会随姿态变化。BeyondMimic 只用电机和减速器折算到关节侧的惯量估算增益，把设计阻尼比设为 2，给未计入的负载留出余量。');
   h('空载时要付出的代价');
   p('在上面的理想单轴里，10 Hz、ζ = 1 时约 62 ms 到达 18°。把 ζ 提到 2 后约需 141 ms。两者从静止起步都不会冲过 20°，但后者在运动中施加了更大的制动力矩，靠近目标时有一段明显的慢收尾。');
   detail('过阻尼的慢收尾','过阻尼有一快一慢两个衰减过程。ζ = 2 时，慢项的衰减速率为 (2 − √3)ωₙ，约为 0.268ωₙ。10 Hz 下，慢项每约 59 ms 才衰减到原来的 1/e。继续增大 Kd 会把这段尾巴拖得更长。');
@@ -54,7 +55,8 @@ export function renderPD({section,link,el,meta}){
   note('论文表 S4 的 G1 左膝取 Jₐ ≈ 0.02510、Jₗ ≈ 0.1115 kg·m²。总惯量约为驱动惯量的 5.44 倍，10 Hz 降到约 4.29 Hz。设计 ζ = 1 和 2 时，有效阻尼比分别约为 0.43 和 0.86，对应的理论超调约为 22.5% 和 0.53%。这些数值来自单轴推算，实机还受姿态、支撑和相邻关节运动影响。');
   h('频率与阻尼比分别决定什么');
   p('固定 J 和阻尼比，把 10 Hz 调到 20 Hz，Kp 会增至 4 倍，Kd 增至 2 倍。理想响应的时间缩短一半，超调百分比不变。但 20° 阶跃的起步力矩会从约 34.6 增至 138.4 N·m，已接近这组关节 139 N·m 的仿真上限。');
-  p('论文对比了 5、10 和 25 Hz。10 Hz 的全局跟踪表现最好。25 Hz 的局部姿态误差略低，但实机出现了高频振荡和明显的减速箱噪声。这个对比用来选频率，不能据此推断所有机器人都适合 ζ = 2。');
+  p('论文补充材料 S2 比较了 5、10、25 Hz 三种设计自然频率及 ASAP 增益。10 Hz 的全局跟踪表现最好。25 Hz 的局部姿态误差略低，但实机出现了高频振荡和明显的减速箱噪声。这个对比用来选频率，不能据此推断所有机器人都适合 ζ = 2。');
+  detail('论文中的两处 25 Hz','S2 用 25 Hz 计算一组较高的 Kp、Kd。S4 在扩散控制实验中把跟踪策略更新率从 50 Hz 降到 25 Hz，给扩散推理留出时间。前一个量决定关节增益，后一个量决定两次策略动作相隔 40 ms。');
   detail('阻尼继续增大的影响','速度测量带有噪声时，同样的速度误差乘上更大的 Kd，会产生更大的力矩波动。反馈有延迟时，控制器还可能在关节已经换向后继续使用旧速度。可在实验机物理实验室固定 Kp，分别对比 0 ms 与 40 ms 的延迟。');
   cards(['回到增益动画','#lab'],['实验机左膝 · 延迟与限幅','physics.html?joint=left_knee_pitch'],['论文中的惯量与阻尼选择',paper+'#Sx5.SSx1.SSSx5'],['表 S4 · 下游惯量',paper+'#Sx5.T4']);
 
@@ -64,23 +66,21 @@ export function renderPD({section,link,el,meta}){
   p('记实际角度为 q，目标角度为 q*。按线性扭簧的关系，回正力矩与角度误差成正比。定义误差为目标角减实际角，正增益 Kp 就能保证力矩指向目标。');
   equation(tex`e=q^\star-q,\qquad \tau_P=K_p e`);
   p('关节经过目标位置时，P 项为零，关节仍可能因惯性继续转动。D 项根据速度误差施加力矩。目标速度为零时，D 项始终与运动方向相反。');
-  equation(tex`\tau_D=K_d(\dot q^\star-\dot q)=-K_d\dot q`);
-  p('q 上方的一个点表示角速度，两个点表示角加速度。本例将位置指令阶跃到新值并保持，目标速度单独设为零，避免对阶跃指令做差分。跟踪连续轨迹时应按控制器定义保留目标速度项。');
+  equation(tex`\tau_D=K_d(v_{\rm cmd}-\dot q),\qquad v_{\rm cmd}=0\ \Rightarrow\ \tau_D=-K_d\dot q`);
+  p('这里把速度指令 v_cmd 单独给成零。如果直接把 20° 的位置阶跃跨一个 5 ms 物理步做差分，就会得到约 69.8 rad/s 的指令速度。乘膝轴 Kd 后会多出约 440 N·m 的瞬时请求，已经超出仿真上限。动画没有使用这种差分。');
   h('阻尼对机械能的影响');
   equation(tex`P_D=\tau_D\dot q=-K_d\dot q^2\le 0`);
   p('力矩乘角速度是机械功率。无论往哪边转，速度的平方都非负，正阻尼消耗系统机械能。关节恰好停下时，D 项也为零，所以它无法单独抵消静止时的重力矩。');
   h('闭环误差方程');
-  p('把当前转轴和负载暂时等效成一个恒定的转动惯量 J。旋转运动中，净力矩等于惯量乘角加速度。假设只剩控制力矩，代入刚才的两项。');
+  p('把当前转轴和负载暂时等效成恒定惯量 J。假设只剩控制力矩，按净力矩等于惯量乘角加速度，代入刚才的两项。');
   equation(tex`J\ddot q=K_p(q^\star-q)-K_d\dot q`);
-  p('目标保持不动时，误差变化率和实际速度符号相反，误差的二阶导数同理。代入 e 并移项，得到误差的微分方程。');
+  p('取阶跃后的保持阶段，ė = −q̇，ë = −q̈。于是 −Jë = Kp e + Kd ė。把三项移到同侧，再同除以 J。');
   equation(tex`\ddot e+\frac{K_d}{J}\dot e+\frac{K_p}{J}e=0`,true);
   note('先做一遍单位检查。角度用 rad，速度用 rad/s，力矩用 N·m。所以 Kp 用 N·m/rad，Kd 用 N·m·s/rad。动画上的 20° 先乘 π/180，得到 0.3491 rad。以膝关节为例，起步的力矩约为 34.59 N·m。');
 
   chapter('armature','减速比与折算惯量');
-  p('减速比 N 定义为电机转速与关节转速之比。输出轴每转一圈，转子转 N 圈。同一份转子动能既能用转子惯量和转子角速度表示，也能用折算惯量和输出轴角速度表示。');
-  equation(tex`\tfrac12 J_r(N\dot q)^2=\tfrac12 J_{\rm ref}\dot q^2`);
-  equation(tex`J_{\rm ref}=N^2J_r`,true);
-  p('转动动能与角速度的平方成正比。输出轴转速不变时，减速比翻倍，转子角速度加倍，转子动能和折算惯量都变为四倍。');
+  p('折算到关节侧时，每个旋转件的惯量都乘它相对关节转速的比值平方。实际算两级减速器时，关键是看每个旋转件后面还剩几级传动。');
+  cards(['为什么折算惯量要乘速比平方','derive.html#gear'],['转子与负载双向换算','read.html?course=motor-sizing#inertia']);
   h('G1 膝关节的两级传动');
   p('三个表盘依次表示转子、第一级输出轴和关节轴。转子需经过两级减速，第一级输出只经过第二级，末级输出与关节同速。各部分分别按对应的速比折算，再相加。');
   gearLab(s);
@@ -93,7 +93,8 @@ export function renderPD({section,link,el,meta}){
     &=0.025101925\ \mathrm{kg\,m^2}
   \end{aligned}`);
   p('这就是配置里 ARMATURE_7520_22 的来源。若仿真器已经给的是折算后的 armature，就直接取它。再乘一次减速比平方会重复计算。URDF 中单个连杆的 iyy 还取决于质心位置和坐标方向，不能拿来直接替代它。');
-  cards(['原论文 · 表 S3',paper+'#Sx5.T3'],['原配置 · 惯量常数',cfg+'#L7-L23'],['电机与减速器选型','read.html?course=motor-sizing#inertia']);
+  detail('为什么 5020 的手算值与代码末几位不同','表 S3 的 5020-16 行给出级比 3.56 和 4.5。直接相乘得 16.02，代入上式会算出 0.003618627 kg·m²。若用型号中的总速比 16 计算转子项，第二级仍用 4.5，就得到代码里的 0.003609725 kg·m²。这两个结果相差约 0.25%。表中显示位数有限，复现实验时这里按配置文件取值。');
+  cards(['原论文 · 表 S3',paper+'#Sx5.T3'],['原配置 · 惯量常数',cfg+'#L7-L23']);
 
   chapter('match','从二阶方程推导两个增益');
   h('无阻尼振荡与位置增益');
@@ -103,10 +104,8 @@ export function renderPD({section,link,el,meta}){
   equation(tex`\omega_n=2\pi f_n,\qquad K_p=J\omega_n^2`,true);
   p('频率 fₙ 表示每秒的周期数，每个周期的相位变化是 2π 弧度，所以要先乘 2π。若把 10 直接当成 10 rad/s，Kp 就只有正确值的约 1/39.48，Kd 只有约 1/6.28。');
   h('临界阻尼与速度增益');
-  p('对常系数方程试一个指数解。指数函数每求一次导数只多乘一个 s，原来的微分方程就变成了关于 s 的二次方程。');
-  equation(tex`e=e_0\exp(st)\quad\Rightarrow\quad Js^2+K_ds+K_p=0`);
-  equation(tex`s_{1,2}=\frac{-K_d\pm\sqrt{K_d^2-4JK_p}}{2J}`);
-  p('在 Kd 为正的条件下，根号里的数小于零时，两个根带有虚部，误差一边衰减一边振荡。等于零时，两个实根重合，恰好处于振荡与不振荡的分界。把判别式设为零，取正根，得到临界阻尼。');
+  p('单轴误差方程的特征多项式是 Js² + Kd s + Kp。要找临界阻尼，只需找两个根重合时的 Kd。以膝轴的 J 和 Kp 为例，判别式为零时 Kd² = 4 × 0.025101925 × 99.09843 ≈ 9.9502。取正根得 3.1544 N·m·s/rad。');
+  cards(['从指数试解、配方到二次方程的根','derive.html#roots']);
   equation(tex`K_{d,\rm crit}=2\sqrt{JK_p}=2J\omega_n`);
   p('阻尼比 ζ 就是实际阻尼与临界阻尼的比值。因此 Kd 里出现的 2 来自二次方程的判别式，和电机有几台无关。频率加倍时，临界阻尼只加倍。');
   equation(tex`\zeta=\frac{K_d}{K_{d,\rm crit}}\quad\Rightarrow\quad K_d=2\zeta J\omega_n`,true);
@@ -117,15 +116,12 @@ export function renderPD({section,link,el,meta}){
   detail('保持 Kd 不变，将 Kp 增至四倍','惯量不变时，ωₙ 变成两倍，而临界阻尼也变成两倍。实际 Kd 没变，阻尼比就减半。计算器中的两组参数 10 Hz、ζ = 2 与 20 Hz、ζ = 1 对应相同的 Kd。');
 
   const peaks=el('details');
-  peaks.append(el('summary','首峰时间与超调量的推导'));
-  peaks.append(el('p','把阶跃幅度记为 Δq，初始速度为零。欠阻尼时，二次方程的根有一个决定衰减的实部，另一个虚部决定摆动的角频率。'));
-  equation(tex`s_{1,2}=-\zeta\omega_n\pm i\omega_d`,false,peaks);
-  equation(tex`\omega_d=\omega_n\sqrt{1-\zeta^2}`,false,peaks);
-  peaks.append(el('p','把这对根对应的指数解合并成实数形式。用初始误差 Δq 和初始速度 0 确定余弦、正弦前的系数，得到归一化误差。'));
-  equation(tex`\frac{e(t)}{\Delta q}=e^{-\zeta\omega_n t}\left(\cos\omega_dt+\frac{\zeta\omega_n}{\omega_d}\sin\omega_dt\right)`,false,peaks);
-  peaks.append(el('p','求导后余弦项相消，速度随正弦项变化。第一次回到零速度时，正弦的相位是 π，余弦变为 −1。此时误差为负，绝对值与目标幅度之比就是超调量。'));
-  equation(tex`t_p=\frac{\pi}{\omega_d},\qquad M_p=\exp\!\left(\frac{-\pi\zeta}{\sqrt{1-\zeta^2}}\right)`,false,peaks);
-  peaks.append(el('p','选 10 Hz 和 ζ = 0.35，首峰约在 53 ms，超调约 30.9%。于是角度达到 20° × 1.309 ≈ 26.2°。临界和过阻尼的静止阶跃没有这样的峰。'));
+  peaks.append(el('summary','复算 10 Hz、ζ = 0.35 时的首峰和超调量'));
+  peaks.append(link('先看阶跃误差如何随时间变化','derive.html#response'));
+  peaks.append(el('p','从静止起步，第一次到达峰值时角速度又回到零，正弦的相位是 π。此时余弦变为 −1，归一化误差只剩一个带负号的指数项。'));
+  equation(tex`\omega_d=20\pi\sqrt{1-0.35^2}\approx58.86\ \mathrm{rad/s}`,false,peaks);
+  equation(tex`t_p=\frac{\pi}{\omega_d}\approx0.0534\ \mathrm s,\qquad M_p=\exp(-0.35\cdot20\pi t_p)\approx0.309`,false,peaks);
+  peaks.append(el('p','首峰约在 53 ms，超调约 30.9%。于是角度达到 20° × 1.309 ≈ 26.2°。临界和过阻尼的静止阶跃没有这样的峰。'));
   s.append(peaks);
 
   chapter('g1','G1 膝关节算例与源码对照');
@@ -148,7 +144,7 @@ export function renderPD({section,link,el,meta}){
   }
   const wrap=el('div',undefined,'pd-scroll');wrap.tabIndex=0;
   wrap.setAttribute('role','region');wrap.setAttribute('aria-label','G1 关节参数，可横向查看');wrap.append(table);s.append(wrap);
-  p('表中上限为 effort_limit_sim，单位 N·m。α 是单位策略动作对应的角度偏移，单位 rad。所有行固定使用原配置，独立于上面的滑块。');
+  p('J 的单位为 kg·m²，Kp 用 N·m/rad，Kd 用 N·m·s/rad。上限取 effort_limit_sim，单位 N·m。α 是单位策略动作对应的角度偏移，单位 rad。所有行固定使用原配置，独立于上面的滑块。');
   p('踝和腰的俯仰、横滚由两台电机通过空间连杆驱动。论文在标称姿态把支路近似为 1∶1，配置便把 5020 的惯量、刚度和阻尼各乘二。若两条支路速度比随姿态变化，就要分别按各自速度比的平方折算，还要考虑轴间耦合。');
   h('Python 复算');
   const code=el('pre',`from math import pi

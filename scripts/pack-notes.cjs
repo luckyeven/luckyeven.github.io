@@ -46,11 +46,11 @@ function style(name,files){
 }
 async function main(){
   assert.equal(esbuild.version,'0.25.11');
-  style('notebook',['glass','reader','roadmap','experience','studio','atlas','search-ui','library-ui','b93-lesson','study-reader']);
+  style('notebook',['glass','reader','roadmap','experience','studio','atlas','search-ui','library-ui','b93-lesson','study-reader','chain']);
   style('surface',['identity','frost','avatar']);
   await script('notebook',['roadmap','portal','showcase','catalog-ui']);
   await script('reading',['reader']);
-  for(const page of ['index.html','read.html','engineering.html','xuandun.html']){
+  for(const page of ['index.html','read.html','engineering.html','xuandun.html','derive.html']){
     const html=read(page);
     const next=html.replace(/(src|href)="([\w-]+\.min\.(?:css|js))(?:\?v=\w+)?"/g,(item,attr,file)=>
       versions.has(file)?attr+'="'+file+'?v='+versions.get(file)+'"':item);

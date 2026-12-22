@@ -96,6 +96,17 @@ export function catalogIndex(entries,chapters={},names=jointNames){
       heading:kind==='章节'?title:'',parts:key(headings),expression:key(formula),alias:key(tag),term:key(row.joint)});
   }
   entries.forEach(add);
+  for(const [id,title,tags] of [
+    ['velocity','角速度与角加速度','中心差分 编码器 三帧 位移 速度求导 匀加速'],
+    ['inertia','转动惯量与平行轴定理','动能 URDF 转轴 转子 惯性张量'],
+    ['power','转矩与机械功率','扭矩 力矩 角速度 做功'],
+    ['gear','减速比与折算惯量','反射惯量 平方 armature 电机'],
+    ['quadratic','速度二次项','科氏力 离心 双连杆 拉格朗日 速度乘积'],
+    ['pd','单轴 PD 误差方程','惯量 阻尼比 自然频率 Kp Kd'],
+    ['roots','二次方程求根','二阶微分方程 特征根 配方法 判别式 临界阻尼 极点'],
+    ['response','阶跃首峰与超调量','峰值时间 二阶响应 欠阻尼'],
+    ['experiment','带载阶跃实验','负载 惯量加倍 速度增益']
+  ])add({kind:id==='experiment'?'实验':'章节',title,desc:'关节动力学 · 公式推导',tags,href:'derive.html#'+id});
   add({href:studio,title:'实验机动作室 · 格斗系列',kind:'实验机',tags:'双机对练 B93 动作库',
     desc:`格斗 ${clips.filter(c=>c.series==='fight').length} 段 · 共 ${clips.length} 段动作 · 支持连播和下载有声 MP4`});
   for(const {id,title,group,series:category} of clips){

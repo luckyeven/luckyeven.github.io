@@ -1,6 +1,6 @@
 import {table,listing,cards} from './gait.js?v=edit1';
 import {selfTest} from './response-labs.js?v=edit1';
-import {mechanicsLab,inertiaLab} from './mechanics-lab.js?v=edit1';
+import {mechanicsLab,inertiaLab} from './mechanics-lab.js?v=deriv1';
 
 const tex=String.raw;
 const mr='https://modernrobotics.northwestern.edu/nu-gm-book-resource/';
@@ -19,6 +19,7 @@ export function renderMechanics(key,{section,link,el,meta}){
   function chapter(id,title){area=section(id,title);area.classList.add('mx-chapter');}
   const p=(...text)=>area.append(...text.map(t=>el('p',t)));
   const h=t=>area.append(el('h3',t));
+  const more=(...labels)=>cards(area,link,labels);
   const rows=(...data)=>table(area,data);
   const eq=(...lines)=>lines.forEach(s=>{const n=el('div',s,'math-display');n.dataset.tex=s;area.append(n);});
   const sample=(title,code)=>listing(area,title,code);
@@ -36,7 +37,8 @@ export function renderMechanics(key,{section,link,el,meta}){
     lab('膝关节输出 42 N·m 时的减速比选型',
       '膝关节在 6 rad/s 时继续加速，负载侧需要 42 N·m。对同一台电机，减速比过小容易超出电流上限，过大则可能超出供电电压。选择「扫描减速比」，记录工作点越过青色边界时的速比。',
       '初筛只覆盖单个电动工况和矩形电流脉冲。参数均为教学值，切换预设会重置其他参数。将输出速度设为 7 rad/s，比较电机初筛结果与实验机 B93 左膝的 URDF 速度限制。');
-    rows(['固定其他参数','峰值电流需求','电压需求','结论'],
+    more(['转矩、转速与机械功率','derive.html#power'],['为什么惯量按速比平方折算','derive.html#gear']);
+    rows(['其余取默认值','峰值电流需求','电压需求','结论'],
       ['6 ∶ 1','65.10 A','18.64 V','电流超过 32 A，热初筛也未通过'],
       ['24 ∶ 1','17.36 A','21.10 V','四项初筛通过，折算惯量 0.04147 kg·m²'],
       ['51 ∶ 1','10.07 A','38.94 V','初筛通过，折算惯量已达 0.18727 kg·m²'],
@@ -49,20 +51,24 @@ export function renderMechanics(key,{section,link,el,meta}){
     p('点「带入实验机左膝负载惯量」。锁住踝部两轴并固定大腿，绕左膝转动的有小腿、踝部支架和脚，共约 7.17 kg。先把每个质心处的惯量张量转到同一坐标系，再用平行轴定理加上质心绕膝轴运动的贡献。');
     eq(tex`J_L=\sum_i\left[\hat u^\top R_i I_{C_i}R_i^\top\hat u+m_i\|\hat u\times(c_i-p)\|^2\right]`);
     p('p 为膝轴上一点，û 是关节单位轴，cᵢ 是各质心。这里读取 URDF 零位，得到约 0.9593 kg·m²。左膝轴相对 +Y 偏了 6°，直接相加各段的 Iᵧᵧ 会漏掉轴向和力臂的影响。');
+    p('第一项沿膝轴取出刚体绕质心自转的贡献。第二项里的叉积取模，得到质心到轴线的垂距。做个检查，若在离轴 0.30 m 处固定 1 kg 点质量，膝轴惯量增加 1 × 0.30² = 0.09 kg·m²。把它沿轴平移，垂距不变，增加的惯量也不变。');
+    more(['从质点动能到转动惯量','derive.html#inertia'],['给膝关节加负载后，阻尼比如何变','read.html?course=beyondmimic-pd#transfer']);
     eq(tex`J_{o,\mathrm{tot}}=J_L+n^2J_m,\qquad J_{m,\mathrm{tot}}=J_m+J_L/n^2`,
        tex`\tfrac12 J_{o,\mathrm{tot}}\omega_o^2=\tfrac12 J_{m,\mathrm{tot}}(n\omega_o)^2`);
     p('只把转子和负载折到同一根轴再相加。固定外壳、刚性传动，忽略齿轮惯量与摩擦。若仿真已经包含转子动力学，再给关节加同一份转子折算惯量会重复计算。');
     chapter('derive','速比对输出力矩与转子折算惯量的影响');
-    p('规定 n 为电机转速除以关节转速。固定减速器外壳，先忽略齿轮自身惯量。正向驱动时输出功率为传入机械功率的 η 倍，于是传入减速器的力矩是负载力矩除以 ηn。');
+    p('规定 n 为电机转速除以关节转速。固定减速器外壳，先忽略齿轮自身惯量。正向运动时输出功率为传入机械功率的 η 倍。代入转速关系并约去非零转速，就能得到减速器输入力矩。滑块调到零速时，计算器沿用这个近似力矩比，实际静摩擦要单独测量。');
     eq(tex`\omega_m=n\omega_o,\qquad \tau_o\omega_o=\eta\,\tau_{\rm in}\omega_m,\qquad
         \tau_{\rm in}=\frac{\tau_o}{\eta n}`);
-    p('转子以输出轴 n 倍的速度转动。把相同的转动动能改用输出轴速度表达，就能看到 n²。单位上，1 g·cm² 等于 10⁻⁷ kg·m²。输入 720 得到 7.2 × 10⁻⁵ kg·m²。');
-    eq(tex`T_m=\tfrac12 J_m(n\omega_o)^2=\tfrac12 J_{\rm ref}\omega_o^2,\quad J_{\rm ref}=n^2J_m`);
+    p('先统一单位。克换成千克乘 10⁻³，平方厘米换成平方米乘 (10⁻²)²。两者相乘得 10⁻⁷。转子上的 720 g·cm² 因此等于 7.2 × 10⁻⁵ kg·m²。');
     p('动能折算不乘效率。计算所需电磁力矩时，电机先加速自己的转子，再把剩余力矩交给减速器。此处 τₒ 已含连杆、外载与输出侧加速所需的力矩，不能提前重复加转子惯量。');
     eq(tex`K_t I_{\rm req}=\frac{\tau_o}{\eta n}+J_m n\alpha_o,\qquad
          \frac{\mathrm d I_{\rm req}}{\mathrm dn}
          =\frac{J_m\alpha_o-\tau_o/(\eta n^2)}{K_t}`);
     p('当加速度和负载力矩都为正，若只考虑这个瞬时电流，导数为零给出 n = √(τₒ / (η Jₘ αₒ))。默认参数下 n 约为 90，此时所需电压已超限。满足全部约束后，才可在可行区间内比较电流需求。');
+    h('为什么 24 ∶ 1 时需要 17.36 A');
+    p('先算负载。输出功率是 42 × 6 = 252 W，按 90% 的效率，减速器输入端需要 280 W。此时电机转速为 24 × 6 = 144 rad/s，输入力矩为 280 / 144 ≈ 1.9444 N·m。');
+    p('再算转子。电机角加速度为 24 × 80 = 1920 rad/s²，乘转子惯量得到 0.13824 N·m。两项相加，除以 0.12 N·m/A 得 17.36 A。单算负载会少算约 1.15 A。');
     h('从反电动势画出峰值包络');
     p('采用直流等效模型，自洽的 SI 约定下 Kₑ 和 Kₜ 数值相同。忽略绕组电感压降，V 是驱动实际能施加的等效电压上限。无刷电机的线电压、相电压、峰值和有效值约定必须先统一。');
     eq(tex`V_{\rm req}=K_e n\omega_o+R I_{\rm req},\qquad
@@ -92,8 +98,20 @@ print(f"{rms:.2f} A, {0.22*rms**2:.2f} W")`);
   if(key==='dynamics'){
     lab('双连杆沿相同路径运动时的频率与力矩',
       '把髋固定在支架上，腿悬空。给定两个角和它们随时间的变化，反推电机必须提供的力矩。髋角从竖直向下量起，逆时针为正。膝角是小腿相对大腿的角度。所有两维读数按髋、膝排列。',
-      '固定相位 90°，将频率从 0.75 Hz 调至 1.5 Hz。重力项不变，惯性项变为原来的四倍。改变末端负载，比较一个周期内髋、膝力矩峰值的增量。');
+      '点「相位 90°」，交替点「0.75 Hz」与「1.5 Hz」。留意髋力矩的正负号。再点「去掉负载」，比较一个周期内髋、膝各自的力矩峰值。');
+    more(['角度求导与弧度制','derive.html#velocity'],['质量如何分布到转轴周围','derive.html#inertia']);
     p('两段均按均匀杆建模。大腿长 0.40 m、质量 4 kg，小腿长 0.36 m、质量 3 kg，末端附载按可调点质量处理。动画采用给定的角度轨迹，力矩计算未计入接触、摩擦、电机惯量和执行器限幅。');
+    h('同一姿态，髋力矩为什么会反向');
+    p('令相位 φ = ωt，ω = 2πf。摆幅 Aₛ 用弧度，两个关节按下式摆动。膝角里有 2φ，对时间求一次导数便多乘一个 2ω。');
+    eq(tex`\begin{aligned}
+       q_1&=q_{10}+A_s\sin\phi & q_2&=q_{20}-\tfrac12 A_s\sin(2\phi)\\
+       \dot q_1&=A_s\omega\cos\phi & \dot q_2&=-A_s\omega\cos(2\phi)\\
+       \ddot q_1&=-A_s\omega^2\sin\phi & \ddot q_2&=2A_s\omega^2\sin(2\phi)
+       \end{aligned}`);
+    p('在 90° 相位，髋到达摆动端点，速度为零，正准备往回加速。膝的相对角速度却达到正向最大值。用默认 20° 摆幅和 2 kg 配重算这两帧，髋角都是 45°，膝角都是 −50°。');
+    rows(['髋轴力矩 / N·m','0.75 Hz','1.5 Hz'],
+      ['惯性项 Mq̈','−15.89','−63.56'],['速度耦合项 c','+1.04','+4.18'],['抵消重力所需 G','+18.35','+18.35'],['总力矩（取整前求和）','+3.50','−41.04']);
+    p('频率加倍，角加速度和速度的二次项都变成四倍，重力项只看姿态。慢摆时，为了不让腿回落得太快，电机还要向上托。快摆时，重力已经不够让它按轨迹回落，电机还要帮着往回加速。');
     h('伸直姿态下的质心偏置和重力矩');
     p('点「竖直下垂」，均匀杆的质心都在髋轴正下方。实验机的各段质心有偏置，重力作用线可能错开关节轴。三维读数逐段计算质心加速度和绕质心的转动力矩，再投影到髋、膝两轴。末端配重放在实验机踝俯仰轴心。');
     p('再比较「水平静止」和「实验机髋限位」。图中髋角 90° 对应模型左髋 −90°，在 V4 仿真版的范围内。选择「实验机髋限位」后，左髋转至 −134°。再将图中的髋中心角调到 135°，观察超限时暂停的力矩对照。');
@@ -101,10 +119,15 @@ print(f"{rms:.2f} A, {0.22*rms**2:.2f} W")`);
     p('取水平向右为 x，竖直向上为 z。记 q₁ 为髋角，q₂ 为膝角，rᵢ = lᵢ/2。先写每个质心和末端的位置。');
     eq(tex`e(\theta)=(\sin\theta,-\cos\theta)^\top,\qquad p_1=r_1e(q_1)`,
        tex`p_2=l_1e(q_1)+r_2e(q_1+q_2),\qquad p_L=l_1e(q_1)+l_2e(q_1+q_2)`);
-    p('每根杆同时平移和自转。均匀细杆绕自身质心的转动惯量是 mᵢ lᵢ²/12。令 u、v 分别为髋、膝角速度，小腿的绝对角速度就是 u + v。L 表示末端点质量。');
+    p('令 u、v 分别为髋、膝角速度，小腿的绝对角速度就是 u + v。先求小腿质心速度。对 e 按角度求导得到切向单位向量，随后按链式法则乘角速度。');
+    eq(tex`e'(\theta)=(\cos\theta,\sin\theta)^\top,\quad
+       \dot p_2=l_1u e'(q_1)+r_2(u+v)e'(q_1+q_2)`);
+    p('把两项之和与自身做内积。两个切向量夹角是 q₂，所以交叉项要乘 cos q₂。把 r₂ 换成 l₂ 就得到末端点质量 L 的速度平方。');
+    eq(tex`\|\dot p_2\|^2=l_1^2u^2+r_2^2(u+v)^2+2l_1r_2u(u+v)\cos q_2`);
+    p('每根杆既有质心平移，也有绕质心自转。均匀细杆绕垂直于杆的质心轴，转动惯量为 mᵢ lᵢ²/12。两项都要计入动能。');
     eq(tex`T=\tfrac12\sum_{i=1,2,L}m_i\|\dot p_i\|^2+
        \tfrac12 I_1u^2+\tfrac12 I_2(u+v)^2,\qquad V=g\sum_i m_i z_i`);
-    p('速度平方展开时，两个方向导数的内积为 cos q₂。整理为 u²、u(u+v)、(u+v)² 三项。A 汇总绕髋的第一段惯量，B 是小腿与末端绕膝的惯量，C 决定姿态相关的耦合。');
+    p('例如大腿贡献的 u² 系数在 2T 中是 m₁(l₁/2)² + m₁l₁²/12 = m₁l₁²/3。把小腿与配重随膝轴平移的部分也归入 A。B 收集绕膝转动的部分，C 决定两段之间的耦合。');
     eq(tex`A=\tfrac13m_1l_1^2+(m_2+m_L)l_1^2,\quad B=(\tfrac13m_2+m_L)l_2^2,\quad C=(m_2/2+m_L)l_1l_2`,
        tex`2T=Au^2+2C\cos q_2\,u(u+v)+B(u+v)^2=\dot q^\top M\dot q`,
        tex`M=\begin{bmatrix}A+B+2C\cos q_2&B+C\cos q_2\\ B+C\cos q_2&B\end{bmatrix}`);
@@ -115,6 +138,13 @@ print(f"{rms:.2f} A, {0.22*rms**2:.2f} W")`);
        tex`c=C\sin q_2\begin{bmatrix}-2uv-v^2\\u^2\end{bmatrix},\quad
        G=\begin{bmatrix}g_1\sin q_1+g_2\sin(q_1+q_2)\\g_2\sin(q_1+q_2)\end{bmatrix}`);
     p('这里 g₁ = (m₁/2 + m₂ + mL) gl₁，g₂ = (m₂/2 + mL) gl₂。对 q₁ 方程，动能本身不含 q₁，但动量里的 cos q₂ 随时间变化，给出 −C sin q₂·v(2u+v)。重力项用势能对角度求导。');
+    p('膝轴为何只剩 u²？先对 v 求偏导再对时间求导，最后减去 T 对 q₂ 的偏导。含 uv 的两项恰好相消。');
+    eq(tex`\begin{aligned}
+       \partial_v T&=B(u+v)+Cu\cos q_2\\
+       \tfrac{d}{dt}\partial_v T&=M_{21}\dot u+M_{22}\dot v-Cuv\sin q_2\\
+       \partial_{q_2}T&=-Cu(u+v)\sin q_2\\
+       c_2&=C\sin q_2[-uv+u(u+v)]=Cu^2\sin q_2
+       \end{aligned}`);
     p('点「水平静止」。膝只托住小腿，力矩为 3 × 9.81 × 0.18 ≈ 5.30 N·m。髋还要托住大腿，力矩为 9.81 × (4 × 0.20 + 3 × 0.58) ≈ 24.92 N·m。');
     chapter('algorithms','RNEA、CRBA 和 ABA 的输入与输出');
     rows(['已知量','要求的量','递推方式'],
@@ -131,7 +161,8 @@ tau = G + np.array([1., 0.])
 ddq = np.linalg.solve(M, tau - G)
 print(ddq)  # [ 3. -8.] rad/s²
 np.testing.assert_allclose(M @ ddq + G, tau)`);
-    p('复算动画时用 q₁ = q₁₀ + Aₛ sin φ、q₂ = q₂₀ − Aₛ sin(2φ)/2，φ = 2πft，摆幅 Aₛ 换成弧度。人形落脚后还要计入接触力 Jᵀλ，浮动基座的六个速度方向没有直接驱动，不能把固定髋模型直接搬过去。');
+    p('髋多给 1 N·m，膝没有额外驱动力矩，也会出现 −8 rad/s² 的加速度。这就是质量矩阵非对角项的作用。人形落脚后还要计入接触力 Jᵀλ，浮动基座的六个速度方向没有直接驱动。');
+    more(['接触约束下的浮动基座方程','read.html?course=wbc#floating']);
     end([
       ['悬腿静止时，重力矩一定为零吗？',['一定','取决于重力作用线与关节轴'],1,'水平伸直时重力矩就很大。'],
       ['给定姿态、速度和电机力矩，要算无约束加速度，用哪个？',['ABA','RNEA','CRBA 单独就能算完'],0,'ABA 直接做无约束前向动力学。'],
@@ -159,7 +190,10 @@ np.testing.assert_allclose(M @ ddq + G, tau)`);
        tex`\frac{|F_x|}{F_z}=\frac{|x-p|}{h}\le\mu`);
     p('如果压力中心在质心前方，水平加速度朝后。冲量把质心速度从零改为 J/m。动画只模拟冲量结束后的恢复过程，推力作用期间的接触冲击没有建模。');
     chapter('capture','迈步延迟 100 ms 对落脚点的影响');
-    p('将状态组合成两个长度量。ξ 对应发散分量，也叫瞬时捕获点。另一个分量 ζ 会向固定的 p 衰减。');
+    p('把二阶方程拆成两条一阶方程。先试 y = x + aẋ，要求它满足 ẏ = λ(y − p)。展开后，比较 ẋ 和 x − p 各自的系数。');
+    eq(tex`\dot x+a\omega^2(x-p)=\lambda a\dot x+\lambda(x-p)
+       \quad\Rightarrow\quad \lambda a=1,\quad a\omega^2=\lambda`);
+    p('消去 a 得 λ² = ω²。取正根时 a = 1/ω，得到会发散的 ξ，也叫瞬时捕获点。负根对应向固定 p 衰减的 ζ。这两个变量都是长度。');
     eq(tex`\xi=x+\dot x/\omega,\quad \zeta=x-\dot x/\omega,\qquad
        \dot\xi=\omega(\xi-p),\quad \dot\zeta=-\omega(\zeta-p)`,
        tex`\xi(t)=p+[\xi(0)-p]e^{\omega t},\quad
@@ -171,7 +205,13 @@ xi = 30 / (60*w)       # 从脚中心静止出发
 p = max(-.1, min(.1, xi))
 for T in (.28, .38):
     print(T, round(p + (xi-p)*exp(w*T), 4))  # m`);
-    p('默认初始捕获点在前方 14.28 cm，原支撑半长 10 cm。等 280 ms 后需迈到约 21.41 cm。再迟 100 ms，目标就超过 26 cm。若设步长上限 25 cm，晚落地的方案便不成立。');
+    p('默认初始捕获点在前方 14.28 cm，原支撑半长 10 cm。等 280 ms 后需迈到约 21.41 cm。再迟 100 ms，目标移到 26.19 cm。若设步长上限 25 cm，晚落地的方案便不成立。');
+    h('给定步长，最晚什么时候落脚');
+    p('设支撑半长为 b，允许新支撑中心离原点最远 L。当 |ξ₀| > b 时，超出支撑边缘的那部分按指数放大。对两边取对数就能反算允许的最长时间。');
+    eq(tex`b+(|\xi_0|-b)e^{\omega T}\le L,\quad
+       T_{\max}=\frac{1}{\omega}\ln\frac{L-b}{|\xi_0|-b}
+       \quad(L\ge|\xi_0|>b)`);
+    p('用 25 cm 步长上限复算，约 358 ms 就要落脚。若 L 小于 |ξ₀|，即刻切换也够不到理想支撑中心。若捕获点已在脚内，就不用套这个式子。');
     p('图中用理想新脚中心作为目标，未利用新脚内的额外 CoP 调节。最低摩擦系数取初始、切换前与切换后三个时刻所需 |x−p|/h 的最大值。固定 p 时，|x−p| 在每个光滑段内是凸的，切换后又单调衰减。实际可恢复范围还取决于摆腿速度、脚底尺寸、角动量和地形。');
     end([
       ['刚受推时，质心仍在脚上方就一定能不迈步恢复吗？',['能','还要看水平速度和摩擦'],1,'捕获点包含速度，不能仅靠质心投影判断。'],
@@ -206,9 +246,17 @@ for T in (.28, .38):
   eq(tex`\min_{s+a=d^*}\;w_s s^2+(a-a_0)^2,\quad a_0=0.18,\qquad
        s_{\rm free}=\frac{d^*-a_0}{1+w_s}`);
   p('将 a = d* − s 代入约束，求出 s 允许的线段。把无约束最优值夹到线段内，就得到严格优先解。');
+  p('回到初始值，d* = 0.44 m，wₛ = 3。代入得 s = (0.44 − 0.18) / 4 = 0.065 m，a = 0.375 m。再查压力中心，0.065 + (8/43) × 0.375 ≈ 0.13477 m，刚好在 0.135 m 的边界内。');
   h('加权折中 · 同时惩罚手部误差和姿态偏移');
   eq(tex`\min_{(s,a)\in\mathcal P}\;12(s+a-d)^2+w_s s^2+(a-0.18)^2`);
-  p('这是正定二次规划。先测试无约束驻点。若越界，逐条边令 q = q₀ + tΔq，代入代价后成为一元二次函数，把最优 t 限到 [0,1]，最后取代价最小的候选。有限权重会允许手部误差，即便目标在可行域内。');
+  p('先对 s、a 分别求偏导，除以 2 并令它们为零。两式相减消掉手部误差，得到 a = 0.18 + wₛs。再代回第一式。');
+  eq(tex`\begin{aligned}
+    12(s+a-d)+w_s s&=0\\
+    12(s+a-d)+(a-0.18)&=0\\
+    s&=\frac{12(d-0.18)}{12+13w_s}
+    \end{aligned}`);
+  p('仍用初始值，切到「加权折中」。现在 s ≈ 0.06118 m，a ≈ 0.36353 m，手到 0.42471 m。即使原目标可达，优化器也愿意少伸约 1.53 cm 来降低姿态代价。');
+  p('若驻点越界，逐条边令 q = q₀ + tΔq，代入代价后成为一元二次函数，把最优 t 限到 [0,1]，最后取代价最小的候选。');
   sample('Python · 重物远伸的最大伸距',`rho = 15 / (35 + 15)
 for b in (.15, .22):
     a = .55

@@ -1,0 +1,141 @@
+/* Training and the companion derivation. Only floating controls need blur. */
+#training-chain,.derivation{
+ --trace:#215cce;--compare:#007969;--ice:#f8fbfff0;
+ --rule:rgba(53,91,145,.16);
+}
+[data-theme=dark] :is(#training-chain,.derivation){
+ --trace:#91b6ff;--compare:#65e1cb;--ice:#14273cf2;
+ --rule:rgba(166,205,240,.2);
+}
+.portal #training-chain.route.glass{
+ padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none;
+ -webkit-backdrop-filter:none;scroll-margin-top:90px
+}
+.chain-hero{
+ display:grid;grid-template-columns:1fr minmax(345px,44%);gap:clamp(20px,5vw,70px);
+ align-items:center;padding:clamp(22px,3vw,42px);border:1px solid var(--rim);
+ background:radial-gradient(ellipse 55% 145% at 91% 85%,#4ae4d125,transparent),
+ linear-gradient(115deg,var(--paper),var(--veil) 75%,var(--chip));
+ box-shadow:var(--elevation);border-radius:26px;
+}
+#training-chain .chain-copy h2{font-size:clamp(2rem,3.4vw,3.1rem);line-height:1.15;margin:0;letter-spacing:-.035em}
+.chain-copy p{max-width:29em;margin:16px 0 23px;color:var(--muted);font-size:1.05rem;line-height:1.8;text-wrap:pretty}
+.chain-actions,.chain-plot>div{display:flex;align-items:center;gap:12px}
+.chain-actions a{display:inline-flex;align-items:center;gap:14px;border-radius:13px;padding:10px 19px;
+ min-height:44px;background:var(--chip-on);border:1px solid var(--rule);font-size:.945rem;color:var(--blue);font-weight:620;text-decoration:none}
+.chain-actions a:first-child{background:var(--key);color:white;box-shadow:0 4px 12px #215cce26}
+.chain-actions a:hover{box-shadow:0 0 0 3px var(--rule)}
+.chain-plot{padding:16px 20px 14px;text-decoration:none;
+ color:var(--ink);background:linear-gradient(120deg,var(--chip),transparent),var(--veil);border-radius:19px;
+ border:1px solid var(--rim);box-shadow:var(--elevation);min-width:0}
+.chain-plot>div{font-size:.82rem;color:var(--muted)}
+.chain-plot strong{margin-right:auto;font-size:.94rem;color:var(--ink)}
+.chain-plot b{color:var(--blue);font-weight:600;margin-left:auto}
+.chain-plot:hover b{text-decoration:underline}
+.chain-key{display:inline-flex;align-items:center;gap:6px;font-weight:550;color:var(--trace)}
+.chain-key.alt{color:var(--compare)}
+.chain-key:before{content:"";width:18px;border-top:3px solid currentColor}
+.chain-key.alt:before{border-top-style:dashed}
+#chainPlot{margin:9px 0 12px;aspect-ratio:440/125}
+#chainPlot svg,#stepPlot svg{width:100%;display:block;overflow:visible;font-variant-numeric:tabular-nums}
+.plot-grid path{stroke:var(--rule);stroke-width:1;fill:none}
+.plot-grid text{fill:var(--muted);font-size:12px}
+.plot-grid .setpoint{stroke:var(--muted);stroke-dasharray:2 4}
+:is(#chainPlot,#stepPlot) .reference{color:var(--trace)}
+:is(#chainPlot,#stepPlot) .contrast{color:var(--compare)}
+:is(#chainPlot,#stepPlot) :is(.reference,.contrast) path{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linejoin:round}
+:is(#chainPlot,#stepPlot) .contrast path{stroke-dasharray:7 4}
+:is(#chainPlot,#stepPlot) circle{fill:currentColor;stroke:var(--surface);stroke-width:1.6}
+.chain-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;position:sticky;
+ top:82px;z-index:3;margin:18px 0 0;padding:6px;background:var(--ice);
+ border:1px solid var(--rim);box-shadow:var(--float);border-radius:18px}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .chain-nav{background:color-mix(in srgb,var(--ice) 88%,transparent);backdrop-filter:var(--frost);-webkit-backdrop-filter:var(--frost)}
+}
+.chain-nav a{display:flex;align-items:center;justify-content:center;text-decoration:none;
+ color:var(--muted);font-size:.96rem;font-weight:570;min-height:42px;border-radius:12px}
+.chain-nav a:hover{color:var(--blue);background:var(--chip)}
+.chain-nav a[aria-current]{background:var(--tab);color:var(--blue);box-shadow:inset 0 0 0 1px var(--rule)}
+#training-chain .route-phase{scroll-margin-top:55px;margin:32px 0 0}
+#training-chain .route-phase>header{display:flex;gap:18px;align-items:baseline;margin:0 0 14px}
+#training-chain .route-phase h3{display:flex;align-items:center;gap:12px;margin:0;font-size:1.32rem;font-weight:680;color:var(--ink)}
+#training-chain .route-phase h3 span{font-size:.86rem;color:var(--trace);font-variant-numeric:tabular-nums;
+ letter-spacing:.04em;display:inline-flex;align-items:center;gap:9px}
+#training-chain .route-phase h3 span:after{content:'';height:16px;border-right:1px solid var(--rule)}
+#training-chain .route-phase header p{font-size:.91rem;margin:0;color:var(--muted)}
+#training-chain .route-stages{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.portal #training-chain :is(.route-card,.portal-card){
+ position:relative;border:1px solid var(--rim);background:var(--paper);
+ box-shadow:var(--elevation);border-radius:18px;padding:21px;display:flex;flex-direction:column;align-items:stretch}
+#training-chain .route-card h4{font-size:1.07rem;line-height:1.55}
+#training-chain .route-card h4 a{display:flex;justify-content:space-between;gap:10px;color:var(--ink);text-decoration:none}
+#training-chain .route-card h4 a:after{content:"↗";font-weight:400;color:var(--blue);font-size:1rem}
+#training-chain .route-card h4 a:before{content:"";position:absolute;inset:0;border-radius:18px}
+#training-chain .route-card p{color:var(--muted);margin:8px 0 0;line-height:1.78;font-size:.94rem}
+#training-chain .route-card ul{padding-top:12px;margin-top:auto;gap:6px 14px}
+#training-chain .route-card :is(p,li) a{position:relative;z-index:1;text-decoration:none;display:inline-block;padding-block:4px}
+#training-chain .route-card :is(p,li) a:hover{text-decoration:underline}
+#training-chain :is(.route-card,.portal-card):is(:focus-within,:hover){border-color:var(--trace);box-shadow:var(--float)}
+#training-chain .route-card:hover h4 a{color:var(--blue)}
+#training-chain .deployment-table{border-radius:16px;background:var(--paper);border-color:var(--rule)}
+#training-chain .deployment-table th{color:var(--ink)}
+#training-chain .deployment-table td{color:var(--muted)}
+.reader-page .math-steps{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:10px 14px;
+ border-left:3px solid var(--blue);border-radius:0 10px 10px 0;background:var(--tab);font-size:.92em;margin:14px 0}
+.reader-page .math-steps span{font-weight:630}
+@media(max-width:970px){
+ #training-chain .route-stages{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chain-hero{gap:20px;padding:22px}
+ .chain-plot{padding:14px}
+ .chain-nav{top:72px}
+}
+@media(max-width:760px){
+ .chain-hero{grid-template-columns:minmax(0,1fr);gap:22px}
+ .chain-plot{max-width:520px;width:100%;justify-self:center}
+ .chain-copy p{max-width:none}
+ .chain-nav a span{display:none}
+ #training-chain .route-phase>header{display:block}
+ #training-chain .route-phase header p{margin-top:5px}
+ #training-chain .route-stages{grid-template-columns:minmax(0,1fr);gap:10px}
+}
+@media(max-width:600px){
+ .chain-hero{padding:19px 14px 14px;gap:16px;border-radius:21px}
+ .chain-copy{padding:0 4px}
+ #training-chain .chain-copy h2{font-size:1.78rem}
+ .chain-copy p{font-size:.94rem;margin:9px 0 14px;line-height:1.65}
+ .chain-actions{gap:8px}
+ .chain-actions a{font-size:.875rem;padding:9px 14px;gap:8px}
+ .chain-plot{padding:12px 11px; border-radius:14px}
+ .chain-plot>div{font-size:.75rem;gap:10px}
+ .chain-plot strong{font-size:.86rem}
+ #chainPlot{margin:6px 0 9px}
+ .plot-grid text{font-size:15px}
+ .chain-nav{margin-top:12px;top:67px;gap:1px;padding:4px;border-radius:15px}
+ .chain-nav a{font-size:.85rem;min-height:40px;border-radius:11px}
+ #training-chain .route-phase{margin-top:21px;scroll-margin-top:32px}
+ #training-chain .route-phase>header{margin:0 2px 11px}
+ #training-chain .route-phase h3{font-size:1.14rem}
+ #training-chain .route-phase header p{font-size:.86rem}
+ .portal #training-chain :is(.route-card,.portal-card){padding:15px 16px;border-radius:15px}
+ #training-chain .route-card h4{font-size:1rem}
+ #training-chain .route-card p{font-size:.92rem;line-height:1.68;margin-top:5px}
+ #training-chain .route-card li a{min-height:36px;line-height:28px}
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+ .chain-nav,.portal #training-chain :is(.chain-hero,.chain-plot,.route-card,.portal-card),
+ .derivation .proof-nav{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}
+ .chain-nav a[aria-current]{outline:2px solid currentColor}
+}
+
+/* The home page's other tabs use a taller two-line masthead offset. */
+html:has(#training-chain:not([hidden])){scroll-padding-top:100px}
+@media(max-width:970px){
+ html:has(#training-chain:not([hidden])){scroll-padding-top:90px}
+ #training-chain .route-phase{scroll-margin-top:51px}
+}
+@media(max-width:600px){
+ #training-chain .route-phase{scroll-margin-top:40px}
+}
+.reader-page details.sample-steps{margin:0;padding:14px 20px;border-top:1px solid var(--edge);background:var(--soft);color:var(--ink);font-size:.94em;overflow-wrap:anywhere}
+.sample-steps summary{color:var(--blue);font-weight:620;cursor:pointer}
+.sample-steps ol{padding-inline-start:1.4em;font-variant-numeric:tabular-nums}

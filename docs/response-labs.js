@@ -451,7 +451,7 @@ export function sweepLab(area){
     else if(report.options.maxGroupDelayMs!==null){
       const stop=rows.find(p=>p.phase===null);
       summary.push(stop?'在 '+num(stop.f)+' Hz 停止展开。'+(stop.flags.length?stop.flags.map(statusLabel).join('、'):statusLabel(stop.phaseStatus))+'。':'按群延迟上界逐点展开，全部频点圈数唯一。');
-    }else if(d.status==='not_requested')summary.push('未设先验，只显示主值相位。');
+    }else if(d.status==='not_requested')summary.push(truth===null?'未设先验，仅报告实测主值。':'未设先验，拟合结果只报主值。两条虚线给出合成模型的解析相位和旧算法的结果，供对照。');
     else summary.push(statusLabel(d.status)+'，保留主值。');
     if(bw.status==='bracketed')summary.push('跟踪带宽由 '+bw.bracket.join('–')+' Hz 之间的幅值估算。');
     if(report.warnings.includes('source_rates_unknown'))summary.push('指令或反馈更新率未知，采样条件待确认。');

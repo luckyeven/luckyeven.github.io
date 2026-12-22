@@ -20,9 +20,83 @@ export function createLab(type){
     host.append(simple);
     return host;
   }
-  const makers={ppo,tracking,ik,world,pd,diffusion,routing,amp,timing,mapping,watchdog,sysid,imuProjection,imuFusion,capture,kalman,rotoLimits};return (makers[type]||tracking)();}
-function ppo(){const a=frame('PPO 的裁剪目标','调节概率比、优势和裁剪阈值，查看裁剪前后的目标值。');let ratio,adv,eps;
-const draw=()=>{if(!eps)return;const r=ratio.value,A=adv.value,e=eps.value,clip=v=>Math.max(1-e,Math.min(1+e,v));a.svg.replaceChildren();axes(a.svg,65,43,500,190,'概率比 r','目标项 L（越大越好）');const X=v=>65+v*250,Y=v=>138-v*45;line(a.svg,X(1-e),43,X(1-e),233,'#d6ad68');line(a.svg,X(1+e),43,X(1+e),233,'#d6ad68');line(a.svg,65,Y(0),565,Y(0),'#aebfdd');let raw=[],clipped=[],obj=[];for(let i=0;i<=200;i++){const v=i/100;raw.push([X(v),Y(v*A)]);clipped.push([X(v),Y(clip(v)*A)]);obj.push([X(v),Y(Math.min(v*A,clip(v)*A))]);}path(a.svg,raw,'#a7b4cd',2,true);path(a.svg,clipped,'#c0914f',2,true);path(a.svg,obj,'#426fe0',4);dot(a.svg,X(r),Y(Math.min(r*A,clip(r)*A)));label(a.svg,75,270,'灰：原始项   金：裁剪项   蓝：两项的最小值');a.result.textContent=`r×A = ${(r*A).toFixed(3)}；clip(r)×A = ${(clip(r)*A).toFixed(3)}；L = ${Math.min(r*A,clip(r)*A).toFixed(3)}。${A>0?'好动作：概率增加超过上界后，继续增加不再提高这一目标项。':A<0?'坏动作：概率降低超过下界后，继续降低不再提高这一目标项。':'优势为零时，这个样本不推动策略更新。'}裁剪限制的是代理目标的激励，不是直接把网络参数或所有概率比锁在区间内。`;};ratio=slider(a.controls,'新旧策略概率比 r',0,2,.01,1.35,draw);adv=slider(a.controls,'优势估计 A',-1,1,.1,1,draw);eps=slider(a.controls,'裁剪阈值 ε',.05,.5,.01,.2,draw);draw();return a.box;}
+  const makers={gae,ppo,tracking,ik,world,pd,diffusion,routing,amp,timing,mapping,watchdog,sysid,imuProjection,imuFusion,capture,kalman,rotoLimits};return (makers[type]||tracking)();}
+function gae(){
+  const box=el('div',undefined,'lab'),header=el('div',undefined,'lab-header');
+  header.append(el('strong','实算三步 GAE · 从末端往回读'),
+    el('p','固定 γ = 0.8，三步奖励依次为 1.2、0.1、0.9，当前估值依次为 1、1、0.5。第三步结束任务。切换第二步的边界，观察第一步的优势。'));
+  const controls=el('div',undefined,'lab-controls'),field=el('label',undefined,'lab-control');
+  const boundary=el('select');
+  for(const [value,text] of [['continue','正常继续'],['terminal','跌倒终止'],['timeout','外部超时截断']]){
+    const option=el('option',text);option.value=value;boundary.append(option);
+  }
+  field.append(el('span','第二步结束时'),boundary);controls.append(field);
+  const lambda=slider(controls,'衰减参数 λ',0,1,.05,1,draw);
+  const result=el('div',undefined,'lab-result');
+  result.setAttribute('aria-live','polite');
+  box.append(header,controls,result);
+  function draw(){
+    const end=boundary.value,carry=.8*lambda.value;
+    const continued=end==='continue',boot=end==='terminal'?0:.5;
+    const d2=.9-.5,d1=.1+.8*boot-1,d0=1.2+.8*1-1;
+    const a1=d1+(continued?carry*d2:0),a0=d0+carry*a1;
+    const f=x=>x.toFixed(3).replace('-','−');
+    const why=continued?'三步在同一回合，第二步保留后继价值并接收第三步的残差。':
+      end==='terminal'?'跌倒结束任务，后继价值取零。第三步属于新回合，不能传回残差。':
+      '时间上限来自外部，保留重置前末状态的估值 0.5。第三步属于新回合，不能传回残差。';
+    result.replaceChildren(el('strong','第一步优势 A₀ = '+f(a0)),el('div',why),
+      el('div','③ A₂ = δ₂ = 0.9 − 0.5 = '+f(d2)),
+      el('div','② δ₁ = 0.1 + 0.8 × '+boot+' − 1 = '+f(d1)),
+      el('div','　 A₁ = δ₁'+(continued?' + '+f(carry)+' × '+f(d2):'')+' = '+f(a1)),
+      el('div','① δ₀ = 1.2 + 0.8 × 1 − 1 = '+f(d0)),
+      el('div','　 A₀ = δ₀ + '+f(carry)+' × ('+f(a1)+') = '+f(a0)));
+  }
+  boundary.addEventListener('change',draw);draw();
+  return box;
+}
+
+function ppo(){
+  const a=frame('PPO 的裁剪目标','固定同一观测和采样动作。连续动作的 r 是新旧策略概率密度之比，等于 exp(新对数密度 − 旧对数密度)。保持 r = 1.35，先把 A 从 1 调到 −1，再将 r 降到 0.65。');
+  const ratio=slider(a.controls,'新旧策略比 r',0,2,.01,1.35,draw);
+  const adv=slider(a.controls,'优势估计 A',-1,1,.1,1,draw);
+  const eps=slider(a.controls,'裁剪阈值 ε',.05,.5,.01,.2,draw);
+  function draw(){
+    const r=ratio.value,A=adv.value,e=eps.value,lo=1-e,hi=1+e;
+    const clip=v=>Math.max(lo,Math.min(hi,v));
+    const X=v=>65+v*250,Y=v=>138-v*45;
+    a.svg.replaceChildren();axes(a.svg,65,43,500,190,'比值 r','单样本目标 L（越大越好）');
+    for(const v of [lo,hi]){
+      line(a.svg,X(v),43,X(v),233,'#c0914f');
+      label(a.svg,X(v),33,v.toFixed(2),true).setAttribute('text-anchor','middle');
+    }
+    for(const v of [0,1,2])label(a.svg,X(v),250,String(v)).setAttribute('text-anchor','middle');
+    for(const v of [-2,0,2])label(a.svg,53,Y(v)+5,String(v)).setAttribute('text-anchor','end');
+    line(a.svg,65,Y(0),565,Y(0),'#aebfdd');
+    const raw=[],clipped=[],obj=[];
+    for(let i=0;i<=200;i++){
+      const v=i/100;
+      raw.push([X(v),Y(v*A)]);clipped.push([X(v),Y(clip(v)*A)]);
+      obj.push([X(v),Y(Math.min(v*A,clip(v)*A))]);
+    }
+    path(a.svg,raw,'#a7b4cd',2,true);path(a.svg,clipped,'#c0914f',2,true);
+    path(a.svg,obj,'#426fe0',4);dot(a.svg,X(r),Y(Math.min(r*A,clip(r)*A)));
+    label(a.svg,75,277,'灰色虚线为原始项，金色虚线为裁剪项，蓝线取两项较小值。');
+    const term=Math.min(r*A,clip(r)*A);
+    const explain=A===0?'A 为零，裁剪目标对该样本的策略梯度为零。':
+      A>0?'A 为正，两项取小相当于 L = A × min(r, 1 + ε)。只有高于上界时才进入平台。':
+      'A 为负，乘以负数会让不等号反向，因此 L = A × max(r, 1 − ε)。只有低于下界时才进入平台。';
+    const corner=A!==0&&Math.abs(r-(A>0?hi:lo))<1e-10;
+    const slope=(A>0?r>hi:r<lo)?0:A;
+    const tangent=corner?'正好位于拐点，左右斜率不同。':'这里 L 对 r 的斜率为 '+slope.toFixed(2)+'。';
+    a.result.replaceChildren(el('strong','L = min('+ (r*A).toFixed(3)+', '+(clip(r)*A).toFixed(3)+') = '+term.toFixed(3)),
+      el('div','裁剪后比值为 '+clip(r).toFixed(2)+'。'+explain),
+      el('div',tangent+'优化器通常最小化 −L 的批次均值，其他样本仍可改变这条样本的比值。'));
+  }
+  const more=el('a','从三步 TD 残差复算优势','lesson-link');
+  more.href='read.html?course=book-rl#simulation';
+  if(new URLSearchParams(location.search).get('course')!=='book-rl')a.controls.append(more);
+  draw();return a.box;
+}
 function tracking(){const a=frame('动作跟踪误差与指数奖励','调整误差与奖励敏感度，比较参考姿态、当前姿态和指数奖励。');let error,k;
 const compare=bindB93(a.box,{title:'将跟踪误差换成膝角',camera:'left',joint:'left_knee_pitch',note:'以左膝伸直为参考，将 0 至 1 的示例误差线性映射到零位至屈膝 90°。奖励仍用原归一化公式。'});
 const draw=()=>{if(!k)return;a.svg.replaceChildren();const e=error.value,c=k.value;axes(a.svg,285,45,290,180,'误差 e','奖励');let pts=[];for(let n=0;n<=100;n++){const x=n/100;pts.push([285+x*290,225-180*Math.exp(-c*x*x)]);}path(a.svg,pts);dot(a.svg,285+e*290,225-180*Math.exp(-c*e*e));const robot=(cx,delta,color,dashed)=>{dot(a.svg,cx,76,color,16);line(a.svg,cx,94,cx,164,color,8);line(a.svg,cx,108,cx-30,144,color,6);line(a.svg,cx,108,cx+30,144,color,6);line(a.svg,cx,164,cx-24+delta,230,color,7);line(a.svg,cx,164,cx+24+delta,230,color,7);};robot(135,0,'#c9d8f3');robot(135,e*55,'#416bd2');label(a.svg,61,270,'浅色：参考   蓝色：当前');const reward=Math.exp(-c*e*e);compare({angles:{left_knee_pitch:e*Math.PI/2},detail:'偏离参考 '+(e*90).toFixed(1)+'°，跟踪奖励 '+reward.toFixed(3)});a.result.textContent=`教学式 r = exp(−k·e²)。e=${e.toFixed(2)}，k=${c.toFixed(1)}，r=${reward.toFixed(4)}。局部斜率 dr/de = ${(-2*c*e*reward).toFixed(3)}。敏感度过大时，大误差样本的奖励和梯度都可能接近零；动画只示意误差大小，不执行完整多体运动学。`;};error=slider(a.controls,'归一化跟踪误差 e',0,1,.01,.25,draw);k=slider(a.controls,'奖励敏感度 k',.5,20,.5,5,draw);draw();return a.box;}
@@ -33,9 +107,15 @@ const step=()=>{const[t,u]=q,e=kin(),dx=tx.value-e[0],dy=ty.value-e[1];const J=[
 tx=slider(a.controls,'目标 x（m）',-1.5,1.5,.01,.55,draw);ty=slider(a.controls,'目标 y（m）',-.2,1.4,.01,1.05,draw);damp=slider(a.controls,'阻尼 λ',.01,.6,.01,.12,draw);buttons(a,[['单步迭代',step],['播放',b=>{playButton=b;running=!running;b.textContent=running?'暂停':'播放';clearInterval(timer);if(running)timer=setInterval(()=>{if(!a.box.isConnected){clearInterval(timer);return;}step();},90);}],['重置',()=>{clearInterval(timer);running=false;if(playButton)playButton.textContent='播放';q=[.3,.8];draw();}]]);draw();return a.box;}
 function world(){const a=frame('世界模型的多步预测误差','比较参考系统与含偏差模型的输出，观察误差随预测步数的变化。');let horizon,bias,action;
 const draw=()=>{if(!action)return;a.svg.replaceChildren();axes(a.svg,65,45,500,180,'预测步数','状态 x');const H=horizon.value,b=bias.value,u=action.value;let x=0,z=0;const truth=[[65,0]],model=[[65,0]];let error=0;for(let t=1;t<=H;t++){x=.92*x+.1*u;z=(.92+b)*z+.1*u;truth.push([65+t/H*500,x]);model.push([65+t/H*500,z]);error+=(x-z)**2;}const scale=175/Math.max(1,...truth.map(v=>v[1]),...model.map(v=>v[1]));path(a.svg,truth.map(([t,v])=>[t,225-scale*v]),'#416bd2');path(a.svg,model.map(([t,v])=>[t,225-scale*v]),'#cf8e4b',3,true);label(a.svg,70,270,'蓝：参考系统   橙：模型预测');const jac=.1*Array.from({length:H},(_,i)=>(.92+b)**i).reduce((s,v)=>s+v,0);a.result.textContent=`真实系统 xₜ₊₁=0.92xₜ+0.1u；模型 x̂ₜ₊₁=(0.92+δ)x̂ₜ+0.1u。末端误差 ${(z-x).toFixed(4)}，累计平方误差 ${error.toFixed(4)}。共同动作 u 对模型末端状态的导数 ∂x̂H/∂u=${jac.toFixed(3)}。可微模型能传递梯度；滚动更长也会放大建模误差，梯度可用不等于梯度准确。`;};horizon=slider(a.controls,'预测长度 H',2,40,1,18,draw);bias=slider(a.controls,'状态转移系数偏差 δ',-.08,.08,.005,.025,draw);action=slider(a.controls,'恒定教学动作 u',.2,1.5,.1,.8,draw);draw();return a.box;}
+function sampleSteps(lab,title){
+  const detail=el('details',undefined,'sample-steps'),list=el('ol');
+  detail.append(el('summary',title),list);lab.box.append(detail);
+  return (...rows)=>list.replaceChildren(...rows.map(text=>el('li',text)));
+}
 function pd(){
   const a=frame('刚度、阻尼和延迟对跟踪误差的影响','单关节惯量 1 kg·m²，从静止位置 0 rad 跟踪 1 rad。半隐式欧拉积分，步长 5 ms，力矩限幅 ±80 N·m。');
   const playback=responsePreview(a.box);
+  const explain=sampleSteps(a,'按当前增益复算前两个 5 ms');
   const visual=a.svg.parentElement;
   visual.classList.add('pd-plot');
   visual.setAttribute('aria-label','关节角阶跃响应');
@@ -54,6 +134,14 @@ function pd(){
       if(Math.abs(q)>5)break;
     }
     playback(qs);
+    const v1=qs[1]/dt, past=N===0?qs[1]:0;
+    const next=P*(1-past)-D*v1;
+    explain(
+      '起始角度与速度均为零。第一个位置误差为 1 rad，请求力矩为 '+P+' N·m，经过限幅得到 '+Math.min(P,80)+' N·m。惯量为 1 kg·m²，所以加速度数值相同。',
+      '先更新速度，再更新角度。第一步末速度为 '+Math.min(P,80)+' × 0.005 = '+v1.toFixed(3)+' rad/s，第一步末角度为 '+v1.toFixed(3)+' × 0.005 = '+qs[1].toFixed(6)+' rad。',
+      '位置延迟为 '+N+' 步。第二步使用的位置为 '+past.toFixed(6)+' rad，速度取最新值。请求力矩为 '+P+' × (1 − '+past.toFixed(6)+') − '+D+' × '+v1.toFixed(3)+' ≈ '+next.toFixed(4)+' N·m。',
+      '再次限幅，按同样顺序积分。第二步末速度为 '+((qs[2]-qs[1])/dt).toFixed(5)+' rad/s，角度为 '+qs[2].toFixed(7)+' rad。恒加速度解析解的位移与这套离散更新之间会有积分误差。'
+    );
     const lo=Math.floor(Math.min(...qs)),hi=Math.max(2,Math.ceil(Math.max(...qs)));
     const y=angle=>228-180*(angle-lo)/(hi-lo);
     const compact=visual.clientWidth<510;
@@ -88,30 +176,34 @@ function routing(){const a=frame('专家路由中的 token 筛选','共享分支
 const draw=()=>{if(!contact)return;a.svg.replaceChildren();const scores=Array.from({length:16},(_,i)=>i<12 ? .2+.5*Math.abs(Math.sin(i*1.6+1)) : .15+contact.value*.8+(i-12)*.015);const budget=Math.ceil(capacity.value*16);const top=new Set(scores.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]).slice(0,budget).map(v=>v[1]));label(a.svg,35,35,'视觉 token（12 个）与触觉 token（4 个）');for(let i=0;i<16;i++){const x=35+i%8*73,y=65+Math.floor(i/8)*87;const r=svgEl('rect',{x,y,width:59,height:65,rx:11,fill:top.has(i)?'#dfe9ff':'#f0f3f8',stroke:top.has(i)?'#6289dd':'#d4dfef','stroke-width':top.has(i)?2:1});a.svg.append(r);label(a.svg,x+9,y+25,(i<12?'V':'T')+(i<12?i+1:i-11),true);label(a.svg,x+9,y+48,scores[i].toFixed(2));}label(a.svg,35,270,'蓝色描边：共享分支 + 额外专家；浅灰：共享分支');const tactile=[...top].filter(i=>i>=12).length;a.result.textContent=`预算 k=ceil(c·S)=ceil(${capacity.value.toFixed(4)}×16)=${budget}。额外专家处理 ${budget} 个 token，其中触觉 token ${tactile} 个；其余 token 仍经过共享分支。这里的分数由教学规则生成，用于说明 Top-k 竞争，不能解释为训练后网络的实际注意力。`;};capacity=slider(a.controls,'路由容量比例 c',.0625,1,.0625,.375,draw);contact=slider(a.controls,'接触阶段的触觉相关性',0,1,.05,.65,draw);draw();return a.box;}
 
 function amp(){
-  const lab=frame('AMP 判别器分数与风格奖励','改变策略动作的判别器分数，以及风格奖励权重。任务奖励固定为 0.6。');
-  let score,weight;
+  const lab=frame('AMP 判别器分数与风格奖励','按 AMP 原论文式（7）给一段状态转移打分。任务奖励固定为 0.6。把 D 从 0 调到 2，再调到 3，比较风格奖励。');
   const style=s=>Math.max(0,1-.25*(s-1)**2);
+  const score=slider(lab.controls,'判别器分数 D',-2,4,.05,0,draw);
+  const weight=slider(lab.controls,'风格权重',0,1,.05,.5,draw);
   function draw(){
-    if(!weight)return;
     lab.svg.replaceChildren();
     axes(lab.svg,65,45,500,180,'D','奖励');
-    const x=s=>65+(s+2)*125;
-    const y=r=>225-r*175;
+    const x=s=>65+(s+2)*500/6,y=r=>225-r*180;
     const total=s=>.6*(1-weight.value)+weight.value*style(s);
-    const samples=Array.from({length:101},(_,i)=>-2+i*.04);
+    for(const s of [-2,-1,0,1,2,3,4]){
+      label(lab.svg,x(s),245,String(s)).setAttribute('text-anchor','middle');
+      if(s===-1||s===1||s===3)line(lab.svg,x(s),45,x(s),225,'#b9c7df');
+    }
+    for(const v of [0,.5,1])label(lab.svg,53,y(v)+5,String(v)).setAttribute('text-anchor','end');
+    const samples=Array.from({length:151},(_,i)=>-2+i*.04);
     path(lab.svg,samples.map(s=>[x(s),y(style(s))]),'#426fe0',3);
     path(lab.svg,samples.map(s=>[x(s),y(total(s))]),'#c27d41',3);
-    dot(lab.svg,x(score.value),y(style(score.value)));
-    dot(lab.svg,x(score.value),y(total(score.value)),'#c27d41');
-    label(lab.svg,70,270,'蓝色：风格奖励    橙色：混合奖励');
-    lab.result.textContent='风格奖励 '+style(score.value).toFixed(3)+'，混合奖励 '+total(score.value).toFixed(3)+'。D 低于 −1 时，这个风格奖励被截断为 0。';
+    const d=score.value,w=weight.value;
+    dot(lab.svg,x(d),y(style(d)));
+    dot(lab.svg,x(d),y(total(d)),'#c27d41');
+    label(lab.svg,70,274,'蓝色为风格奖励，橙色为混合奖励。');
+    lab.result.replaceChildren(el('strong','混合奖励 '+total(d).toFixed(4)),
+      el('div','风格项 = max(0, 1 − ('+d.toFixed(2)+' − 1)² / 4) ≈ '+style(d).toFixed(4)),
+      el('div','混合项 ≈ '+(1-w).toFixed(2)+' × 0.6 + '+w.toFixed(2)+' × '+style(d).toFixed(4)),
+      el('div','D 是回归分数。D = 1 时风格奖励最高，D ≤ −1 或 D ≥ 3 时归零。这里的权重之和固定为 1。'));
   }
-  score=slider(lab.controls,'策略样本判别器分数 D',-2,2,.05,0,draw);
-  weight=slider(lab.controls,'风格权重',0,1,.05,.5,draw);
-  draw();
-  return lab.box;
+  draw();return lab.box;
 }
-
 function timing() {
   const lab=frame('物理步与策略周期','拖动步长和 decimation，观察每次策略更新覆盖的物理子步。');
   const preview=samplingPreview(lab.box,false);
@@ -189,7 +281,7 @@ function watchdog() {
 }
 
 function sysid() {
-  const lab=frame('恒速与加速数据的参数辨识能力','蓝线表示测得的净扭矩，橙线表示模型预测。改变测试激励、惯量和摩擦，比较残差。');
+  const lab=frame('恒速与加速数据的参数辨识能力','蓝线是按已知参数生成的净力矩，橙色虚线是当前模型预测。固定黏性系数 b = 0.05 N·m·s/rad。切换激励，比较残差。');
   const modes=el('label',undefined,'lab-control');
   modes.append(el('span','测试激励'));
   const excitation=el('select');
@@ -201,11 +293,12 @@ function sysid() {
   modes.append(excitation);
   lab.controls.append(modes);
   const preview=excitationPreview(lab.box);
+  const explain=sampleSteps(lab,'从两帧力矩拆出惯量与摩擦');
   let inertia,friction;
   function draw(){
     if(!friction)return;
     const dynamic=excitation.value==='dynamic';preview(dynamic);
-    const measured=[],predicted=[];
+    const measured=[],predicted=[],samples=[];
     let squaredError=0;
     let count=0;
     for(let i=0;i<=120;i++){
@@ -216,17 +309,36 @@ function sysid() {
       const acceleration=dynamic?-4*Math.PI*Math.sin(phase):0;
       const actual=.03*acceleration+.05*velocity+.4*Math.sign(velocity);
       const estimate=inertia.value*acceleration+.05*velocity+friction.value*Math.sign(velocity);
+      if((dynamic&&(i===20||i===100))||(!dynamic&&(i===0||i===90)))samples.push({actual,acceleration,estimate});
       measured.push([55+530*t,138-70*actual]);
       predicted.push([55+530*t,138-70*estimate]);
       squaredError+=(estimate-actual)**2;
       count++;
     }
     lab.svg.replaceChildren();
-    axes(lab.svg,55,42,530,190,'时间','净扭矩（N·m）');
+    axes(lab.svg,55,42,530,190,'t / s','净扭矩（N·m）');
+    for(const t of [0,.25,.5,.75,1])label(lab.svg,55+530*t,258,String(t)).setAttribute('text-anchor','middle');
     line(lab.svg,55,138,585,138,'#a9bce1');
     label(lab.svg,29,143,'0');
     path(lab.svg,measured,'#426fe0',4);
     path(lab.svg,predicted,'#be7541',2,true);
+    const [left,right]=samples;
+    if(dynamic){
+      const da=right.acceleration-left.acceleration,diff=right.actual-left.actual;
+      explain(
+        '设 t 的单位为秒。角速度为 2 cos(2πt)，对时间求导得角加速度 −4π sin(2πt)。取第 1/6 秒和第 5/6 秒，两次速度都为 +1 rad/s，加速度分别约为 −10.883 和 +10.883 rad/s²。',
+        '同速同向时，模型中的黏性和库仑摩擦相同。后一次力矩减去前一次，就只剩 J 乘加速度差。蓝线两点为 '+left.actual.toFixed(4)+' 和 '+right.actual.toFixed(4)+' N·m。',
+        'J = 力矩差 / 加速度差 ≈ '+diff.toFixed(4)+' / '+da.toFixed(4)+' = '+(diff/da).toFixed(3)+' kg·m²。两点取平均可消掉惯性项，剩下 0.450 N·m。再减去 0.05 × 1，得库仑摩擦 0.400 N·m。',
+        '橙线当前预测为 '+left.estimate.toFixed(4)+' 和 '+right.estimate.toFixed(4)+' N·m。两点的差值主要检验惯量，均值检验同向摩擦。这个结论要求位置相关的重力、外载和偏置已扣除。'
+      );
+    }else{
+      explain(
+        '取两个稳速段，速度分别为 +2、−2 rad/s，角加速度都为 0。净力矩中的 Jα 恒为 0，任意惯量都会给出相同预测。',
+        '蓝线正向为 '+left.actual.toFixed(2)+' N·m，反向为 '+right.actual.toFixed(2)+' N·m。正向减反向再除以 2，消去恒定偏置，得到 2b + Fc = 0.50 N·m。',
+        '已知 b = 0.05，得 Fc = 0.50 − 2 × 0.05 = 0.40 N·m。若 b 也未知，一种速率的正反向数据不能分开 b 与 Fc，还需要另一档速率。',
+        '当前模型正向预测为 '+left.estimate.toFixed(3)+' N·m。把库仑摩擦调到 0.40，再改变惯量，看误差是否变化。'
+      );
+    }
     lab.result.textContent='扭矩 RMSE '+Math.sqrt(squaredError/count).toFixed(3)+' N·m。'+(dynamic?'加速度非零，改变惯量会改变预测曲线。':'只显示两个方向的恒速段，换向不纳入计算。改变惯量不会影响该段预测。');
   }
   inertia=slider(lab.controls,'模型惯量（kg·m²）',.01,.07,.005,.05,draw);

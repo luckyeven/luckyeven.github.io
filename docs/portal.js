@@ -75,7 +75,7 @@ function laboratory(filter){
  cards('labList',experiments.filter(e=>selected==='全部'||e.category===selected));
 }
 cards('toolList',tools);cards('caseList',problems);
-cards('newCourses',courses.filter(c=>c.anchor==='lab').map(c=>({...c,title:c.titleZh,desc:c.question,href:courseURL(c.id)})));
+cards('newCourses',courses.filter(c=>c.anchor==='lab'&&c.id!=='beyondmimic-pd').map(c=>({...c,title:c.titleZh,desc:c.question,href:courseURL(c.id)})));
 const paths={
  '入门学习':[['建立坐标系','book-modern-robotics'],['读四元数','humanoid-imu#quaternion'],['算一次逆动力学','dynamics#lab'],['计算 Kp 和 Kd','beyondmimic-pd'],['练习平衡','balance#lab'],['看一拍策略','policy-io#flow']],
  '强化学习':[['读观测张量','policy-io#tensor'],['训练第一条策略','rsl-rl'],['诊断 PPO','training-debug#lab'],['重定向动作','retarget#lab'],['复查 AMP','faults#amp'],['多步预测','world-model#lab']],
@@ -139,7 +139,29 @@ document.addEventListener('keydown',e=>{
 });
 const routeIds=['roadmap','training-chain','book-shelf','sim2real'];
 const panes=['home','xuandun','labs','tools','cases','search','library',...routeIds];
-const aliases={'gait-stage':'roadmap','control-response':'training-chain','walking-papers':'book-shelf','deploy-options':'training-chain',index:'library',repos:'library',papers:'library',communities:'library',sources:'library'};
+const chapterLinks=[...document.querySelectorAll('.chain-nav a')];
+const chapters=chapterLinks.map(a=>$(a.hash.slice(1)));
+const sectionRoutes=Object.fromEntries(chapters.map(s=>[s.id,'training-chain']));
+let frame=0,previous=-1;
+function updateChapter(){
+ frame=0;
+ if($('training-chain').hidden)return;
+ const edge=Math.max(chapterLinks[0].parentElement.getBoundingClientRect().bottom+32,
+   (parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop)||0)+
+   (parseFloat(window.getComputedStyle(chapters[0]).scrollMarginTop)||0)+2);
+ let active=0;
+ chapters.forEach((s,i)=>{if(s.getBoundingClientRect().top<=edge)active=i;});
+ if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2)active=chapters.length-1;
+ if(active===previous)return;
+ previous=active;
+ chapterLinks.forEach((a,i)=>i===active?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+}
+function trackChapter(){
+ if(!frame&&!$('training-chain').hidden)frame=requestAnimationFrame(updateChapter);
+}
+addEventListener('scroll',trackChapter,{passive:true});
+addEventListener('resize',trackChapter);
+const aliases={...sectionRoutes,'gait-stage':'roadmap','walking-papers':'book-shelf',index:'library',repos:'library',papers:'library',communities:'library',sources:'library'};
 function route(){
  const target=location.hash.slice(1);
  if(target==='roadmap')document.dispatchEvent(new Event('study-roadmap'));
@@ -152,6 +174,12 @@ function route(){
    a.setAttribute('aria-current',String(a.hash==='#'+(a.closest('nav')?nav:tab)));
  }
  const p=new URLSearchParams(location.search);
+ if(tab==='training-chain'){
+   trackChapter();
+   if(!$('chainPlot').childElementCount)import('./step-plot.js?v=1')
+     .then(({drawResponse})=>drawResponse($('chainPlot'),.2,2,true))
+     .catch(()=>{$('chainPlot').textContent='惯量加倍后，超调从 16.3% 增至 30.5%。';});
+ }
  if(tab==='home')resume();
  if(tab==='xuandun')b93Courses(p.get('subject'));
  const selected=document.querySelector('.head nav [aria-current=true]');

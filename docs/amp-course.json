@@ -1,20 +1,20 @@
 {
   "id": "ppo-amp",
   "titleZh": "PPO + AMP：从专家动作到自然步态",
-  "intro": "机器人抬腿时，Actor 根据当前观测选择动作，Critic 估计后续回报。AMP 判别器 D 比较机器人与专家的动作片段，据此计算的风格奖励与速度跟踪等奖励共同用于 PPO 更新。",
+  "intro": "Actor 根据观测给出动作分布，Critic 估计后续回报。AMP 判别器 D 读取一段运动特征，判断它与示范的相似程度。把分数换成风格奖励，与速度跟踪等任务奖励合并，再用 PPO 更新策略。",
   "problem": "只靠速度奖励，策略有可能学会拖脚、僵硬摆臂或站立时原地抖动。AMP 用专家数据定义希望看到的动作统计特征。命令和步态数据分布要覆盖站立、前后左右与原地转向，否则任务奖励和风格奖励可能互相拉扯。",
   "method": [
     {
       "title": "判别器的专家样本与策略样本",
-      "text": "从动作库抽一段专家轨迹，同时让当前策略在仿真里走几步。把两路轨迹编码成同样长的窗口 z，批量形状可记为 [B, H, F]。B 是并行样本数，H 是帧数，F 是每帧的特征数。把动作库里的同一姿态写进仿真，从两路各取一个窗口逐项相减。这一步能直接查出左右腿交换、四元数顺序错误、时间间隔不一致。"
+      "text": "原论文第 5.3 节给判别器输入相邻两帧的状态特征，包含根部速度、关节旋转和速度、手脚位置等。它逐段打分，无需给每个策略动作配一帧同相位示范。扩展到 H 帧时，可把数据写成 [B, H, F]，B 是样本数，F 是每帧特征数。抽一段左右腿不对称、速度有变化的示范，按相同时间戳分别经过动作库和仿真的特征处理，再逐列相减。只核对静止姿态可能漏掉左右腿互换和采样间隔错误。"
     },
     {
       "title": "从混合奖励到动作优势",
-      "text": "假设速度跟踪很好，但抬脚后总拖着脚尖。任务奖励可能仍然很高，判别器却可能因脚部运动与专家差异较大而给出低分。把分数按框架的公式转成风格项，与任务项混合。整批回报和 GAE 优势都从这个混合奖励计算。若某个动作得到正优势，PPO 会在裁剪允许的范围内提高它在相似观测下被选中的概率。"
+      "text": "速度跟踪很好时，脚尖仍可能擦地。若判别器能从脚部特征识别这种差异，风格奖励就会下降。混合后的奖励先进入 TD 残差和优势估计。对一个正优势样本，增大新旧策略的概率密度比能提高裁剪目标，直到它到达上界。其他样本共享网络参数，所以一次更新未必会让这个样本的概率密度上升。"
     },
     {
       "title": "三个网络的训练目标",
-      "text": "Actor 学动作分布，Critic 拟合混合回报，D 学专家和策略窗口的差别。D 更新时会看到两类样本，Actor 更新时使用采样动作的旧、新对数概率。代码有时把几项损失放进同一次 backward，有时给 D 单独建 Adam；打分得到的奖励均与 D 的梯度图断开。四个下拉选项分别追踪这一条链路。"
+      "text": "Actor 学动作分布，Critic 拟合混合回报，D 学习区分示范和策略产生的运动片段。更新 D 时用两类样本。更新 Actor 时用已采样动作在新旧策略下的对数概率，把风格奖励视为固定数据。可以沿下方四种实现分别核对奖励换算、反向传播与优化器。"
     }
   ],
   "evidence": "AMP 论文在物理仿真的角色控制中验证了动作先验。这里的站立、全向行走和摆臂练习是面向人形机器人研发的课程设计。",
@@ -44,11 +44,11 @@
       ],
       "steps": [
         "先对每个专家窗口算 (分数 − 1) 的平方，再取批次均值。策略侧目标是 −1，所以平方的是 (分数 + 1)。",
-        "两类各占一半。训练 D 时只调整 D 的参数，策略负样本来自已经采集的轨迹。",
-        "天工和 RoboParty 还在专家输入处对 D 的梯度平方范数加罚，使它对附近的小扰动更平滑。"
+        "本例把两类误差的均值相加再除以 2。AMP 论文式（6）直接相加，单看这两项时，两种写法的最优解相同，梯度相差一倍。若还加梯度惩罚，比较系数时须计入这个比例。",
+        "论文第 5.4 节还对示范样本处 D 关于输入特征的梯度加惩罚。这里的平方损失和算例都只算基础项。"
       ],
       "example": "只取一对样本。若 D 给专家 0.5，给策略 −0.5，两项平方误差都是 0.25，基础损失也是 0.25。",
-      "origin": "天工与 RoboParty 的 LSGAN 路径"
+      "origin": "Peng 等，AMP 式（6）乘 1/2，与配套单关节代码一致"
     },
     {
       "label": "最小二乘判别分数到风格奖励的转换",
@@ -76,12 +76,12 @@
         ]
       ],
       "steps": [
-        "判别器以 +1 拟合专家转移，以 −1 拟合策略转移。",
-        "把距离专家目标分数 +1 的平方误差变成奖励，并在 0 处截断。",
-        "按任务与风格权重混合，再用总奖励算价值目标与优势。"
+        "判别器拟合的示范目标为 +1，策略目标为 −1。两者距离为 2。先算分数偏离示范目标的距离 |D−1|，再除以 2，得到相对偏差。",
+        "按原论文式（7），用 1 减去相对偏差的平方，于是出现系数 1/4。D = 1 时奖励最高。要使奖励为正，必须有 |D−1| < 2，即 −1 < D < 3。区间外统一取 0。",
+        "D 是回归分数，可以超过 1。试把它从 0 调到 1，再调到 2，风格奖励依次为 0.75、1、0.75。任务和风格项分别乘权重后再相加。"
       ],
       "example": "D=0 时，风格奖励为 0.75。若任务奖励为 0.6，两项权重均为 0.5，总奖励为 0.675。D=−1 时风格奖励为 0。",
-      "caution": "这里演算的是未额外缩放的曲线。具体任务可能再乘步长或风格系数；WGAN 和 skrl 的分类器使用各自的分数变换。",
+      "caution": "这个实验取两项权重之和为 1。实际任务还可能乘步长或单独的系数。WGAN 和 skrl 的分类器使用各自的分数变换。下式 rₜ 的下标改指时间步，代表本步混合奖励。",
       "origin": "原文关系式（符号整理）"
     },
     {
@@ -102,16 +102,20 @@
         ]
       ],
       "steps": [
-        "先看非终止的一步。把实际收到的奖励加上下一步折扣估值，再减去原先估值，就得到这一步有多出乎预期。",
-        "GAE 从后往前累积这些差值。一段真实终止的轨迹末端令下一状态价值为零；时间上限截断需按框架约定从截断前的末状态引导估值，递推止于该回合。",
-        "Actor 用新旧策略对已采样动作的概率比和优势形成 PPO 裁剪目标。风格改变的是优势，因此无需把梯度穿过仿真器或判别器。"
+        "把上一步算出的 0.675 作为当前奖励。若当前估值为 2，下一步估值为 1.8，γ = 0.99，则 δₜ = 0.675 + 0.99 × 1.8 − 2 = 0.457。",
+        "保持这次采样时的估值不变。若只把 D 从 0 改成 −1，任务奖励依然是 0.6，混合奖励却降到 0.3。残差随之降到 0.082。",
+        "若当前步后面还有同一回合的样本，再加上 γλ 倍的下一步优势。回合边界的处理和三步手算见下方来源中的 GAE 实验。"
       ],
-      "example": "若本步混合奖励为 0.4、当前估值 2、下一步估值 1.8、折扣 0.99，本步差值为 0.182。后续步的差值会进一步改变最终优势。",
+      "example": "仍取 δₜ = 0.457。设 λ = 0.95，下一步优势为 −0.5，则 Aₜ = 0.457 + 0.99 × 0.95 × (−0.5) = −0.01325。即使收到正奖励，这一步的优势也可能为负。这里使用标准化前的优势。",
       "origin": "GAE 递推，展示未终止的一步"
     }
   ],
   "readingLevel": "course",
   "sources": [
+    {
+      "label": "复算 TD 与 GAE · 三步轨迹的终止和截断",
+      "url": "read.html?course=book-rl#simulation"
+    },
     {
       "label": "AMP 原论文",
       "url": "https://arxiv.org/abs/2104.02180"
@@ -127,8 +131,8 @@
   ],
   "code": {
     "language": "Python / 数据流伪代码",
-    "context": "这段伪代码标出数据依赖。天工与 RoboParty 逐步打分，skrl 可以在 rollout 结束后给整批窗口打分。两种路径都会在算 GAE 前确定混合奖励。",
-    "sample": "rollout = collect_with_old_policy(env)     # 保存动作、旧 log_prob、价值和结束标志\nwindows = build_policy_windows(rollout)   # 在 reset 边界使用终止前的帧\nwith no_grad():\n    score = D(normalize_features(windows))\n    reward = mix(rollout.task_reward, score_to_style(score))\n    advantages, targets = gae(reward, rollout.values, rollout.boundaries)\n\n# 在更新阶段，各框架按自己的批次计划优化以下目标\nactor_loss = clipped_ppo(rollout.actions, rollout.old_log_prob, advantages)\nvalue_loss = value_error(critic(rollout.critic_obs), targets)\ndisc_loss = classify_or_rank(D, expert_windows(), policy_windows()) + regularization(D)",
+    "context": "这段伪代码标出数据依赖。天工与 RoboParty 逐步打分，skrl 可以在 rollout 结束后给整批窗口打分。两种路径都会在算 GAE 前确定混合奖励。 这里假设 Actor 返回逐关节独立的高斯分布，old_log_prob 已经沿动作维度求和。next_values 来自每次转移真正到达的状态。",
+    "sample": "rollout = collect_with_old_policy(env)     # 保存动作、旧 log_prob、价值和结束标志\nwindows = build_policy_windows(rollout)   # 在 reset 边界使用终止前的帧\nwith no_grad():\n    score = D(normalize_features(windows))\n    reward = mix(rollout.task_reward, score_to_style(score))\n    advantages, targets = gae(reward, rollout.values, rollout.next_values,\n                              rollout.terminated, rollout.truncated)\n\n# 在更新阶段，各框架按自己的批次计划优化以下目标\nnew_log_prob = actor(rollout.actor_obs).log_prob(rollout.actions).sum(-1)\nactor_loss = clipped_ppo(new_log_prob, rollout.old_log_prob, advantages)\nvalue_loss = value_error(critic(rollout.critic_obs), targets)\ndisc_loss = classify_or_rank(D, expert_windows(), policy_windows()) + regularization(D)",
     "explanation": [
       {
         "line": "先核对一次 rollout",

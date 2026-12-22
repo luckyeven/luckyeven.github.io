@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eaf0ff">
+<meta name="description" content="从三帧关节角和转动动能出发，推导折算惯量、PD 特征根和阶跃超调。调节负载，核对计算结果。">
+<title>从角速度到阶跃超调 · 人形机器人笔记</title>
+<link rel="icon" href="shifeng.jpg" type="image/jpeg">
+<script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<link rel="stylesheet" href="notebook.min.css?v=ace1794feb">
+<link rel="stylesheet" href="surface.min.css?v=c2b61fb9d0">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="derive.css?v=1">
+<script defer src="theme.js?v=guide2"></script>
+<script defer src="vendor/katex/katex.min.js"></script>
+<script type="module" src="derive.js?v=1"></script>
+</head>
+<body class="reader-page derivation">
+<header class="header"><div class="wrap head glass">
+  <div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="在 LinkedIn 查看作者"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a class="brand-title" href="./">人形机器人笔记</a></div>
+  <a id="returnLesson" href="./#training-chain">← 训练到真机</a>
+  <div class="reader-tools"><button class="theme-toggle" type="button" aria-label="切换深色模式">◐</button></div>
+</div></header>
+<main class="wrap proof-wrap">
+ <div class="proof-intro">
+  <p>关节动力学　/　公式推导</p>
+  <h1>从角速度到阶跃超调</h1>
+  <p>给膝关节加一块配重，控制器参数没动，为什么反而摆得更远？用一组可以手算的数字，从编码器读数一直推到第一处峰值。</p>
+  <a href="#experiment">先做带载实验 ↓</a>
+ </div>
+ <div class="proof-layout">
+  <nav class="proof-nav" aria-label="推导目录">
+   <a href="#velocity">角速度与加速度</a>
+   <a href="#inertia">转动惯量</a>
+   <a href="#power">转矩与功率</a>
+   <a href="#gear">减速器折算</a>
+   <a href="#quadratic">速度二次项</a>
+   <a href="#pd">单轴 PD 方程</a>
+   <a href="#roots">二次方程求根</a>
+   <a href="#response">阶跃与超调</a>
+   <a href="#experiment">带载实验</a>
+   <a href="#references">原始资料</a>
+  </nav>
+  <article class="proof-body">
+   <section id="velocity">
+    <h2>先从三帧角度求速度</h2>
+    <p>关节角记作 <i>q</i>，单位为 rad。相隔 <i>h</i> 秒读两次编码器，角度增量除以间隔，得到这段时间内的平均角速度。让间隔趋近于零，就得到瞬时角速度。把同样的操作再做一次，得到角加速度。</p>
+    <div class="eq">\omega=\dot q=\lim_{h\to0}\frac{q(t+h)-q(t)}{h}</div>
+    <div class="eq">\alpha=\dot\omega=\ddot q</div>
+    <p>关节每 5 ms 采一次。以中间帧为零时刻，三个角度分别为 0.0955、0.1000、0.1055 rad。先算相邻两段的平均角速度。</p>
+    <div class="eq">\bar\omega_-=\frac{0.1000-0.0955}{0.005}=0.9</div>
+    <div class="eq">\bar\omega_+=\frac{0.1055-0.1000}{0.005}=1.1</div>
+    <p>单位都是 rad/s。这两段的中心相距 5 ms。取均值估计中间帧速度，取差值再除以时间估计加速度。</p>
+    <div class="eq">\dot q_0\approx\frac{q_+-q_-}{2h}=1.0\ \mathrm{rad/s}</div>
+    <div class="eq">\ddot q_0\approx\frac{q_+-2q_0+q_-}{h^2}=40\ \mathrm{rad/s^2}</div>
+    <p>这是中心差分，需要后一帧。在线控制若刚收到中间帧，就还算不出这个估计。角度跨过 ±π 时先解开跳变，采样不等间隔时要用各自的时间戳。二阶差分把角度噪声也除以 <i>h</i>²。</p>
+    <details><summary>为什么匀加速时位移里有 ½t²？</summary>
+     <p>若加速度恒定，对时间积分一次得到速度，再对速度积分。起点的速度和位置分别成为两次积分的常数。</p>
+     <div class="eq">\omega(t)=\omega_0+\int_0^t\alpha\,du=\omega_0+\alpha t</div>
+     <div class="eq">q(t)-q_0=\int_0^t(\omega_0+\alpha u)\,du</div>
+     <div class="eq">\Delta q=\omega_0t+\tfrac12\alpha t^2</div>
+     <p>代入 1 rad/s、40 rad/s² 和 0.005 s，位移为 0.005 + 0.0005 = 0.0055 rad，正好落在第三帧。要由位移反算时间，可以用<a href="#roots">配方法</a>，再按实际运动区间筛选根。加速度为零时方程退化成一次式。</p>
+    </details>
+    <a class="go-lab" href="read.html?course=policy-io#output">对照一次策略输出内的四个物理子步 →</a>
+   </section>
+   <section id="inertia">
+    <h2>质量离轴越远，为什么越难加速</h2>
+    <p>把小腿看作许多一起转动的质点。第 i 个质点到固定转轴的垂直距离为 <i>rᵢ</i>。转过 <i>dq</i> 弧度，弧长为 <i>rᵢ dq</i>，于是切向速率为 <i>rᵢ|ω|</i>。把各点的平动动能相加。</p>
+    <div class="eq">T=\sum_i\tfrac12m_i(r_i\omega)^2</div>
+    <div class="eq">T=\tfrac12\underbrace{\left(\sum_i m_i r_i^2\right)}_{J}\omega^2</div>
+    <p>括号里的量就是绕这根轴的转动惯量，单位 kg·m²。距离翻倍，同一角速度下速率翻倍，动能和这个质点贡献的惯量都变成四倍。</p>
+    <p>例如，忽略夹具，把 0.5 kg 配重当成质点。装在轴外 0.1 m 处，增加 0.005 kg·m²。移到 0.2 m 处，就增加 0.020 kg·m²。</p>
+    <details><summary>URDF 给的是质心惯量，怎样移到膝轴？</summary>
+     <p>用垂直于轴的平面向量写每个质点的位置。向量 <i>d</i> 从轴指向质心投影，<i>ρᵢ</i> 从质心投影指向质点投影。展开平方后，交叉项含质量加权的质心相对位置之和，按定义为零。</p>
+     <div class="eq">\sum_i m_i\|\mathbf d+\boldsymbol\rho_i\|^2</div>
+     <div class="eq">=m\|\mathbf d\|^2+2\mathbf d^\top\underbrace{\sum_i m_i\boldsymbol\rho_i}_{0}+J_C</div>
+     <div class="eq">J=J_C+md^2,\quad J_C=\mathbf n^\top R I_C R^\top\mathbf n</div>
+     <p><i>n</i> 是单位关节轴。<i>R</i> 把惯性系分量旋到关节轴所在坐标系。<i>d</i> 是质心到轴线的最短距离。先统一姿态，再沿平行轴平移，最后把锁定姿态下各连杆的贡献相加。</p>
+    </details>
+    <a class="go-lab" href="read.html?course=beyondmimic-pd#transfer">在三维小腿上移动附载 →</a>
+   </section>
+   <section id="power">
+    <h2>转矩改变转速，功率描述能量变化</h2>
+    <p>切向力作用在半径 <i>r</i> 处，微小功为力乘切向位移。把沿正转方向做功的转矩取正。</p>
+    <div class="eq">dW=F_t\,r\,dq=\tau\,dq</div>
+    <div class="eq">P=\frac{dW}{dt}=\tau\omega</div>
+    <p>再看固定轴、恒定惯量的刚体。质点的切向加速度是 <i>rᵢα</i>，向心力对轴的力矩为零。将各点的切向运动方程乘半径再求和，内力的总力矩抵消，留下净外力矩。</p>
+    <div class="eq">\tau_{\rm net}=\sum_i r_i(m_i r_i\alpha)=J\alpha</div>
+    <p>把<a href="#velocity">三帧示例</a>代入。若总惯量为 0.10 kg·m²，中间帧的净力矩约 4 N·m，净机械功率约 4 W。刚起步时即使转速为零，也可有非零力矩和加速度。此处不需要把功率除以零转速。</p>
+    <p>电机轴上 <i>τω</i> 为负表示机械系统向电机做功，电池能收到多少能量还取决于驱动器与母线。静止保持负载时，绕组仍可能有铜损。</p>
+    <a class="go-lab" href="read.html?course=motor-sizing#heat">对照电流、转速和发热 →</a>
+   </section>
+   <section id="gear">
+    <h2>为什么折算惯量要乘减速比的平方</h2>
+    <p>约定减速比 <i>N</i> 为电机与输出轴转速之比的绝对值，两轴正方向取成一致。先假设传动刚性、速比恒定。输出轴转过一弧度，转子转过 <i>N</i> 弧度。</p>
+    <div class="eq">\omega_m=N\omega_q</div>
+    <p>同一份转子动能，先用电机速度写，再改用关节速度写。比较两个表达式中速度平方的系数。</p>
+    <div class="eq">T_m=\tfrac12J_m(N\omega_q)^2=\tfrac12J_{\rm ref}\omega_q^2</div>
+    <div class="eq">J_{\rm ref}=N^2J_m,\quad J=J_L+N^2J_m</div>
+    <p>反过来，从电机侧看负载，把 <i>ω<sub>q</sub></i> 换成 <i>ω<sub>m</sub>/N</i>，所以负载贡献是 <i>J<sub>L</sub>/N²</i>。理想传动的输出力矩只放大 <i>N</i> 倍，因为<a href="#power">功率</a>里转速只出现一次。</p>
+    <div class="example">
+     <strong>下面统一用这根教学关节</strong>
+     <p>输出侧负载 0.09 kg·m²，转子 0.0001 kg·m²，减速比 10。忽略齿轮自身惯量，得到 0.09 + 10² × 0.0001 = <b>0.10 kg·m²</b>。若再加 0.10 kg·m² 负载，总惯量翻倍，转子折算值仍是 0.01。</p>
+    </div>
+    <p>如果仿真参数 armature 已经是关节侧折算值，就直接相加。多级传动中按每个部件相对输出轴的速比分别折算。传动损耗单独建模。</p>
+    <a class="go-lab" href="read.html?course=beyondmimic-pd#armature">复算 BeyondMimic 表 S3 的两级传动 →</a>
+   </section>
+   <section id="quadratic">
+    <h2>多关节的速度二次项</h2>
+    <p>单轴恒定惯量模型有它的边界。现在让髋和膝一起动。用平面两连杆举例，髋的绝对角为 <i>q₁</i>，膝的相对角为 <i>q₂</i>。只看集中在脚尖的质量 <i>m</i>，两段长度为 <i>l₁、l₂</i>。</p>
+    <div class="eq">\mathbf u(\theta)=(\cos\theta,\sin\theta)^\top</div>
+    <div class="eq">\mathbf p=l_1\mathbf u(q_1)+l_2\mathbf u(q_1+q_2)</div>
+    <p>求导后得到两项切向速度。把 <i>u</i> 旋转 90° 得到 <i>u′</i>，两个单位切向量的点积等于夹角的余弦。令 <i>v₁ = q̇₁</i>、<i>v₂ = q̇₂</i>。</p>
+    <div class="eq">\dot{\mathbf p}=l_1\mathbf u'(q_1)v_1+l_2\mathbf u'(q_1+q_2)(v_1+v_2)</div>
+    <div class="eq">\begin{aligned}\|\dot{\mathbf p}\|^2={}&l_1^2v_1^2+l_2^2(v_1+v_2)^2\\ &+2l_1l_2\cos q_2\,v_1(v_1+v_2)\end{aligned}</div>
+    <p>动能是上式乘 <i>m/2</i>。前两项的系数恒定，对速度求导后再对时间求导，只产生加速度项。最后一项含随膝角变化的系数 <i>c = ml₁l₂ cos q₂</i>。先单独看它对髋力矩的贡献。</p>
+    <div class="eq">T_c=c\,v_1(v_1+v_2),\quad \frac{\partial T_c}{\partial v_1}=c(2v_1+v_2)</div>
+    <div class="eq">\frac{d}{dt}\frac{\partial T_c}{\partial v_1}=c(2\dot v_1+\dot v_2)+\dot c(2v_1+v_2)</div>
+    <p>髋角没有显式出现在 <i>T<sub>c</sub></i> 中，所以拉格朗日方程中的 ∂T<sub>c</sub>/∂q₁ 为零。用链式法则代入 <i>ċ = −ml₁l₂ sin(q₂) v₂</i>，留下的速度项为</p>
+    <div class="eq">h_1=-ml_1l_2\sin q_2\,(2v_1v_2+v_2^2)</div>
+    <p>例如 <i>m</i> = 1 kg，两杆各 0.4 m，膝角 90°，两轴各 1 rad/s，则 <i>h₁</i> = −0.48 N·m。保持姿态，把两个速度都翻倍，变成 −1.92 N·m。这个四倍关系只针对速度项，重力项不随速度改变。实验里还有各杆分布质量，所以数值会不同。</p>
+    <a class="go-lab" href="read.html?course=dynamics#derive">查看完整质量矩阵和膝轴那一行 →</a>
+   </section>
+   <section id="pd">
+    <h2>把位置误差写成二阶微分方程</h2>
+    <p>回到<a href="#gear">单轴教学关节</a>。暂时锁住其余关节，假设重力已补偿、惯量不变，不计传动弹性、限幅、采样和延迟。物理黏性阻尼记作 <i>b</i>，目标角为 <i>q*</i>。D 项直接用测得的速度，目标速度取零。</p>
+    <div class="eq">\tau_c=K_p(q^*-q)-K_d\dot q</div>
+    <p>由<a href="#power">净力矩方程</a>，控制转矩还要减去物理阻尼力矩。移项后得到</p>
+    <div class="eq">J\ddot q=\tau_c-b\dot q</div>
+    <div class="eq">J\ddot q+(b+K_d)\dot q+K_pq=K_pq^*</div>
+    <p>在阶跃之后，<i>q*</i> 是常数。令 <i>e = q* − q</i>，就有 <i>ė = −q̇</i> 和 <i>ë = −q̈</i>。把角度替换为误差，等号两边的常数抵消。</p>
+    <div class="eq">J\ddot e+(b+K_d)\dot e+K_pe=0</div>
+    <p>除以 <i>J</i>。记速度项系数为 2ζωₙ，误差项系数为 ωₙ²，逐项对照可得</p>
+    <div class="eq">\omega_n=\sqrt{K_p/J},\quad \zeta=\frac{K_d+b}{2\sqrt{JK_p}}</div>
+    <div class="eq">K_p=J\omega_n^2,\quad K_d=2\zeta J\omega_n-b</div>
+    <p>自然角频率用 rad/s，换算成 Hz 要除以 2π。后面取 <i>b</i> = 0、<i>Kp</i> = 40 N·m/rad、<i>Kd</i> = 2 N·m·s/rad、<i>J</i> = 0.10 kg·m²。由此得到 ωₙ = 20 rad/s，约 3.18 Hz，ζ = 0.50。自然频率与闭环 −3 dB 带宽通常不同。</p>
+    <a class="go-lab" href="read.html?course=bode#joint">对照二阶系统的闭环频响 →</a>
+   </section>
+   <section id="roots">
+    <h2>从指数试解到一元二次方程</h2>
+    <p>在<a href="#pd">误差方程</a>中，每求一次导，指数函数只会多乘一个常数。试一个非零解 <i>e(t) = A exp(st)</i>。一阶导数为 <i>se(t)</i>，二阶导数为 <i>s²e(t)</i>。代入并约去公共因子。</p>
+    <div class="eq">Js^2+(K_d+b)s+K_p=0</div>
+    <p>设 <i>a = (K<sub>d</sub> + b)/(2J) = ζωₙ</i>。两边除以 <i>J</i>，再同时加上 <i>a²</i>，就能把左边凑成完全平方。</p>
+    <div class="eq">\begin{aligned}s^2+2as&amp;=-\omega_n^2\\(s+a)^2&amp;=a^2-\omega_n^2\\s_{1,2}&amp;=-a\pm\sqrt{a^2-\omega_n^2}\end{aligned}</div>
+    <p>本例是 <i>s² + 20s + 400 = 0</i>。移项、配方后 <i>(s+10)² = −300</i>，得到 <i>s = −10 ± j17.32</i>，单位 s⁻¹。实部 −10 决定衰减包络，虚部的绝对值 17.32 rad/s 决定振荡快慢，约 2.76 Hz。</p>
+    <dl>
+     <dt>0 &lt; ζ &lt; 1　欠阻尼</dt><dd>一对共轭复根。把两项指数合并为衰减的正弦与余弦，得到<a href="#response">下一步的误差表达式</a>。</dd>
+     <dt>ζ = 1　临界阻尼</dt><dd>两个根重合。第二个独立解多一个时间因子，通解为 (A + Bt) exp(−ωₙt)。</dd>
+     <dt>ζ &gt; 1　过阻尼</dt><dd>两个不同的负实根，通解为两个衰减指数之和。靠近零的根决定长时间的响应。</dd>
+    </dl>
+    <p>这里假设 <i>J</i> 和 <i>Kp</i> 都为正。若 ζ = 0，根落在虚轴上，理想系统持续振荡。看到速度平方项时，先辨认变量。<a href="#quadratic">双连杆里的速度乘积</a>与这里的特征根平方有不同来源。</p>
+   </section>
+   <section id="response">
+    <h2>第一个峰值在什么时候</h2>
+    <p>从静止起步，角度从 0 跟踪 0.20 rad 的阶跃。只看欠阻尼情况，记振荡角频率 <i>ωd = √(ωₙ² − a²)</i>。用目标角归一化误差，令 <i>x = e/q*</i>，则 <i>x(0) = 1</i>，<i>ẋ(0) = 0</i>。</p>
+    <div class="eq">x(t)=e^{-at}(A\cos\omega_dt+B\sin\omega_dt)</div>
+    <p>代入初始误差得 A = 1。对乘积求导，再令时间为零，得到 −aA + ωd B = 0，所以 B = a/ωd。</p>
+    <div class="eq">x(t)=e^{-at}\left(\cos\omega_dt+\frac{a}{\omega_d}\sin\omega_dt\right)</div>
+    <p>关节角为 <i>q = q*(1 − x)</i>。再求导时两个余弦项恰好抵消，剩下的正弦项含 <i>a² + ωd² = ωₙ²</i>。</p>
+    <div class="eq">\dot q=q^*\frac{\omega_n^2}{\omega_d}e^{-at}\sin(\omega_dt)</div>
+    <p>速度在起步后的第一个零点由正变负，此时 ωd t = π。将峰值时刻代回误差式，正弦为 0，余弦为 −1。</p>
+    <div class="eq">t_p=\frac{\pi}{\omega_d},\quad M_p=\frac{q(t_p)-q^*}{q^*}=e^{-a t_p}</div>
+    <div class="eq">M_p=\exp\left(\frac{-\pi\zeta}{\sqrt{1-\zeta^2}}\right)</div>
+    <p>基准关节的首峰出现在 0.1814 s，超调 16.30%，峰值约 0.2326 rad。将总惯量加倍后，ωₙ 和 ζ 都变为原来的 1/√2。首峰推迟到 0.2375 s，超调增至 30.50%。</p>
+    <p>这些峰值结论依赖上面的零初速和恒定阶跃。移动目标、非零初速、力矩削顶或测量延迟都会改变曲线。临界和过阻尼在这组初始条件下单调逼近目标，没有有限的第一处峰值。</p>
+   </section>
+   <section id="experiment">
+    <h2>带载实验与阻尼调整</h2>
+    <p>基准取 <i>J</i> = 0.10 kg·m²、<i>Kd</i> = 2。两条曲线都从静止出发，目标为 0.20 rad，<i>Kp</i> 固定为 40 N·m/rad，物理阻尼为零。所有数值均为连续模型计算。</p>
+    <div class="step-panel">
+     <div class="plot-label"><span>角度 / rad</span><span class="chain-key">基准</span><span class="chain-key alt">当前</span></div>
+     <div id="stepPlot"></div>
+     <div class="step-controls">
+      <label>总惯量 J <output id="jReading" for="inertiaInput">0.20 kg·m²</output><input type="range" id="inertiaInput" min="0.05" max="0.30" step="0.01" value="0.2"></label>
+      <label>速度增益 Kd <output id="dReading" for="dampingInput">2.00 N·m·s/rad</output><input type="range" id="dampingInput" min="0" max="9" step="0.01" value="2"></label>
+     </div>
+     <div class="step-presets"><button type="button" data-case="load">惯量加倍</button><button type="button" data-case="critical">临界阻尼</button><button type="button" data-case="heavy">过阻尼</button><button type="button" data-case="reset">恢复基准</button></div>
+     <div id="readout" role="status" aria-atomic="true">
+      <strong id="condition"></strong>
+      <div id="substitution"></div>
+      <div id="poles"></div>
+      <div id="prediction"></div>
+     </div>
+    </div>
+    <details><summary>想让带载曲线回到基准，应该怎么调？</summary>
+     <p>只调 Kd 可以恢复阻尼比。若惯量加倍，为保持 ζ = 0.5，Kd 应乘 √2，约为 2.83。试着拖动滑块，检查超调是否回到 16.3% 附近。此时首峰仍然比基准晚。</p>
+     <p>若还想保持 ωₙ，就得按<a href="#pd">增益公式</a>把 Kp 与 Kd 一起加倍，得到 80 和 4。这时归一化阶跃曲线会重合。0.20 rad 阶跃需要的初始转矩也会从 8 增至 16 N·m。真实关节还需检查限幅和离散时延。</p>
+    </details>
+    <a class="go-lab" href="read.html?course=beyondmimic-pd#lab">换成 G1 参数，分别调节频率和阻尼比 →</a>
+   </section>
+   <section id="references">
+    <h2>原始资料与适用范围</h2>
+    <p>三帧读数、配重和单轴阶跃均为教学算例。这里的参数不代表 G1 或实验机 B93 的实测值。</p>
+    <ul>
+     <li><a href="https://openstax.org/books/university-physics-volume-1/pages/10-8-work-and-power-for-rotational-motion">OpenStax《大学物理》第一卷第 10 章</a>　定轴转动、转动动能、功和功率。</li>
+     <li><a href="https://modernrobotics.northwestern.edu/chapters/chapter8/">Modern Robotics 第 8 章</a>　拉格朗日动力学与速度乘积项。<a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/8-9-actuation-gearing-and-friction/">§8.9</a> 讨论传动与转子折算惯量。</li>
+     <li><a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/11-2-2-2-second-order-error-dynamics/">Modern Robotics §11.2.2.2</a>　特征方程、阻尼比和自然频率。<a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/11-4-motion-control-with-torque-or-force-inputs-part-1-of-3/">§11.4</a> 讨论力矩输入下的单轴控制。</li>
+     <li><a href="https://pressbooks.library.torontomu.ca/controlsystems/chapter/7-2response-specifications-for-the-second-order-underdamped-system/">Introduction to Control Systems §7.2</a>　欠阻尼系统的峰值时间和超调量。</li>
+     <li><a href="https://arxiv.org/html/2508.08241v4">BeyondMimic 附录表 S3、S4</a>　区分驱动器折算惯量与特定姿态下的关节有效惯量。</li>
+    </ul>
+   </section>
+  </article>
+ </div>
+</main>
+<footer class="wrap notebook-footer"><span>人形机器人笔记</span><a href="./#training-chain">训练到真机</a><a href="./#labs">交互实验</a></footer>
+</body>
+</html>

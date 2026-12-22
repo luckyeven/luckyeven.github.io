@@ -10,6 +10,13 @@
 - 课程进度和 20 道阶段自测的作答记录保存在当前浏览器。分享阶段或自测链接不会传递个人进度。
 - 更新课程标题、小节或公式后运行 `node scripts/pack-search.cjs`，提交生成的 `docs/search-index.json`。用 `node scripts/pack-search.cjs --check` 检查索引是否与正文一致。`node --test tests/search.mjs tests/study-stages.mjs` 覆盖搜索与学习路线，安装 jsdom 后用 `node tests/catalog-filters.cjs` 检查资料库。
 
+## 训练到真机与公共推导
+
+- [训练到真机](docs/index.html#training-chain) 按建模、控制、训练、部署、进阶、开源方案分组。分组锚点由 `docs/portal.js` 中的章节链接生成。导航与阅读页沿用站点主题和本地 KaTeX，无需服务端。
+- [关节动力学推导](docs/derive.html) 用三帧差分、定轴动能、双连杆速度乘积和单轴 PD 阶跃串起前置知识。正文与锚点在 `docs/derive.html`。搜索词在 `docs/search-engine.js`，课程跳转在 `docs/reader.js` 和各实验中。`docs/step-plot.js` 和增益课程共用 `docs/pd-math.js` 的解析解。
+- 修改论文公式、推导步骤、论文索引或步态专题路由后，先运行 `node scripts/pack-derivations.cjs`，再运行 `node scripts/pack-notes.cjs`。前者可加 `--check`。仅当公式和有序步骤完全一致时，生成器才会把重复推导链接到组内 ID 最小的条目。推导来源页是站内讲解的存放位置，原论文仍见各自的来源区。原始笔记保持独立。
+- 安装 jsdom 后，执行 `NODE_PATH=/tmp/notes-dom/node_modules node tests/shared-derivations.cjs` 逐个核对公式和跳转目标。执行 `NODE_PATH=/tmp/notes-dom/node_modules node tests/derivation-labs.cjs` 复算阶跃、带载、辨识、GAE、PPO、AMP 和策略子步。站内链接审计用 `tests/site-audit.cjs`，不包含外部资料的内容核查。
+
 ## 实验机动作室
 
 [打开动作室](https://luckyeven.github.io/motions.html) 可播放 10 个系列共 61 段动作，默认循环播放「格斗」系列的 12 段双机对练。另有特警姿态、前后扑地、倒地起身、舞蹈律动、全向行走、交通示意、接待引导、巡查协作和作业演示。可在站内搜索标题或编号，用 `motions.html?clip=D01&mode=group` 从指定动作开始连播同系列。页面复用站内 B93 模型，按需请求动作及声音。下载单段使用浏览器的 H.264 编码能力，页面底部可直接下载 [45 秒格斗合集](https://luckyeven.github.io/motions/fight.mp4)。动作只供三维演示。

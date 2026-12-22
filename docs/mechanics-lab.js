@@ -61,7 +61,7 @@ function axes(canvas,x0,x1,y0,y1,xlabel,ylabel,nx=4){
   return {X,Y,at:([x,y])=>[X(x),Y(y)]};
 }
 function lab(area,key,definition){
-  const {defaults,presets,plot,render,controls,playLabel,animate,extra=[],duration=7200}=definition;
+  const {defaults,presets,plot,render,controls,playLabel,animate,extra=[],duration=7200,trace}=definition;
   const s={...defaults},frame=div('mx-lab'),nav=div('mx-actions'),pair=div('mx-pair'),stats=div('mx-stats');
   const fields=div('mx-fields'),extraFields=div('mx-fields'),note=div('mx-note'),details=element('details');
   const plates=plot.map(t=>chart(pair,...t)),sliders=[];
@@ -82,6 +82,8 @@ function lab(area,key,definition){
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   function set(data){stop();Object.assign(s,defaults,data);draw();}
+  // Comparisons change only the named input. Presets restore a complete scene.
+  for(const [name,data] of definition.compare||[])button(name,()=>{stop();Object.assign(s,data);draw();});
   for(const [name,data] of presets)button(name,()=>set(data));
   button('恢复初值',()=>set({}));
   function addControls(node,config,duplicate=false){
@@ -98,10 +100,15 @@ function lab(area,key,definition){
   }
   addControls(fields,controls);
   frame.append(nav,pair,stats,fields);
+  const steps=element('details'),list=element('ol');
+  steps.append(element('summary',definition.traceTitle),list);
+  const showTrace=()=>{if(steps.open)list.replaceChildren(...trace(s,current).map(t=>element('li',t)));};
+  steps.addEventListener('toggle',showTrace);
+  frame.append(steps);
   if(extra.length){details.open=true;addControls(extraFields,extra);details.append(element('summary','展开电机、驱动与减速器参数'),extraFields);frame.append(details);}
   frame.append(note);area.append(frame);
   addControls(tools,[controls[0]],true);
-  let robot;
+  let robot,current;
   const update=bindB93(area,{...definition.viewer,setup(model){
     robot=mechanicsRobot(model);
     if(key==='balance'){
@@ -119,6 +126,8 @@ function lab(area,key,definition){
   function draw(){
     sliders.forEach(f=>f());
     const result=render(s,...plates);
+    current=result.model;
+    showTrace();
     stats.replaceChildren(...result.metrics.map(([name,value])=>{
       const cell=div();cell.append(element('small',name),element('b',value));return cell;
     }));
@@ -129,6 +138,18 @@ function lab(area,key,definition){
 }
 
 const motor={
+  traceTitle:'按当前工况复算电流、电压和瞬时功率',
+  trace(s,m){
+    const input=s.load/(s.eff*s.ratio), power=s.load*s.speed;
+    const gear=power*(1/s.eff-1), copper=s.resistance*m.current**2;
+    return [
+      '负载折到输入轴，τᵢₙ = '+s.load+' / ('+s.eff+' × '+s.ratio+') ≈ '+fmt(input,4)+' N·m。另需 '+fmt(m.rotorTorque,5)+' N·m 加速转子。',
+      '两项相加再除以力矩常数 '+s.kt+' N·m/A，所需电流约 '+fmt(m.current,3)+' A。',
+      '反电动势 '+fmt(m.emf)+' V 加上电阻压降 '+fmt(s.resistance*m.current)+' V，所需电压约 '+fmt(m.requiredVoltage)+' V。',
+      '按需求值算，电输入 VI ≈ '+fmt(m.requiredVoltage*m.current)+' W。逐项核对，有负载功率 '+fmt(power)+' W、传动损耗 '+fmt(gear)+' W、转子动能变化率 '+fmt(m.rotorTorque*m.omega)+' W 和瞬时铜损 '+fmt(copper)+' W。按通电占比折算，平均铜损才是 '+fmt(m.loss)+' W。',
+      m.limits.length?'有约束未通过。这组理论需求不能用作连续重复工况的实际输出。':'四项初筛通过。以上各项分别取整，合计时可能有末位差。'
+    ];
+  },
   viewer:{title:'转子旋转一圈对应的左膝转角',joint:'left_knee_pitch',camera:'left',
     note:'拖动减速比，观察转子转一圈时膝关节的行程。模型只给出关节仿真限值，电机、减速器和工况沿用教学参数。'},
   defaults:driveDefaults,
@@ -174,11 +195,21 @@ const motor={
 };
 
 const dynamics={
+  traceTitle:'逐项复算这一帧的髋、膝力矩',
+  trace(s,m){
+    const w=2*PI*s.hz,A=s.amplitude*PI/180;
+    return [
+      '摆幅 '+s.amplitude+'° 换成 '+fmt(A,4)+' rad。相位每秒走过 2πf ≈ '+fmt(w,4)+' rad，角速度的系数 Aω ≈ '+fmt(A*w,4)+' rad/s，角加速度的系数 Aω² ≈ '+fmt(A*w*w,4)+' rad/s²。',
+      '把当前相位 '+fmt(s.phase,1)+'° 代入轨迹，髋、膝两轴的角速度依次为 '+vec(m.dq,4)+' rad/s，角加速度为 '+vec(m.ddq,4)+' rad/s²。',
+      ...['髋','膝'].map((name,i)=>name+'轴取 M 第 '+(i+1)+' 行与角加速度做内积，得 '+fmt(m.inertia[i],3)+' N·m。加上速度项（'+fmt(m.velocity[i],3)+'）和重力项（'+fmt(m.gravity[i],3)+'），合计 '+fmt(m.torque[i],3)+' N·m。')
+    ];
+  },
   viewer:{title:'同一条轨迹，换成实验机左腿',joint:'left_knee_pitch',camera:'left',
     note:'固定髋，锁定另四轴，负载置于踝轴。左髋、膝的 URDF 角度均取图中角度的相反数。力矩按图中正方向报告，未计摩擦、转子和接触。'},
   defaults:{q1:25,q2:-50,amplitude:20,hz:.75,payload:2,phase:0},
   playLabel:'慢放一周期',animate:(s,t)=>s.phase=t*360,
-  presets:[['水平静止',{q1:90,q2:0,amplitude:0,payload:0}],['实验机髋限位',{q1:134,q2:0,amplitude:0,payload:0}],['去掉负载',{payload:0}],['频率翻倍',{hz:1.5}],['竖直下垂',{q1:0,q2:0,amplitude:0}]],
+  compare:[['相位 90°',{phase:90}],['0.75 Hz',{hz:.75}],['1.5 Hz',{hz:1.5}],['去掉负载',{payload:0}]],
+  presets:[['水平静止',{q1:90,q2:0,amplitude:0,payload:0}],['实验机髋限位',{q1:134,q2:0,amplitude:0,payload:0}],['竖直下垂',{q1:0,q2:0,amplitude:0}]],
   controls:[['phase','轨迹相位',0,360,1,'°'],['hz','摆动频率',.1,2,.05,' Hz'],['amplitude','摆幅 A',0,25,1,'°'],
     ['q1','髋中心角',-55,135,1,'°'],['q2','膝中心角',-135,45,1,'°'],['payload','末端负载',0,8,.1,' kg']],
   plot:[['双连杆 · 给定位姿轨迹','虚线是下垂零位。青色轨迹为末端路径，橙色箭头表示末端配重的重力。'],
@@ -218,11 +249,26 @@ const dynamics={
     b.flush();
     return {model:m,metrics:[['髋 / 膝 · N·m',vec(m.torque)],['惯性项 · N·m',vec(m.inertia)],['速度项 · N·m',vec(m.velocity)],
       ['重力项 · N·m',vec(m.gravity)],['角速度 · rad/s',vec(m.dq)],['角加速度 · rad/s²',vec(m.ddq)]],
-      note:'当前 M 的两行是 '+vec(m.M[0],4)+' 和 '+vec(m.M[1],4)+' kg·m²。角度沿给定路径变化，求得两轴全周期最大绝对力矩约为 '+fmt(peak)+' N·m。动画时间经过拉伸。'};
+      note:'当前 M 的两行是 '+vec(m.M[0],4)+' 和 '+vec(m.M[1],4)+' kg·m²。全周期取样得到的髋、膝力矩绝对值峰值依次约为 '+vec([0,1].map(i=>max(...profile.map(d=>abs(d.torque[i])))))+' N·m。动画时间经过拉伸。'};
   }
 };
 
 const balance={
+  traceTitle:'按当前冲量复算落脚点和最迟落脚时间',
+  trace(s,r){
+    const start=abs(r.xi0),cm=x=>fmt(100*x,2)+' cm';
+    const steps=[
+      '冲量除以质量，初速为 '+fmt(r.v0,4)+' m/s。ω = √(g/h) ≈ '+fmt(r.w,4)+' s⁻¹。初始质心在原点，初速除以 ω 得初始捕获点 '+cm(r.xi0)+'。',
+      '把压力中心限制在原支撑区内，取 p = '+cm(r.p)+'。'+(r.step?'捕获点超出边缘 '+cm(start-s.toe)+'。':'捕获点仍在支撑区内，理想模型无需换脚。')
+    ];
+    if(r.step){
+      steps.push('保持 p 不动，经过 '+fmt(s.land*1000,0)+' ms，偏离边缘的距离增至原来的 '+fmt(Math.exp(r.w*s.land),3)+' 倍。新支撑中心目标为 '+cm(r.target)+'。');
+      steps.push(s.reach<start?'即使立刻换脚，新支撑中心所需距离也超过设定步长。':
+        '仅考虑步长，最迟落脚时间约为 '+fmt(1000*Math.log((s.reach-s.toe)/(start-s.toe))/r.w,1)+' ms。到达该上限时，支撑中心恰好位于最大步长处。');
+    }
+    steps.push('沿这条理想轨迹，所需摩擦系数至少为 '+fmt(r.needed,4)+'，当前设定为 '+fmt(s.friction)+'。');
+    return steps;
+  },
   viewer:{title:'实验机零位参数下的落脚点',joint:'right_ankle_pitch',camera:'left',
     note:'三维按上图质心位移移动骨盆，迈步时抬左脚，前后位移最多展示 34 cm。下方按钮只改质量、高度和半长。捕获点按同一倒立摆公式另算，未求解接触。'},
   defaults:{mass:60,height:.8,impulse:30,toe:.10,land:.28,reach:.35,friction:.4,time:0},
@@ -274,6 +320,15 @@ const balance={
 };
 
 const wholeBody={
+  traceTitle:'从骨盆位移复算手部位置和双脚载荷',
+  trace(s,r){
+    const cm=x=>fmt(100*x,3)+' cm';
+    return [
+      '手部世界坐标等于骨盆位移 '+cm(r.s)+' 加相对伸距 '+cm(r.a)+'，合计 '+cm(r.hand)+'。目标为 '+cm(s.goal)+'。',
+      '手持负载占总质量的 '+fmt(100*r.rho,2)+'%。加权求压力中心 p = s + ρa，得到 '+cm(r.cop)+'，允许范围为 ±'+cm(.9*s.half)+'。',
+      '前脚承担总重的 (1 + p/b)/2 ≈ '+fmt(100*r.right,2)+'%，后脚承担 '+fmt(100*(1-r.right),2)+'%。两脚合力应等于总重 '+fmt(r.normal)+' N。'
+    ];
+  },
   viewer:{title:'伸手时的压力中心与支撑余量',joint:'left_shoulder_pitch',camera:'angle',
     note:'按上图骨盆和双脚目标摆姿，左肩、肘按平面近似求角并限幅。用左手末端碰撞盒中心放置负载。只复核前后方向的静力矩，未校验侧向平衡和自碰。'},
   defaults:{half:.15,load:8,goal:.44,penalty:3,hard:1},
@@ -378,7 +433,7 @@ export function inertiaLab(area){
     const pretty=x=>Number(x.toPrecision(6)).toString();
     [m.rotorAtJoint,m.loadAtMotor,m.jointTotal,m.motorTotal].forEach((x,i)=>numbers[i].textContent=pretty(x));
     note.dataset.level='ok';
-    note.textContent='以关节转速 1 rad/s 验算，电机转速为 '+ratio+' rad/s。两边算出的总动能均为 '+pretty(.5*m.jointTotal)+' J。';
+    note.textContent='转子惯量换成 SI 单位为 '+pretty(motor*1e-7)+' kg·m²。以关节转速 1 rad/s 验算，关节侧总动能为 '+pretty(.5*m.jointTotal)+' J。电机侧转速为 '+ratio+' rad/s，用电机端总惯量乘转速平方再除以 2，得到 '+pretty(.5*m.motorTotal*ratio**2)+' J。';
   }
   panel.append(actions,inputs,element('small','下列四项均以 kg·m² 表示。前两项只含折到另一侧的惯量，后两项加上了本侧的惯量。'),results,note);
   compute();area.append(panel);

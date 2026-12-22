@@ -1,10 +1,11 @@
 import {courses as engineering,tools as toolkitLinks} from './engineering.js?v=atlas1';
 import {readerState,courseKey,isRead} from './study-state.js?v=eng2';
 import {paperDemo} from './paper-labs.js?v=eng1';
+import {sharedDerivations} from './shared-derivations.js';
 import {prepareCode} from './code-view.js?v=atlas1';
 import {studyReader as attachStudy} from './study-reader.js?v=mobile1';
 import {contractLab,gaitLab} from './b93-exercises.js?v=edit1';
-import {createLab} from './labs.js?v=edit1';
+import {createLab} from './labs.js?v=rl2';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const type=params.has('course')?'course':params.has('paper')?'paper':'repo',key=params.get(type);
 const storeKey=courseKey(type,key);
@@ -27,7 +28,7 @@ async function renderEngineering(){
  const ctx={section,link,el,meta};
  if(['twin','toolkit','dynamics','retarget'].includes(key))meta.append(link('打开实验机 3D','xuandun.html'));
  if(key==='beyondmimic-pd'){
-   const [m]=await Promise.all([import('./pd-course.js?v=step2'),styles('pd-course'),styles('pd-load'),styles('pd-transfer')]);
+   const [m]=await Promise.all([import('./pd-course.js?v=deriv1'),styles('pd-course'),styles('pd-load'),styles('pd-transfer')]);
    m.renderPD(ctx);
  }else if(key==='twin'){
    const [m]=await Promise.all([import('./twin.js?v=edit1'),styles('twin')]);
@@ -43,7 +44,7 @@ async function renderEngineering(){
    const [m]=await Promise.all([import('./diagnose.js?v=edit1'),styles('diagnose')]);
    await m.renderFaults(ctx);
  }else if(['motor-sizing','dynamics','balance','wbc'].includes(key)){
-   const [m]=await Promise.all([import('./mechanics.js?v=edit1'),styles('mechanics')]);
+   const [m]=await Promise.all([import('./mechanics.js?v=deriv1'),styles('mechanics')]);
    await m.renderMechanics(key,ctx);
  }else{
    const [m]=await Promise.all([import('./advanced.js?v=edit1'),styles('advanced')]);
@@ -101,7 +102,48 @@ function symbolCheck(equations){
  });
  panel.append(results,link('符号表与推导','#equations'));
 }
-function renderEquations(lesson){if(!lesson.equations?.length)return;const s=section('equations','公式');for(const [i,eq]of(lesson.equations||[]).entries()){const box=el('div',undefined,'equation-card');box.append(el('h3',eq.label||'核心关系式'),el('div',eq.origin||'简化模型','equation-origin'));const math=el('div',eq.tex,'math-display');math.dataset.tex=eq.tex;box.append(math);if(eq.symbols?.length){const table=el('table',undefined,'symbol-table'),head=el('thead'),tr=el('tr');tr.append(el('th','符号'),el('th','含义与单位'));head.append(tr);table.append(head);const body=el('tbody');for(const row of eq.symbols){const tr=el('tr'),td=el('td',row[0]);td.dataset.inlineMath=row[0];tr.append(td,el('td',row[1]));body.append(tr);}table.append(body);box.append(table);}const details=el('details',undefined,'formula-details');details.open=true;details.append(el('summary','推导步骤'));list(details,eq.steps,true);box.append(details);if(eq.example){const example=el('div',undefined,'worked-example');example.append(el('strong','算例'));paragraph(example,eq.example);box.append(example);}paragraph(box,eq.caution,'callout source-note');s.append(box);}}
+function renderEquations(lesson){
+  if(!lesson.equations?.length)return;
+  const s=section('equations','公式');
+  for(const [i,eq] of lesson.equations.entries()){
+    const box=el('div',undefined,'equation-card');
+    box.append(el('h3',eq.label||'核心关系式'),el('div',eq.origin||'简化模型','equation-origin'));
+    const math=el('div',eq.tex,'math-display');math.dataset.tex=eq.tex;box.append(math);
+    if(eq.symbols?.length){
+      const table=el('table',undefined,'symbol-table'),head=el('thead'),tr=el('tr');
+      tr.append(el('th','符号'),el('th','含义与单位'));head.append(tr);table.append(head);
+      const body=el('tbody');
+      for(const row of eq.symbols){
+        const tr=el('tr'),td=el('td',row[0]);td.dataset.inlineMath=row[0];
+        tr.append(td,el('td',row[1]));body.append(tr);
+      }
+      table.append(body);box.append(table);
+    }
+    const shared=type==='paper'&&sharedDerivations[key+'/'+(i+1)];
+    if(shared){
+      const [id,number]=shared;
+      const a=link('查看这条公式的分步推导 →','read.html?paper='+encodeURIComponent(id)+'#proof-'+number);
+      a.className='derivation-link';
+      const p=el('p');p.append(a);box.append(p);
+    }else{
+      const details=el('details',undefined,'formula-details');
+      if(type==='paper'){
+        details.id='proof-'+(i+1);
+        details.style.scrollMarginTop='155px';
+      }
+      details.open=true;details.append(el('summary','推导步骤'));list(details,eq.steps,true);box.append(details);
+    }
+    if(type==='paper'&&eq.tex==='\\tau=K_p(q_d-q)+K_d(\\dot q_d-\\dot q)'){
+      const p=el('p','上式允许目标速度随时间变化。固定目标角、令目标速度为零时，可继续推导');
+      p.append(link('单轴 PD 二阶方程','derive.html#pd'),'。');box.append(p);
+    }
+    if(eq.example){
+      const example=el('div',undefined,'worked-example');
+      example.append(el('strong','算例'));paragraph(example,eq.example);box.append(example);
+    }
+    paragraph(box,eq.caution,'callout source-note');s.append(box);
+  }
+}
 function renderCode(lesson,repoLesson,repo){const d=lesson.study?lesson:(repoLesson||lesson);if(!repo&&!d.code&&!d.files?.length&&!lesson.codeNotes)return;const s=section('code',d.code?.heading||(type==='course'?'代码示例':'源码'));if(repo&&type!=='repo'){s.append(repoLesson?link('打开 '+repo+' 的完整代码导读','read.html?repo='+encodeURIComponent(repo)):link('查看配套仓库 '+repo,'https://github.com/'+repo));}if(d.code){paragraph(s,d.code.context);const win=el('div',undefined,'code-window');win.append(el('div','示例 · '+(d.code.language||'Python'),'code-caption'));const pre=el('pre'),code=el('code',d.code.sample);pre.append(code);win.append(pre);s.append(win);if(d.code.explanation?.length){for(const item of d.code.explanation){const p=el('div',undefined,'repo-step');p.append(el('h3',item.line),el('p',item.text));s.append(p);}}}
 if(d.files?.length){const map=el('div',undefined,'code-map');for(const f of d.files){const box=el('div',undefined,'code-file');box.append(link(f.path,f.url));if(type!=='repo'||!d.method?.some(step=>step.text===f.description))paragraph(box,f.description);if(f.functions?.length)paragraph(box,'函数与符号：'+f.functions.join('、'));if(f.sha)box.append(el('small','版本 '+f.sha.slice(0,12)));map.append(box);}s.append(map);}else if(lesson.codeNotes){paragraph(s,lesson.codeNotes);}
 }
@@ -170,11 +212,11 @@ if(type==='course'&&key==='rsl-rl'){
 }
 const index=type==='course'?null:await json('lessons/index.json?v=wm1');let lesson,row,repoLesson;
 if(type==='course'&&key==='ppo-amp'){
-  lesson=await json('amp-course.json?v=edit1');
+  lesson=await json('amp-course.json?v=rl2');
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json?v=edit1':'deployment-course.json?v=edit1');
+  const courses=await json(isBook?'book-notes.json?v=rl2':'deployment-course.json?v=edit1');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -182,7 +224,7 @@ if(type==='course'&&key==='ppo-amp'){
 }else{
   const entry=index[type==='paper'?'papers':'repos'][key];
   if(!entry)throw Error('这条内容尚未收录，请返回目录重新选择。');
-  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=edit1'),json(type==='paper'?'papers.json?v=wm1':'repos.json?v=svm1')]);
+  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=study2'),json(type==='paper'?'papers.json?v=wm1':'repos.json?v=svm1')]);
   lesson=all.find(x=>(x.id||x.repo)===key);
   row=catalog.find(x=>(x.id||x.repo)===key);
   if(lesson?.visualMimic==='paper')repoLesson=all.find(x=>x.repo===row?.repo);
@@ -243,7 +285,7 @@ if((type==='course'&&key==='parallel-ankle')||(type==='paper'&&key==='closing-th
   const style=el('link');style.rel='stylesheet';style.href='policy.css?v=obs1';
   const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
   document.head.append(style);
-  const [{renderPolicy}]=await Promise.all([import('./policy-course.js?v=edit1'),ready]);
+  const [{renderPolicy}]=await Promise.all([import('./policy-course.js?v=rl2'),ready]);
   renderPolicy({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&key==='book-math'){
   const style=el('link');style.rel='stylesheet';style.href='optimizer.css?v=opt1';
@@ -252,7 +294,7 @@ if((type==='course'&&key==='parallel-ankle')||(type==='paper'&&key==='closing-th
   const [{renderMath}]=await Promise.all([import('./math-course.js?v=edit1'),ready]);
   renderMath({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&['first-order','bode'].includes(key)){
-  const {renderResponse}=await import('./response-course.js?v=edit1');
+  const {renderResponse}=await import('./response-course.js?v=derive1');
   renderResponse(key,{section,link,el,meta:$('readingMeta')});
 } else if(lesson.visualMimic){
   const {renderVisualMimic}=await import('./visual-mimic.js?v=edit1');
@@ -379,7 +421,44 @@ const sources=section('sources','来源'),ul=el('ul',undefined,'source-list');fo
  for(const [label,course] of [['上一章',row.previous],['下一章',row.next]])if(course)links.append(link(label+' · '+course.titleZh,'read.html?course='+course.id));
  navigation.append(links);
 }showReader();}
+// Point each experiment to its prerequisites without duplicating the derivation.
+function addPrerequisites(){
+ const sections={
+   'bode':['joint','pd','roots','response'],
+   'first-order':['compare','pd','response'],
+   'twin':['model','velocity','inertia','pd'],
+   'actuator-sysid':['simulation','velocity','inertia','power'],
+   'identification':['theory','velocity','gear'],
+   'parallel-ankle':['torque','velocity','power'],
+   'book-feedback':['simulation','pd','roots','response'],
+   'book-modern-robotics':['simulation','velocity'],
+   'book-underactuated':['simulation','inertia','quadratic'],
+   'microduck-bam':['replay','inertia','power'],
+   'isaac-sim':['bench','pd','response'],
+   'mujoco':['motor','gear','pd'],
+   'dynamics':['derive','quadratic'],
+   'wbc':['floating','quadratic']
+ };
+ const names={velocity:'角速度与加速度',inertia:'转动惯量',power:'转矩与功率',gear:'惯量折算',quadratic:'速度二次项',pd:'单轴 PD',roots:'二次方程求根',response:'阶跃与超调'};
+ if(type==='course'&&Object.hasOwn(sections,key)){
+   const [id,...refs]=sections[key];
+   const target=$(id)?.querySelector('h2');
+   if(target){
+     const nav=el('div',undefined,'math-steps');
+     nav.append(el('span','前置推导'));
+     for(const ref of refs)nav.append(link(names[ref],'derive.html#'+ref));
+     target.after(nav);
+   }
+ }
+ $('article').addEventListener('click',e=>{
+   const a=e.target.closest('a');
+   if(!a||a.origin!==location.origin||a.pathname!==new URL('derive.html',location).pathname)return;
+   const section=a.closest('section[id]');
+   try{sessionStorage.setItem('notes-proof-return',JSON.stringify({source:location.search,section:section?.id}));}catch{}
+ });
+}
 function showReader(){
+  addPrerequisites();
   if(type==='course'&&['world-model','identification','actuator-sysid'].includes(key)){
     $('readingMeta').append(link('WMsysID · 世界模型辨识与负载适应','read.html?paper=2612.25700'));
   }

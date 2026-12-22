@@ -22,10 +22,10 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
   }
 }
 </script>
-<link rel="stylesheet" href="notebook.min.css?v=38963a03be">
+<link rel="stylesheet" href="notebook.min.css?v=ace1794feb">
 <link rel="stylesheet" href="surface.min.css?v=c2b61fb9d0">
 <script defer src="theme.js?v=guide2"></script>
-<script type="module" src="notebook.min.js?v=691753a87c"></script>
+<script type="module" src="notebook.min.js?v=9c74dd0d3b"></script>
 </head>
 <body class="portal">
 <header class="header"><div class="wrap head glass">
@@ -79,6 +79,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <div class="switch-row" id="chooseRole"></div><div id="suggestions"></div></div>
 <section class="route glass"><div class="home-title"><h2>最近更新</h2></div>
 <ul class="releases">
+<li><time datetime="2026-12-22">12.22</time><a href="derive.html">关节动力学推导 · 从角速度到阶跃超调</a></li>
 <li><time datetime="2026-12-21">12.21</time><a href="read.html?paper=2612.25700">WMsysID · 用世界模型辨识负载与关节参数</a></li>
 <li><time>新</time><a href="motions.html?clip=D01&amp;mode=group">实验机动作室 · 新增舞蹈、全向行走等 40 段动作，共 61 段</a></li>
 <li><time>新</time><a href="#roadmap">分阶段自测与学习进度</a></li>
@@ -111,7 +112,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <div class="b93-direct"><a href="xuandun.html">整机 3D ↗</a><a href="engineering.html">工程中心</a><a href="physics.html">物理实验</a><a href="model/xuandun_b93.zip" download>下载模型包</a></div>
 </div></div>
 <div class="switch-row" id="b93Groups"></div><div id="b93Cards"></div></section>
-<section class="route glass" id="labs"  hidden><div class="route-head"><div><h2>交互实验</h2><p>按主题挑选练习，或直接打开 <a href="physics.html">MuJoCo 物理实验室</a> 和 <a href="#xuandun">实验机联动课程</a>。</p></div></div><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
+<section class="route glass" id="labs"  hidden><div class="route-head"><div><h2>交互实验</h2><p>按主题挑选练习，或直接打开 <a href="physics.html">MuJoCo 物理实验室</a>、<a href="derive.html#experiment">惯量与阶跃实验</a>和<a href="#xuandun">实验机联动课程</a>。</p></div></div><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
 <section class="route glass" id="tools" hidden><div class="route-head"><div><h2>机器人工具箱</h2><p class="quick-model"><a href="#cases">故障排查</a> <a href="engineering.html">工程中心</a> <a href="physics.html">物理实验</a> <a href="model/xuandun_b93.zip" download>下载实验机 URDF 与网格</a></p><p>文件在浏览器内解析，不上传到服务器。</p></div></div><div id="toolList" class="gates"></div></section>
 <section class="route glass" id="cases" hidden><div class="route-head"><div><h2>工程故障排查</h2><a href="#tools">← 返回工具箱</a><p>按故障现象查找案例。对照实验使用合成日志。</p></div></div><div class="gates" id="caseList"></div></section>
 
@@ -131,33 +132,59 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <article class="route-card" id="walking-papers"><h4>人形步态控制 · 五篇论文精读</h4><p>五篇论文分别讨论策略更新、起身训练、动作风格、可微跟踪和视觉越障。</p><ul><li><a href="read.html?paper=1707.06347">PPO · 手算三步优势</a></li><li><a href="read.html?paper=2610.25701">运动发育 · 从仰卧学到行走</a></li><li><a href="read.html?paper=2104.02180">AMP · 从动作片段算风格分</a></li><li><a href="read.html?paper=2610.28480">SuperMimic · 对两步运动求导</a></li><li><a href="read.html?paper=2612.23596">SuperVisualMimic · 基于视觉的越障控制</a></li></ul></article>
 </div></section>
 </section>
-<section id="training-chain" hidden class="route glass" aria-labelledby="chain-title"><div class="route-head"><div><h2 id="chain-title">训练到真机</h2><p>准备模型，用 Isaac Lab 训练，在 MuJoCo 验证，再接入真机运行时。</p></div></div>
-<section class="route-phase"><h3>工程进阶课</h3><div class="gates" id="newCourses"></div></section>
-<section class="route-phase"><h3>模型与仿真</h3><div class="route-stages">
-<article class="route-card"><h4><a href="read.html?course=robot-model">机器人模型与关节映射</a></h4><p>把 URDF、USD、MJCF 和电机反馈中的关节逐个对应起来，在表里写明轴向、零位和单位。</p></article>
-<article class="route-card"><h4><a href="read.html?course=isaac-sim">Isaac Sim：从 URDF 到第一条关节曲线</a></h4><p>用同一份髋膝 URDF 练习导入、关节映射和 PD 阶跃，记录第一条可与 MuJoCo 对照的曲线。</p></article>
-<article class="route-card"><h4><a href="read.html?course=isaac-lab">Isaac Lab · PPO 与 AMP 训练</a></h4><p>两关节台架演示环境和训练循环。人形 Walk 示例则涉及浮动基座、动作文件和速度奖励。</p></article>
+<section id="training-chain" hidden class="route glass" aria-labelledby="chain-title">
+<div class="chain-hero">
+  <div class="chain-copy">
+    <h2 id="chain-title">训练到真机</h2>
+    <p>从一条膝关节曲线开始，核对模型、训练策略，再用同一组指令比较仿真和实机。</p>
+    <div class="chain-actions"><a href="read.html?course=robot-model">从关节映射开始 <span aria-hidden="true">→</span></a><a href="derive.html">公式推导</a></div>
+  </div>
+  <a class="chain-plot" href="derive.html#experiment" aria-label="比较两种惯量下的关节响应，打开阶跃实验">
+    <div><strong>膝关节阶跃</strong><span class="chain-key">原惯量</span><span class="chain-key alt">两倍惯量</span></div>
+    <div id="chainPlot"></div>
+    <div><span>目标 0.20 rad · 固定 PD 增益</span><b>调节惯量 ↗</b></div>
+  </a>
+</div>
+<nav class="chain-nav" aria-label="训练与部署章节">
+  <a href="#chain-model">建模<span>与仿真</span></a>
+  <a href="#control-response">控制<span>基础</span></a>
+  <a href="#chain-policy">训练<span>与验证</span></a>
+  <a href="#chain-deploy">部署<span>与验收</span></a>
+  <a href="#chain-advanced"><span>工程</span>进阶</a>
+  <a href="#deploy-options">开源<span>方案</span></a>
+</nav>
+<section class="route-phase" id="chain-model" aria-labelledby="chain-01"><header><h3 id="chain-01"><span>01</span>建模与仿真</h3><p>用同一个关节检查轴向、零位和单位。</p></header>
+<div class="route-stages">
+<article class="route-card"><h4><a href="read.html?course=robot-model">机器人模型与关节映射</a></h4><p>在 URDF、USD、MJCF 和电机反馈中定位同一个膝轴，写出角度换算关系。</p></article>
+<article class="route-card"><h4><a href="read.html?course=isaac-sim">Isaac Sim 中的第一条关节曲线</a></h4><p>导入髋膝模型，施加位置阶跃，记录目标角与实际角。</p></article>
+<article class="route-card"><h4><a href="read.html?course=mujoco">MuJoCo 中的策略闭环</a></h4><p>从 MJCF 开始，先比对三种阶跃响应，再接入同一个策略网络。</p></article>
 </div></section>
-<section class="route-phase"><h3>训练和验证</h3><div class="route-stages">
+<section class="route-phase" id="control-response" aria-labelledby="chain-02"><header><h3 id="chain-02"><span>02</span>控制基础与关节响应</h3><p>改变一个参数，先预测曲线会怎么变。</p></header>
+<div class="route-stages">
+<article class="route-card"><h4><a href="read.html?course=first-order">一阶响应与低通滤波</a></h4><p>从一次膝关节阶跃读出时间常数，分辨延迟和惯性。再给 IMU 滤波，观察降噪的代价。</p><ul><li><a href="read.html?course=first-order#step">阶跃读数</a></li><li><a href="read.html?course=first-order#filter">低通实验</a></li></ul></article>
+<article class="route-card"><h4><a href="read.html?course=beyondmimic-pd">二阶响应与关节增益</a></h4><p>从转子惯量推到特征根，再用 BeyondMimic 的 G1 参数复算刚度、阻尼和首峰。</p><ul><li><a href="derive.html#gear">惯量折算</a></li><li><a href="derive.html#roots">二次方程</a></li><li><a href="read.html?course=beyondmimic-pd#choice">带载实验</a></li></ul></article>
+<article class="route-card"><h4><a href="read.html?course=bode">伯德图与关节扫频</a></h4><p>用膝关节的正弦响应估算跟踪带宽，分析 60 ms 延迟带来的相位折返。稳定裕度采用独立的环路模型计算。</p><ul><li><a href="read.html?course=bode#bode-lab">交互伯德图</a></li><li><a href="read.html?course=bode#stride">摆膝跟踪误差</a></li><li><a href="read.html?course=bode#phase-turn">相位展开</a></li><li><a href="read.html?course=bode#sweep">分析 CSV</a></li></ul></article>
+</div></section>
+<section class="route-phase" id="chain-policy" aria-labelledby="chain-03"><header><h3 id="chain-03"><span>03</span>训练与验证</h3><p>保留一帧原始观测，跟踪它怎样变成目标角。</p></header>
+<div class="route-stages">
+<article class="route-card"><h4><a href="read.html?course=isaac-lab">Isaac Lab · PPO 与 AMP 训练</a></h4><p>两关节台架演示环境和训练循环。人形 Walk 示例则涉及浮动基座、动作文件和速度奖励。</p></article>
 <article class="route-card"><h4><a href="read.html?course=rsl-rl">常用训练库 · RSL-RL</a></h4><p>对照 Isaac Lab 的 G1 任务与 RSL-RL 的 PPO 实现，完成单关节训练、检查点保存与回放。</p></article>
 <article class="route-card"><h4><a href="read.html?course=policy-io">从速度命令到 29 个关节动作</a></h4><p>以左膝为例，对照速度指令、8 帧历史观测、768 维输入和 4 次 PD 更新。</p><ul><li><a href="read.html?course=policy-io#flow">播放完整一拍</a></li><li><a href="read.html?course=policy-io#tensor">逐列查模型输入</a></li><li><a href="read.html?course=policy-io#debug">排查观测错位</a></li></ul></article>
 <article class="route-card"><h4><a href="read.html?course=train-gait">训练站立与全向步态</a></h4><p>比较 G1 在平地行走、原地转向、急停、摆臂和上下台阶时的表现。<a href="read.html?course=train-gait#gait-papers">步态论文索引</a>，或<a href="read.html?course=train-gait#evaluation">复算步态日志</a>。</p></article>
 <article class="route-card"><h4><a href="read.html?course=export-policy">策略导出：PyTorch 与 ONNX 对齐</a></h4><p>导出 ONNX 时一并保存观测顺序、归一化参数和动作缩放。用同一帧观测比较 PyTorch 与 ONNX 的输出。</p></article>
-<article class="route-card"><h4><a href="read.html?course=mujoco">MuJoCo：从 MJCF 到策略闭环</a></h4><p>从 URDF 编译 MJCF，用三个版本的实测阶跃检查关节和控制时钟，再加载同一 Actor 做闭环对照。</p></article>
 <article class="route-card"><h4><a href="read.html?course=parallel-ankle">并联踝部署 · 从脚板到双推杆</a></h4><p>调整 G1 左踝的俯仰和横滚角，核对脚板角与双电机角的映射，复现电机超限和复位弹跳。</p><ul><li><a href="read.html?course=parallel-ankle#mechanism">双推杆动画</a></li><li><a href="read.html?course=parallel-ankle#deploy">八步接入</a></li><li><a href="read.html?course=parallel-ankle#torque">力矩分配</a></li><li><a href="read.html?course=parallel-ankle#reset">复位对照</a></li><li><a href="read.html?paper=closing-the-loop#study">Closing the loop 精读</a></li></ul></article>
 </div></section>
-<section class="route-phase" id="control-response"><h3>控制基础与关节响应</h3><div class="route-stages">
-<article class="route-card"><h4><a href="read.html?course=first-order">一阶响应与低通滤波</a></h4><p>从一次膝关节阶跃读出时间常数，分辨延迟和惯性。再给 IMU 滤波，观察降噪的代价。</p><ul><li><a href="read.html?course=first-order#step">阶跃读数</a></li><li><a href="read.html?course=first-order#filter">低通实验</a></li></ul></article>
-<article class="route-card"><h4><a href="read.html?course=bode">伯德图与关节扫频</a></h4><p>用膝关节的正弦响应估算跟踪带宽，分析 60 ms 延迟带来的相位折返。稳定裕度采用独立的环路模型计算。</p><ul><li><a href="read.html?course=bode#bode-lab">交互伯德图</a></li><li><a href="read.html?course=bode#stride">摆膝跟踪误差</a></li><li><a href="read.html?course=bode#phase-turn">相位展开</a></li><li><a href="read.html?course=bode#sweep">分析 CSV</a></li></ul></article>
-</div></section>
-<section class="route-phase"><h3>部署与验收</h3><div class="route-stages">
+<section class="route-phase" id="chain-deploy" aria-labelledby="chain-04"><header><h3 id="chain-04"><span>04</span>部署与验收</h3><p>对齐时钟和单位，再定位第一处轨迹偏差。</p></header>
+<div class="route-stages">
 <article class="route-card"><h4><a href="read.html?course=actuator-sysid">电机与关节参数辨识</a></h4><p>用已知负载标定力矩，用恒速和加减速日志拆出摩擦与惯量，再测延迟并回填仿真。</p></article>
 <article class="route-card"><h4><a href="read.html?course=microduck-bam">MicroDuck · BAM 执行器建模</a></h4><p>回放单摆换向过程，比较延迟、电流限制和 M6 摩擦模型对关节响应的影响。</p><ul><li><a href="read.html?course=microduck-bam#replay">交互回放</a></li><li><a href="read.html?paper=2410.08650">论文精读</a></li><li><a href="read.html?repo=pollen-robotics%2Fmicroduck_rl">训练源码</a></li></ul></article>
 <article class="route-card"><h4><a href="read.html?course=humanoid-imu">IMU 与人形机器人状态估计</a></h4><p>调节三维机身姿态，核对四元数、安装外参和重力投影。用陀螺仪回放对齐策略观测。</p><ul><li><a href="read.html?course=humanoid-imu#quaternion">四元数姿态台</a></li><li><a href="read.html?course=humanoid-imu#imu-rate">积分回放</a></li></ul></article>
 <article class="route-card"><h4><a href="read.html?course=real-runtime">真机运行时：通信、推理与状态机</a></h4><p>通信线程更新状态，推理线程读取快照，状态机决定何时发送目标角。上电先检查反馈，再切换站立与行走。</p></article>
 <article class="route-card"><h4><a href="read.html?course=acceptance">实机验收与仿真差距</a></h4><p>保存同一时钟下的指令、状态和动作。对照失稳前后的日志，定位首次偏差。</p></article>
+<article class="route-card"><h4><a href="#cases">部署故障回放</a></h4><p>用合成日志复现膝关节抖动、起步失稳和原地转向失效，检查最先异常的信号。</p></article>
 </div></section>
-<section class="route-phase" aria-labelledby="deploy-options"><h3 id="deploy-options">开源部署方案</h3><div class="deployment-table" tabindex="0" role="region" aria-label="开源方案对照表"><table><thead><tr><th>方案</th><th>覆盖范围</th><th>移植时检查</th></tr></thead><tbody>
+<section class="route-phase" id="chain-advanced"><header><h3><span>05</span>工程进阶课</h3><p>按具体问题选读，实验参数可以独立调整。</p></header><div class="gates" id="newCourses"></div></section>
+<section class="route-phase" id="deploy-options"><header><h3><span>06</span>开源部署方案</h3></header><div class="deployment-table" tabindex="0" role="region" aria-label="开源方案对照表"><table><thead><tr><th>方案</th><th>覆盖范围</th><th>移植时检查</th></tr></thead><tbody>
 <tr><th scope="row"><a href="https://github.com/unitreerobotics/unitree_rl_lab">Unitree RL Lab</a></th><td>Isaac Lab 训练，仓库附支持机型的部署示例</td><td>关节配置、模型资产、SDK2 和真机固件</td></tr>
 <tr><th scope="row"><a href="https://github.com/unitreerobotics/unitree_rl_gym">Unitree RL Gym</a></th><td>Isaac Gym 训练、MuJoCo Sim2Sim、部分机型真机示例</td><td>机型、控制脚本、策略观测与动作定义</td></tr>
 <tr><th scope="row"><a href="https://github.com/BoosterRobotics/booster_deploy">Booster Deploy</a></th><td>Booster 机型的真机部署与 MuJoCo Sim2Sim</td><td>按 README 核对机型、策略格式和配套 SDK</td></tr>
