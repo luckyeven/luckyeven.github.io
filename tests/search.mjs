@@ -14,10 +14,13 @@ const entries=[...lessonsB93,...experiments.map(e=>({...e,kind:'实验'})),
   ...tools.map(e=>({...e,kind:'工具'})),
   ...topics.map(e=>({...e,kind:'课程'})),...courses.map(c=>({title:c.titleZh,href:'read.html?course='+c.id,tags:c.keywords,kind:'课程'}))];
 const index=catalogIndex(entries,chapters,joints);
-test('搜索索引移除故障案例，保留双日志对照',()=>{
+test('搜索索引排除已删除的文件工具，保留教学练习',()=>{
   assert.ok(!Object.hasOwn(chapters,'faults'));
   assert.ok(!index.some(r=>r.href?.includes('course=faults')||r.kind==='故障'));
-  assert.ok(findGroups(index,'双日志对照').some(g=>g.match.href.includes('course=acceptance')));
+  assert.ok(!index.some(r=>/course=(toolkit#model|acceptance#(simulation|b93-live))/.test(r.href)));
+  assert.ok(!chapters.acceptance[1].some(([id])=>id==='simulation'));
+  assert.ok(!chapters.toolkit[1].some(([id])=>id==='model'));
+  assert.ok(findGroups(index,'总线占用').some(g=>g.match.href.includes('course=toolkit')));
 });
 const match=q=>findGroups(index,q)[0]?.match;
 const hits=g=>[g.match,...g.others].map(r=>r.href);

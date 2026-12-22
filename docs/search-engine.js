@@ -46,7 +46,7 @@ const labels={
  'humanoid-imu#imu-slerp':'球面线性插值 slerp',
  'policy-io#tensor':'观测张量 关节历史 history 维度',
  'book-math#advantages':'GAE 优势函数',
- 'toolkit#model':'URDF 检查 模型工具',
+ 'toolkit#onnx':'观测 历史帧 输出 动作 维度 tensor shape',
  'train-gait#contact':'足底 接触 步态 相位 脚滑',
  'train-gait#rewards':'奖励函数 reward',
  'training-debug#lab':'PPO KL 散度 训练日志',

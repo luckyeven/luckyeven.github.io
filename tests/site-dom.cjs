@@ -130,13 +130,14 @@ async function main(){
     if(!pages.has(name))pages.set(name,new Set());
     pages.get(name).add('b93-live');
   }
+  pages.set('course=acceptance',['method','equations','calculation']);
   pages.set('paper=2612.25700',['equations','simulation','hardware','code','evidence','sources']);
   pages.set('paper=2402.18380',['simulation']);
   pages.set('paper=2612.06297',['equations','simulation']);
   pages.set('paper=closing-the-loop',['deploy','mechanism']);
   let i=0;
   for(const [query,anchors] of pages){
-    const reader=install('read.html','?'+query);
+    const reader=install('read.html','?'+query+(query==='course=acceptance'?'#simulation':''));
     await import('../docs/reader.js?case='+i++);
     await until(()=>!byId('reader').hidden||byId('loading').querySelector('h2'));
     assert.ok(!byId('reader').hidden,query+' '+byId('loading').textContent);
@@ -184,11 +185,17 @@ async function main(){
     if(['course=identification','course=world-model','course=actuator-sysid'].includes(query)){
       assert.ok(document.querySelector('#readingMeta a[href$="read.html?paper=2612.25700"]'));
     }
+    assert.equal(all('#article input[type="file"]').length,0,query+' 不应依赖上传文件');
+    assert.equal(all('#article a[href*="toolkit#model"],#article a[href*="acceptance#simulation"]').length,0,query);
     if(query==='course=acceptance'){
-      const btn=all('#simulation button').find(b=>b.textContent.includes('25 / 60 ms'));
-      btn.click();
-      await until(()=>byId('simulation').textContent.includes('801 对 / 801'));
-      assert.match(byId('simulation').textContent,/首次分叉在 0\.03 s/);
+      assert.equal(location.hash,'#calculation');
+      assert.ok(!byId('simulation'));
+      assert.match(byId('calculation').textContent,/0\.1414/);
+    }
+    if(query==='course=toolkit'){
+      assert.ok(!byId('model'));
+      assert.ok(!all('#article textarea').length);
+      for(const id of ['can','onnx','ppo'])assert.ok(byId(id).querySelector('input,button'),id);
     }
     if(query==='paper=2612.06297'){
       const inputs=all('.symbol-choice select');

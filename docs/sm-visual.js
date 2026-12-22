@@ -1,4 +1,4 @@
-import {mountComparison} from './sm-evaluation.js';
+import {mountComparison} from './sm-evaluation.js?v=2';
 // The small diagrams work locally, including inside the reading pack.
 import {study} from './sm-lab-data.js?v=492900';
 import {release,clips} from './motions/verified-index.js?v=492900';

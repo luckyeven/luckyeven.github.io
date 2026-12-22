@@ -1,4 +1,4 @@
-import {mountVisual} from './sm-visual.js?v=10';
+import {mountVisual} from './sm-visual.js?v=11';
 let math;
 function formulas(){
  if(window.katex)return Promise.resolve();

@@ -13,7 +13,7 @@ const storeKey=courseKey(type,key);
 const special=type==='course'&&engineering.find(x=>x.id===key);
 let savePosition=()=>{};
 function styles(name){
- const css=el('link');css.rel='stylesheet';css.href=name+'.css?v='+(name.startsWith('pd-')?'step2':'b93');
+ const css=el('link');css.rel='stylesheet';css.href=name+'.css?v='+(name.startsWith('pd-')?'step2':name==='toolkit'?'teach1':'b93');
  const ready=new Promise(resolve=>{css.onload=css.onerror=resolve;});
  document.head.append(css);return ready;
 }
@@ -32,10 +32,10 @@ async function renderEngineering(){
    const [m]=await Promise.all([import('./pd-course.js?v=deriv1'),styles('pd-course'),styles('pd-load'),styles('pd-transfer')]);
    m.renderPD(ctx);
  }else if(key==='twin'){
-   const [m]=await Promise.all([import('./twin.js?v=edit1'),styles('twin')]);
+   const [m]=await Promise.all([import('./twin.js?v=teach1'),styles('twin')]);
    await m.renderTwin(ctx);
  }else if(key==='toolkit'){
-   const [m]=await Promise.all([import('./toolkit.js?v=edit1'),styles('toolkit')]);
+   const [m]=await Promise.all([import('./toolkit.js?v=teach1'),styles('toolkit')]);
    await m.renderToolkit(ctx);
    const rest=section('more-tools','其他工程工具');
    const bar=el('div',undefined,'related-cards');
@@ -45,7 +45,7 @@ async function renderEngineering(){
    const [m]=await Promise.all([import('./mechanics.js?v=deriv1'),styles('mechanics')]);
    await m.renderMechanics(key,ctx);
  }else{
-   const [m]=await Promise.all([import('./advanced.js?v=edit1'),styles('advanced')]);
+   const [m]=await Promise.all([import('./advanced.js?v=teach1'),styles('advanced')]);
    await m.renderAdvanced(key,ctx);
  }
  const nav=section('engine-next','更多实验'),bar=el('div',undefined,'related-cards');
@@ -214,7 +214,7 @@ if(type==='course'&&key==='ppo-amp'){
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
 }else if(type==='course'){
   const isBook=key.startsWith('book-');
-  const courses=await json(isBook?'book-notes.json?v=rl2':'deployment-course.json?v=edit1');
+  const courses=await json(isBook?'book-notes.json?v=rl2':'deployment-course.json?v=teach1');
   const position=courses.findIndex(course=>course.id===key);
   if(position<0)throw Error('没有找到这节课。');
   lesson=courses[position];
@@ -263,7 +263,7 @@ if(isAmpCourse){
   $('readingMeta').append(jump,link('先读 PPO','read.html?paper=1707.06347'),link('策略优化器分组','read.html?course=book-math#optimizer-ppo'));
 }
 if(type==='course'&&['isaac-sim','isaac-lab','mujoco'].includes(key)){
-  const {renderSimWorkshop}=await import('./sim-workshop.js?v=edit1');
+  const {renderSimWorkshop}=await import('./sim-workshop.js?v=teach1');
   await renderSimWorkshop(key,{section,link});
 }
 if(isAmpCourse){
@@ -293,7 +293,7 @@ if((type==='course'&&key==='parallel-ankle')||(type==='paper'&&key==='closing-th
   const [{renderMath}]=await Promise.all([import('./math-course.js?v=edit1'),ready]);
   renderMath({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&['first-order','bode'].includes(key)){
-  const {renderResponse}=await import('./response-course.js?v=derive1');
+  const {renderResponse}=await import('./response-course.js?v=teach1');
   renderResponse(key,{section,link,el,meta:$('readingMeta')});
 } else if(lesson.visualMimic){
   const {renderVisualMimic}=await import('./visual-mimic.js?v=edit1');
@@ -307,7 +307,7 @@ if((type==='course'&&key==='parallel-ankle')||(type==='paper'&&key==='closing-th
   renderBam(lesson.bam,data,{section,link,el,meta:$('readingMeta')});
   if(reading)gait.addReading(reading,readings,{section,link},key);
 } else if(isGaitCourse){
-  $('readingMeta').append(link('行走论文索引','#gait-papers'),link('步态日志分析','#evaluation'));
+  $('readingMeta').append(link('行走论文索引','#gait-papers'),link('步态指标计算','#evaluation'));
   gait.renderGaitCourse(readings,{section,link});
 } else {
 const overview=lesson.problem?section('problem','研究背景'):null;if(overview)paragraph(overview,lesson.problem);if(overview&&lesson.readingLevel==='abstract')paragraph(overview,'方法概述据论文摘要整理。公式和实验为配套示例。','callout source-note');if(overview&&lesson.readingLevel==='unavailable')paragraph(overview,'原文尚未核实，以下仅列背景资料。','callout source-note');
@@ -334,32 +334,27 @@ if(isAmpCourse){
 if(!reading?.useTopicEquation)renderEquations(lesson);
 if(type==='course'&&key==='robot-model')contractLab(section('b93-contract','教学机器人 · 逐轴检查运动链'));
 if(isAmpCourse)gaitLab(section('b93-style','教学机器人 · 用相邻姿态构造运动特征'),'amp');
-const isAcceptance=type==='course'&&key==='acceptance';
 const isWm=type==='paper'&&key==='2612.25700';
 const isUkf=type==='paper'&&key==='2402.18380';
 const demos=(lesson.demos||[lesson.demo]).filter(Boolean).map(demo=>
  type==='paper'&&!studyReader?paperDemo(key,demo):demo).filter(Boolean);
 const keepOriginal=!reading||studyReader||(!reading.useTopicEquation&&(
  lesson.demo!=='tracking'||['tracking','route','goal'].includes(reading.topic)));
-if(!isAmpCourse&&(lesson.equations?.length||reading)&&(reading||studyReader||isUkf||isWm||isAcceptance||demos.length)){
- const simulation=section('simulation',isWm?'单轴实验 · 激励与可辨识性':isAcceptance?'双日志同步回放':reading?.useTopicEquation?'公式与交互实验':'交互实验');
+if(!isAmpCourse&&(lesson.equations?.length||reading)&&(reading||studyReader||isUkf||isWm||demos.length)){
+ const simulation=section('simulation',isWm?'单轴实验 · 激励与可辨识性':reading?.useTopicEquation?'公式与交互实验':'交互实验');
  if(reading?.useTopicEquation)simulation.querySelector('h2').id='equations';
  if(reading&&!studyReader){
    gait.lab(simulation,reading.topic);
    const {exercises}=await import('./gait-exercises.js?v=edit1');
    gait.addExercise(simulation,reading.topic,exercises);
  }
- if(isAcceptance){
-   const [m]=await Promise.all([import('./diagnose.js?v=edit2'),styles('diagnose')]);
-   $('readingMeta').append(link('双日志回放','#simulation'));
-   m.renderCompare(simulation);
- }else if(isWm){
+ if(isWm){
    const [m]=await Promise.all([import('./wmsysid-lab.js?v=wm1'),styles('wmsysid')]);
    $('readingMeta').append(link('单轴辨识实验','#simulation'),link('MK1 实机对照','#hardware'),link('Python 复算','#code'));
    m.renderWmLab(simulation);
    m.renderWmResults(lesson.hardware,{section,el,paragraph,link});
  }else if(isUkf){
-   const [m]=await Promise.all([import('./advanced.js?v=edit1'),styles('advanced')]);
+   const [m]=await Promise.all([import('./advanced.js?v=teach1'),styles('advanced')]);
    m.ukfLab(simulation);
    simulation.append(link('状态估计与支撑脚校正','read.html?course=estimation#lab'));
  }else if(keepOriginal){
@@ -379,10 +374,10 @@ if(type==='course'&&key==='export-policy'){
  paragraph(c,'这里使用 23 个动作、5 帧合计 380 维观测的合成模型。它与前面 29 个动作的示例是两套接口，不能直接交换权重或输入。先用 NumPy 自测，再按脚本开头的依赖版本导出模型。');
  c.append(el('pre','python3 verify_actor.py --self-test\npython3 verify_actor.py --export lesson.onnx\npython3 verify_actor.py --export faulty.onnx --inject nan','rsl-code'),a);
  paragraph(c,'最后一条是故意注入的故障，应当在第 7 帧被拒绝。真实模型还要核对观测处理、关节顺序、动作缩放与饱和边界。');
- c.append(link('在浏览器检查模型的输入与输出','read.html?course=toolkit#onnx'));
+ c.append(link('推算策略的输入与输出维数','read.html?course=toolkit#onnx'));
 }
 if (!$('article').querySelector('pre')) {
-  const exercises = await json('lesson-exercises.json?v=review3').catch(()=>[]);
+  const exercises = await json('lesson-exercises.json?v=teach1').catch(()=>[]);
   const example = exercises.find(item=>item.ids.includes(key));
   if (example) {
     const {listing} = await import('./gait.js?v=edit1');
@@ -511,5 +506,9 @@ function showReader(prereqs){
   // The formula index already opens any closed details and centers the target.
   if(target&&!target.matches('[data-tex]'))requestAnimationFrame(()=>target.scrollIntoView());
 }
-if(type==='course'&&key==='faults')location.replace('./#tools');
+// Continue rendering when an old bookmark only changes the section on this page.
+if(type==='course'&&key==='acceptance'&&['#simulation','#b93-live'].includes(location.hash)){
+ history.replaceState(history.state,'','#calculation');
+}
+if(type==='course'&&(key==='faults'||(key==='toolkit'&&location.hash==='#model')))location.replace('./#tools');
 else main().catch(error=>{const p=el('p',error.message),a=link('返回研究目录','./');$('loading').replaceChildren(el('h2','暂时无法打开解读'),p,a);});

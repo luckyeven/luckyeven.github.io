@@ -392,7 +392,7 @@
     "demoNote": "交互实验展示单个动作分量对目标角的影响。完整模型的逐帧对照由下方 Python 脚本执行。",
     "practical": [
       "先运行 python3 verify_actor.py --self-test。只需 NumPy，检查 9 组错误能否全部被拒绝。",
-      "按完整脚本开头的依赖说明准备环境，运行 python3 verify_actor.py --export lesson.onnx。输出为 64 帧的最大动作差和目标角差，只有校验通过才写新文件。再用工具箱核对模型的输入输出名、类型与维度。",
+      "按完整脚本开头的依赖说明准备环境，运行 python3 verify_actor.py --export lesson.onnx。输出为 64 帧的最大动作差和目标角差，只有校验通过才写新文件。运行前核对观测顺序、输入输出维度与数据类型。",
       "运行 python3 verify_actor.py --export faulty.onnx --inject nan，或把 nan 换成 swap。第 7 帧分别注入同位置 NaN 或调换两个膝关节输出。两次都应报错退出，拒绝写入。",
       "迁移到自己模型时改用真实推理包装器、独立录制的观测和部署端解码。另测推理耗时分布、复位、异常观测和命令超时。"
     ],
@@ -406,7 +406,7 @@
         "url": "https://numpy.org/doc/stable/reference/generated/numpy.testing.assert_allclose.html"
       },
       {
-        "label": "在浏览器中读取 ONNX 接口",
+        "label": "计算 ONNX 输入与输出维数",
         "url": "read.html?course=toolkit#onnx"
       },
       {
@@ -1080,7 +1080,7 @@
   {
     "id": "acceptance",
     "titleZh": "实机验收与仿真差距",
-    "intro": "保存同一时钟下的指令、状态和动作。实机在哪一步失稳，就从那一段日志开始回放。",
+    "intro": "速度时快时慢，正负偏差会相互抵消。比较同一工况下的平均偏差和均方根误差，可以区分持续偏慢与反复波动。",
     "method": [
       {
         "title": "按阶段推进",
@@ -1121,8 +1121,6 @@
         "origin": "工程关系式"
       }
     ],
-    "demo": "pd",
-    "demoNote": "",
     "practical": [
       "用同一测试用例记录仿真和实机曲线，写明机型、软件版本、场地和载荷条件。",
       "保留失败试验和保护触发原因，修复后重跑相关用例。"

@@ -48,7 +48,7 @@ python mujoco_leg.py play --policy build/amp.pt
 1. 在 `bench_leg.urdf` 中找到髋和膝的轴、原点与限位。推算给定髋角时脚端向哪一侧移动。
 2. `contract.py` 定义两个后端共同使用的关节顺序、时钟、PD 与位置缩放。比较 `isaac_leg.py` 和 `mujoco_leg.py` 中的 `reset()` 和 `step()`。
 3. 在 `training.py` 依次读 `observe()`、`Expert.sample()`、`train()`。训练文件使用单条轨迹，输入支持更换或重排同名的两关节 NPZ。台架以定长截断采样，每段末端从价值函数引导估值。
-4. 将台架的 `IsaacLeg_step.csv` 拖入 MuJoCo 讲义的文件选择器，与同轴同时间的记录对照。
+4. 在 MuJoCo 讲义中查看内置的阶跃曲线，比较同一时刻的目标角和实际角。
 
 `mj_reference_actor.pt` 是由本包在 CPU 上以 MuJoCo 3.3.7、8 个环境、60 轮更新、风格权重 0.3、种子 7 训练导出的两关节 Actor。用它在兼容版本的 MuJoCo 上走通加载、推理和控制环。
 

@@ -1,4 +1,4 @@
-import {choose,mountLog} from './sm-evaluation.js';
+import {choose} from './sm-evaluation.js?v=2';
 // Web replay measurements and the local training exercise use the same reference motion.
 import {clips} from './motions/verified-index.js?v=492900';
 import {study} from './sm-lab-data.js?v=492900';
@@ -337,13 +337,15 @@ ls -lh "$src/latest.pt" "$src/config.json"</code></pre>
 echo "$run"
 tail -n 30 "$run/train.log"</code></pre>
  </details>
- <h3>从日志区分采样、更新和回放</h3>
- <p>选择一次训练的 <code>status.json</code> 查看计数，或用 <code>history.jsonl</code> 比较首尾记录。文件只在浏览器本地读取。</p>
- <div class="run-check" data-run-check><label>读取训练日志<input type="file" accept=".json,.jsonl"></label><output aria-live="polite">尚未选择文件。没有日志也可以用下方算例练习。</output></div>
- <p>例如，连续两次记录相隔 100 步，采样数从 8192 增至 33792，更新计数增加 50。每步采样 (33792 − 8192) ÷ 100 = 256 条，平均每两步更新一次。若采样数持续增加而更新数一直不变，先检查经验池里是否有足够长的连续窗口。</p>
- <ul><li><code>per_clip</code> 记录各动作采到的新样本。长时间为零时，先查动作清单和采样权重。</li>
- <li><code>wm_frames</code> 记录世界模型训练取用的帧。经验池允许重复抽样，该数值可以高于采集量。</li>
- <li><code>policy_starts</code> 记录策略想象轨迹的起点。动作采得多，能用作起点的窗口却可能很少，例如起身还没撑稳就反复重置。</li></ul>
+ <h3>从计数区分采样与更新</h3>
+ <p>训练时，环境每走一步就能采到新样本。优化器何时更新，还取决于经验池中可用的轨迹长度和设定的更新频率。下表记录同一次训练的三个时刻。</p>
+ <table class="eval-data"><caption>教学算例 · 256 个并行环境</caption>
+ <thead><tr><th scope="col">控制步</th><th scope="col">累计采样</th><th scope="col">累计更新</th></tr></thead>
+ <tbody><tr><th scope="row">32</th><td>8,192</td><td>0</td></tr>
+ <tr><th scope="row">132</th><td>33,792</td><td>50</td></tr>
+ <tr><th scope="row">232</th><td>59,392</td><td>50</td></tr></tbody></table>
+ <p>第 32 到 132 步，每步采样 (33,792 − 8,192) ÷ 100 = <b>256 条</b>，平均每两步更新一次。接下来的 100 步又采到 25,600 条，更新次数却停在 50。此时先核对更新计划，再检查频繁重置是否截断了训练需要的连续片段。</p>
+ <p>判断某个动作是否得到充分训练，还要分别统计它被采集的次数、被抽中训练的帧数，以及可用的轨迹起点数。例如，机器人每次起身都在手掌离地前跌倒，经验池即使积累了大量起身片段，也缺少双脚接管支撑后的样本。</p>
  <details><summary>在终端检查更新、保存和退出状态</summary>
  <pre data-lang="终端"><code>run="logs/$(cat logs/B93-current.txt)"
 .venv/bin/python - "$run" &lt;&lt;'PY'
@@ -357,6 +359,7 @@ for k in ["per_clip", "wm_frames", "policy_starts"]:
     print(k, s.get(k, {}).get("L01"))
 print("saved", (p / "latest.pt").is_file())
 PY</code></pre>
+ <p>在这个项目里，<code>per_clip</code> 记录各动作新采集的样本，<code>wm_frames</code> 记录世界模型取用的帧，<code>policy_starts</code> 记录策略想象轨迹的起点数。经验池允许重复抽样，取用的帧数可能高于采集量。</p>
  <p><code>weight_max_delta</code> 只抽查各网络第一个二维参数相对启动时的变化。若损失出现非有限值，保留现场日志，检查输入范围、归一化和梯度。需要提前结束时，核对任务目录后再写停止标记。</p>
  <pre data-lang="终端"><code>test -f "$run/train.log" &amp;&amp; touch "$run/STOP"</code></pre>
  <p>等训练进程退出后，检查 <code>exit-code.txt</code>、最终状态和保存的文件。退出码为零仍需用新进程重载存档，核对步数、配置和首帧输出。</p></details>
@@ -455,7 +458,6 @@ const calculators={
 };
 
 export function mountLesson(root){
- const log=root.querySelector?.('[data-run-check]');if(log)mountLog(log);
  for(const box of root.querySelectorAll('[data-sm-calc]')){
   const input=box.querySelector('input'), output=box.querySelector('output');
   input.oninput=()=>{output.textContent=calculators[box.dataset.smCalc](+input.value)};

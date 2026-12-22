@@ -101,7 +101,7 @@ node --test tests/*.mjs
 
 ## 实验机 B93
 
-[三维关节实验](https://luckyeven.github.io/xuandun.html) · [URDF 与 STL](https://luckyeven.github.io/model/xuandun_b93.zip) · [本地参数检查](https://luckyeven.github.io/read.html?course=toolkit#model)
+[三维关节实验](https://luckyeven.github.io/xuandun.html) · [URDF 与 STL](https://luckyeven.github.io/model/xuandun_b93.zip) · [关节参数](https://luckyeven.github.io/engineering.html#drives)
 
 `docs/model/xuandun_b93.urdf` 是三维页、首页、参数表与仿真课共用的 V4 仿真模型。为研究四点支撑起身，左右髋屈曲方向分别放宽至 −134° 和 +134°，双膝上限为 135°，双踝俯仰下限为 −46°，腰俯仰上限为 +24°。动作中双膝最大屈曲 134°，超过约 94.7° 的膝部外壳干涉起点。并联几何与历史验证记录保留原版数据，不能据此推断实机可达范围。下载建议使用 ZIP，单个 XML 需要相邻的 `meshes/`。网格已为浏览器轻量化，运动链、质量、惯量与碰撞几何保持 B93 仿真模型原值。31 轴为本体等效输出坐标，不含手指。运动学回放不运行控制器，也不验证自碰撞、动态稳定性或实机安全。23 / 29 轴台架只通过 `b93-transfer.js` 映射主轴作对照，保留原台架数据。关节参数、命名和图形显示分别在 `b93-model.js`、`b93-names.js`、`b93-stage.js`。
 
@@ -111,7 +111,7 @@ node --test tests/*.mjs
 
 ## 实验机联动课程
 
-[联动课程目录](https://luckyeven.github.io/#xuandun)由 `docs/b93-path.js` 维护，站内搜索和课程卡片从同一份清单生成。进入课程后可跳到 `#b93-live`，展开当前姿态时参数保存在网址片段里。双日志只传递所选帧姿态，不传源文件或整段记录。涉及 G1、MicroDuck、23 轴及 29 轴策略的案例保留案例本身的模型和假设。
+[联动课程目录](https://luckyeven.github.io/#xuandun)由 `docs/b93-path.js` 维护，站内搜索和课程卡片从同一份清单生成。进入课程后可跳到 `#b93-live`，展开当前姿态时参数保存在网址片段里。涉及 G1、MicroDuck、23 轴及 29 轴策略的案例保留案例本身的模型和假设。
 
 - `b93-fk.js` 根据 URDF 的父子变换、局部轴、各连杆的质量及惯性原点计算世界姿态、质心和碰撞盒顶点。坐标为米和弧度。左膝弯曲 30° 的脚部位移对应 MuJoCo 练习中的固定基座对照。
 - `b93-lesson.js` 接收课程的一帧状态，加载视口内的轻量模型。显示限幅不回写教学数据。WebGL 不可用时按同一组坐标投影运动链。碰撞盒高度、理想接触时序和实测足底力是不同量。
@@ -119,9 +119,9 @@ node --test tests/*.mjs
 
 ## 工程实验与维护
 
-- [虚拟机器人](https://luckyeven.github.io/read.html?course=twin#lab)采用固定骨盆、简化惯量和手设策略。关节日志可导入[双日志对照](https://luckyeven.github.io/read.html?course=acceptance#simulation)。内置的 25 / 60 ms 左膝例子在阈值 0.0001 rad 时，首次位置差异出现在 0.03 s。所有内置故障数据均为合成数据。
+- [虚拟机器人](https://luckyeven.github.io/read.html?course=twin#lab)采用固定骨盆、简化惯量和手设策略。可直接切换响应延迟、查看各时刻的控制量，也可导出单轴曲线。
 - [实验室](https://luckyeven.github.io/#labs)与[工具箱](https://luckyeven.github.io/#tools)的索引在 `docs/engineering.js`。入口、搜索和恢复阅读位置分别见 `portal.js`、`catalog-ui.js`、`study-state.js`。新增论文时，在 `paper-labs.js` 核对公式与动画是否匹配。无匹配演示且有符号表时，普通论文页提供符号练习。
-- 电机与控制、进阶课程、虚拟机器人、工具和双日志对照分别见 `docs/` 下的 `mechanics`、`advanced`、`twin`、`toolkit` 和 `diagnose` 系列模块。文件解析在浏览器本地进行。ONNX 接口检查只读模型元数据。验证输出值时需另跑 Python 脚本。
+- 电机与控制、进阶课程、虚拟机器人和工具箱分别见 `docs/` 下的 `mechanics`、`advanced`、`twin` 与 `toolkit` 模块。总线占用、张量维数、策略更新和扫频实验均使用内置示例。
 - 首页的继续学习会恢复上次阅读的章节及部分实验设置。虚拟机器人还会重算上次的回放帧。文件、模型和日志不写入学习记录。
 
 ## 本地预览与复算

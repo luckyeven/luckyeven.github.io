@@ -13,7 +13,7 @@ export const courses=[
  ['identification','执行器辨识实验','从电流与运动记录反推关节参数','标定力矩常数后，对比摩擦、惯量和齿隙对拟合残差的影响。','感知与执行','Kt 摩擦 转动惯量 回差 系统辨识'],
  ['training-debug','PPO 训练诊断','根据训练日志定位性能下降的起点','按更新轮次对齐 KL 散度、策略熵、价值误差和优势，定位异常首次出现的批次。','策略训练','entropy value loss advantage 奖励 学习率'],
  ['world-model','可微世界模型','多步预测中的梯度传播','对照 Dreamer 的隐状态与 SuperMimic 的可微预测，逐步追踪误差和梯度。','策略训练','RSSM rollout Dreamer 反向传播'],
- ['toolkit','机器人工具箱','检查模型、总线与训练记录','在本机浏览器里检查报文占用、机器人模型、ONNX 接口与 PPO 指标。示例可直接运行，所选文件留在本机。','工程工具','计算器 检查器','can'],
+ ['toolkit','总线与策略实验','通信预算、输入输出维度与策略更新','改变报文长度和发送频率，计算总线占用。调整观测项和历史帧数，推算策略的输入维度。对比两组更新曲线，观察 KL 散度、策略熵与价值损失。','工程工具','CAN FD ONNX PPO','can']
 ].map(([id,titleZh,question,intro,category,keywords,anchor='lab'])=>({id,titleZh,question,intro,category,keywords,anchor,href:courseURL(id,anchor)}));
 
 const item=([target,title,desc,tags=''])=>{
@@ -21,19 +21,17 @@ const item=([target,title,desc,tags=''])=>{
   return {href:courseURL(id,anchor),title,desc,tags};
 };
 export const tools=[
- ['motor-sizing#lab','电机选型','减速比、峰值与热负荷','惯量'],
- ['motor-sizing#inertia','反射惯量换算','检查转子惯量和负载折算','减速器'],
- ['beyondmimic-pd#lab','Kp、Kd 计算器','按 BeyondMimic 的方法计算关节增益，观察阶跃响应','PD 阻尼比'],
- ['humanoid-imu#quaternion','旋转表示转换','四元数、欧拉角与旋转矩阵','IMU 坐标系'],
- ['toolkit#can','CAN / CAN-FD 负载','报文长度、速率与周期','DLC 带宽'],
- ['twin#lab','PD 与关节响应','增益、延迟与力矩限幅','刚度 阻尼'],
- ['toolkit#model','URDF / MJCF 检查','核对关节、轴与限位','XML 模型'],
- ['toolkit#onnx','ONNX 接口检查','读取模型输入与输出','维度 shape dtype'],
- ['acceptance#simulation','双日志对照','同步回放并定位首次偏差','CSV 仿真 实机 时延 验收'],
- ['toolkit#ppo','PPO 训练日志','检查 KL、熵与价值误差','CSV loss entropy'],
- ['parallel-ankle#mechanism','并联踝工作空间','正逆解、止挡与电机行程','推杆'],
- ['bode#sweep','扫频 CSV 分析','拟合带宽、延迟与相位','伯德图'],
- ['bode#margins','开环稳定裕度','读增益裕度与相位裕度','闭环 频率响应']
+ ['motor-sizing#lab','电机选型','比较减速比、峰值扭矩与热负荷','惯量'],
+ ['motor-sizing#inertia','反射惯量换算','将转子惯量和负载折算到同一轴','减速器'],
+ ['parallel-ankle#mechanism','并联踝工作空间','调整足板姿态，观察推杆行程','推杆'],
+ ['beyondmimic-pd#lab','Kp、Kd 计算器','用惯量、自然频率和阻尼比计算增益','BeyondMimic PD 阶跃'],
+ ['twin#lab','PD 与关节响应','比较增益、延迟和力矩限幅的影响','刚度 阻尼'],
+ ['bode#sweep','扫频与延迟辨识','测量幅值、相位和跟踪带宽','伯德图'],
+ ['bode#margins','开环稳定裕度','读出增益裕度与相位裕度','闭环 频率响应'],
+ ['humanoid-imu#quaternion','旋转表示转换','换算四元数、欧拉角和旋转矩阵','IMU 坐标系'],
+ ['toolkit#can','CAN / CAN FD 总线占用','调整报文长度、速率和发送周期','DLC 带宽'],
+ ['toolkit#onnx','ONNX 输入与输出维数','改变观测项和历史帧数，推算张量形状','维度 shape'],
+ ['toolkit#ppo','PPO 更新曲线','对比 KL 散度、策略熵和价值损失','loss entropy']
 ].map(item);
 export const experiments=[
  {title:'MuJoCo · 关节响应',href:'physics.html',desc:'比较驱动增益、延迟和附载对同一关节的影响。',tags:'物理仿真教学机器人 PD MuJoCo WASM',category:'建模与控制'},
@@ -57,7 +55,6 @@ export const experiments=[
  ['first-order#step','一阶阶跃','读出时间常数和跟踪误差','截止频率','建模与控制'],
  ['first-order#filter','低通滤波器','对比抑制噪声和延迟','IMU','感知与执行'],
  ['microduck-bam#replay','MicroDuck 单摆','回放齿隙与反向运动','BAM 摩擦','感知与执行'],
- ['acceptance#simulation','仿真与实机对照','找出第一帧偏差','验收 CSV','闭环实验']
  ].map(a=>({...item(a),category:a[4]}))
 ];
 

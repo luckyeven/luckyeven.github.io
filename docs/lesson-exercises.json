@@ -722,10 +722,10 @@
     "ids": [
       "acceptance"
     ],
-    "title": "给同一段日志计算偏差与均方根",
+    "title": "用三次速度采样比较平均偏差和均方根误差",
     "sample": "errors = [0.1, -0.2, 0.1]\nbias = sum(errors)/len(errors)\nrmse = (sum(e**2 for e in errors)/len(errors))**0.5\nprint(round(bias, 4), round(rmse, 4))",
     "output": "0.0 0.1414",
-    "explain": "均值恰好为零，跟踪过程仍有误差。若各帧时间间隔差异明显，还需要按时长加权。"
+    "explain": "三个时刻的速度误差分别为 0.1、−0.2、0.1 m/s。正负偏差恰好抵消，平均偏差为零，均方根误差仍有 0.1414 m/s。若采样间隔不等，按时长加权才能反映每段误差持续的时间。"
   },
   {
     "ids": [

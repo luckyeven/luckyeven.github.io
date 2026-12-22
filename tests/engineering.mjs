@@ -8,7 +8,7 @@ import {paperDemo} from '../docs/paper-labs.js';
 const rows=indexRows([...experiments,...tools,...topics]);
 test('教学入口均有站内目标，交互实验无重复',()=>{
   assert.equal(courses.length,13);
-  assert.equal(experiments.length,32);
+  assert.equal(experiments.length,31);
   assert.equal(new Set(courses.map(x=>x.id)).size,courses.length);
   assert.equal(new Set(experiments.map(x=>x.href)).size,experiments.length);
   for(const course of courses.filter(c=>c.anchor==='lab'))assert.ok(experiments.some(x=>x.href===course.href),course.id);

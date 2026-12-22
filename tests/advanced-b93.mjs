@@ -1,9 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stride,strideAngles,b93Stride,positionError,velocity,twist,timing,encoderSample} from '../docs/advanced-math.js';
-import {logAxis} from '../docs/diagnose-math.js';
-import {axis} from '../docs/twin-math.js';
-import {transfer} from '../docs/b93-transfer.js';
 import {boundedPose} from '../docs/b93-lesson.js';
 import {boxCorners,forward} from '../docs/b93-fk.js';
 import {model} from './helpers/b93.mjs';
@@ -66,17 +63,4 @@ test('1 kHz 反馈严格取已送达的帧，丢失与启动空窗不会被补�
   near(encoderSample(rows[33],'A').angle,.005*32);
   const first=timing({can:1.1,ec:.25,spike:0,drop:0})[0];
   assert.equal(encoderSample(first,'A'),null);
-});
-
-test('双日志区分 31 个实验机轴、29 个台架主轴和未知名称，包括右髋与腕的反号',()=>{
-  const joints=model.joints.map(({name})=>({name,lower:-1,upper:1}));
-  for(const {name} of joints)assert.deepEqual(logAxis(joints,name),{joint:name,sign:1});
-  for(const [i,entry] of axis.entries()){
-    const q=Array(29).fill(0);q[i]=.2;
-    const {pose,index}=transfer(joints,q,i);
-    assert.deepEqual(logAxis(joints,entry),{joint:joints[index].name,sign:pose[index]/.2});
-  }
-  assert.deepEqual(logAxis(joints,'R_HIP_P'),{joint:'right_hip_pitch',sign:-1});
-  assert.deepEqual(logAxis(joints,'L_WRIST_Y'),{joint:'left_wrist_roll',sign:-1});
-  for(const name of ['knee','__proto__','', 'constructor'])assert.equal(logAxis(joints,name),null);
 });

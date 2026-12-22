@@ -8,7 +8,7 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {lessons,mountLesson} from '../docs/sm-course.js';
-import {checkpoints,summarizeLog} from '../docs/sm-evaluation.js';
+import {checkpoints} from '../docs/sm-evaluation.js';
 import {mountVisual} from '../docs/sm-visual.js';
 import {study} from '../docs/sm-lab-data.js';
 import {clips,release} from '../docs/motions/verified-index.js';
@@ -113,7 +113,7 @@ test('training walkthrough includes the smoke test, state fields and separate ru
   assert.ok(commands.some(c=>c.includes(key)),key);
  }
  assert.match(lessons[6].html,/256 × 32 = 8192/);
- assert.match(lessons[6].html,/history.jsonl/);
+ assert.doesNotMatch(lessons[6].html,/type="file"|data-run-check|history\.jsonl/);
  if(process.platform==='linux'){
   for(const cmd of commands)execFileSync('bash',['-n'],{input:cmd+'\n'});
  }
@@ -242,14 +242,12 @@ for key in ("L01","show-spin","rise-front"):
 `],{cwd:project,env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},timeout:120000});
 });
 
-test('training comparison changes rank by metric and reads local run deltas',()=>{
+test('training comparison and sample counts use self-contained teaching examples',()=>{
  const winners=[0,1,2].map(k=>[...checkpoints].sort((a,b)=>b.scores[k]-a.scores[k])[0].name);
  assert.deepEqual(winners,['后期','中期','中期']);
- const log=(step,updates,samples_this_run)=>JSON.stringify({step,updates,samples_this_run,per_clip:{L01:8,L02:0}});
- const first=log(1,5,8192),last=log(101,55,33792);
- assert.match(summarizeLog(last),/只有一次记录/);
- assert.match(summarizeLog(JSON.stringify(JSON.parse(last),null,2)+'\n'),/只有一次记录/);
- assert.match(summarizeLog(first+'\r\n'+last+'\n'),/新增 25600 条样本，更新 50 次.*每步采集 256 条.*1 段采样为零/);
- assert.match(summarizeLog(first+'\n'+log(3,5,10240)),/只有采样/);
- for(const invalid of ['{}', 'not json',last+'\n'+first])assert.throws(()=>summarizeLog(invalid));
+ const records=[...lessons[6].html.matchAll(/<tr><th scope="row">(\d+)<\/th><td>([0-9,]+)<\/td><td>(\d+)<\/td><\/tr>/g)]
+  .map(m=>m.slice(1).map(x=>Number(x.replaceAll(',',''))));
+ assert.equal(records.length,3);
+ assert.deepEqual(records.map(([step,n])=>n/step),[256,256,256]);
+ assert.deepEqual(records.map(r=>r[2]),[0,50,50]);
 });

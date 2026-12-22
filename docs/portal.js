@@ -32,7 +32,7 @@ function badge(i){
 }
 for(const [i,[title,desc,href]] of [
  ['工程中心','机构分解与工程参数','engineering.html'],['教学机器人 3D','查看关节与限位','xuandun.html'],['物理实验','关节响应与接触力','physics.html'],
- ['模型下载','URDF 与网格','model/xuandun_b93.zip'],['关节参数','额定与峰值扭矩','engineering.html#drives'],['策略对比','本地评测动作跟踪','replay.html']
+ ['模型下载','URDF 与网格','model/xuandun_b93.zip'],['关节参数','额定与峰值扭矩','engineering.html#drives'],['策略回放','观察动作跟踪误差','replay.html']
 ].entries()){
  const a=link(href,undefined,'portal-tile');if(href.endsWith('.zip'))a.download='';
  const copy=el('span');copy.append(el('strong',title),el('small',desc));a.append(badge(i),copy);$('gateways').append(a);
@@ -79,7 +79,7 @@ cards('newCourses',courses.filter(c=>c.anchor==='lab'&&c.id!=='beyondmimic-pd').
 const paths={
  '入门学习':[['建立坐标系','book-modern-robotics'],['读四元数','humanoid-imu#quaternion'],['算一次逆动力学','dynamics#lab'],['计算 Kp 和 Kd','beyondmimic-pd'],['练习平衡','balance#lab'],['看一拍策略','policy-io#flow']],
  '强化学习':[['读观测张量','policy-io#tensor'],['训练第一条策略','rsl-rl'],['诊断 PPO','training-debug#lab'],['重定向动作','retarget#lab'],['对照 AMP 示范','ppo-amp#b93-live'],['多步预测','world-model#lab']],
- '实机部署':[['核对模型','toolkit#model'],['对齐 ONNX','export-policy#code'],['确认并联映射','parallel-ankle#deploy'],['量化通信延迟','realtime#lab'],['比较两份日志','acceptance#simulation']]
+ '实机部署':[['核对关节映射','robot-model#b93-contract'],['对齐 ONNX','export-policy#code'],['确认并联映射','parallel-ankle#deploy'],['量化通信延迟','realtime#lab'],['计算跟踪误差','acceptance#calculation']]
 };
 let role='入门学习';
 try{role=localStorage.getItem('notes-path')||role;}catch{}

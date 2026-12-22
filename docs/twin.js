@@ -166,7 +166,7 @@ export function renderTwin({section,link,el,meta}){
     const url=URL.createObjectURL(new Blob([csv(run,j)],{type:'text/csv;charset=utf-8'}));
     const a=el('a');a.href=url;a.download='twin_'+axis[j]+'_'+run.c.delay+'ms.csv';a.click();
     setTimeout(()=>URL.revokeObjectURL(url),5000);
-  }),link('对比两份日志','read.html?course=acceptance#simulation'),link('看输入和动作','#trace'));
+  }),link('看输入和动作','#trace'));
   const linkage=box('linkage'),jointStatus=el('b'),jointReport=el('small');
   linkage.append(jointStatus,jointReport,link('核对推杆几何','read.html?course=parallel-ankle#mechanism'));
   root.append(cases,bar,scene,timeline.root,clock,linkage,el('b','整段统计 · 当前关节与双足','tw-caption'),metrics.root,
@@ -230,14 +230,14 @@ export function renderTwin({section,link,el,meta}){
 
   const tasks=chapter('experiments','四组对照实验');
   for(const [title,desc] of [
-    ['只改延迟，找第一处差异','选「原地踏步」，导出左膝 CSV。再选「60 ms 延迟」，再导出同一轴。对齐两个文件，25 ms 时第一份目标已送达，第二份还在用零位队列。两份记录在该时刻的位置仍然相同，差异在下一个物理步显现。验收课中把 B 校时设为 0 ms，命令容差 0.01 rad，差异阈值 0.0001 rad，就能定位到 30 ms。5 Hz 探针的相位差为 −63°。'],
+    ['只改延迟，观察左膝','选「原地踏步」，暂停在 25 ms，比较策略目标和送入 PD 的目标。换成「60 ms 延迟」，在同一时刻再读一次。此时两次实验的膝角还相同，但送入 PD 的目标已不同。前进一步到 30 ms，观察实际膝角何时开始分开。'],
     ['让驱动饱和','选「限力矩」，在 25 ms 看左膝请求和实际驱动力矩。橙色曲线被截到 4 N·m。保留命令，逐次提高上限，对比饱和率和 RMS。再看频响图，它没有表示大信号截断。'],
     ['限幅后仍要检查机构','点「踝端越界」，观察 185 ms。驱动目标的左踝俯仰约 8.19°、横滚约 −15.07°。杆长方程仍然有解，但已越过机械止挡。将动作缩放调回 0.25 rad，检查同一时刻的判定。'],
     ['区分观测错误和接触变化','选「装歪 IMU」，把时间拖到 0，观察左踝的惯导修正。只把偏差改回 0°，对比该项。接着选「低摩擦横移」，固定其余参数，将 μ 从 0.05 提到 0.45，比较双足最大切向速率。']]){
     tasks.append(el('h3',title));p(tasks,desc);
   }
   p(tasks,'导出的 CSV 包含完整四秒和初值，共 4 × 物理频率 + 1 行。q_des_rad 是当时最新的策略目标，q_applied_rad 是延迟后送入 PD 的目标。q_rad 与 dq_rad_s 是积分前状态，tau_Nm 是该时刻的驱动力矩。delay_ms 来自实验设置。只比较同名关节。');
-  cards(tasks,link,[['操作台','#lab'],['两份日志逐帧对照','read.html?course=acceptance#simulation'],['传动与电机限幅','read.html?course=parallel-ankle#torque']]);
+  cards(tasks,link,[['操作台','#lab'],['跟踪误差怎么算','read.html?course=acceptance#calculation'],['传动与电机限幅','read.html?course=parallel-ankle#torque']]);
   const check=chapter('check','时序与反馈自测');
   selfTest(check,[
     ['物理步频 200 Hz，策略更新频率 50 Hz，延迟 25 ms。选择首次使用 0 ms 目标的物理步。',['第 4 次，15 ms','第 5 次，20 ms','第 6 次，25 ms'],2,'从 0 ms 开始计第一次。前五次使用队列初值，25 ms 时才读到 0 ms 的目标。'],

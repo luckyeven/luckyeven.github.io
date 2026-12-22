@@ -40,7 +40,6 @@ export const pathsB93=[
   ['export-policy','策略导出','检查动作缩放与髋关节目标'],
   ['realtime','实时通信','对照总线时序与膝关节误差'],
   ['real-runtime','运行时保护','反馈超时前后的关节角'],
-  ['acceptance','双日志对照','按关节名对照命令和反馈'],
  ]]
 ];
 export const lessonsB93=pathsB93.flatMap(([group,items])=>items.map(([key,title,desc])=>({

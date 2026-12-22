@@ -121,7 +121,7 @@ export function attachSearch(entries,go){
   }
   function ensureSections(){
     if(sections)return;
-    sections=fetch('search-index.json?v=study3',{signal:AbortSignal.timeout?.(18000)})
+    sections=fetch('search-index.json?v=study4',{signal:AbortSignal.timeout?.(18000)})
       .then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();})
       .then(data=>{chapters=data;build();})
       .catch(()=>{failed=true;if(!root.hidden)display(false);});

@@ -197,7 +197,7 @@ export async function renderSimWorkshop(key,{section,link}) {
   }
   await ready();
   async function renderTrace(s){
-    const {traceLab}=await import('./sim-trace.js');
+    const {traceLab}=await import('./sim-trace.js?v=2');
     await traceLab(s,version);
   }
   async function renderMujoco(){
@@ -232,8 +232,9 @@ export async function renderSimWorkshop(key,{section,link}) {
     code(drive,'python mujoco_leg.py step --out build\nhead -n 4 build/MujocoLeg_step.csv\n# 有桌面时可打开观察窗\npython mujoco_leg.py step --out build --viewer');
     p(drive,'程序起始髋为 0、膝为 0.45 rad，0.50 秒将髋目标升至 0.20 rad。每个物理步按当前反馈重新算 τ=Kp(q目标−q)−Kd·dq，再把有限力矩写入 motor.ctrl。若选 XML 的 position 执行器，ctrl 的输入是位置目标；两种路径只选一条。');
     const trace=section('trace','拖动双关节台架的阶跃记录');
-    p(trace,'曲线来自所选 MuJoCo 版本对 bench_leg 的 CPU 仿真。圆点标记当前采样时刻，角度、速度和右侧腿形对应 CSV 同一行。目标变化发生在步首，因此本行的关节角还来不及变化。');
+    p(trace,'示例取自 MuJoCo 双关节台架仿真，每 20 ms 记录一次。先看 0.50 s 的髋关节。目标角已经跳到 0.20 rad，反馈角仍接近 −0.010 rad，因为这一帧记录在施力之前。点「下一帧」，观察反馈角和角速度的变化。');
     await renderTrace(trace);
+    p(trace,'切到膝关节，再比较阶跃时刻和下一帧。膝目标角始终为 0.45 rad，反馈角却从约 0.430 rad 降到 0.408 rad。两段连杆相连，髋部加速会带动小腿，关节之间存在动力学耦合。');
     const sim=section('closed-loop','导入 Actor，做闭环对照');
     p(sim,'在 Isaac Lab 完成台架训练后，将那次导出的 amp.pt 放在 build 目录。play 加载确定性 Actor，使用相同六维输入和相位初值，用同一份 REST、SCALE 和 PD 生成关节目标。NVIDIA 全身 skrl checkpoint 包含模型和预处理器，需要用它自身的加载器导出策略；本命令读取课程台架的 TorchScript Actor。');
     p(sim,'如果手头还没有 Isaac 检查点，可以先用包里的 mj_reference_actor.pt 熟悉回放。它来自 3.3.7 的 8 个并行台架、60 轮 PPO＋AMP 训练。');
@@ -244,7 +245,7 @@ export async function renderSimWorkshop(key,{section,link}) {
     p(sim,'只有 CPU 也可以完整运行这一课。以下两次训练从同一随机种子起步，各自保存模型。用同一个评估初始态回放，比较关节跟踪误差、风格项对混合奖励的贡献以及力矩饱和。');
     code(sim,'python mujoco_leg.py train --out build --envs 8 --style 0 --iterations 60 --policy build/mj_ppo.pt\npython mujoco_leg.py train --out build --envs 8 --style 0.3 --iterations 60 --policy build/mj_amp.pt\npython mujoco_leg.py play --out build --policy build/mj_amp.pt');
     p(sim,'种子 7、8 个环境、60 轮的 3.3.7 CPU 实验中，纯 PPO 最后一批的任务奖励均值为 0.8282；PPO＋AMP 为 0.8069，风格贡献为 0.2262，混合奖励为 0.7910。两组应先比相同的任务指标，再观察风格差异。一次种子的末批数值只用来核对计算。');
-    p(sim,'核对 IsaacLeg_step.csv 和 MujocoLeg_step.csv 时，第一行的状态与目标应一致。第一帧目标不同先查动作顺序和缩放；目标相同但随后响应不同，查惯量、阻尼和力矩限制。两边阶跃都通过后，再对照 play 的第一行目标，最后比较五秒闭环趋势。两种积分器在接触时允许出现轨迹偏差。');
+    p(sim,'比较两个仿真器时，先把关节设到同一初态，给两边施加相同的阶跃指令。首帧目标角不同，先核对动作顺序和缩放。目标相同但响应不同，再查惯量、阻尼和力矩限制。阶跃响应一致后，再比较策略闭环运行的首帧目标和前五秒轨迹。');
     const biped=section('free-base','换浮动基座并检查落地');
     p(biped,'全身仿真把机器人挂在 worldbody 下可移动的根 body，根内放 freejoint，并在 worldbody 下单独放地面 plane。若 URDF 编译时已将固定根融合进世界，先保留或重建承载根惯量的 body，再挂 freejoint 和子树。台架示例只为固定根写了驱动，直接给其中一个腿关节加 freejoint 会改变拓扑。');
     code(biped,'<worldbody>\n  <geom name="floor" type="plane" size="4 4 0.1"/>\n  <body name="pelvis" pos="0 0 0.85">\n    <freejoint name="base_free"/>\n    <!-- 在这里放入真实骨盆的惯量、碰撞体和腿部子树 -->\n  </body>\n</worldbody>');

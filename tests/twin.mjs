@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {q0,base,simulate,sensor,sole,presets,axis,csv,order23,response,inertia,drag} from '../docs/twin-math.js';
-import {readLog,compare} from '../docs/diagnose-math.js';
 
 function near(a,b,tol=1e-10){
   assert.ok(Math.abs(a-b)<tol,a+' != '+b);
@@ -65,7 +64,7 @@ test('四角运动雅可比与有限差分一致，接触做功等价且摩擦�
   assert.ok(load>0);
 });
 
-test('惯导、延迟与力矩故障可以分别复现，两份日志可用验收课直接读取',()=>{
+test('惯导、延迟与力矩限幅可分别复现，左膝延迟在下一物理步影响角度',()=>{
   const delayed=simulate({delay:60}),limit=simulate({cap:4}),fault=simulate({bias:12,vx:0});
   near(fault.rows[0].decision.X[3],Math.sin(Math.PI/15));
   assert.ok(fault.rows[0].decision.a[13]<0);
@@ -73,11 +72,12 @@ test('惯导、延迟与力矩故障可以分别复现，两份日志可用验�
   assert.equal(limit.rows[5].sat[9],1);near(limit.rows[5].tau[9],4);
   near(delayed.rows[5].q[9],run.rows[5].q[9]);
   assert.notEqual(delayed.rows[6].q[9],run.rows[6].q[9]);
-  const [a,b]=[run,delayed].map(s=>readLog(csv(s,9)));
-  assert.equal(a.axis,'L_KNEE_P');assert.equal(b.rows[0].delay,60);
-  const diff=compare(a,b,{cmdTolerance:.01,threshold:.0001});
-  assert.equal(diff.pairs.length,801);assert.equal(diff.first,6);
-  assert.equal(diff.pairs.find(p=>Math.abs(p.a.value-p.b.value)>.0001).a.seq,6);
+  const lines=csv(delayed,9).trim().split('\n');
+  assert.equal(lines.length,delayed.rows.length+1);
+  assert.equal(lines[1].split(',').at(-1),'L_KNEE_P');
+  const first=delayed.rows.findIndex((r,i)=>Math.abs(r.q[9]-run.rows[i].q[9])>.0001);
+  assert.equal(first,6);
+  near(delayed.rows[first].time,.03);
 });
 
 test('离散频响和独立正弦稳态积分一致，延迟只影响线性模型的相位',()=>{

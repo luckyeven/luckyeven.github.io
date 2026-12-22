@@ -212,11 +212,6 @@ body[data-pane=smReader] main.wrap{width:100%;max-width:none;margin:0;padding:0}
 #smReader .eval-data caption{text-align:left;color:var(--muted);padding-bottom:7px;font-size:13px}
 #smReader .eval-data :is(th,td){border-top:1px solid var(--rule);padding:6px 4px;text-align:right;white-space:nowrap}
 #smReader .eval-data th:first-child{text-align:left}
-#smReader .run-check{border:1px solid var(--rule);padding:16px 18px;border-radius:14px;background:var(--surface);margin:1em 0}
-#smReader .run-check label{color:var(--ink);font-weight:650}
-#smReader .run-check input{display:block;max-width:100%;margin:10px 0;font:inherit;font-size:14px}
-#smReader .run-check input::file-selector-button{border:0;border-radius:9px;background:var(--plate);color:var(--sm-blue);font:inherit;font-weight:600;padding:10px 14px;cursor:pointer}
-#smReader .run-check output{color:var(--copy);font-size:15px;line-height:1.7;display:block}
 @media(max-width:480px){
  #smReader .eval-switch button,#smReader .eval-data{font-size:13px}
  #smReader .eval-data :is(th,td){padding-inline:2px}

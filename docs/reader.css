@@ -42,8 +42,6 @@
 .sim-trace{display:block;width:100%;background:#fcfdff;border-radius:12px;margin-top:1rem}
 .sim-trace text{fill:#405575;font:12px system-ui,sans-serif}
 .trace-box button{font:inherit;border:1px solid #bcd0eb;background:#fff;border-radius:10px;padding:.4rem .8rem;color:#2c507d}
-.trace-box label:has(input[type=file]){display:block;margin-top:1rem;font-size:.91em}
-.trace-box input[type=file]{display:block;max-width:100%;font:inherit;margin-top:.4rem}
 
 .study-table{overflow-x:auto;max-width:100%;margin:1rem 0;overscroll-behavior-x:contain}
 .study-table table{width:100%;border-collapse:collapse;font-size:.94em;font-variant-numeric:tabular-nums}
