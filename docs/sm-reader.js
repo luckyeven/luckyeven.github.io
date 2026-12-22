@@ -158,6 +158,8 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
  if(i===6)codeTools(select('.visual-lab'),I);
  codeTools(prose,I);
  course.mountLesson(prose,i);typeset(prose);
+ let disconnect;
+ import('./proof.js').then(m=>m.install(prose,'sm-'+(i+1))).then(cleanup=>{disconnect=cleanup});
  const fontSizes=[16,18,20];
  function font(value){reader.style.setProperty('--read-size',value+'px');reader.dataset.font=value}
  font(fontSizes.includes(+readPref('size'))?+readPref('size'):16);
@@ -258,7 +260,7 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
  const observer=new ResizeObserver(schedule);observer.observe(reader);
  select('h1').focus({preventScroll:true});tick();
  return {dispose(){
-  observer.disconnect();stop.abort();cancelAnimationFrame(frame);clearTimeout(timer);
+  disconnect?.();observer.disconnect();stop.abort();cancelAnimationFrame(frame);clearTimeout(timer);
   if(cursor>=0)writePref(key,cursor);
   reader.replaceChildren();
  }};

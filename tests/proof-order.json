@@ -1,0 +1,134 @@
+{
+  "course=twin": [
+    11,
+    "fd23660220150a79"
+  ],
+  "course=motor-sizing": [
+    8,
+    "6cd4818da206bea9"
+  ],
+  "course=beyondmimic-pd": [
+    22,
+    "de661a2a40812aec"
+  ],
+  "course=dynamics": [
+    13,
+    "33dc4f66415379d1"
+  ],
+  "course=balance": [
+    7,
+    "d692fd63f8e2de90"
+  ],
+  "course=wbc": [
+    10,
+    "008926e6d2426051"
+  ],
+  "course=estimation": [
+    6,
+    "93f90be5903eaa3d"
+  ],
+  "course=retarget": [
+    5,
+    "754d46a2438fadee"
+  ],
+  "course=realtime": [
+    3,
+    "2b0c5175abbd1eee"
+  ],
+  "course=identification": [
+    4,
+    "8a940136501d975b"
+  ],
+  "course=training-debug": [
+    4,
+    "63b772ea1c5e422a"
+  ],
+  "course=world-model": [
+    4,
+    "022711cd1c3667af"
+  ],
+  "course=policy-io": [
+    20,
+    "88b2d2ef3bf860f8"
+  ],
+  "course=train-gait": [
+    21,
+    "e6c12b375a20f5fb"
+  ],
+  "course=parallel-ankle": [
+    24,
+    "b3ead21a0de64f80"
+  ],
+  "course=first-order": [
+    11,
+    "7f8fbda0fdae5400"
+  ],
+  "course=bode": [
+    29,
+    "4b5d756e1ce9befa"
+  ],
+  "course=microduck-bam": [
+    19,
+    "2e0f7494c3552085"
+  ],
+  "course=humanoid-imu": [
+    32,
+    "c509dd8e4f3b6f88"
+  ],
+  "course=book-math": [
+    106,
+    "cca595a6b45ca31b"
+  ],
+  "course=rsl-rl": [
+    4,
+    "e2abba0633bf8eb6"
+  ],
+  "repo=Rhoban%2Fbam": [
+    17,
+    "518df4684545ebdd"
+  ],
+  "repo=pollen-robotics%2Fmicroduck_rl": [
+    2,
+    "a3eb116f23584bb3"
+  ],
+  "repo=pollen-robotics%2Fmicroduck": [
+    9,
+    "e46f9aa3d3fe1d4f"
+  ],
+  "repo=SuperVisualMimic%2FSuperVisualMimic": [
+    1,
+    "62ac20f3b482d4da"
+  ],
+  "sm-1": [
+    2,
+    "471a5ed861e4a3f1"
+  ],
+  "sm-2": [
+    16,
+    "c86acb358aa24391"
+  ],
+  "sm-3": [
+    3,
+    "1b2d2b764df5ece7"
+  ],
+  "sm-4": [
+    3,
+    "586f5493cd5739c8"
+  ],
+  "sm-5": [
+    4,
+    "644cf9d990866a64"
+  ],
+  "sm-6": [
+    13,
+    "fc3a9ebbdf04766f"
+  ],
+  "sm-8": [
+    3,
+    "d6232fe7a7291dd3"
+  ],
+  "derive": [
+    40,
+    "24ac22deb7d01c92"
+  ]
+}

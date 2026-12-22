@@ -177,7 +177,7 @@ async function route(){
  window.scrollTo(0,0);
  try{
   const [{openLesson},course,picker]=await Promise.all([
-   import('./sm-reader.js?v=13'),import('./sm-course.js?v=16'),
+   import('./sm-reader.js?v=14'),import('./sm-course.js?v=16'),
    i===0?import('./sm-motion-picker.js?v=2'):null
   ]);
   if(task!==id)return;

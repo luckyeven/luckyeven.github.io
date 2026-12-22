@@ -69,6 +69,13 @@ node --test tests/*.mjs
 
 安装 playwright-core 和 Edge 后，运行 `node scripts/bench-notes.cjs 3` 复测首页、学习路线第六阶段和关节增益课。第二个参数可指定旧版 docs 目录。浏览器模拟 390 × 844 触屏、4 Mbps 下行、1 Mbps 上行和 100 ms 延迟。每次开新页面，禁用缓存和服务工作线程，统计压缩后响应体总量、首个内容绘制时间及最大内容绘制时间。结果用于同机比较，公网速度会受线路影响。
 
+## 公式讲解
+
+课程、仓库导读、项目地图和推导专页共用 `docs/proof.js`。读者点公式可以查看推导和符号，连续公式可展开整组。论文解读保留各自的原文与批注。
+
+- 常规公式卡直接读卡片的符号表、推导和算例。自定义课程由 `docs/proof-*.js` 提供分组，区间从 1 开始，包含首尾。正文和动态算例用连续文本片段定位。
+- 调整公式内容或顺序后，核对受影响课程的分组，再运行 `node tests/proof-reader.cjs --record` 更新顺序校验文件，然后不带参数复查。测试与下方的阅读页检查共用 jsdom。
+
 ## 三维选课和实验
 
 - 首页按八个身体区域选课。[整机 3D](https://luckyeven.github.io/xuandun.html?joint=left_knee_pitch&mode=axes)支持透视、关节轴、质心投影和足端轨迹。重力补偿与足底静力分配采用页面列出的假设。行走、慢跑为步态回放。
@@ -135,6 +142,7 @@ python3 tests/test_policy_trace.py
 python3 tests/test_verify_actor.py
 npm install --prefix /tmp/notes-dom jsdom@26.1.0
 NODE_PATH=/tmp/notes-dom/node_modules node tests/site-dom.cjs
+NODE_PATH=/tmp/notes-dom/node_modules node tests/proof-reader.cjs
 NODE_PATH=/tmp/notes-dom/node_modules node tests/site-audit.cjs
 NODE_PATH=/tmp/notes-dom/node_modules node tests/b93-signals.cjs
 ```

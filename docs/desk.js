@@ -85,7 +85,7 @@ function show(name,title){
    else drawer.showModal();
  }
  content.scrollTop=0;
- if(name!=='menu'&&name!=='edit')content.append(button('‹ 学习工具',menu,'desk-back'));
+ if(!['menu','edit','proof'].includes(name))content.append(button('‹ 学习工具',menu,'desk-back'));
  return true;
 }
 function jump(target){
@@ -197,7 +197,26 @@ function concept(id,from){
  ['快速理解','完整推导','工程应用'].forEach((t,i)=>tabs.append(button(t,()=>display(i))));
  content.append(tabs,body,link('打开原章节 →','derive.html#'+id));display(0);
 }
+let proof;
 function formula(f){
+ const guide=proof?.explain(f);
+ if(guide){
+   if(!show('proof',guide.title))return;
+   proof.render(content,f);
+   const actions=el('div',undefined,'proof-actions');content.append(actions);
+   if(f.matches(eqSelector)&&getAnchor(f)){
+     const saved=f.dataset.noted&&notes(storage).find(n=>n.id===f.dataset.noted);
+     if(saved?.body)content.append(el('p',saved.body,'desk-text'));
+     actions.append(button(saved?'编辑公式批注':'给公式写批注',()=>editor(f,saved||undefined),'desk-back'));
+     const id=topicOf(f,course),topic=concepts[id];
+     if(topic){
+       actions.append(button('相关基础 · '+topic[0],()=>concept(id,f),'desk-link'));
+       actions.append(link('进入对应实验 →',topic[3]));
+     }
+   }
+   actions.append(button('学习工具',menu,'desk-back'));
+   return;
+ }
  const s=getAnchor(f),card=f.closest('.equation-card'),id=topicOf(f,course);
  if(!show('formula',textOf($('h3',card||f))||textOf($('h2',s))||'公式'))return;
  const chosen=el('div',undefined,'desk-formula');math(chosen,tex(f));content.append(chosen);
@@ -406,6 +425,10 @@ function attach(){
    const n=m&&notes(storage).find(n=>n.id===m.dataset.noted);
    if(n)editor(null,n);
  });
+ if(type!=='paper'){
+   const key=isGuide?'derive':type+'='+encodeURIComponent(params.get(type));
+   import('./proof.js').then(m=>{proof=m;return m.install(article,key,formula)});
+ }
  paint();scrolled();requestAnimationFrame(scrolled);
  const id=params.get('note'),target=id&&notes(storage).find(n=>n.id===id&&n.page===page);
  if(target)requestAnimationFrame(()=>requestAnimationFrame(()=>jump(locate(target))));
