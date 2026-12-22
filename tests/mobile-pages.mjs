@@ -4,6 +4,14 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
 const source=name=>readFileSync(new URL('../docs/'+name,import.meta.url),'utf8').replace(/\r\n/g,'\n');
+test('所有独立页面和物理实验模板共用同一个 GitHub 共创入口',()=>{
+  for(const name of ['index.html','read.html','derive.html','compare.html','motions.html','replay.html','physics.html','engineering.html','xuandun.html','../scripts/physics-page.html']){
+    const html=source(name);
+    assert.equal(html.match(/src="co-create\.js\?v=\w+"/g)?.length,1,name);
+    assert.equal(html.match(/href="co-create\.css\?v=\w+"/g)?.length,1,name);
+  }
+  assert.ok(source('co-create.js').includes('href="https://github.com/luckyeven/luckyeven.github.io/issues/new"'));
+});
 test('九个独立页面共用作者头像和主页链接，返回站点的入口独立可用',()=>{
   const portrait=source('index.html').match(/<a class="avatar-glass"[^>]*><img[^>]*><\/a>/)[0];
   assert.match(portrait,/<a class="avatar-glass" href="https:\/\/ca\.linkedin\.com\/in\/shfieng-song-487a47219\/zh-cn" target="_blank" rel="noopener noreferrer"[^>]*><img src="shifeng\.jpg"/);

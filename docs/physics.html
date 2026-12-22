@@ -23,6 +23,8 @@
 `)],{type:"text/csv"})),n.download="教学机器人-"+(t?f.joint:"contact")+".csv",n.click(),setTimeout(()=>URL.revokeObjectURL(n.href),5e3)}async function Pt(){$={joints:r0,mass:b0,links:X0.map((t,e)=>({...t,boxes:nt[e]}))},A0=lt($,t=>{f.mode==="joint"&&t!==f.joint&&u0("joint",t)}),u0(p0.searchParams.get("mode")==="contact"?"contact":"joint",p0.searchParams.get("joint")),document.querySelectorAll("[data-mode]").forEach(t=>t.onclick=()=>{f.mode!==t.dataset.mode&&u0(t.dataset.mode,P.name)}),i("reset").onclick=()=>u0(f.mode,P.name),i("metric").onchange=yt,i("play").onclick=()=>Q?F():dt(),i("restart").onclick=()=>{D(0),dt()},i("timeline").oninput=()=>{y0=!1,F(),D(w.samples[+i("timeline").value].t)},i("csv").onclick=Ot,document.addEventListener("visibilitychange",()=>{document.hidden&&F()}),Lt&&(i("rate").value=".25"),i("engine-retry").onclick=mt,mt()}function mt(){d0=!1,k0="准备中",t0();try{J=new Worker(new URL("./physics-engine.js?v=lab2",import.meta.url),{type:"module"})}catch(t){l0(t,!0);return}J.onerror=()=>l0("worker",!0),J.onmessage=({data:t})=>{if(t.progress!==void 0){k0=t.progress===100?"校验中":(t.retry?"重试 ":"")+t.progress+"%",t0();return}if(t.ready){V=!0,k0="计算中",t0(),K0();return}if(h0=!1,t.error&&!t.id){l0(t.error,!0);return}t.id===f0&&(t.error?l0(t.error,!1):G0(t)),K0()}}Pt().catch(t=>l0(t,!0));
 </script>
 <script defer src="theme.js?v=guide2"></script>
+<link rel="stylesheet" href="co-create.css?v=1">
+<script defer src="co-create.js?v=1"></script>
 </head>
 <body class="physics">
 <header class="phys-wrap phys-head">

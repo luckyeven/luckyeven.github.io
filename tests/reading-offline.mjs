@@ -14,6 +14,7 @@ test('离线包只包含站内静态内容，下载清单与实际内容一致',
    assert.equal(createHash('sha256').update(raw).digest('hex'),sha,path);
  }
  assert.equal(bytes,list.bytes);
+ for(const p of ['co-create.js','co-create.css'])assert.ok(seen.has(p),p);
  for(const p of ['motions/verified-index.js','motions/series.js','sm-motion-picker.js','sm-motion-picker.css','sm-motion-data.js','examples/retarget_teaching.py','examples/gmr_to_motion.py','index.html','read.html','compare.html','derive.html','reading.min.js','lessons/index.json','desk.js','compare-weights.js'])assert.ok(seen.has(p));
 });
 test('在线优先读取新内容，断网时带锚点、查询参数的课程从已完成的包中恢复',async()=>{
