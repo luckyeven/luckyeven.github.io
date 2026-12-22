@@ -38,7 +38,7 @@ function airWay(){
 const $=s=>document.querySelector(s), root=$('#smTrail'), dialog=$('#smPanel'), reader=$('#smReader'), locate=$('#smLocate');
 const stages=['准备参考动作','强化学习基础','可微世界模型','训练与验收'];
 const names=['参考动作','策略与奖励','世界模型','训练与评测'];
-const titles=['选动作，验帧率','关节映射与 PD','观测与奖励','Actor、Critic 与 PPO','学习动力学','想象轨迹与 BPTT','训练诊断与权重选择','Sim2Sim 验收'];
+const titles=['选动作与重定向','关节映射与 PD','观测与奖励','Actor、Critic 与 PPO','学习动力学','想象轨迹与 BPTT','训练诊断与权重选择','Sim2Sim 验收'];
 const awards=['关节映射表','策略输入输出表','梯度对照记录','跨仿真报告'];
 const fields=[
  ['动作 ID、帧率和起止帧','关节名、顺序、零点和方向','角度单位、PD 增益和控制周期'],
@@ -176,9 +176,12 @@ async function route(){
  reader.innerHTML='<div class="lesson-pending" role="status">正在载入第 '+num(i)+' 课…</div>';
  window.scrollTo(0,0);
  try{
-  const [{openLesson},course]=await Promise.all([import('./sm-reader.js?v=11'),import('./sm-course.js?v=13')]);
+  const [{openLesson},course,picker]=await Promise.all([
+   import('./sm-reader.js?v=12'),import('./sm-course.js?v=14'),
+   i===0?import('./sm-motion-picker.js?v=1'):null
+  ]);
   if(task!==id)return;
-  view=openLesson({reader,dialog,i,course,stages,titles,I,num,lesson,pop,close,map,
+  view=openLesson({reader,dialog,i,course,picker,stages,titles,I,num,lesson,pop,close,map,
    passed:win(i),award:()=>notebook(i>>1),pass:()=>{
     state['pass'+i]=true;write();
     return saved;

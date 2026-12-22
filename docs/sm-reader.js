@@ -20,7 +20,7 @@ function codeTools(section,I){
   copy.innerHTML=buttonText;copy.type='button';
   copy.onclick=async()=>{
    try{
-    await navigator.clipboard.writeText(code);
+    await navigator.clipboard.writeText(pre.textContent.trimEnd());
     copy.innerHTML=I('check',15)+' 已复制';
    }catch{
     const range=document.createRange(),selection=getSelection();
@@ -52,9 +52,9 @@ function writePref(name,value){
  try{localStorage.setItem('sm-reading-'+name,String(value))}catch{}
 }
 
-export function openLesson({reader,dialog,i,course,stages,titles,I,num,lesson,pop,close,map,passed,award,pass}){
+export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,titles,I,num,lesson,pop,close,map,passed,award,pass}){
  const m=course.lessons[i],stage=i>>1,select=s=>reader.querySelector(s);
- const key=(i===6?'at-v3-':'at-v2-')+i,previous=Number(readPref(key));
+ const key=(i===6||i===0?'at-v3-':'at-v2-')+i,previous=Number(readPref(key));
  const icon=(n,size=18)=>I(n,size),theme=document.querySelector('.header .theme-toggle');
  const stop=new AbortController(),listen={signal:stop.signal};
  const lessonTitle='第 '+num(i)+' 课';
@@ -87,6 +87,7 @@ export function openLesson({reader,dialog,i,course,stages,titles,I,num,lesson,po
     <h1 id="smTopic" tabindex="-1">${m.title}</h1></div>
     ${i===6?'':'<div aria-hidden="true" class="lesson-isle"></div>'}
     <p class="lead">${m.summary}</p>
+    ${i===0?'<div class="motion-shortcuts"><button data-go-fields>NPZ 字段 ↓</button><button data-go-gmr>GMR 实作 ↓</button></div>':''}
     <button class="read-on" data-resume hidden></button>
    </div>
    <div class="lesson-body">
@@ -111,7 +112,20 @@ export function openLesson({reader,dialog,i,course,stages,titles,I,num,lesson,po
   <button data-forward>下一节 ${icon('down',16)}</button>
  </nav>`;
  const prose=select('.prose'),toc=select('.chapter-list'),resume=select('[data-resume]');
- mountVisual(select('.visual-lab'),i);
+ if(i===0){
+  if(!document.querySelector('link[data-sm-picker]')){
+   const css=document.createElement('link');
+   css.rel='stylesheet';css.href='sm-motion-picker.css?v=1';css.dataset.smPicker='';
+   document.head.append(css);
+  }
+  const pickerHost=select('.visual-lab'),code=select('[data-motion-example] code');
+  pickerHost.addEventListener('motion-sample',({detail})=>{
+   code.textContent=course.motionExample(detail);
+   select('[data-motion-current]').textContent=detail.id+'.npz · 第 '+detail.frame+' 帧';
+  },listen);
+  motionPicker.mountMotionPicker(pickerHost);
+  mountVisual(select('[data-knee-example]'),0);
+ }else mountVisual(select('.visual-lab'),i);
  // Group only top-level lesson sections. Nested troubleshooting and examples remain in place.
  const chapters=[],names=[];
  let current;
@@ -134,6 +148,10 @@ export function openLesson({reader,dialog,i,course,stages,titles,I,num,lesson,po
   b.append(n,names[j]);b.dataset.to=j;b.setAttribute('aria-controls',part.id);toc.append(b);
  }
  const controls=[...toc.children];
+ if(i===0){
+  select('[data-go-fields]').onclick=()=>jump(0);
+  select('[data-go-gmr]').onclick=()=>jump(names.findIndex(title=>title.startsWith('GMR')));
+ }
  if(previous>0&&previous<chapters.length){
   resume.textContent='继续上次阅读 · '+names[previous]+' →';resume.hidden=false;
  }

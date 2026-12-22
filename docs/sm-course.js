@@ -15,45 +15,124 @@ const src=blob+'src/supermimic/',assets=blob+'assets/xuandun_b93_v4/';
 const play=blob+'scripts/b93_play_policy.py',config=blob+'checkpoints/latest/config.json';
 const slider=(label,min,max,value,step,kind)=>`<aside data-sm-calc="${kind}"><label style="display:block"><b>${label}</b><input style="display:block;width:100%;margin:10px 0;min-height:28px;accent-color:#2864ea" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label><output aria-live="polite"></output></aside>`;
 
+const gmr='https://github.com/YanjieZe/GMR';
+const upstream=gmr+'/blob/25f56db79ac411258b377b6d4ccba0c8ff3372ac/';
+export function motionExample({id='L01',frame=216,joint='left_knee_pitch'}={}){
+ return `import numpy as np
+
+with np.load("data/b93_all_v5/${id}.npz", allow_pickle=False) as m:
+    for name in m.files:
+        print(name, m[name].shape, m[name].dtype)
+    i = ${frame}
+    j = m["joint_names"].tolist().index("${joint}")
+    fps = float(m["fps"].item())
+    q = m["joint_pos"][:, j].astype(float)
+    print("t (s)", i / fps, "column", j)
+    print("angle (rad, deg)", q[i], np.degrees(q[i]))
+    print("speed (rad/s)", m["joint_vel"][i, j])
+    print("root (m)", m["root_pos_w"][i])`;
+}
+
 export const lessons=[
 {
- title:'选动作，验帧率',summary:'用前行时的左膝角度，区分参考动作和策略回放，再从相邻三帧算出角速度。',
+ title:'选动作与重定向',summary:'从动作库选一段，读出某一帧的关节角和速度。再用 GMR 把人体动捕转成教学机器人的 31 轴参考动作。',
  html:String.raw`
- <h3>测量左膝的跟踪误差</h3>
- <p>教学机器人换脚时，左膝弯曲的幅度会影响脚尖离地高度。参考动作给出计划角度，策略回放记录控制器驱动机器人后实际达到的角度。两条曲线的差就是跟踪误差。</p>
- <ol><li>打开<a href="replay.html?clip=L01">前行动作对比</a>，保留默认的参考动作和策略回放。</li>
- <li>选择左膝 <code>left_knee_pitch</code>。把时间轴拖到 1.90 s，再用单帧按钮停在第 95 帧。</li>
- <li>用回放角度减去参考角度。左膝屈曲方向为正，负误差表示这一帧弯曲不足。</li></ol>
- <details><summary>核对第 95 帧</summary><p>参考角度约 ${toDeg(knee[0]).toFixed(2)}°，回放角度约 ${toDeg(knee[1]).toFixed(2)}°，相差 ${toDeg(knee[1]-knee[0]).toFixed(2)}°。页面上的 ${walk.jointRMSE.toFixed(2)}° 是 31 个关节在整段动作中的均方根误差，无法单独说明这一帧的左膝偏向哪边。</p></details>
- <h3>把秒数换成帧号</h3>
- <p>在<a href="${tree}data/b93_all_v5/">参考动作目录</a>找到前行样本 L01。它有 434 帧，采样频率为 50 Hz。帧号从 0 开始，最后一帧的编号是 433。</p>
- <p>相邻两帧间隔 <span data-tex="\Delta t=1/50=0.02\,\mathrm{s}"></span>。434 帧之间有 433 个间隔，所以全程是 ${sampleSeconds.toFixed(2)} s。反过来，1.90 ÷ 0.02 = 95，正好对应曲线上的第 95 帧。</p>
- ${slider('改变采样频率，观察同一份帧数据的播放速度（Hz）',25,100,50,5,'clock')}
- <p>把采样频率调到 60 Hz。角度数组不变，全段缩短到约 7.22 s。相同的角度变化发生在更短的间隔里，按新时钟计算的速度增加 20%。调整动作速度时，要同步更新速度列。</p>
- <h3>逐列读懂一个动作文件</h3>
- <p>NPZ 文件按名称保存多组数组。对齐同一帧时，依次检查坐标系、单位和列顺序。</p>
- <ol><li><b>坐标和方向。</b><code>root_pos_w</code> 是世界系的三维位置，单位 m。<code>root_quat_w</code> 的列顺序为 w、x、y、z，单位四元数的模长应接近 1。把 w 移到末尾，模长仍然可能正确，要再看首帧躯干的朝向。</li>
- <li><b>根速度。</b><code>root_lin_vel_w</code> 和 <code>root_ang_vel_w</code> 各有三列，以世界系表达。它们分别用 m/s 和 rad/s。<a href="#sm-8">第 8 课</a>会把其中的角速度转到基座系。</li>
- <li><b>关节。</b><code>joint_names</code> 给出列名。按从 0 开始的列号找到左膝索引 3 后，从 <code>joint_pos</code> 和 <code>joint_vel</code> 的索引 3 取值。这两个数组都是 434 行、31 列，单位为 rad、rad/s。角度乘 180/π 才对应网页上的度数。</li></ol>
- <h3>用三个角度验算一次速度</h3>
- <p>角度变化除以经过的时间，就是这段时间的平均角速度。用第 94 帧和第 96 帧计算，区间中点正好落在第 95 帧。这种估计叫中心差分。</p>
- <ol><li>第 94、95、96 帧左膝分别为 0.6421027、0.6518116、0.6595812 rad。</li>
- <li>用右端减左端，角度变化约 0.0174785 rad。两端相隔两个周期，共 0.04 s。</li>
- <li>相除得 <span data-tex="\dot q_{95}\approx(q_{96}-q_{94})/(2\Delta t)=0.43696\,\mathrm{rad/s}"></span>，与文件的 0.43696314 rad/s 一致。如果算到 0.874，先查分母是否只用了一个周期。</li></ol>
- <p>片头只取下一帧做前向差分，片尾只取上一帧做后向差分。把下一段的第 0 帧接过来相减，会把重置时的跳变算成运动。<a href="derive.html#velocity">继续推导中心差分与加速度</a></p>
- <h3>用动作文件复算</h3>
- <p>在<a href="${repo}">课程代码</a>根目录用 Python 和 NumPy 运行下面的程序。程序按关节名查找列号，再对照计算结果和文件中的角速度。环境准备见<a href="#sm-7">第 7 课</a>。</p>
+ <h3>读懂 NPZ 的 8 个字段</h3>
+ <p>上方的读数取自<a href="${tree}data/b93_all_v5/">GitHub 动作库</a>。用「对比回放」看整段动作，展开数据表看同一帧的左右腿、双臂和躯干。回放里另一个机器人的实际状态由策略产生，文件里只存参考轨迹。</p>
+ <p>NPZ 把几组有名字的数组存进一个压缩包。设全段有 T 帧，取第 i 帧时，所有时序数组都取第 i 行。后缀 <code>_w</code> 表示世界坐标系。</p>
+ <dl class="motion-keys">
+ <div><dt>fps <small>标量</small></dt><dd>每秒采样次数。库中均为 50 Hz，帧号从 0 开始，第 i 帧的时间是 i ÷ 50 秒。</dd></div>
+ <div><dt>root_pos_w <small>T × 3</small></dt><dd>基座在世界中的 x、y、z 位置，单位 m。看起身时的高度变化，读第 3 列 z。</dd></div>
+ <div><dt>root_quat_w <small>T × 4</small></dt><dd>基座相对世界的姿态，四元数按 w、x、y、z 排列。模长接近 1 仍可能排错顺序。<a href="read.html?course=humanoid-imu#quaternion">旋转四元数演示</a></dd></div>
+ <div><dt>root_lin_vel_w <small>T × 3</small></dt><dd>基座沿世界三个轴的线速度，单位 m/s。转身后朝前走，世界 x 方向的速度可能为负。</dd></div>
+ <div><dt>root_ang_vel_w <small>T × 3</small></dt><dd>基座绕世界三个轴的角速度，单位 rad/s。机器人绕竖直轴转身时看 z 分量。</dd></div>
+ <div><dt>joint_names <small>31</small></dt><dd>关节列名，全段共用。先定位列号 j，后面两张表都按这个顺序读。</dd></div>
+ <div><dt>joint_pos <small>T × 31</small></dt><dd>各轴转角，单位 rad。把第 i 行第 j 列乘 180/π，就能和回放的角度值对比。</dd></div>
+ <div><dt>joint_vel <small>T × 31</small></dt><dd>同一关节沿模型正方向的角速度，单位 rad/s。角度为正时，关节也可能正在回收，速度为负。</dd></div>
+ </dl>
+ <h3>用 Python 核对选中的帧</h3>
+ <p>从<a href="${repo}">课程仓库</a>根目录运行下方代码，需要 NumPy。选择器切换动作、采样帧或关节后，代码中的路径、行号和关节名会一起更新。只下载了单个 NPZ 时，把路径换成它在本机的位置。</p>
+ <div data-motion-example><h4 data-motion-current>L01.npz · 第 216 帧</h4>
+ <pre data-lang="Python"><code>${motionExample()}</code></pre></div>
+ <p>选择起身动作，比较首帧和末帧的基座高度，再看中间帧两侧膝盖各弯了多少。要判断哪条腿先发力，打开整段回放观察支撑切换。</p>
+ <details><summary>算例 · 在 L01 前行里验算一次角速度</summary>
+ <p>以下固定使用<a href="replay.html?clip=L01">前行动作</a>，方便接着做第 2 课。50 Hz 下，${walk.count} 帧之间有 ${walk.count-1} 个间隔，全程 ${sampleSeconds.toFixed(2)} s。第 95 帧在 1.90 s，左膝参考角度约 ${toDeg(knee[0]).toFixed(2)}°，策略回放约 ${toDeg(knee[1]).toFixed(2)}°。</p>
+ <div data-knee-example class="visual-lab"></div>
+ <p>左膝在第 94 和 96 帧的角度分别为 0.6421027 和 0.6595812 rad。这两帧相隔 0.04 秒，用角度之差除以这段时间，得到中间第 95 帧的角速度约 0.43696 rad/s。它与文件里的数值一致。<a href="derive.html#velocity">中心差分的推导</a></p>
+ ${slider('改变读取频率，保持原来的帧序列（Hz）',25,100,50,5,'clock')}
+ <p>把 50 改成 60，播放时长缩短，速度放大 20%。要保持原动作节奏，需按时间插值并重算速度。</p></details>
+ <h3>GMR 实作 · 准备人体动作</h3>
+ <p>已有的 NPZ 可以直接回放。想把自己采集的人体动作交给教学机器人，先从这里开始。两者骨段长度、关节数量和旋转方向不同。GMR 通过逆运动学寻找一组机器人关节角，使手、脚和躯干尽可能接近人体动作的目标位姿。</p>
+ <p>下面用<a href="${upstream}assets/xsens_bvh_test/251021_04_boxing_120Hz_cm_3DsMax.bvh">GMR 自带的 Xsens 拳击样例</a>。片段里右脚支撑，左脚向前迈，双臂抬起。人体来源和机器人目标分别对应这两份文件。</p>
+ <ol>
+ <li><b>人体动作</b>　BVH 记录骨骼层级、骨段偏移和每帧的旋转。示例以厘米记录位移，约 120 Hz。<a href="read.html?course=retarget#theory">看骨骼如何逐级计算世界坐标</a></li>
+ <li><b>目标机型</b>　使用<a href="${assets}xuandun_b93.xml">教学机器人 MJCF</a>及同目录网格。关节地址、旋转轴和角度范围都从模型读取。用<a href="${assets}joint_parameters.csv">关节表</a>核对名字和速度限制。</li>
+ </ol>
+ <h4>准备运行目录</h4>
+ <p>在一个新目录中打开终端，准备 Git 和独立的 Python 3.10 或 3.11 环境。把两个仓库放在同一级目录，用同一个 Python 安装依赖并执行后续命令。已有仓库时可直接进入 supermimic 目录。</p>
+ <pre data-lang="终端"><code>git clone --depth 1 https://github.com/YanjieZe/GMR.git
+git clone --depth 1 https://github.com/luckyeven/supermimic.git
+cd supermimic
+python -m pip install -e ../GMR daqp "scipy&gt;=1.14"</code></pre>
+ <p>将下面两个脚本下载到 <code>supermimic</code> 根目录，与 <code>assets</code>、<code>data</code> 并列。第一个负责求解机器人姿态，第二个负责对齐训练格式。保留 GMR 目录里的样例文件。</p>
+ <div class="motion-files">
+ <a href="examples/retarget_teaching.py" download><b>01　下载重定向脚本</b><small>retarget_teaching.py</small></a>
+ <a href="examples/gmr_to_motion.py" download><b>02　下载 NPZ 转换脚本</b><small>gmr_to_motion.py</small></a>
+ </div>
+ <details><summary>环境核对与源码入口</summary>
+ <p>可用下方命令核对导入路径。若系统提示找不到可选的 XRobotStreamer，离线 BVH 求解仍可继续。加载模型时报网格缺失，检查是否复制了整个模型目录。</p>
+ <pre data-lang="终端"><code>python -c "import general_motion_retargeting as g, daqp, mujoco; print(g.ASSET_ROOT)"</code></pre>
+ <p><a href="${gmr}">GMR 安装说明</a> · <a href="${upstream}general_motion_retargeting/params.py">机型注册表</a> · <a href="${upstream}general_motion_retargeting/motion_retarget.py">求解器实现</a> · <a href="read.html?course=retarget#practice">按步骤读 GMR 源码</a></p></details>
+ <h3>建立人体到机器人的映射</h3>
+ <p>GMR 的预设列表中没有这台教学机器人。重定向脚本在运行时把模型和任务表注册为 <code>teaching</code>，只在当前进程生效。原仓库的预设文件和训练清单保持原样。</p>
+ <ol>
+ <li><b>统一坐标。</b>用 BVH 通道顺序 YXZ 读局部旋转，再由父骨骼递推到世界系。这个样例零姿的前、左、上分别是 +Z、+X、+Y，因此位置按 (z, x, y) ÷ 100 转为米。旋转用同一组换轴矩阵计算，整段再统一减去初始偏航，保留后续转身。</li>
+ <li><b>根据机身尺寸定目标。</b>先让 MuJoCo 计算机器人零姿，量出相邻刚体原点间的向量。每帧把这条向量按人体父段的转动旋转，再加到父目标的位置上。骨盆行程按双方腿长比换算。这样抬手时，目标腕点和肘点的距离取自机器人自己的臂长。</li>
+ <li><b>匹配刚体。</b>脚本开头的 <code>TASKS</code> 给每块人体骨骼指定机器人刚体、父目标、位置权重和旋转权重。下表列出左侧示例。右侧用对应的右侧刚体。</li>
+ </ol>
+ <div class="motion-match">
+ <div><b>Hips → BASE_S</b><span>骨盆带动整机平移和转身</span></div>
+ <div><b>Chest4 → WAIST_P_S</b><span>用胸腔朝向控制腰部转动</span></div>
+ <div><b>LeftKnee → L_SHANK</b><span>小腿刚体的原点位于膝轴</span></div>
+ <div><b>LeftAnkle → L_FOOT</b><span>同时约束踝点位置与足部朝向</span></div>
+ <div><b>LeftWrist → L_WRIST_Y_S</b><span>手腕位置优先，允许朝向有些偏差</span></div>
+ </div>
+ <p>例如左踝的两项权重为 45 和 6。提高位置权重，会让求解器更努力地保持踝点位置，其他部位的误差可能增大。这两个数分别作用于米和旋转误差，不能当成关节刚度或电机力矩。</p>
+ <details><summary>换成自己的动捕文件时，先检查零姿</summary>
+ <p>本例按双臂下垂的源骨架零姿设计。机器人局部轴的补偿来自 MJCF 零姿。若新骨架是平举双臂的 T 姿，需要让人和机器人先摆出对应姿态，对每个目标求旋转偏置 <span data-tex="R_{off}=R_{human}^{-1}R_{robot}"></span>。正常帧再算 <span data-tex="R_{target}=R_{human}(t)R_{off}"></span>。用于递推位置的骨段向量也要在同一标定姿态下表达。</p>
+ <p>同规格的 BVH 可以追加 <code>--bvh my_motion.bvh</code>，根据实际帧数改起点和长度。换成其他通道顺序、单位、骨名或 SMPL-X 时，先更换读取器、核对左右映射和关节坐标，再构建任务表。<a href="${upstream}scripts/smplx_to_robot.py">SMPL-X 的官方输入示例</a></p></details>
+ <h3>对比右脚支撑前后的轨迹</h3>
+ <p>从第 720 帧开始，读取连续 98 帧。第一遍只跟随人体动作。第二遍使用同一段数据，额外告诉求解器右脚在这段时间内应该踩稳。</p>
+ <pre data-lang="终端"><code>python retarget_teaching.py free.npz --start 720 --frames 98
+python retarget_teaching.py raw.npz --start 720 --frames 98 --support right</code></pre>
+ <p>两次都对第一帧预先求解，让机器人从动作起点开始。之后用上一帧的姿态初始化下一帧。脚本按首帧最低点对整段做一次高度对齐，后续出现的穿地会保留在检查结果里。</p>
+ <div class="motion-compare" role="group" aria-label="右脚接触盒中心相对首帧的最大水平位移">
+ <div><span>只跟随人体</span><b>54.4 mm</b></div>
+ <div><span>指定右脚支撑</span><b>0.1 mm</b></div>
+ </div>
+ <p>这是示例 98 帧的实测结果。逐帧计算右脚前掌、后跟两个碰撞盒中心到各自起点的水平距离，取其中的最大值。指定支撑后，右踝的位置目标固定，脚底保持水平并保留首帧偏航。两项权重提高到 220 和 40。双脚最低点从约 −4.9 mm 改善到 −0.2 mm，仍有轻微穿地。不同求解器和依赖版本的数值可能略有差异。</p>
+ <aside>左脚在迈步，位移大很正常。遇到换脚、腾空或转身，按实际接触时段切换支撑，切换处逐渐调整权重。把一只脚固定整段会妨碍迈步。<a href="read.html?course=retarget#lab">在交互实验里观察脚底滑移</a></aside>
+ <h3>转成 50 Hz 并回放</h3>
+ <p>上一步得到的 <code>raw.npz</code> 是中间轨迹。运行下方命令生成新文件。要看机器人逐帧摆出这些姿态，在命令末尾加 <code>--preview</code>，需要图形桌面。两个脚本都拒绝覆盖旧文件，重跑时请换一个输出文件名。</p>
+ <pre data-lang="终端"><code>python gmr_to_motion.py raw.npz demo.npz</code></pre>
+ <ol>
+ <li><b>检查顺序。</b>MuJoCo 的 38 个位置分量包含 3 个基座坐标、4 个姿态分量和 31 个关节角。中间轨迹沿用 GMR 存盘的 xyzw，写出时转回 wxyz。关节按名称和模型地址对齐，缺列或超出角度限位会停止转换。</li>
+ <li><b>先重采样，再求速度。</b>基座位置和关节角按时间线性插值，姿态沿旋转球面插值，避免四元数突变。世界角速度取相邻时刻之间的相对旋转，关节速度用角度差分计算。超过关节表速度会单独提示。</li>
+ <li><b>核对输出。</b>98 帧之间有 97 个采样间隔。按文件头的 0.008333 s 计算，时长约 0.8083 s。50 Hz 的最后一个完整采样点落在 0.80 s，连同第 0 帧共 41 帧。</li>
+ </ol>
  <pre data-lang="Python"><code>import numpy as np
-with np.load("data/b93_all_v5/L01.npz", allow_pickle=False) as m:
-    j = m["joint_names"].tolist().index("left_knee_pitch")
-    q = m["joint_pos"][:, j].astype(float)
-    fps = float(m["fps"].item())
-    print(len(q), (len(q)-1)/fps, j)
-    print((q[96]-q[94])*fps/2, m["joint_vel"][95, j])</code></pre>
- <p>第一行依次输出帧数、时长和左膝索引 <code>434 8.66 3</code>，第二行的两个角速度都约为 0.43696 rad/s。</p>
- <aside>网页上的曲线来自策略回放。第 2 至 5 课需要读取控制指令和网络内部值，使用<a href="${play}">本地播放器</a>和随课程提供的示例权重。两组实验使用相同的参考动作，策略权重不同，回放角度也会不同。</aside>`,
- question:'第 95 帧的中心差分用第 94 和 96 帧，相减后该除以多长时间？',
- options:['0.02 秒','0.04 秒','0.06 秒'],correct:1,why:'第 94 帧到第 96 帧跨过两个 20 毫秒的间隔。'
+
+with np.load("demo.npz", allow_pickle=False) as m:
+    assert m["fps"].item() == 50
+    assert m["joint_pos"].shape == m["joint_vel"].shape == (41, 31)
+    assert len(set(m["joint_names"].tolist())) == 31
+    norm = np.linalg.norm(m["root_quat_w"], axis=1)
+    assert np.allclose(norm, 1, atol=1e-5)
+    print(m.files)</code></pre>
+ <p>例子里的 41 只对应这段截取范围。换成自己的动作后，按首末采样点重新算行数。检查手脚是否反向、支撑脚是否打滑、脚底高度和关节速度是否合理。预览只显示参考姿态，能否在重力和接触作用下跟住动作，仍需用策略回放验证。</p>
+ <p>先把新文件留在独立目录。<a href="${src}scripts/train_b93.py">现有训练入口</a>会校验动作数、文件摘要和采样清单。新增动作时须同步更新清单与读取校验，再核对关节顺序和采样权重。<a href="#sm-2">下一课学习关节映射</a>，<a href="#sm-7">第 7 课说明训练与评测</a>。</p>`,
+ question:'右脚支撑，左脚向前迈。检查这段动作的脚底滑移时，应该比较哪一项？',
+ options:['左脚从起点到终点的总位移','右脚前掌和后跟在支撑期间的水平位移','骨盆在世界坐标系中的前进距离'],correct:1,why:'支撑期间，右脚接触点应接近静止。左脚移动和骨盆前进都是这段动作的预期变化。'
 },
 {
  title:'关节映射与 PD',summary:'从策略输出算到目标角和力矩，再从惯量推导仿真增益。',

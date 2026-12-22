@@ -7,7 +7,9 @@ import {readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {lessons,mountLesson} from '../docs/sm-course.js';
+import {lessons,mountLesson,motionExample} from '../docs/sm-course.js';
+import {samples, fps, fpsType, jointNames} from '../docs/sm-motion-data.js';
+import {seriesNames} from '../docs/motions/series.js';
 import {checkpoints} from '../docs/sm-evaluation.js';
 import {mountVisual} from '../docs/sm-visual.js';
 import {study} from '../docs/sm-lab-data.js';
@@ -63,6 +65,32 @@ test('course routes use the V5 folder, project code and two distinct playback mo
  assert.ok(lessons[7].html.includes('href="replay.html?clip=L01"'));
  assert.match(lessons[7].html,/latest\.pt/);
  assert.match(lessons[7].html,/fingerprint/);
+});
+
+test('the picker uses three real sample rows for every reference and the selected joint in Python',()=>{
+ assert.deepEqual(Object.keys(samples).sort(),clips.map(c=>c.id).sort());
+ assert.deepEqual(jointNames, release.joints);
+ assert.equal(fps,release.fps);
+ for(const clip of clips){
+  const {id,count,series}=clip;
+  assert.ok(seriesNames[series]);
+  assert.match(fpsType[id],/^int(32|64)$/);
+  assert.deepEqual(samples[id].map(x=>x.frame),[0,Math.floor((count-1)/2),count-1]);
+  for(const row of samples[id]){
+   for(const [key,size] of Object.entries({
+    root_pos_w:3,root_quat_w:4,root_lin_vel_w:3,root_ang_vel_w:3,joint_pos:31,joint_vel:31
+   })){
+    assert.equal(row[key].length,size);
+    assert.ok(row[key].every(Number.isFinite));
+   }
+   assert.ok(Math.abs(Math.hypot(...row.root_quat_w)-1)<1e-5);
+   const joint=jointNames.at(-1);
+   const code=motionExample({id,frame:row.frame,joint});
+   assert.ok(code.includes('/'+id+'.npz"')&&code.includes('i = '+row.frame+'\n')&&code.includes('"'+joint+'"'));
+  }
+ }
+ assert.ok(lessons[0].html.includes(motionExample()));
+ assert.ok(links.includes('examples/retarget_teaching.py')&&links.includes('examples/gmr_to_motion.py'));
 });
 
 test('web lessons use the measured L01 knee trajectory and one playback label',async()=>{
