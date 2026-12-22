@@ -1,4 +1,3 @@
-import {choose} from './sm-evaluation.js?v=2';
 // Web replay measurements and the local training exercise use the same reference motion.
 import {clips} from './motions/verified-index.js?v=492900';
 import {study} from './sm-lab-data.js?v=492900';
@@ -13,6 +12,31 @@ const revision='d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0';
 const blob=repo+'/blob/'+revision+'/',tree=repo+'/tree/'+revision+'/';
 const src=blob+'src/supermimic/',assets=blob+'assets/xuandun_b93_v4/';
 const play=blob+'scripts/b93_play_policy.py',config=blob+'checkpoints/latest/config.json';
+const policyCheck=String.raw`from pathlib import Path
+import numpy as np
+from scripts.b93_play_policy import Simulator, default_run
+
+runs = [Path('checkpoints/latest'), default_run()]
+clips = ['L01', 'rise-front', 'rise-right', 'rise-left', 'show-spin']
+for folder in dict.fromkeys(p.resolve() for p in runs):
+    s = Simulator(folder)
+    print(folder, s.actor.step, s.actor.hash[:12])
+    print('clip  root_cm  joint_deg  first_alert_s')
+    for key in clips:
+        s.reset(key)
+        ref = s.seq['ref']
+        frames = [s.d.qpos.copy()]
+        for _ in range(len(ref) - 1):
+            frames.append(s.tick())
+        q = np.stack(frames)
+        assert q.shape == ref.shape and np.isfinite(q).all()
+        d = q - ref
+        cm = 100 * np.sqrt(np.mean(np.sum(d[:, :3]**2, axis=1)))
+        deg = np.degrees(np.sqrt(np.mean(d[:, 7:]**2)))
+        tilt = 2 * np.sum(q[:, 4:6]**2 - ref[:, 4:6]**2, axis=1)
+        bad = np.flatnonzero((abs(d[:, 2]) > .25) | (abs(tilt) > .8))
+        first = format(bad[0] * s.cfg['dt'], '.2f') if bad.size else '-'
+        print(key, format(cm, '.2f'), format(deg, '.2f'), first)`;
 const slider=(label,min,max,value,step,kind)=>`<aside data-sm-calc="${kind}"><label style="display:block"><b>${label}</b><input style="display:block;width:100%;margin:10px 0;min-height:28px;accent-color:#2864ea" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label><output aria-live="polite"></output></aside>`;
 
 const gmr='https://github.com/YanjieZe/GMR';
@@ -378,80 +402,130 @@ print(loss.item(), k.grad.item())</code></pre>
  options:['把预测状态全部 detach','将模型计算放入 no_grad','冻结模型参数，保留输入梯度'],correct:2,why:'策略产生动作，动作影响未来状态和回报。这条计算路径需要保留，即使当前步骤不更新世界模型参数。'
 },
 {
- title:'训练诊断与权重选择',summary:'从中期到后期，行走成功次数增加了 5 次，起身减少了 3 次。不同的计分方式会改变排名。',
+ title:'训练、Play 与权重选择',summary:'用 SuperMimic 自带的策略跑一遍基线，再训练一段。把两份权重放到同一组动作上复测，决定哪份适合回放、从哪份继续训练。',
  html:String.raw`
- <h3>用任务要求筛选权重</h3>
- <p>假设三份权重取自同一次训练的不同阶段。行走试验占 100/130，按全部试验计分时，一次行走和一次起身的分量相同。按动作等权时，起身只有 10 次，每一次对总分的影响是一次行走的 10 倍。</p>
- <p>以需要跌倒后自主恢复的机器人为例。先规定起身的最低成功率，达标的策略再比较总成功率。拖动门槛，观察后期策略在什么条件下会被淘汰。</p>
- ${slider('起身最低成功率（%）',50,100,80,5,'pick')}
- <p>试验次数少，达标率只能用来初筛。起身 9 次成功和 6 次成功的差距值得复查。保留每次试验的初态和成败记录，用相同的一批新初态再测两份权重，重点看哪些姿态只有一份能站起来。</p>
- <aside><b>动手实验 · 训练轮数与动作跟踪</b><p>打开<a href="replay.html?clip=L01&amp;mode=lab">动作跟踪实验</a>，先慢放前行时身体偏离的片段，再对照训练 20 轮和 80 轮的结果。指令误差反映控制器给出的角度像不像示范指令，关节误差反映仿真里实际转到了哪里。两列的最小值可能出现在不同轮数。</p></aside>
- <h3>让前后两次评测可比</h3>
- <p>先写下成功条件，再运行策略。例如，起身要在限定时间内达到规定的躯干高度、倾角和双脚支撑状态，并持续站稳。把阈值、时间窗和失败条件一并保存。只记录最后一帧的高度，会把短暂弹起也算成成功。</p>
- <ol><li><b>固定输入。</b>两份策略使用相同的机器人、关节顺序、控制频率、增益、力矩上限和地面条件。每份权重配套加载自己的归一化统计量，关闭评测时的探索噪声。</li>
- <li><b>成对复测。</b>为每次试验保存动作、初态和扰动序列。两份策略逐一复用。若中途跌倒，记下失败时间，别把重置后的片段拼回原试验。</li>
- <li><b>分开选模和验收。</b>训练过的动作可查回归。想评估新动作，按完整动作或采集场次划分数据，避免把相邻帧随机拆开。用验证集定规则、选权重，最后才打开独立测试集。</li></ol>
- <p>记录成败之外，再对共同完成的时段计算关节角误差、支撑脚滑移和力矩饱和比例。提前跌倒的轨迹很短，只看跌倒前的平均误差，反而可能给它更高的排名。</p>
- <h3>用短训练核对采样量</h3>
- <p>一次控制步里，每个并行环境各采一条转移。若 256 个环境都运行 32 步，就有 <b>256 × 32 = 8192</b> 条转移。控制频率为 50 Hz 时，每个环境只推进了 32 ÷ 50 = 0.64 秒。环境重置还会截断轨迹，因此样本总量不能代表连续动作长度。</p>
- <p>续训时，目标步数等于存档步数加上本次预算。优化器的更新次数另计，受经验池预热、批量和更新频率影响。用一次短训练检查读档、采样、更新与保存，动作质量留给完整回放评估。</p>
- <details><summary>在本机跑 32 步并检查存档</summary>
- <p>以下命令适用于装好 Git、uv 和 NVIDIA 驱动的 Linux 或 WSL 环境。已有<a href="${repo}">训练项目</a>时，从项目根目录开始，跳过克隆。先确认显卡可用，再核对<a href="${config}">训练配置</a>中的关节顺序与控制周期。</p>
- <pre data-lang="终端"><code>git clone ${repo}.git
-cd supermimic
-uv sync --locked --no-dev
-.venv/bin/python -c 'import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))'</code></pre>
- <p><a href="${blob}scripts/b93.sh">启动脚本</a>优先读取本机最近一次保存成功的目录。没有本地记录时才读取项目随附的存档。检查目录中是否同时有权重和配置。</p>
- <pre data-lang="终端"><code>src=checkpoints/latest
-if [ -f logs/B93-checkpoint.txt ]; then
-  src="logs/$(cat logs/B93-checkpoint.txt)"
-fi
-ls -lh "$src/latest.pt" "$src/config.json"</code></pre>
- <p>接着存档训练。显存不足时调低并行环境数，并按新数量重算应采样的条数。</p>
- <pre data-lang="终端"><code>bash scripts/b93.sh resume --iterations 32 --envs 256</code></pre>
- <p>若要做随机初始化的对照实验，在另一个干净的项目副本中运行下列命令，避免覆盖续训目录指针。</p>
- <pre data-lang="终端"><code>bash scripts/b93.sh start --iterations 32 --envs 256</code></pre>
- <p>脚本把输出写进任务目录。另开终端，在同一个项目根目录读取当前任务。它和上面记录的存档目录可能不同。</p>
- <pre data-lang="终端"><code>run="logs/$(cat logs/B93-current.txt)"
-echo "$run"
-tail -n 30 "$run/train.log"</code></pre>
- </details>
- <h3>从计数区分采样与更新</h3>
- <p>训练时，环境每走一步就能采到新样本。优化器何时更新，还取决于经验池中可用的轨迹长度和设定的更新频率。下表记录同一次训练的三个时刻。</p>
- <table class="eval-data"><caption>教学算例 · 256 个并行环境</caption>
- <thead><tr><th scope="col">控制步</th><th scope="col">累计采样</th><th scope="col">累计更新</th></tr></thead>
- <tbody><tr><th scope="row">32</th><td>8,192</td><td>0</td></tr>
- <tr><th scope="row">132</th><td>33,792</td><td>50</td></tr>
- <tr><th scope="row">232</th><td>59,392</td><td>50</td></tr></tbody></table>
- <p>第 32 到 132 步，每步采样 (33,792 − 8,192) ÷ 100 = <b>256 条</b>，平均每两步更新一次。接下来的 100 步又采到 25,600 条，更新次数却停在 50。此时先核对更新计划，再检查频繁重置是否截断了训练需要的连续片段。</p>
- <p>判断某个动作是否得到充分训练，还要分别统计它被采集的次数、被抽中训练的帧数，以及可用的轨迹起点数。例如，机器人每次起身都在手掌离地前跌倒，经验池即使积累了大量起身片段，也缺少双脚接管支撑后的样本。</p>
- <details><summary>在终端检查更新、保存和退出状态</summary>
- <pre data-lang="终端"><code>run="logs/$(cat logs/B93-current.txt)"
-.venv/bin/python - "$run" &lt;&lt;'PY'
-import json, pathlib, sys
-p = pathlib.Path(sys.argv[1])
-s = json.loads((p / "status.json").read_text())
-for k in ["state", "step", "target", "updates", "samples_this_run",
-          "weight_max_delta", "losses"]:
-    print(k, s.get(k))
-for k in ["per_clip", "wm_frames", "policy_starts"]:
-    print(k, s.get(k, {}).get("L01"))
-print("saved", (p / "latest.pt").is_file())
+ <h3>克隆仓库，准备播放环境</h3>
+ <p>从 <a href="${repo}">SuperMimic 仓库</a>获取教学机器人、64 段参考动作和<a href="${tree}checkpoints/latest/">配套权重</a>。先做 CPU 回放，有 NVIDIA 显卡再进行训练。已有代码的读者直接进入项目根目录。</p>
+ <pre data-lang="PowerShell / Bash"><code>git clone https://github.com/luckyeven/supermimic.git
+cd supermimic</code></pre>
+ <p><b>Windows</b> 安装 Git 和 Python 3.10，打开 PowerShell。下面的环境专供 Play 使用，只需安装一次。</p>
+ <pre data-lang="PowerShell"><code>py -3.10 -m venv .venv-play
+.\.venv-play\Scripts\python.exe -m pip install -r requirements-play.txt</code></pre>
+ <details><summary>Ubuntu 上用 CPU 复测</summary><p>在 Ubuntu 内安装 Git 和 uv，在仓库根目录运行以下命令。图形播放器使用 Windows 字体，Linux 可用页首的 Ubuntu 命令和第 7 节的无窗口复测。</p>
+ <pre data-lang="Bash"><code>uv venv --python 3.10 .venv-play
+uv pip install --python .venv-play/bin/python -r requirements-play.txt</code></pre>
+ <p>如果在 Windows 播放、WSL 训练，只需在 Windows 安装播放环境。两个系统共用同一份仓库时，不要重复创建同名环境。</p></details>
+ <h3>先用 Play 记下基线</h3>
+ <p>Play 每帧根据机器人状态和参考目标算出控制指令，再由 MuJoCo 推进仿真。先固定用仓库自带的权重，避免把以前的本地存档当成起点。</p>
+ <pre data-lang="PowerShell · 四个重点动作"><code>.\B93-play.cmd checkpoints/latest --four</code></pre>
+ <p><b>1、2、3</b> 分别播放正面、右侧、左侧起身，<b>4</b> 播放助跑回旋踢。空格暂停，句点键单步，R 重播，L 循环。观察手离地时双脚有没有踩稳，踢腿落地后能否恢复平衡。记下窗口里的步数和第一次失稳的时间。</p>
+ <pre data-lang="PowerShell · 全部动作"><code>.\B93-play.cmd checkpoints/latest</code></pre>
+ <p>用左右键切换动作，补测行走 <code>L01</code>。只想先了解跟踪误差，可以打开<a href="replay.html?clip=L01&amp;mode=lab">网页动作跟踪实验</a>。下面的训练与选权重都在本机完成。</p>
+ <details><summary>窗口没打开时，在终端查看报错</summary>
+ <pre data-lang="PowerShell"><code>.\.venv-play\Scripts\python.exe scripts/b93_play.py checkpoints/latest --four</code></pre>
+ <p>如果提示来源校验失败，检查动作、模型、控制参数和存档是否配套。<a href="${play}">加载器</a>会核对来源与关节顺序，保留这些校验。</p></details>
+ <h3>准备 Ubuntu 训练环境</h3>
+ <p>训练用 Python 3.13、uv 和支持 CUDA 的 NVIDIA 显卡。原生 Ubuntu 在仓库根目录操作。Windows 用户在刚才的 PowerShell 里进入名为 Ubuntu 的 WSL 发行版，确认目录下能看到 <code>pyproject.toml</code> 和 <code>scripts/</code>。</p>
+ <pre data-lang="PowerShell · 进入 WSL"><code>wsl.exe -d Ubuntu</code></pre>
+ <p>以下命令在 Ubuntu 里运行。uv 按锁文件安装到 <code>.venv</code>。最后一行应打印显卡名称。如果 CUDA 不可用，先检查系统驱动和 WSL 能否识别显卡。</p>
+ <pre data-lang="Bash"><code>uv sync --locked --no-dev
+.venv/bin/python -c "import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))"</code></pre>
+ <p>可以留在 Ubuntu 运行 Bash 命令，或输入 <code>exit</code> 回到 PowerShell，用<a href="${blob}B93.ps1">启动脚本</a>调用 WSL。下文两种终端的训练命令任选一组，同一仓库一次只开一个训练进程。</p>
+ <h3>续训 32 步，检查第一次更新</h3>
+ <p>第一次练习用 <b>resume</b>。没有本地训练记录时，它读取仓库权重。已有存档时，先看第 6 节确认起点。脚本会恢复网络、优化器和累计步数，经验池与采样器重新填充。</p>
+ <pre data-lang="Bash · 续训"><code>bash scripts/b93.sh resume --iterations 32 --envs 256</code></pre>
+ <pre data-lang="PowerShell · 续训"><code>.\B93.ps1 resume -Iterations 32 -Envs 256</code></pre>
+ <p><code>iterations</code> 是这次追加的控制步数，<code>envs</code> 是并行环境数。每步每个环境采一条转移。控制频率为 50 Hz，32 步只覆盖每个环境的 0.64 秒，适合查流程。显存不足时，先把环境数降到 128 或 64。</p>
+ ${slider('32 步试跑的并行环境数',64,2048,256,64,'samples')}
+ <details><summary>从零训练用 start，单独保留实验目录</summary>
+ <p>研究随机初始化的学习过程时，在另一份干净的仓库运行下面一条命令。<b>start</b> 首次保存后，默认续训入口也会切换到这次实验。32 步用于核对启动和采样，训练出稳定步态需要更长时间。</p>
+ <pre data-lang="Bash · 从头训练"><code>bash scripts/b93.sh start --iterations 32 --envs 256</code></pre>
+ <pre data-lang="PowerShell · 从头训练"><code>.\B93.ps1 start -Iterations 32 -Envs 256</code></pre></details>
+ <h3>看进度，确认权重写入</h3>
+ <p><a href="${blob}scripts/b93.sh">训练脚本</a>会把输出写进本次运行目录。另开一个终端，进入同一仓库查看状态。</p>
+ <pre data-lang="PowerShell"><code>.\B93.ps1 status</code></pre>
+ <pre data-lang="Bash"><code>run="logs/$(cat logs/B93-current.txt)"
+tail -n 20 "$run/train.log"
+cat "$run/status.json"</code></pre>
+ <ul><li><b>采到数据</b>　<code>samples_this_run</code> 只计本轮。完整试跑应得到 256 × 32 = 8192 条转移。<code>per_clip</code> 能查到各动作分到了多少样本。</li>
+ <li><b>发生更新</b>　<code>step</code> 和 <code>updates</code> 都含续训前的计数。对比起点，看更新数有没有增加，再看 <code>weight_max_delta</code> 里的策略参数变化。仅有采样不能证明策略变了。</li>
+ <li><b>存档可读</b>　确认 <code>state</code> 为 <code>finished</code> 或 <code>stopped</code>，退出码为 0。再重开 Play 核对保存步数。如果没有产生更新，查看日志和采样分布，适当延长试跑。</li></ul>
+ <details><summary>检查某个起身动作有没有参与更新</summary>
+ <p>在 Ubuntu 终端对照本次任务与最近存档，再读正面起身的计数。等首次状态写出后运行。</p>
+ <pre data-lang="Bash"><code>.venv/bin/python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+logs = Path('logs')
+run = (logs / 'B93-current.txt').read_text().strip()
+saved = logs / 'B93-checkpoint.txt'
+print('current:', run)
+print('saved:', saved.read_text().strip() if saved.exists() else '-')
+s = json.loads((logs / run / 'status.json').read_text())
+print(s['step'], s['updates'], s['samples_this_run'], s['weight_max_delta'])
+for k in ('per_clip', 'wm_frames', 'policy_starts'):
+    print(k, s[k]['rise-front'])
 PY</code></pre>
- <p>在这个项目里，<code>per_clip</code> 记录各动作新采集的样本，<code>wm_frames</code> 记录世界模型取用的帧，<code>policy_starts</code> 记录策略想象轨迹的起点数。经验池允许重复抽样，取用的帧数可能高于采集量。</p>
- <p><code>weight_max_delta</code> 只抽查各网络第一个二维参数相对启动时的变化。若损失出现非有限值，保留现场日志，检查输入范围、归一化和梯度。需要提前结束时，核对任务目录后再写停止标记。</p>
- <pre data-lang="终端"><code>test -f "$run/train.log" &amp;&amp; touch "$run/STOP"</code></pre>
- <p>等训练进程退出后，检查 <code>exit-code.txt</code>、最终状态和保存的文件。退出码为零仍需用新进程重载存档，核对步数、配置和首帧输出。</p></details>
- <h3>从起身失败的第一帧追查退步</h3>
- <p>假设后期策略能抬起骨盆，却在双脚收回时向后倒。把中期和后期回放对齐到手掌离地前一刻，按接触顺序定位第一次分歧。</p>
- <ol><li><b>手还没离地，脚已经滑了。</b>对照足底接触点的水平速度和法向力。检查摩擦、碰撞几何和支撑脚目标，防止把接触建模偏差误当成策略欠拟合。</li>
- <li><b>脚已踩稳，膝却伸不起来。</b>同时画出目标角、实测角、限幅前后力矩。若力矩持续被截断，先查动作时序与驱动能力。继续提高跟踪增益也突破不了限幅。</li>
- <li><b>想象轨迹站稳，仿真回放倒地。</b>从同一个接触状态出发，给世界模型和仿真器输入同一串动作，按<a href="#sm-5">多步预测</a>的方法比较误差增长，定位模型偏差开始的时刻。</li></ol>
- <h3>保留可复查的评测结果</h3>
- <p>每轮只改一个条件。例如只调整起身的采样占比，固定总采样预算，用同一组初态复测。并排记录每类动作的成功次数、首次失败时刻和接触异常，检查起身的收益有没有以行走退步为代价。</p>
- <p>将权重、配置、动作清单和评测记录一起归档。用<a href="replay.html?clip=L01">策略回放</a>检查动作与参考的差异。跨仿真器的差异留到<a href="#sm-8">下一课</a>逐项核对。</p>`,
- question:'验证规则规定起身成功率至少 80%，达标后按总成功率排名。按课首算例，应保留哪份权重？',
- options:['前期，训练用时最短','中期，起身成功 9 次','后期，总成功率最高'],correct:1,why:'10 次起身至少要成功 8 次。前期和后期都只有 6 次，只有中期达到门槛。'
+ <p><code>per_clip</code> 是环境实际采到的数量。<code>wm_frames</code> 统计世界模型使用的帧，<code>policy_starts</code> 统计策略训练用的起点，后两项包含重复抽样。已采到正面起身但策略起点一直为零时，先检查经验池预热和<a href="${src}runners/rise_practice.py">起身采样安排</a>。</p></details>
+ <details><summary>训练画面、TensorBoard 与安全停止</summary>
+ <p>在较长的 PowerShell 训练命令末尾加 <code>-Gui</code> 可查看采样。关闭画面后可用下面的命令重开。</p>
+ <pre data-lang="PowerShell · 重开训练画面"><code>.\B93.ps1 view</code></pre>
+ <p>想看曲线，可在另一窗口启动 TensorBoard，用终端给出的网址访问。</p>
+ <pre data-lang="PowerShell"><code>.\.venv-play\Scripts\python.exe scripts/b93_tensorboard.py</code></pre>
+ <p>需要提前停止时，按所在终端选择一种方式。等待进程退出和存档写完再续训。</p>
+ <pre data-lang="PowerShell · 仅在需要停止时运行"><code>.\B93.ps1 stop</code></pre>
+ <pre data-lang="Bash · 仅在需要停止时运行"><code>run="logs/$(cat logs/B93-current.txt)"
+test -f "$run/train.log" &amp;&amp; touch "$run/STOP"</code></pre></details>
+ <h3>分段保存，指定目录回放</h3>
+ <p><b>每次启动有独立目录，同一次运行会覆盖自己的 latest.pt。</b>按<a href="${src}runners/local_session.py">保存逻辑</a>，本轮有更新后，会在本轮第 32 步、每 1000 步、正常结束或响应停止时保存。程序不会按动作表现自动选出最佳权重。</p>
+ <p>在页首选「续训」，把步数改为 2000。跑完一段，记下目录和步数，再接着训练下一段。保留两次运行的完整目录，便能随时比较。每次重新启动都会重新采集经验，和不中断长训的学习过程有差异。</p>
+ <pre data-lang="PowerShell · 查最近保存的目录并回放"><code>$run = Get-Content .\logs\B93-checkpoint.txt -Raw
+$folder = Join-Path .\logs $run.Trim()
+Write-Output $folder
+.\B93-play.cmd "$folder" --four</code></pre>
+ <p>要比较两段，在第一段结束后执行上面的命令并保留这个窗口。第二段完成后，另开一个 Play 窗口。旧窗口锁定第一段，新窗口读最近存档。用同一按键切换到相同动作，按 R 从头看。</p>
+ <pre data-lang="PowerShell · 最近存档"><code>.\B93-play.cmd --four</code></pre>
+ <ul><li><code>current</code> 指向最近启动的任务，<code>checkpoint</code> 指向最近成功存档的任务。新训练刚启动时，两者可能不同。</li>
+ <li>指定 Play 时传入含 <code>latest.pt</code> 和 <a href="${config}">config.json</a> 的<b>目录</b>。保留对应的起身课程状态。默认 Play 找不到完整的本地目录时会回到仓库权重，先看窗口步数。</li>
+ <li>F5 重载同一来源中兼容且步数不低于当前的权重。回看较早存档要指定原目录重开。选择 Play 目录不会改变下次 <code>resume</code> 的起点。本地存档记录指向残缺目录时，续训会报错，应先恢复配套文件。</li></ul>
+ <h3>用同一组动作复测两份权重</h3>
+ <p>下面的命令调用 <a href="${play}">Play 的 CPU 仿真器</a>。它从每段动作的同一个参考初态出发，运行到末帧，打印目录、累计步数、权重摘要和五项结果。首次运行只有仓库权重时，只输出一组。</p>
+ <details><summary>PowerShell · 复制整段运行</summary>
+ <pre data-lang="PowerShell"><code>@'
+${policyCheck}
+'@ | .\.venv-play\Scripts\python.exe -</code></pre></details>
+ <details><summary>Ubuntu · 复制整段运行</summary>
+ <pre data-lang="Bash"><code>.venv-play/bin/python - &lt;&lt;'PY'
+${policyCheck}
+PY</code></pre></details>
+ <p>默认比较仓库权重与最近存档。比较两个训练目录时，把 <code>runs</code> 那行的两个元素分别改成 <code>Path('logs/目录名')</code>，填入各自记录的实际路径。两次测试使用相同的模型、动作、增益和控制周期。</p>
+ <p><b>随仓库权重的 CPU 实测</b>　根部列为三维位置的均方根误差，关节列为 31 个关节在全段的角度均方根误差。末列记录首次触发播放器高度或倾斜警报的时刻。不同仿真环境的数值可能略有变化。</p>
+ <table class="run-results"><thead><tr><th>动作</th><th>根部<br>cm</th><th>关节<br>°</th><th>首警<br>s</th></tr></thead><tbody>
+ <tr><th scope="row">L01</th><td>2.63</td><td>4.31</td><td>—</td></tr>
+ <tr><th scope="row">rise-front</th><td>99.42</td><td>21.01</td><td>4.28</td></tr>
+ <tr><th scope="row">rise-right</th><td>11.00</td><td>12.81</td><td>—</td></tr>
+ <tr><th scope="row">rise-left</th><td>45.63</td><td>23.63</td><td>5.30</td></tr>
+ <tr><th scope="row">show-spin</th><td>34.61</td><td>14.42</td><td>—</td></tr>
+ </tbody></table>
+ <p>正面起身从 4.28 秒附近回看，检查双脚落点和手离地的先后。回旋踢没有报警，根部却偏离了 34.61 cm。<a href="${blob}scripts/b93_play.py">Play 的警报</a>只看高度差是否超过 0.25 m 或躯干竖直投影差是否超过 0.8，水平漂移也要单独看。窗口的单帧关节平均绝对误差与上表全段指标口径不同。</p>
+ <h3>按任务选权重</h3>
+ <ol><li><b>先定必须完成的动作。</b>例如要求走完全程、三种起身都能站稳、回旋踢落地不倒。任一项失败就记录原因。若两份都失败，保留原基线继续改进。</li>
+ <li><b>再比较质量。</b>对完成动作的候选，在相同时间段比较根部轨迹、关节误差和支撑脚滑移。按动作类别分别看结果，避免大量行走片段掩盖少数起身退步。</li>
+ <li><b>最后扩大复测。</b>去掉 <code>--four</code> 检查其余动作。用固定初态重复播放只能检查能否复现。要评价泛化能力，还要另外安排训练未见过的动作或初态。</li></ol>
+ <aside><b>一次取舍</b>　假设前一段通过所有必测动作，后一段行走更准，但左侧起身重新倒地。展示用前一段。若要从前一段继续训练，先确认训练入口确实指向它。默认续训会读取后一次成功写盘的目录。</aside>
+ <details><summary>从较早的存档另开一段训练</summary>
+ <p>等当前训练结束，确认选中的目录和步数。用 Ubuntu 在仓库根目录运行下方命令，按提示输入 <code>logs/</code> 下的目录名。保留那次运行的完整目录，包含优化器与起身课程状态。</p>
+ <pre data-lang="Bash · 指定起点"><code>read -r -p "Run name: " name
+if [[ "$name" =~ ^b93-[0-9-]+$ &amp;&amp; -s "logs/$name/latest.pt" &amp;&amp; -s "logs/$name/config.json" ]]; then
+    bash scripts/b93.sh start --resume "logs/$name/latest.pt" --iterations 2000 --envs 256
+else
+    echo "Check run name and checkpoint"
+fi</code></pre>
+ <p>这里的 <code>start</code> 让外层脚本跳过自动选档，<code>--resume</code> 把指定存档交给<a href="${src}scripts/train_b93.py">训练程序</a>。先从日志核对恢复步数。新任务会写入新目录，首次存档后，后续默认续训将跟随它。</p></details>
+ <h3>留下可复查的选择记录</h3>
+ <p>每次保留存档目录、步数、摘要、动作名、首次异常时间和取舍理由。具体到接触顺序，例如「左侧起身，手先离地，左脚还在滑」。下次修改采样分配后，先复测这个动作，再回测行走。</p>
+ <p>进入<a href="#sm-8">下一课</a>前先选定同一份策略。跨仿真器对比时，保持权重与参考轨迹不变，便于定位控制和接触差异。</p>`,
+ question:'两次续训都保存成功。第一段能完成全部必测动作，第二段行走误差更小，但左侧起身失败。要演示全部动作，应怎样打开 Play？',
+ options:['直接默认启动，使用最新存档','指定第一段的完整目录，复核步数并播放全部动作','只看第二段的行走误差'],correct:1,why:'左侧起身是必测项。应保留第一段作为演示候选，指定它的目录并去掉 --four。默认 Play 会优先读取第二段。'
 },
 {
  title:'Sim2Sim 验收',summary:'让两个仿真器运行同一份权重，找出动作第一次出现偏差的时刻，再核对输入、控制和接触。',
@@ -529,7 +603,7 @@ const calculators={
   const h=1e-4, loss=v=>.5*(1-.5*v)**4;
   return `k = ${k.toFixed(2)}　解析梯度 ${(-((1-.5*k)**3)).toFixed(6)}　数值梯度 ${((loss(k+h)-loss(k-h))/(2*h)).toFixed(6)}`;
  },
- pick:choose,
+ samples:n=>`${n} 个环境 × 32 步 = ${n*32} 条转移。每个环境推进 0.64 秒，重置会截断动作。`,
  rmse(e){
   const err=Math.hypot(errors[0],errors[1],e)/Math.sqrt(3);
   return `误差 ${e.toFixed(5)} rad　RMSE = ${err.toFixed(5)} rad ≈ ${(err*180/Math.PI).toFixed(2)}°`;

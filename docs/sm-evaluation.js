@@ -1,44 +1,62 @@
-// Teaching example. Counts refer to matched trials, not the replay archive.
-const trials=[100,20,10];
-const total=values=>values.reduce((a,b)=>a+b,0);
-export const checkpoints=[
- ['前期',[89,15,6]],['中期',[94,18,9]],['后期',[99,19,6]]
-].map(([name,wins])=>{
- const rates=wins.map((v,i)=>v/trials[i]);
- return {name,wins,rates,scores:[total(wins)/total(trials),total(rates)/rates.length,rates[2]]};
-});
+// Commands run in the reader's own checkout. No local files are read by the page.
+const preview = `.venv-play/bin/python - <<'PY'
+from pathlib import Path
+from scripts.b93_play_policy import Simulator
+s = Simulator(Path('checkpoints/latest'))
+s.reset('L01')
+for _ in range(len(s.seq['ref']) - 1):
+    s.tick()
+print('L01', s.t, 'steps', s.actor.step)
+PY`;
 
-export function choose(minRate){
- const eligible=checkpoints.filter(c=>c.scores[2]*100>=minRate);
- const needed=Math.ceil(trials[2]*minRate/100);
- if(!eligible.length)return '至少成功 '+needed+' 次。三份权重都未达标，需要补训或重新评估。';
- const best=eligible.sort((a,b)=>b.scores[0]-a.scores[0])[0];
- return '至少成功 '+needed+' 次。'+eligible.length+' 份达标，按总成功率选'+best.name+'权重（'+(100*best.scores[0]).toFixed(1)+'%）。';
+export function trainingCommand(platform,task,steps=32,envs=256){
+ const win=platform==='windows';
+ if(task==='play')return win?String.raw`.\B93-play.cmd checkpoints/latest --four`:preview;
+ if(task==='status')return win?String.raw`.\B93.ps1 status`:`run="logs/$(cat logs/B93-current.txt)"
+tail -n 20 "$run/train.log"
+cat "$run/status.json"`;
+ if(!['start','resume'].includes(task))throw new Error('Unknown training mode');
+ return win?String.raw`.\B93.ps1 ${task} -Iterations ${steps} -Envs ${envs}`:
+  `bash scripts/b93.sh ${task} --iterations ${steps} --envs ${envs}`;
 }
 
-export function mountComparison(host){
- const methods=['按试次','各动作等权','只看起身'];
- host.innerHTML=`<div class="eval-switch" role="group" aria-label="成功率统计方式">
- ${methods.map(m=>'<button type="button">'+m+'</button>').join('')}</div>
- <div class="eval-chart" aria-live="polite"></div>
- <table class="eval-data"><caption>教学算例 · 成功次数 / 试验次数</caption>
- <thead><tr><th scope="col">权重</th>${['行走','转向','起身'].map(t=>'<th scope="col">'+t+'</th>').join('')}</tr></thead>
- <tbody>${checkpoints.map(c=>'<tr><th scope="row">'+c.name+'</th>'+c.wins.map((n,j)=>'<td>'+n+' / '+trials[j]+'</td>').join('')+'</tr>').join('')}</tbody></table>`;
- const buttons=host.querySelectorAll('button');
- function show(k){
-  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(k===j)));
-  const scores=checkpoints.map(c=>c.scores[k]);
-  const best=checkpoints[scores.indexOf(Math.max(...scores))];
-  const [a,b,c]=best.wins;
-  const note=[
-   '（'+a+' + '+b+' + '+c+'）÷ 130。行走占了 100 次，足以盖过起身少成功的 3 次。',
-   '（'+a+'% + '+b*5+'% + '+c*10+'%）÷ 3。每类动作各占三分之一，起身退步的影响更明显。',
-   c+' 次成功，1 次失败。样本只有 10 次，单次结果就能改变 10 个百分点。'
-  ][k];
-  host.querySelector('.eval-chart').innerHTML=checkpoints.map((m,i)=>
-   '<div class="eval-row'+(m===best?' is-best':'')+'"><span>'+m.name+'</span><i><b style="width:'+scores[i]*100+'%"></b></i><strong>'+(scores[i]*100).toFixed(1)+'%</strong></div>'
-  ).join('')+'<p><b>'+best.name+'领先</b>　'+note+'</p>';
+export function mountTraining(host){
+ host.innerHTML=`<div class="sm-run">
+  <div class="run-top"><a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener">GitHub · SuperMimic ↗</a>
+   <select aria-label="运行终端" data-shell><option value="windows">PowerShell</option><option value="linux">Ubuntu / WSL</option></select>
+  </div>
+  <div class="run-switch" role="group" aria-label="选择操作">
+   <button type="button" data-job="play">Play</button><button type="button" data-job="resume">续训</button>
+   <button type="button" data-job="start">从头训练</button><button type="button" data-job="status">看进度</button>
+  </div>
+  <div class="run-params" hidden>
+   <label>训练步数<select data-steps><option>32</option><option>2000</option><option>20000</option></select></label>
+   <label>并行环境<select data-envs><option>64</option><option>128</option><option selected>256</option><option>512</option><option>1096</option></select></label>
+  </div>
+  <p role="status"></p>
+  <pre data-lang="仓库根目录"><code></code></pre>
+  <small>首次使用先完成下方环境安装。这里生成命令，复制到本机终端运行。</small>
+ </div>`;
+ const el=q=>host.querySelector(q);
+ let task='play';
+ function draw(){
+  const platform=el('[data-shell]').value,win=platform==='windows';
+  const steps=Number(el('[data-steps]').value),envs=Number(el('[data-envs]').value);
+  for(const button of host.querySelectorAll('[data-job]'))button.setAttribute('aria-pressed',String(task===button.dataset.job));
+  el('.run-params').hidden=task==='play'||task==='status';
+  const budget=`${(steps*envs).toLocaleString('en-US')} 条转移。${steps===32?'短跑只检查流程。':'完成后保留本次目录。'}`;
+  el('p').textContent={
+   play:win?'用仓库自带的权重打开三个起身和助跑回旋踢。按 1–4 切换动作。':'用仓库自带的权重在 CPU 上跑完行走动作，打印仿真步数和权重步数。全程不打开窗口。',
+   resume:'从上次保存处继续，首次从仓库权重起步。预计新增 '+budget,
+   start:'从随机初始化开始。首次存档后，默认续训将指向这次训练。预计采集 '+budget,
+   status:'在同一仓库另开终端。首份状态写出前，先看训练日志。'
+  }[task]+(win&&!el('.run-params').hidden?' 需要 WSL 的 Ubuntu 环境。':'');
+  el('pre code').textContent=trainingCommand(platform,task,steps,envs);
  }
- buttons.forEach((b,j)=>b.onclick=()=>show(j));
- show(0);
+ host.addEventListener('change',draw);
+ host.addEventListener('click',e=>{
+  const button=e.target.closest('[data-job]');
+  if(button){task=button.dataset.job;draw()}
+ });
+ draw();
 }

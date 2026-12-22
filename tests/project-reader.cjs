@@ -25,7 +25,7 @@ async function walk(browser,width,height){
   assert.equal(await at('dialog[open]').count(),0);
   assert.equal(await at('.site-dock').isVisible(),false);
   assert.equal(await at('.lesson-step').count(),9);
-  assert.match(await at('#smTopic').innerText(),/训练与选权重/);
+  assert.match(await at('#smTopic').innerText(),/训练、Play 与权重选择/);
   if(await at('[data-toc]').isVisible()){
    await at('[data-toc]').click();await at('#smPanel [data-to="3"]').click();
   }else await at('.chapter-list [data-to="3"]').click();

@@ -10,7 +10,7 @@ import {execFileSync} from 'node:child_process';
 import {lessons,mountLesson,motionExample} from '../docs/sm-course.js';
 import {samples, fps, fpsType, jointNames} from '../docs/sm-motion-data.js';
 import {seriesNames} from '../docs/motions/series.js';
-import {checkpoints} from '../docs/sm-evaluation.js';
+import {trainingCommand} from '../docs/sm-evaluation.js';
 import {mountVisual} from '../docs/sm-visual.js';
 import {study} from '../docs/sm-lab-data.js';
 import {clips,release} from '../docs/motions/verified-index.js';
@@ -135,7 +135,7 @@ test('the course score grid opens on L01, including when no clip triggers a warn
 });
 
 test('training walkthrough includes the smoke test, state fields and separate run pointers',()=>{
- const commands=examples(lessons[6]).filter(e=>e.language==='终端').map(e=>e.code);
+ const commands=examples(lessons[6]).filter(e=>e.language.includes('Bash')).map(e=>e.code);
  assert.ok(commands.includes('bash scripts/b93.sh resume --iterations 32 --envs 256'));
  for(const key of ['B93-current.txt','B93-checkpoint.txt','status.json','samples_this_run','weight_max_delta','wm_frames','policy_starts','STOP']){
   assert.ok(commands.some(c=>c.includes(key)),key);
@@ -179,7 +179,7 @@ test('eight live experiments match the examples, clip limits and boundary cases'
  const clock=slider(lessons[0],'clock');
  assert.match(clock(),/8\.66 s.*1\.900 s.*0\.43696 rad/);
  assert.match(clock(60),/7\.22 s.*1\.583 s.*0\.52436 rad/);
- const [pd,reward,ppo,wm,bptt,pick,rmse]=['pd','reward','ppo','wm','bptt','pick','rmse'].map((kind,i)=>slider(lessons[i+1],kind));
+ const [pd,reward,ppo,wm,bptt,budget,rmse]=['pd','reward','ppo','wm','bptt','samples','rmse'].map((kind,i)=>slider(lessons[i+1],kind));
  assert.match(pd(),/0\.63597 rad.*10\.09 N·m/);
  assert.match(pd(0),/-300\.00 N·m.*限幅/);
  assert.match(pd(2),/300\.00 N·m.*限幅/);
@@ -192,9 +192,9 @@ test('eight live experiments match the examples, clip limits and boundary cases'
  assert.match(wm(1),/0\.01 rad.*0\.01/);
  assert.match(bptt(),/-0\.512000.*-0\.512000/);
  assert.match(bptt(1),/-0\.125000.*-0\.125000/);
- assert.match(pick(),/8 次.*选中期/);
- assert.match(pick(60),/3 份.*选后期/);
- assert.match(pick(95),/都未达标/);
+ assert.match(budget(),/256 个环境.*8192 条转移.*0\.64 秒/);
+ assert.match(budget(64),/2048 条转移/);
+ assert.match(budget(2048),/65536 条转移/);
  assert.match(rmse(),/0\.01602 rad.*0\.92°/);
  assert.match(rmse(.02259),/0\.01602 rad/);
 });
@@ -270,12 +270,32 @@ for key in ("L01","show-spin","rise-front"):
 `],{cwd:project,env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},timeout:120000});
 });
 
-test('training comparison and sample counts use self-contained teaching examples',()=>{
- const winners=[0,1,2].map(k=>[...checkpoints].sort((a,b)=>b.scores[k]-a.scores[k])[0].name);
- assert.deepEqual(winners,['后期','中期','中期']);
- const records=[...lessons[6].html.matchAll(/<tr><th scope="row">(\d+)<\/th><td>([0-9,]+)<\/td><td>(\d+)<\/td><\/tr>/g)]
-  .map(m=>m.slice(1).map(x=>Number(x.replaceAll(',',''))));
- assert.equal(records.length,3);
- assert.deepEqual(records.map(([step,n])=>n/step),[256,256,256]);
- assert.deepEqual(records.map(r=>r[2]),[0,50,50]);
+test('the lesson builds public CLI commands and compares local checkpoint directories without uploads',()=>{
+ const content=lessons[6].html;
+ const commands=examples(lessons[6]).map(x=>x.code);
+ for(const platform of ['windows','linux']){
+  for(const task of ['start','resume','status']){
+   assert.ok(commands.includes(trainingCommand(platform, task)),platform+' '+task);
+  }
+ }
+ assert.ok(commands.includes(trainingCommand('windows','play')));
+ assert.equal(trainingCommand('windows','resume',2000,128),String.raw`.\B93.ps1 resume -Iterations 2000 -Envs 128`);
+ assert.equal(trainingCommand('linux','start',20000,1096),'bash scripts/b93.sh start --iterations 20000 --envs 1096');
+ assert.ok(content.includes('start --resume "logs/$name/latest.pt"'));
+ assert.match(content,/B93-checkpoint\.txt/);
+ assert.match(content,/B93-play\.cmd "\$folder" --four/);
+ assert.doesNotMatch(content+text('sm-evaluation.js'),/type=["']?file|FileReader|FormData|上传|data-upload|\.csv\b/);
+ const [ps,sh]=commands.filter(x=>x.includes('from scripts.b93_play_policy'));
+ assert.equal(ps.split('\n').slice(1,-1).join('\n'),sh.split('\n').slice(1,-1).join('\n'));
+ assert.match(sh,/default_run\(\)/);
+});
+
+test('the copied review code reproduces every row with the bundled CPU policy',{skip:!process.env.B93_VERIFY_CPU},()=>{
+ const python=examples(lessons[6]).find(x=>x.code.startsWith("@'")).code.split('\n').slice(1,-1).join('\n');
+ const output=execFileSync(process.env.PYTHON||'python',['-B','-c',python.replace('default_run()]',"Path('checkpoints/latest')]")],{cwd:project,timeout:120000,encoding:'utf8'});
+ const rows=[...lessons[6].html.matchAll(/<tr><th scope="row">([\w-]+)<\/th><td>([\d.]+)<\/td><td>([\d.]+)<\/td><td>([\d.]+|—)<\/td><\/tr>/g)];
+ assert.equal(rows.length,5);
+ for(const [,key,cm,deg,first] of rows){
+  assert.ok(output.split(/\r?\n/).includes([key,cm,deg,first==='—'?'-':first].join(' ')),key);
+ }
 });

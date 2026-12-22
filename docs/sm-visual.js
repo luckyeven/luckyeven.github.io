@@ -1,8 +1,8 @@
-import {mountComparison} from './sm-evaluation.js?v=2';
+import {mountTraining} from './sm-evaluation.js?v=3';
 // The small diagrams work locally, including inside the reading pack.
 import {study} from './sm-lab-data.js?v=492900';
 import {release,clips} from './motions/verified-index.js?v=492900';
-const labTitle=['左膝角度与跟踪误差','从动作到力矩','拆开一帧观测','沿着网络读形状','世界模型的预测量','梯度的回传路径','三份权重的验证结果','逐段核对动作误差'];
+const labTitle=['左膝角度与跟踪误差','从动作到力矩','拆开一帧观测','沿着网络读形状','世界模型的预测量','梯度的回传路径','本地命令速查','逐段核对动作误差'];
 const trace=[
  ['基座','10 维','高度 1、重力投影 3、机身线速度 3、机身角速度 3。占观测的第 0–9 列。'],
  ['关节角','31 维','第 10–40 列按教学机器人关节表排列。第 95 帧的左膝在第 13 列，约 0.615794 rad。'],
@@ -105,6 +105,6 @@ export function mountVisual(el,i){
  el.innerHTML='<div class="viz-head"><h2>'+labTitle[i]+'</h2></div><div class="viz-content"></div>';
  const body=el.lastElementChild;
  if(i===0)knee(body);else if(i===1)motor(body);
- else if(i===6)mountComparison(body);else if(i===7)score(body);
+ else if(i===6)mountTraining(body);else if(i===7)score(body);
  else layerDiagram(body,i);
 }

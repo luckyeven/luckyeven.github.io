@@ -1,4 +1,4 @@
-import {mountVisual} from './sm-visual.js?v=11';
+import {mountVisual} from './sm-visual.js?v=12';
 let math;
 function formulas(){
  if(window.katex)return Promise.resolve();
@@ -54,7 +54,7 @@ function writePref(name,value){
 
 export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,titles,I,num,lesson,pop,close,map,passed,award,pass}){
  const m=course.lessons[i],stage=i>>1,select=s=>reader.querySelector(s);
- const key=(i===6||i===0?'at-v3-':'at-v2-')+i,previous=Number(readPref(key));
+ const key=(i===6?'at-v4-':i===0?'at-v3-':'at-v2-')+i,previous=Number(readPref(key));
  const icon=(n,size=18)=>I(n,size),theme=document.querySelector('.header .theme-toggle');
  const stop=new AbortController(),listen={signal:stop.signal};
  const lessonTitle='第 '+num(i)+' 课';
@@ -155,6 +155,7 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
  if(previous>0&&previous<chapters.length){
   resume.textContent='继续上次阅读 · '+names[previous]+' →';resume.hidden=false;
  }
+ if(i===6)codeTools(select('.visual-lab'),I);
  codeTools(prose,I);
  course.mountLesson(prose,i);typeset(prose);
  const fontSizes=[16,18,20];
