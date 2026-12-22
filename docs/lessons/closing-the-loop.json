@@ -2,7 +2,7 @@
   {
     "id": "closing-the-loop",
     "titleZh": "G1 推杆踝的 MuJoCo 闭环建模",
-    "intro": "双推杆的行程与装配位置共同限制脚板的活动范围。结合机构图和 MuJoCo 算例，对照力矩分配、等效刚度与初始装配误差。",
+    "intro": "用两根推杆的闭环约束推导电机与踝关节的速度、力矩和折算惯量，再对照 MuJoCo 中的三种模型。",
     "sources": [
       {
         "label": "Kevin Zakka、Qiayuan Liao · Closing the loop",
@@ -32,6 +32,13 @@
         "label": "LimX · 踝与腰的并联关节映射",
         "url": "https://github.com/limxdynamics/humanoid-rl-deploy-python/blob/a04f1d22fc2619303f3db23a434643e5b14dbd0c/doc/parallel_joint_mapping_cn.md"
       }
+    ],
+    "evidence": "两种闭环模型都能保留位姿相关的传动比，显式推杆还包含杆身的质量、惯量与几何。表 1 按双踝统计新增自由度与约束行数，空间肌腱为 4 和 4，显式推杆为 12 和 12。约束行数不能直接换算成运行耗时。",
+    "inference": "令电机速度为 G 乘踝速度，代入转子动能 ½ωᵀIω，左右各出现一次 G，踝侧折算惯量便是 GᵀIG。这个矩阵只计转子贡献，推杆本体另算。",
+    "prereqs": [
+      "velocity",
+      "power",
+      "gear"
     ]
   }
 ]

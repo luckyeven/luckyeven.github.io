@@ -26,7 +26,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <link rel="stylesheet" href="notebook.min.css?v=993c4a1249">
 <link rel="stylesheet" href="surface.min.css?v=c2b61fb9d0">
 <script defer src="theme.js?v=guide2"></script>
-<script type="module" src="notebook.min.js?v=4a36b50557"></script>
+<script type="module" src="notebook.min.js?v=1cebe50759"></script>
 <script type="module" src="desk.js?v=1"></script>
 </head>
 <body class="portal">
@@ -81,7 +81,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <div class="switch-row" id="chooseRole"></div><div id="suggestions"></div></div>
 <section class="route glass"><div class="home-title"><h2>最近更新</h2></div>
 <ul class="releases">
-<li><time datetime="2026-12-22">12.22</time><a href="./?view=papers&amp;review=reviewed#index">论文核验记录 · 查看原文图表与实验条件</a></li>
+<li><time datetime="2026-12-22">12.22</time><a href="./?view=papers&amp;review=r3#index">本轮校订 326 篇 · 原文、实验与推导</a></li>
 <li><time datetime="2026-12-22">12.22</time><a href="compare.html?fault=swap&amp;frame=7">训练与部署对照 · 从输入到力矩找第一处偏差</a></li>
 <li><time datetime="2026-12-22">12.22</time><a href="derive.html">关节动力学推导 · 从角速度到阶跃超调</a></li>
 <li><time datetime="2026-12-21">12.21</time><a href="read.html?paper=2612.25700">WMsysID · 用世界模型辨识负载与关节参数</a></li>
@@ -221,7 +221,7 @@ if(!document.documentElement.classList.contains('route-pending')&&!navigator.con
 <label class="search"><span class="sr">在线检索关键词</span><input id="remoteQuery" type="search" maxlength="180" placeholder="使用英文关键词" autocomplete="off"></label>
 <button class="outline" type="submit">在线检索</button>
 </form>
-<div id="reviewScope" hidden><label><span>原文核验</span><select id="reviewFilter" aria-label="按原文核验记录筛选"><option value="">全部资料</option><option value="reviewed">有核验记录</option><option value="pending">待核验</option></select></label><small>展开笔记顶部的核验记录可查看图表与出处。</small></div>
+<div id="reviewScope" hidden><label><span>原文核验</span><select id="reviewFilter" aria-label="按原文核验记录筛选"><option value="">全部资料</option><option value="reviewed">有核验记录</option><option value="pending">待核验</option><option value="r3">本轮校订</option></select></label><small>展开笔记顶部的核验记录可查看图表与出处。</small></div>
 <div id="githubPanel" class="github-panel" hidden>
 <div><strong id="metricState">等待加载</strong><small id="metricTime"></small></div>
 <div><span>近 30 天有推送且未归档 / 近 1 小时已更新</span><strong id="activeCount">—</strong></div>

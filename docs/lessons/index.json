@@ -272,7 +272,7 @@
     },
     "2509.11388": {
       "file": "papers-0.json",
-      "titleZh": "量子 SAC 与人形仿真：理解小规模混合量子经典实验",
+      "titleZh": "量子 SAC 的 Walker2d 仿真对照实验",
       "level": "fulltext"
     },
     "2508.21043": {
@@ -427,7 +427,7 @@
     },
     "2411.06322": {
       "file": "papers-1.json",
-      "titleZh": "新增肌肉后自适应学习身体图式",
+      "titleZh": "Musashi 如何在新增肌肉后更新身体图式",
       "level": "fulltext"
     },
     "2411.01014": {
@@ -742,7 +742,7 @@
     },
     "2411.06320": {
       "file": "papers-2.json",
-      "titleZh": "肌骨肩部的身体图像学习与冗余姿态生成",
+      "titleZh": "肌骨肩部的自身体模型学习与冗余姿态生成",
       "level": "fulltext"
     },
     "2410.23682": {
@@ -982,7 +982,7 @@
     },
     "2612.06981": {
       "file": "papers-3.json",
-      "titleZh": "面向机器人安全的视角感知伤害预判与疼痛记忆",
+      "titleZh": "从不同视角预判碰撞伤害与复用风险估计",
       "level": "fulltext"
     },
     "2612.05666": {
@@ -1122,7 +1122,7 @@
     },
     "2404.09822": {
       "file": "papers-3.json",
-      "titleZh": "GuLu·XuanYuan：人形、地面与飞行的多形态机器人概念",
+      "titleZh": "GuLu XuanYuan 多形态机器人的机构设计构想",
       "level": "fulltext"
     },
     "2404.00892": {
@@ -1147,7 +1147,7 @@
     },
     "2512.10477": {
       "file": "papers-3.json",
-      "titleZh": "Symphony：关注动作强度与回放分布的演员—评论家方法",
+      "titleZh": "Symphony 如何调节动作强度和经验回放分布",
       "level": "fulltext"
     },
     "2512.01996": {
@@ -1167,7 +1167,7 @@
     },
     "2511.11218": {
       "file": "papers-3.json",
-      "titleZh": "退火强化学习课程实现全身羽毛球",
+      "titleZh": "退火强化学习课程如何训练人形机器人打羽毛球",
       "level": "fulltext"
     },
     "2511.06371": {
@@ -1242,7 +1242,7 @@
     },
     "2611.27648": {
       "file": "papers-3.json",
-      "titleZh": "TrustMimic：限制不可信的大世界模型策略梯度",
+      "titleZh": "TrustMimic：限制世界模型预测中过大的动作梯度",
       "level": "fulltext"
     },
     "2611.26596": {
@@ -1252,7 +1252,7 @@
     },
     "2611.23916": {
       "file": "papers-3.json",
-      "titleZh": "ReLoco：在一个本体策略中统一行走与跌倒起身",
+      "titleZh": "ReLoco：用同一套本体感知策略完成行走与跌倒起身",
       "level": "fulltext"
     },
     "2611.20452": {
@@ -1667,7 +1667,7 @@
     },
     "2611.32665": {
       "file": "papers-5.json",
-      "titleZh": "DiffGR00T：让真实执行误差反传到高层 VLA",
+      "titleZh": "DiffGR00T：用世界模型把预测的执行误差传回 VLA 动作头",
       "level": "fulltext"
     },
     "2412.14172": {
@@ -1907,7 +1907,7 @@
     },
     "2611.08097": {
       "file": "papers-5.json",
-      "titleZh": "STEP：在策略表示里显式学习跨模态与未来预测",
+      "titleZh": "STEP：用跨模态预测与未来状态预测训练感知行走策略",
       "level": "fulltext"
     },
     "2604.17335": {

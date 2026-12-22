@@ -21,7 +21,10 @@ export function placeReview(id,scope){
      a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';
      row.append(a,document.createTextNode(source.note));fold.append(row);
    }
-   if(level==='partial')fold.append(node('small','本次核对仅覆盖以上内容。其余译文与教学算例仍需分别复核。'));
+   if(level==='partial')fold.append(node('small','以上是本篇实际对照的范围。文中的教学推导与算例用于解释方法，引用数据请以原文为准。'));
+   if(document.getElementById('evidence')){
+     const a=node('a','查看实验与分析 ↓');a.href='#evidence';fold.append(a);
+   }
  }else fold.append(node('p',level==='abstract'?'本篇依据摘要整理，实验细节请查原文。':'这篇中文笔记还没有逐项对照记录。引用数字前请从「来源」核对原始图表、工况和版本。'));
  const src=document.getElementById('sources');
  if(src){const a=node('a','查看本篇来源 ↓');a.href='#sources';fold.append(a)}

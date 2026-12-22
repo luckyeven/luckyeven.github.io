@@ -19,7 +19,7 @@
 
 ## 阅读、核验与实验
 
-- [论文核验记录](https://luckyeven.github.io/?view=papers&review=reviewed#index) 按已对照原文的项目筛选。展开论文顶部的“部分核验”查看原文版本、图表及适用工况。编辑记录在 `docs/evidence.js`，不沿用全文可得性或已读状态推断核验程度。2026 年 12 月 22 日的两轮共记录 61 篇的部分核验范围，第二轮修订 22 篇正文。
+- [论文核验记录](https://luckyeven.github.io/?view=papers&review=reviewed#index) 按已对照原文的项目筛选。展开论文顶部的“部分核验”查看原文版本、图表及适用工况。编辑记录在 `docs/evidence.js`，不沿用全文可得性或已读状态推断核验程度。前两轮记录 61 篇，[本轮另校订 326 篇](https://luckyeven.github.io/?view=papers&review=r3#index)，覆盖现有 387 篇笔记。每条记录只说明已对照的内容。重点是实验设计、指标定义与适用范围，未对论文进行独立复现实验。
 - [带载阶跃实验](https://luckyeven.github.io/derive.html#experiment) 在同一个目标下切换四组惯量与增益。打开“叠加离散控制与传动误差”比较延迟、力矩上限、噪声和简化间隙。可分享参数、游标和缩放。离散模型是单轴教学算例。
 - [训练与部署逐帧对照](https://luckyeven.github.io/compare.html?fault=swap&frame=7) 使用 23 关节、5 帧、380 维合成 Actor。浏览器按已导出权重复算，并与 64 帧 PyTorch 和 ONNX Runtime 录制输出比较。安装 `docs/examples/verify_actor.py` 列出的依赖后可运行 `node tests/compare-export.mjs --generate` 更新对照数据。此实验只检查数值流程，不验证机器人稳定性。
 - 阅读页点公式，或通过底部的“章节”查看推导。选中一段文字后点“批注选段”可保留摘录并高亮所在段落。“工具”提供专注阅读、中英术语、批注和备份。个人学习数据保存在当前浏览器，清理站点数据前请导出 JSON。导入先预览，确认后按记录合并。

@@ -91,6 +91,11 @@ async function check(){
     assert.equal(search().get('review'),'reviewed');
     assert.equal(count(''),reviewIds.length);
     assert.ok(all('.source-badge').every(b=>b.dataset.level==='partial'||b.dataset.level==='checked'));
+    choose('reviewFilter','r3');
+    assert.equal(count(''),326);
+    assert.equal(search().get('review'),'r3');
+    route('/?view=papers&review=r3#index');
+    assert.equal(count(''),326);
     choose('reviewFilter','pending');
     assert.equal(count(''),data.length-reviewIds.length);
     assert.ok(all('.source-badge').every(b=>b.dataset.level==='pending'));

@@ -211,7 +211,7 @@ if(type==='course'&&key==='rsl-rl'){
   showReader();
   return;
 }
-const index=type==='course'?null:await json('lessons/index.json?v=wm1');let lesson,row,repoLesson;
+const index=type==='course'?null:await json('lessons/index.json?v=review3');let lesson,row,repoLesson;
 if(type==='course'&&key==='ppo-amp'){
   lesson=await json('amp-course.json?v=rl2');
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
@@ -225,7 +225,7 @@ if(type==='course'&&key==='ppo-amp'){
 }else{
   const entry=index[type==='paper'?'papers':'repos'][key];
   if(!entry)throw Error('这条内容尚未收录，请返回目录重新选择。');
-  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=study3'),json(type==='paper'?'papers.json?v=wm1':'repos.json?v=svm1')]);
+  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=review3'),json(type==='paper'?'papers.json?v=review3':'repos.json?v=svm1')]);
   lesson=all.find(x=>(x.id||x.repo)===key);
   $('article').dataset.scope=entry.level;
   row=catalog.find(x=>(x.id||x.repo)===key);
@@ -274,7 +274,7 @@ if(isAmpCourse){
 }
 const isGaitCourse=type==='course'&&key==='train-gait';
 const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type==='repo'&&['unitreerobotics/unitree_rl_lab','LeCAR-Lab/HumanoidVerse','leggedrobotics/rsl_rl','isaac-sim/IsaacLab','unitreerobotics/unitree_mujoco'].includes(key));
-const readings=isGaitCourse?await json('gait-papers.json?v=edit1'):type==='paper'?await json('gait-papers.json?v=edit1').catch(()=>null):null;
+const readings=isGaitCourse?await json('gait-papers.json?v=review3'):type==='paper'?await json('gait-papers.json?v=review3').catch(()=>null):null;
 const reading=type==='paper'?readings?.[key]:null;
 const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=edit1'):null;
 if((type==='course'&&key==='parallel-ankle')||(type==='paper'&&key==='closing-the-loop')){
@@ -385,7 +385,7 @@ if(type==='course'&&key==='export-policy'){
  c.append(link('在浏览器检查模型的输入与输出','read.html?course=toolkit#onnx'));
 }
 if (!$('article').querySelector('pre')) {
-  const exercises = await json('lesson-exercises.json?v=edit1').catch(()=>[]);
+  const exercises = await json('lesson-exercises.json?v=review3').catch(()=>[]);
   const example = exercises.find(item=>item.ids.includes(key));
   if (example) {
     const {listing} = await import('./gait.js?v=edit1');
@@ -406,9 +406,9 @@ if(isAmpCourse){
   practice.append(download,el('pre','python -m pip install torch\npython ppo_amp_joint.py --iterations 160 --seed 7\npython ppo_amp_joint.py --iterations 160 --seed 7 --style-weight 0','rsl-code'));
   paragraph(practice,'后两条训练命令使用同一随机种子。第二次训练把风格权重置零。比较每次打印的 task、style 和两个 D 分数；原配置的 mixed 应等于 0.7 × task + 0.3 × style（显示值有四舍五入）。本例的默认权重的 CPU 复算在第 160 轮得到 task=0.8589、style=0.7511、mixed=0.8266。同一种子关闭风格项时，末批 task 接近 0。脚本仍会更新判别器，这一组只用于比较奖励的影响。');
 }
-if(lesson.evidence||lesson.limitations){const evidence=section('evidence',lesson.evidence?'实验与局限':'局限');paragraph(evidence,lesson.evidence);if(lesson.evidence&&lesson.limitations)evidence.append(el('h3','局限'));paragraph(evidence,lesson.limitations,'callout source-note');}const practical=section('practical','工程实践');list(practical,lesson.practical,true);
+renderEvidence(lesson);const practical=section('practical','工程实践');list(practical,lesson.practical,true);
 if(studyReader)studyReader.renderPractice(lesson.study,{section,link});
-if(type==='repo'){const papers=await json('papers.json?v=wm1');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
+if(type==='repo'){const papers=await json('papers.json?v=review3');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
 if(type!=='paper')gait?.addPractice(key,{section,link});
 if(type==='course'&&['mujoco','actuator-sysid'].includes(key)){
   const links=el('div',undefined,'related-cards');
@@ -417,14 +417,29 @@ if(type==='course'&&['mujoco','actuator-sysid'].includes(key)){
   practical.append(links);
 }
 }
+if(type==='paper'&&key==='closing-the-loop')renderEvidence(lesson);
 const sources=section('sources','来源'),ul=el('ul',undefined,'source-list');for(const source of lesson.sources||[]){const li=el('li'),a=link(source.label,source.url);try{a.append(el('small',new URL(source.url).hostname));}catch{}li.append(a);ul.append(li);}sources.append(ul);if(row.previous||row.next){
  const navigation=section('lessons','课程导航');
  const links=el('div',undefined,'related-cards');
  for(const [label,course] of [['上一章',row.previous],['下一章',row.next]])if(course)links.append(link(label+' · '+course.titleZh,'read.html?course='+course.id));
  navigation.append(links);
-}showReader();}
+}
+showReader(lesson.prereqs);
+}
+function renderEvidence(lesson){
+ if(!lesson.evidence&&!lesson.limitations)return;
+ const title=lesson.id==='closing-the-loop'?'模型对照与折算惯量':lesson.evidence?'实验与局限':'局限';
+ const area=section('evidence',title);
+ paragraph(area,lesson.evidence);
+ if(lesson.inference){
+   area.append(el('h3','读数与推算'));
+   paragraph(area,lesson.inference);
+ }
+ if(lesson.evidence&&lesson.limitations)area.append(el('h3','局限'));
+ paragraph(area,lesson.limitations,'callout source-note');
+}
 // Point each experiment to its prerequisites without duplicating the derivation.
-function addPrerequisites(){
+function addPrerequisites(prereqs){
  const sections={
    'bode':['joint','pd','roots','response'],
    'first-order':['compare','pd','response'],
@@ -442,8 +457,11 @@ function addPrerequisites(){
    'wbc':['floating','quadratic']
  };
  const names={velocity:'角速度与加速度',inertia:'转动惯量',power:'转矩与功率',gear:'惯量折算',quadratic:'速度二次项',pd:'单轴 PD',roots:'二次方程求根',response:'阶跃与超调'};
- if(type==='course'&&Object.hasOwn(sections,key)){
-   const [id,...refs]=sections[key];
+ const route=type==='paper'&&prereqs?.length
+   ? [key==='closing-the-loop'?'jacobian':'equations',...prereqs]
+   : type==='course'&&Object.hasOwn(sections,key)?sections[key]:null;
+ if(route){
+   const [id,...refs]=route;
    const target=$(id)?.querySelector('h2');
    if(target){
      const nav=el('div',undefined,'math-steps');
@@ -459,12 +477,12 @@ function addPrerequisites(){
    try{sessionStorage.setItem('notes-proof-return',JSON.stringify({source:location.search,section:section?.id}));}catch{}
  });
 }
-function showReader(){
+function showReader(prereqs){
   if(type==='paper')placeReview(key,$('article').dataset.scope);
   if(type==='course'&&['policy-io','export-policy','acceptance','twin','real-runtime','faults','toolkit'].includes(key)){
     $('readingMeta').prepend(link('逐帧对照 · 找到首个偏差','compare.html?fault=swap&frame=7'));
   }
-  addPrerequisites();
+  addPrerequisites(prereqs);
   if(type==='course'&&['world-model','identification','actuator-sysid'].includes(key)){
     $('readingMeta').append(link('WMsysID · 世界模型辨识与负载适应','read.html?paper=2612.25700'));
   }

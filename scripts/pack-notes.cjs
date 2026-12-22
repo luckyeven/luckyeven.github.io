@@ -6,6 +6,7 @@ const {createHash}=require('node:crypto');
 const {gzipSync}=require('node:zlib');
 const assert=require('node:assert/strict');
 const esbuild=require('esbuild');
+const {pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'../docs');
 const check=process.argv.includes('--check');
 const read=f=>readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
@@ -27,6 +28,15 @@ async function script(name,entries){
     minify:true,charset:'utf8',legalComments:'inline',
     stdin:{resolveDir:root,contents:entries.map(f=>"import './"+f+".js';").join('\n')},
     plugins:[{name:'keep-lazy',setup(build){
+      // The catalogue needs the status and tooltip, not every paper's source notes.
+      if(name==='notebook')build.onLoad({filter:/[/\\]evidence\.js$/},async({path:file})=>{
+        const {reviewFor,reviewIds}=await import(pathToFileURL(file));
+        const rows=reviewIds.map(id=>{
+          const {level,label,batch}=reviewFor(id);
+          return [id,{level,label,batch}];
+        });
+        return {contents:'const checks=new Map('+JSON.stringify(rows)+');export function reviewFor(id){return checks.get(id)??null}'};
+      });
       build.onResolve({filter:/^\.\//},args=>{
         if(args.kind==='dynamic-import'&&args.path!=='./policy-figure.js?v=obs1')
           return {path:args.path,external:true};

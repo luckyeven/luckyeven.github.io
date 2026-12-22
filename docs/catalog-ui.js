@@ -214,7 +214,10 @@ function catalogRows(tokens){
     const n=rows.filter(reviewed).length;
     f.options[1].textContent='有核验记录 · '+n;
     f.options[2].textContent='待核验 · '+(rows.length-n);
-    if(f.value)rows=rows.filter(r=>reviewed(r)===(f.value==='reviewed'));
+    const recent=r=>reviewStatus(r.id,lessonIndex.papers[r.id]?.level)[2]?.batch==='r3';
+    f.options[3].textContent='本轮校订 · '+rows.filter(recent).length;
+    if(f.value==='r3')rows=rows.filter(recent);
+    else if(f.value)rows=rows.filter(r=>reviewed(r)===(f.value==='reviewed'));
   }
   const kind=$('kind');
   const facet=row=>state.view==='papers'?row.date.slice(0,4):row.kind;
@@ -510,7 +513,7 @@ function restoreCatalog(){
  for(const [field,param] of [['kind','filter'],['sort','sort']]){
     if([...$(field).options].some(o=>o.value===p.get(param)))$(field).value=p.get(param);
  }
- if(tab==='papers'&&['reviewed','pending'].includes(p.get('review')))$('reviewFilter').value=p.get('review');
+ if(tab==='papers'&&['reviewed','pending','r3'].includes(p.get('review')))$('reviewFilter').value=p.get('review');
  state.page=Math.max(12,Math.min(1000,parseInt(p.get('n'),10)||12));
  if(categories.includes(p.get('direction')))state.category=p.get('direction');
  render();
