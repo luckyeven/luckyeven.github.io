@@ -244,3 +244,62 @@ header .brand>a:not(.avatar-glass){white-space:nowrap}
  .tracking #transport button{padding-inline:7px;min-width:32px}
  .tracking #slots select{font-size:12px}
 }
+
+/* The framework chooser is independent of the viewer and its model downloads. */
+#frameworkPicker{max-width:790px;margin:clamp(32px,7vh,88px) auto 0;padding-bottom:84px}
+.picker-title{margin:0 6px 21px}
+.picker-title span{display:flex;align-items:center;gap:8px;font-size:.93rem;color:var(--blue);font-weight:650}
+.picker-title span:before{content:"";height:14px;width:4px;border-radius:3px;background:currentColor}
+.picker-title h1{margin-top:5px;line-height:1.35}
+#frameworkCards{display:grid;gap:20px}
+.framework-card{position:relative;isolation:isolate;display:block;overflow:hidden;border-radius:28px;color:var(--ink);background:var(--glass);border:1px solid #fff9;box-shadow:0 18px 56px #22477e12,0 3px 12px #22477e09;backdrop-filter:blur(20px)}
+[data-theme=dark] .framework-card{border-color:var(--line)}
+.fw-copy{width:65%;padding:clamp(28px,4vw,46px)}
+.fw-copy h2{font-size:clamp(1.9rem,4.6vw,2.55rem);line-height:1.15;letter-spacing:-.04em}
+.fw-copy [data-spec]{display:block;color:var(--blue);font-size:.96rem;margin-top:10px;font-weight:600}
+.fw-copy p{max-width:23em;margin:22px 0 10px;color:var(--ink);font-size:1.06rem;font-weight:450;line-height:1.8;text-wrap:balance}
+.fw-copy [data-motion]{display:block;color:var(--sub);font-size:.92rem;font-weight:500}
+.fw-open{margin-top:28px;border-radius:14px;display:inline-flex;gap:18px;align-items:center;background:#205edc;color:#fff;padding:13px 22px;box-shadow:0 5px 15px #1958cb30}
+.fw-art{position:absolute;inset:0 0 0 48%;z-index:-1;overflow:hidden;background:radial-gradient(ellipse 52% 72% at 59% 65%,var(--glow),transparent),linear-gradient(115deg,transparent,var(--sky));mask-image:linear-gradient(to right,transparent,#000 32%)}
+.fw-grid{position:absolute;inset:0;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(var(--line) 1px,transparent 1px);background-size:32px 32px;opacity:.42;mask-image:radial-gradient(ellipse at center,#000 25%,transparent 88%)}
+.fw-orbit{position:absolute;bottom:5%;left:56%;width:58%;height:11%;border:1px solid color-mix(in srgb,var(--blue) 32%,transparent);border-radius:50%;transform:translateX(-50%);background:radial-gradient(ellipse,#2062df35,transparent 68%);outline:1px solid var(--line);outline-offset:8px}
+.fw-art img{position:absolute;bottom:5%;height:104%;width:auto;left:55%;transform:translateX(-50%);filter:drop-shadow(0 12px 9px #193c6625)}
+.picker-help{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:18px 6px}
+.picker-help a{padding:5px 0;font-size:.92rem;color:var(--sub)}
+.picker-help a:hover{color:var(--blue)}
+#replayBoot{text-align:center;padding:16vh 12px;color:var(--sub)}
+.play-heading,#frameworkSwitch{display:flex;align-items:center;gap:16px}
+#frameworkSwitch{padding:9px 13px;gap:8px;min-height:42px;background:var(--glass);border:1px solid var(--line);border-radius:13px;font-size:.95rem}
+#frameworkSwitch span:last-child{color:var(--sub);font-size:.87rem;font-weight:500}
+#frameworkSwitch:hover,.framework-card:hover{border-color:color-mix(in srgb,var(--blue) 40%,transparent)}
+#frameworkSwitch:focus-visible,.framework-card:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+@media (prefers-reduced-motion:no-preference){
+ .fw-open svg,.fw-open{transition:transform .18s ease,background .18s ease}
+ .framework-card:is(:hover,:focus-visible) .fw-open svg{transform:translateX(4px)}
+ .framework-card:is(:hover,:focus-visible) .fw-open{background:#104bc8}
+}
+@media(max-width:780px){
+ #frameworkSwitch span:last-child{display:none}
+ .play-heading{gap:10px}
+}
+@media(max-width:670px){
+ .play-heading h1#heading{margin:0}
+ #frameworkSwitch{min-height:39px;padding:8px 10px;font-size:.88rem}
+ #frameworkPicker{margin-top:32px;max-width:460px}
+ .picker-title{margin-bottom:16px}
+ .framework-card{border-radius:22px}
+ .fw-art{inset:0 0 auto;height:184px;background:radial-gradient(ellipse at 45% 25%,var(--glow),transparent 60%),linear-gradient(150deg,var(--sky),transparent 95%);mask-image:none}
+ .fw-orbit{left:50%;width:38%;bottom:7%}
+ .fw-art img{left:50%;bottom:6%;height:102%}
+ .fw-copy{width:100%;padding:198px 22px 22px}
+ .fw-copy h2{font-size:1.83rem}
+ .fw-copy [data-spec]{margin-top:6px}
+ .fw-copy p{margin:14px 0 6px}
+ .fw-open{margin-top:18px;justify-content:center;width:100%}
+ .picker-help a{font-size:.86rem}
+}
+@media(max-height:730px) and (max-width:670px){
+ #frameworkPicker{margin-top:20px}
+ .fw-art{height:130px}
+ .fw-copy{padding:144px 18px 18px}
+}

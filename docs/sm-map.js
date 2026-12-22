@@ -76,7 +76,7 @@ function paint(){
  <div class="smallrows">${[j*2,j*2+1].map(i=>`<button class="entry ${win(i)?'done':i===n?'now':''}" data-lesson="${i}" aria-label="第 ${num(i)} 课 ${titles[i]}${win(i)?'，自测通过':''}" ${i===n?'aria-current="step"':''}><span class="num">${win(i)?I('check',14):num(i)}</span><b>${titles[i]}</b>${I('chev',13)}</button>`).join('')}</div>
  <button class="prize" data-award="${j}">${I('medal',15)} ${awards[j]}${I('chev',12)}</button></div></article>`).join('')}</div>
  <div class="end" data-lesson="-1"><span class="cup">${I('medal',26)}</span><div><small>项目终点 · 自测 ${k} / 8</small><h2>完成 Sim2Sim 对照报告</h2></div><button aria-label="查看项目记录" data-lesson="-1">${I('right',17)}</button></div>
- <div class="foot"><span>${saved?'自测与实验笔记保存在本机':'当前仅在本页保存进度'}</span><a href="replay.html">对比权重 ${I('ext',12)}</a></div></div></div>`;
+ <div class="foot"><span>${saved?'自测与实验笔记保存在本机':'当前仅在本页保存进度'}</span><a href="replay.html">策略对比 ${I('ext',12)}</a></div></div></div>`;
  updateLocate();
 }
 function jump(i){$('#smLand'+i)?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
@@ -128,7 +128,7 @@ function notebook(j){
 }
 function summary(){
  pop('SuperMimic · 项目记录',`<h2>已通过 ${count()} / 8 节自测</h2><p>通过自测只记录理解进度。把实际训练和跨仿真的数据填入下表，再导出实验报告。</p><div class="smrows">${awards.map((v,j)=>`<button data-award="${j}">${v}<small>${fields[j].filter((_,i)=>state['n'+j+i]?.trim?.()).length} / 3 已填写</small></button>`).join('')}</div>
- <div class="smnav"><a href="replay.html">去做策略对比 ↗</a><button class="smGo" data-export>导出 Markdown</button></div>`);
+ <div class="smnav"><a href="replay.html">策略对比 ↗</a><button class="smGo" data-export>导出 Markdown</button></div>`);
 }
 function saveNotes(){
  let out='# SuperMimic · 教学机器人实验记录\n\n';
@@ -177,8 +177,8 @@ async function route(){
  window.scrollTo(0,0);
  try{
   const [{openLesson},course,picker]=await Promise.all([
-   import('./sm-reader.js?v=13'),import('./sm-course.js?v=15'),
-   i===0?import('./sm-motion-picker.js?v=1'):null
+   import('./sm-reader.js?v=13'),import('./sm-course.js?v=16'),
+   i===0?import('./sm-motion-picker.js?v=2'):null
   ]);
   if(task!==id)return;
   view=openLesson({reader,dialog,i,course,picker,stages,titles,I,num,lesson,pop,close,map,

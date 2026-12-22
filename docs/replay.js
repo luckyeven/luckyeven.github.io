@@ -1,3 +1,4 @@
+import {selectionURL} from './replay-frameworks.js?v=1';
 import {clips,release} from './motions/verified-index.js?v=492900';
 import {getPlayback,referenceFrames,base,iterationLabel} from './motions/policy-data.js?v=3';
 import {getSequence} from './motions/policy-source.js?v=5';
@@ -21,7 +22,7 @@ if(lab){
  document.body.classList.add('tracking');
  document.title='教学机器人 · 动作跟踪实验｜人形机器人笔记';
  $('heading').textContent='动作跟踪实验';
- $('mode').textContent='返回策略对比 · 导入 .pt';
+ $('mode').textContent='策略对比 · 选择训练框架 →';
  $('privacy').hidden=$('toolTitle').hidden=true;
  const files=$('labFiles');
  files.append($('actions'),$('weights'),$('clear'));
@@ -139,7 +140,8 @@ function stop(){preview=false;cancelAnimationFrame(rAF);rAF=0;$('play').textCont
 function abort(){$('labWait').hidden=true;controller?.abort();busy++;$('process').hidden=true}
 function urlFor(id){
  const url=new URL(location.href);url.searchParams.set('clip',id);url.searchParams.delete('compare');
- $('mode').href='?clip='+encodeURIComponent(id)+(lab?'':'&mode=lab');
+ $('frameworkSwitch').href=selectionURL(url).href;
+ $('mode').href=lab?$('frameworkSwitch').href:'?clip='+encodeURIComponent(id)+'&mode=lab';
  $('refFile').textContent='选择 '+id+'.npz';
  history.replaceState(null,'',url);$('studio').href='motions.html?clip='+encodeURIComponent(id);
 }
@@ -519,4 +521,4 @@ $('formats').addEventListener('toggle',()=>{if(!$('formats').open&&location.hash
 function openFormat(){if(!lab&&location.hash==='#formats'){$('formats').open=true;$('formats').scrollIntoView()}}
 addEventListener('hashchange',openFormat);
 select.onchange=change;
-change().then(openFormat);
+export function startReplay(){return change().then(openFormat)}

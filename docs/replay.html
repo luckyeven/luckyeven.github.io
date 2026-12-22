@@ -1,22 +1,50 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#eef5ff"><title>教学机器人 · 策略对比｜人形机器人笔记</title>
-<link rel="icon" href="shifeng.jpg"><link rel="stylesheet" href="avatar.css?v=1"><link rel="stylesheet" href="replay.css?v=7">
+<link rel="icon" href="shifeng.jpg"><link rel="stylesheet" href="avatar.css?v=1"><link rel="stylesheet" href="replay.css?v=8">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="theme.js?v=guide2"></script>
 <link rel="stylesheet" href="co-create.css?v=1">
 <script defer src="co-create.js?v=1"></script>
-<link rel="modulepreload" href="motions/library.js?v=b9401">
-<link rel="modulepreload" href="motions/verified-index.js?v=492900">
-<link rel="modulepreload" href="b93-model.js?v=8">
-<link rel="modulepreload" href="replay-engine.js?v=3">
 <link rel="stylesheet" href="site-surface.css?v=1">
-<script type="module" src="site-surface.js?v=3"></script>
-<script type="module" src="replay.js?v=11"></script></head><body class="sf-replay">
+<script type="module" src="site-surface.js?v=4"></script>
+<script type="module" src="replay-entry.js?v=1"></script></head><body class="sf-replay">
 <header><div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="查看 LinkedIn 主页"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./">人形机器人笔记</a></div>
 <nav><a href="./#sm-8">第 8 课</a><a id="studio" href="motions.html">动作库</a><button class="theme-toggle" aria-label="切换主题">◐</button></nav></header>
 <main>
-<div class="title"><div><small>SuperMimic · 教学机器人</small><h1 id="heading">策略对比</h1></div><label class="choose"><span>参考动作</span><select id="clip" aria-label="选择动作"></select></label></div>
+<div id="frameworkPicker" hidden>
+ <div class="picker-title">
+  <span>策略对比</span>
+  <h1>选择训练框架</h1>
+  <p id="unknownFramework" role="status" hidden>链接中的框架暂未接入。请选择下方可用的框架。</p>
+ </div>
+ <div id="frameworkCards"></div>
+ <template id="frameworkCard">
+  <a class="framework-card" href="replay.html">
+   <div class="fw-art" aria-hidden="true">
+    <div class="fw-grid"></div><div class="fw-orbit"></div>
+    <img data-image alt="" width="640" height="872">
+   </div>
+   <div class="fw-copy">
+    <h2 data-name></h2>
+    <span data-spec></span>
+    <p data-description></p>
+    <span data-motion></span>
+    <span class="fw-open">进入对比 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+   </div>
+  </a>
+ </template>
+ <div class="picker-help"><a href="./#sm-7">训练、Play 与权重选择 ↗</a><a href="./#sm-8">Sim2Sim 验收 ↗</a></div>
+</div>
+<div id="replayBoot" hidden role="status"><span id="bootText"></span> <a id="bootRetry" hidden>重试</a></div>
+<noscript>请启用 JavaScript 后选择训练框架。</noscript>
+<div id="replayApp" hidden>
+<div class="title">
+ <div class="play-heading"><h1 id="heading">策略对比</h1>
+ <a id="frameworkSwitch" href="replay.html" aria-label="切换训练框架" title="切换训练框架"><span id="frameworkName"></span>
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg><span>切换框架</span></a></div>
+ <label class="choose"><span>参考动作</span><select id="clip" aria-label="选择动作"></select></label>
+</div>
 <p id="labIntro" hidden>左边是示范，右边是仿真。点「慢放片段」看机器人从哪里开始跟不上。</p>
 <div class="grid">
 <section id="player" aria-label="同步回放">
@@ -37,7 +65,7 @@
 </section>
 <aside class="tools">
 <div class="toolHead"><h2 id="toolTitle">我的权重</h2><button id="clear" hidden>移除本机模型</button></div>
-<p id="privacy">从训练目录选择 <code>latest.pt</code>。本页最多同时保留两份权重，文件不上传，刷新后清空。</p>
+<p id="privacy">从训练目录选择 <code>latest.pt</code>。本页最多同时保留两份权重，文件不上传，刷新或切换框架后清空。</p>
 <div class="row" id="actions"><button id="load" class="primary" disabled>导入我的 .pt</button></div>
 <input type="file" id="input" hidden accept=".pt">
 <div class="row info"><a id="guide" href="#formats">导入说明</a></div>
@@ -112,5 +140,6 @@
 <p>参考动作按需从 <a href="https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/data/b93_all_v5" target="_blank" rel="noopener noreferrer">动作数据目录 ↗</a> 读取。也可选择仓库里的同名 NPZ 文件，校验通过后再使用。自己的权重请用上方「导入我的 .pt」。</p>
 <div class="row"><button id="refFile">选择当前动作 NPZ</button><input id="raw" hidden type="file"><span id="localMsg" role="status"></span></div>
 </details>
-<footer><a href="./#sm-7">← 训练诊断与权重选择</a><a href="./#sm-8">回到 Sim2Sim 验收 →</a></footer>
+<footer><a href="./#sm-7">← 训练、Play 与权重选择</a><a href="./#sm-8">回到 Sim2Sim 验收 →</a></footer>
+</div>
 </main></body></html>

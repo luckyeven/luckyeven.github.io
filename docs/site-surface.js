@@ -31,7 +31,9 @@ function siteNavigation(){
     const nav=document.createElement('nav');nav.setAttribute('aria-label',name);
     for(const [href,title] of links){
      const a=document.createElement('a');a.href=href;a.textContent=title;
-     if(a.pathname===location.pathname){
+     if(href==='replay.html'&&($('#frameworkPicker')?.hidden||$('#studio #replay'))){
+      a.dataset.frameworkPicker='';
+     }else if(a.pathname===location.pathname){
       a.href=location.href;a.setAttribute('aria-current','page');
       a.onclick=e=>{e.preventDefault();dialog.close()};
      }
@@ -54,6 +56,8 @@ function siteNavigation(){
    dialog.addEventListener('keydown',e=>e.stopPropagation());
    body.append(dialog);
   }
+  const picker=dialog.querySelector('[data-framework-picker]');
+  if(picker)picker.href=$('#frameworkSwitch, #studio #replay').href;
   dialog.showModal();
  });
 }

@@ -32,7 +32,7 @@ function badge(i){
 }
 for(const [i,[title,desc,href]] of [
  ['工程中心','机构分解与工程参数','engineering.html'],['教学机器人 3D','查看关节与限位','xuandun.html'],['物理实验','关节响应与接触力','physics.html'],
- ['模型下载','URDF 与网格','model/xuandun_b93.zip'],['关节参数','额定与峰值扭矩','engineering.html#drives'],['策略回放','观察动作跟踪误差','replay.html']
+ ['模型下载','URDF 与网格','model/xuandun_b93.zip'],['关节参数','额定与峰值扭矩','engineering.html#drives'],['策略对比','选择训练框架与参考动作','replay.html']
 ].entries()){
  const a=link(href,undefined,'portal-tile');if(href.endsWith('.zip'))a.download='';
  const copy=el('span');copy.append(el('strong',title),el('small',desc));a.append(badge(i),copy);$('gateways').append(a);

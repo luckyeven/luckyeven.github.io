@@ -46,7 +46,7 @@ export function mountMotionPicker(host) {
       <div class="mp-links">
         <span data-motion-meta></span>
         <a data-motion-github target="_blank" rel="noopener"></a>
-        <a data-motion-replay target="_blank" rel="noopener">对比回放 ↗</a>
+        <a data-motion-replay target="_blank" rel="noopener">策略对比 ↗</a>
       </div>
       <div class="mp-sample">
         <div class="mp-timeline">

@@ -98,6 +98,7 @@ test('从搜索进入 SuperMimic 地图、课程与策略比较',()=>{
   assert.equal(match('小策略实验').href,'replay.html?clip=L01&mode=lab');
   assert.equal(match('SuperMimic 学习地图').href,'./#home');
   assert.equal(match('B93 策略对比').href,'replay.html');
+  for(const term of ['选择框架','SuperMimic 策略对比','训练框架','权重对比'])assert.equal(match(term).href,'replay.html',term);
   assert.equal(match('控制延迟与跟踪误差').href,'./#delay-lab');
   assert.equal(match('机器人基础课程').href,'./#roadmap');
   assert.ok(findGroups(index,'指纹不符').some(g=>g.match.href==='replay.html'));

@@ -7,9 +7,10 @@ const ids=['rise-front','rise-right','rise-left'];
 
 async function compare(browser,width){
   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
-  const errors=[];
+  const errors=[],requests=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{
+    requests.push(new URL(r.url()).pathname);
     if(r.method()!=='GET'||/\.pt(?:$|\?)|\/482900\/|policy-(?:index|thumbs)\.js/.test(r.url()))errors.push(r.method()+' '+r.url());
   });
   const ready=async(id,side)=>{
@@ -23,7 +24,14 @@ async function compare(browser,width){
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   };
   await page.goto(new URL('replay.html?clip=rise-front&compare=482900',base).href);
+  const framework=page.locator('#frameworkCards [data-framework="supermimic"]');
+  await framework.waitFor({state:'visible'});
+  assert.equal(await page.locator('#player').isVisible(),false);
+  assert.match(await framework.innerText(),/俯卧撑起/);
+  assert.deepEqual(requests.filter(path=>/replay\.js|replay-engine|b93-model|b93-data|\.wasm$|\.bin$|\.npz$|three\//.test(path)),[]);
+  await framework.press('Enter');
   await ready(ids[0],'492900');
+  assert.equal(new URL(page.url()).searchParams.get('framework'),'supermimic');
   assert.equal(await page.inputValue('#right'),'default');
   assert.match(await page.textContent('#gains'),/Kp 513\.966 .*Kd 32\.720 .*±300/);
   await page.selectOption('#joint','1');
@@ -45,6 +53,9 @@ async function compare(browser,width){
       assert.equal(await page.inputValue('#left'),'default');
       assert.match(await page.textContent('#lb'),/492900/);
     }
+    const back=new URL(await page.locator('#frameworkSwitch').getAttribute('href'),base);
+    assert.equal(back.searchParams.get('clip'),id);
+    assert.equal(back.searchParams.has('framework'),false);
     assert.equal(await page.locator('#metrics button').count(),0);
     await page.locator('#seek').evaluate(e=>{e.value=e.max;e.dispatchEvent(new Event('input'))});
     assert.equal(await page.inputValue('#seek'),await page.getAttribute('#seek','max'));
