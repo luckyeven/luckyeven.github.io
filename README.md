@@ -120,8 +120,8 @@ node --test tests/*.mjs
 ## 工程实验与维护
 
 - [虚拟机器人](https://luckyeven.github.io/read.html?course=twin#lab)采用固定骨盆、简化惯量和手设策略。关节日志可导入[双日志对照](https://luckyeven.github.io/read.html?course=acceptance#simulation)。内置的 25 / 60 ms 左膝例子在阈值 0.0001 rad 时，首次位置差异出现在 0.03 s。所有内置故障数据均为合成数据。
-- [实验室](https://luckyeven.github.io/#labs)、[工具箱](https://luckyeven.github.io/#tools)与[故障排查](https://luckyeven.github.io/#cases)的索引在 `docs/engineering.js`。入口、搜索和恢复阅读位置分别见 `portal.js`、`catalog-ui.js`、`study-state.js`。新增论文时，在 `paper-labs.js` 核对公式与动画是否匹配。无匹配演示且有符号表时，普通论文页提供符号练习。
-- 电机与控制、进阶课程、虚拟机器人、工具和故障案例分别见 `docs/` 下的 `mechanics`、`advanced`、`twin`、`toolkit` 和 `diagnose` 系列模块。文件解析在浏览器本地进行。ONNX 接口检查只读模型元数据。验证输出值时需另跑 Python 脚本。
+- [实验室](https://luckyeven.github.io/#labs)与[工具箱](https://luckyeven.github.io/#tools)的索引在 `docs/engineering.js`。入口、搜索和恢复阅读位置分别见 `portal.js`、`catalog-ui.js`、`study-state.js`。新增论文时，在 `paper-labs.js` 核对公式与动画是否匹配。无匹配演示且有符号表时，普通论文页提供符号练习。
+- 电机与控制、进阶课程、虚拟机器人、工具和双日志对照分别见 `docs/` 下的 `mechanics`、`advanced`、`twin`、`toolkit` 和 `diagnose` 系列模块。文件解析在浏览器本地进行。ONNX 接口检查只读模型元数据。验证输出值时需另跑 Python 脚本。
 - 首页的继续学习会恢复上次阅读的章节及部分实验设置。虚拟机器人还会重算上次的回放帧。文件、模型和日志不写入学习记录。
 
 ## 本地预览与复算

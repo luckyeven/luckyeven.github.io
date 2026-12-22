@@ -1,5 +1,5 @@
 // Explicit allowlist. No log data, inputs, paths, graph snapshots or account data.
-import {activity,activityKey,answersFor,quizKey,readKey,stages,lessons,stageQuestions} from './study-path.js?v=guide2';
+import {activity,activityKey,answersFor,quizKey,readKey,stages,lessons,stageQuestions} from './study-path.js?v=guide3';
 export const notesKey='notes-margin-v1';
 const format='humanoid-study/1',limit=4*1024*1024;
 const lessonSet=new Set(lessons.map(l=>l.id)),stageSet=new Set(stages.map(s=>s.id));
@@ -36,7 +36,10 @@ export function decode(raw){
  check(typeof raw==='string'&&new TextEncoder().encode(raw).length<=limit);
  const d=JSON.parse(raw);
  check(d?.format===format&&object(d.read)&&object(d.quiz)&&object(d.checks));
- check(Array.isArray(d.lessons)&&Array.isArray(d.notes)&&d.lessons.every(id=>lessonSet.has(id)));
+ check(Array.isArray(d.lessons)&&Array.isArray(d.notes));
+ // Older backups can include completion of the retired case library.
+ d.lessons=d.lessons.filter(id=>id!=='faults');
+ check(d.lessons.every(id=>lessonSet.has(id)));
  check(Object.entries(d.read).every(validRead)&&Object.entries(d.checks).every(([k,v])=>stageSet.has(k)&&typeof v==='boolean'));
  check(Object.entries(d.quiz).every(([k,v])=>choices.has(k)&&Number.isInteger(v)&&v>=0&&v<choices.get(k)));
  const safe=d.notes.map(cleanNote);

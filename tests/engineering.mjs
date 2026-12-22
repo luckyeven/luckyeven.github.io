@@ -1,18 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {courses,experiments,tools,problems,topics,indexRows,lookup} from '../docs/engineering.js';
+import {courses,experiments,tools,topics,indexRows,lookup} from '../docs/engineering.js';
 import {lessonsB93} from '../docs/b93-path.js';
 import {isRead,courseKey} from '../docs/study-state.js';
 import {paperDemo} from '../docs/paper-labs.js';
 
-const rows=indexRows([...experiments,...tools,...topics,...problems]);
+const rows=indexRows([...experiments,...tools,...topics]);
 test('教学入口均有站内目标，交互实验无重复',()=>{
-  assert.equal(courses.length,14);
+  assert.equal(courses.length,13);
   assert.equal(experiments.length,32);
   assert.equal(new Set(courses.map(x=>x.id)).size,courses.length);
   assert.equal(new Set(experiments.map(x=>x.href)).size,experiments.length);
   for(const course of courses.filter(c=>c.anchor==='lab'))assert.ok(experiments.some(x=>x.href===course.href),course.id);
-  assert.equal(problems.length,7);
+  assert.ok(!courses.some(c=>c.id==='faults'));
+  assert.ok(![...lessonsB93,...rows].some(r=>r.href.includes('course=faults')));
   assert.equal(experiments.filter(x=>x.href==='xuandun.html').length,1);
   const standalone=['engineering.html','engineering.html#parallel','physics.html','physics.html?mode=contact','xuandun.html'];
   assert.deepEqual(experiments.map(x=>x.href).filter(x=>!x.startsWith('read.html')).sort(),standalone);

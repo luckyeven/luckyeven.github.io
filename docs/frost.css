@@ -155,8 +155,6 @@ html body:is(.portal,.reader-page,.eng,.lab-page,.physics){
   .portal #search .found-related{gap:6px}
   /* Keep the directory compact. The whole row is still one accessible link. */
   .portal .route-head p{font-size:.91rem;line-height:1.65;margin:7px 0 13px;text-wrap:pretty}
-  .portal #cases .route-head>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
-  .portal #cases .route-head>div>a{font-size:.84rem}
   .portal #tools .route-head>div{width:100%}
   .portal #tools .quick-model{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;font-size:0}
   .portal #tools .quick-model a{display:grid;place-items:center;min-height:41px;color:var(--blue);font-size:.84rem;font-weight:580;
@@ -165,12 +163,12 @@ html body:is(.portal,.reader-page,.eng,.lab-page,.physics){
   .portal .gates{gap:8px}
   .portal .portal-card{padding:12px 14px;gap:3px}
   .portal .portal-card>span{font-size:.85rem}
-  .portal :is(#toolList,#caseList) .portal-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 11px}
-  .portal :is(#toolList,#caseList) .portal-card div{display:contents}
-  .portal :is(#toolList,#caseList) .portal-card div span{grid-row:1/3;grid-column:3}
-  .portal :is(#toolList,#caseList) .portal-card div span:first-child{display:grid;place-items:center;grid-column:1;
+  .portal #toolList .portal-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 11px}
+  .portal #toolList .portal-card div{display:contents}
+  .portal #toolList .portal-card div span{grid-row:1/3;grid-column:3}
+  .portal #toolList .portal-card div span:first-child{display:grid;place-items:center;grid-column:1;
     font-variant-numeric:tabular-nums;border-radius:11px;background:var(--tab);width:35px;height:35px}
-  .portal :is(#toolList,#caseList) .portal-card>span{grid-column:2}
+  .portal #toolList .portal-card>span{grid-column:2}
   .portal :is(#labFilters,#b93Groups){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
   .portal :is(#labFilters,#b93Groups) button{display:flex;align-items:center;justify-content:center;padding:5px 1px;min-height:40px;font-size:clamp(.76rem,3.5vw,.87rem)}
   .portal #labFilters{grid-template-columns:minmax(46px,.65fr) 1fr 1fr}

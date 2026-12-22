@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {bodyRows,catalogIndex,findGroups} from '../docs/search-engine.js';
-import {courses,experiments,tools,topics,problems} from '../docs/engineering.js';
+import {courses,experiments,tools,topics} from '../docs/engineering.js';
 import {lessons} from '../docs/study-path.js';
 import {model} from './helpers/b93.mjs';
 import {lessonsB93} from '../docs/b93-path.js';
@@ -11,9 +11,14 @@ import {clips as v5} from '../docs/motions/verified-index.js';
 
 const {joints,courses:chapters}=JSON.parse(readFileSync(new URL('../docs/search-index.json',import.meta.url)));
 const entries=[...lessonsB93,...experiments.map(e=>({...e,kind:'实验'})),
-  ...tools.map(e=>({...e,kind:'工具'})),...problems.map(e=>({...e,kind:'故障'})),
+  ...tools.map(e=>({...e,kind:'工具'})),
   ...topics.map(e=>({...e,kind:'课程'})),...courses.map(c=>({title:c.titleZh,href:'read.html?course='+c.id,tags:c.keywords,kind:'课程'}))];
 const index=catalogIndex(entries,chapters,joints);
+test('搜索索引移除故障案例，保留双日志对照',()=>{
+  assert.ok(!Object.hasOwn(chapters,'faults'));
+  assert.ok(!index.some(r=>r.href?.includes('course=faults')||r.kind==='故障'));
+  assert.ok(findGroups(index,'双日志对照').some(g=>g.match.href.includes('course=acceptance')));
+});
 const match=q=>findGroups(index,q)[0]?.match;
 const hits=g=>[g.match,...g.others].map(r=>r.href);
 

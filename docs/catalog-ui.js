@@ -1,4 +1,4 @@
-import {courses,topics,experiments,tools,problems,normalize,indexRows,lookup} from './engineering.js?v=atlas1';
+import {courses,topics,experiments,tools,normalize,indexRows,lookup} from './engineering.js?v=atlas1';
 import {reviewStatus} from './status-label.js';
 import {isRead} from './study-state.js?v=eng1';
 const $ = id => document.getElementById(id);
@@ -466,7 +466,7 @@ $('discovery').addEventListener('submit',async event=>{
 });
 let localGuides;
 function guideIndex(){
-  return localGuides??=indexRows([...experiments,...tools,...problems,...topics,
+  return localGuides??=indexRows([...experiments,...tools,...topics,
     ...courses.map(c=>({href:c.href,title:c.titleZh,desc:c.intro,tags:c.keywords})),
     ...Array.from(document.querySelectorAll('#training-chain h4 a')).map(a=>({title:a.textContent,desc:a.closest('article').querySelector('p')?.textContent,href:a.getAttribute('href')}))
   ]);

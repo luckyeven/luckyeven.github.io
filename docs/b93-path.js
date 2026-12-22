@@ -36,12 +36,11 @@ export const pathsB93=[
   ['book-math','机器学习数学','分清策略均值与已采样动作'],
   ['world-model','世界模型','观察多步预测中的误差累积']
  ]],
- ['部署与排查',[
+ ['部署与验收',[
   ['export-policy','策略导出','检查动作缩放与髋关节目标'],
   ['realtime','实时通信','对照总线时序与膝关节误差'],
   ['real-runtime','运行时保护','反馈超时前后的关节角'],
   ['acceptance','双日志对照','按关节名对照命令和反馈'],
-  ['faults','故障回放','在模型上核对原设置与对照组']
  ]]
 ];
 export const lessonsB93=pathsB93.flatMap(([group,items])=>items.map(([key,title,desc])=>({

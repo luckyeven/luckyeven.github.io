@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stride,strideAngles,b93Stride,positionError,velocity,twist,timing,encoderSample} from '../docs/advanced-math.js';
-import {faultPose,logAxis,trace} from '../docs/diagnose-math.js';
+import {logAxis} from '../docs/diagnose-math.js';
 import {axis} from '../docs/twin-math.js';
 import {transfer} from '../docs/b93-transfer.js';
 import {boundedPose} from '../docs/b93-lesson.js';
@@ -66,31 +66,6 @@ test('1 kHz 反馈严格取已送达的帧，丢失与启动空窗不会被补�
   near(encoderSample(rows[33],'A').angle,.005*32);
   const first=timing({can:1.1,ec:.25,spike:0,drop:0})[0];
   assert.equal(encoderSample(first,'A'),null);
-});
-
-test('故障原设置与对照组复用同一帧，角度与掩码、统计量、电机槽位互不混用',()=>{
-  const row=trace('mismatch').rows[10];
-  const raw=faultPose('mismatch',row,false),fixed=faultPose('mismatch',row,true);
-  near(raw.angles.left_knee_pitch,row[3]);near(fixed.angles.left_knee_pitch,row[4]);
-  near(raw.angles.right_knee_pitch,fixed.angles.left_knee_pitch);
-  const vibrating=trace('vibration').rows[0];
-  near(faultPose('vibration',vibrating,false).angles.left_knee_pitch,.44);
-  const start=trace('start').rows[0];
-  near(faultPose('start',start,false).angles.left_hip_pitch,.08);
-  near(faultPose('start',start,true).angles.left_hip_pitch,0);
-  const yaw=trace('yaw').rows;
-  near(faultPose('yaw',yaw.at(-1),true).rot[2],0);
-  near(faultPose('yaw',yaw[100],false).rot[2],.01/Math.tan(Math.PI/160));
-  const amp=trace('amp').rows[9];
-  near(faultPose('amp',amp,false).angles.left_knee_pitch,amp[4]);
-  near(faultPose('amp',amp,true).angles.left_knee_pitch,amp[3]);
-  const ankle=trace('ankle').rows[40];
-  for(const fixed of [false,true]){
-    const {angles}=faultPose('ankle',ankle,fixed);
-    near(angles.left_ankle_pitch,ankle[fixed?2:1]*Math.PI/180);
-    near(angles.left_ankle_roll,ankle[fixed?8:7]*Math.PI/180);
-  }
-  assert.equal(faultPose('bus',trace('bus').rows[1],false),null);
 });
 
 test('双日志区分 31 个实验机轴、29 个台架主轴和未知名称，包括右髋与腕的反号',()=>{

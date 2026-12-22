@@ -18,10 +18,10 @@ if(location.hash&&location.hash!=='#home'){
 }
 </script>
 <link rel="stylesheet" href="notebook.min.css?v=2d4e70f26e">
-<link rel="stylesheet" href="surface.min.css?v=ec078c9ad2">
+<link rel="stylesheet" href="surface.min.css?v=979df72bad">
 <script defer src="theme.js?v=guide2"></script>
-<script type="module" src="notebook.min.js?v=c029f42d89"></script>
-<script type="module" src="desk.js?v=1"></script>
+<script type="module" src="notebook.min.js?v=2dccee8393"></script>
+<script type="module" src="desk.js?v=2"></script>
 <link rel="stylesheet" href="sm-map.css?v=8">
 <script type="module" src="sm-map.js?v=12"></script>
 <link rel="stylesheet" href="learning-shell.css?v=8">
@@ -34,7 +34,7 @@ if(location.hash&&location.hash!=='#home'){
 <a href="#home">项目地图</a><a href="#roadmap">基础课程</a><a href="#labs">交互实验</a><a href="#tools">工具箱</a><a href="#index">资料库</a></nav>
 <div class="head-actions">
 <form class="head-search" id="quickForm" role="search"><button id="showSearch" type="button" aria-label="全站搜索" title="全站搜索 (/)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
-<input id="quickQuery" type="search" enterkeyhint="search" maxlength="100" autocomplete="off" placeholder="搜索课程、关节…" aria-label="搜索课程、公式、关节名或故障现象">
+<input id="quickQuery" type="search" enterkeyhint="search" maxlength="100" autocomplete="off" placeholder="搜索课程、关节…" aria-label="搜索课程、公式、关节名或工具">
 <kbd aria-hidden="true">/</kbd></form>
 <button type="button" class="theme-toggle" aria-label="切换深色模式">◐</button><button type="button" data-desk="menu" class="desk-menu" aria-label="我的学习工具" title="我的学习工具"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4a2 2 0 012-2h12v20H7a2 2 0 01-2-2zm0 16a2 2 0 012-2h12M10 2v10l2.5-2 2.5 2V2"/></svg></button></div>
 </div></header>
@@ -96,8 +96,7 @@ if(location.hash&&location.hash!=='#home'){
 <svg viewBox="0 0 182 75" id="previewPlot" role="img" aria-label="一周期目标轨迹与延迟轨迹"><path d="M2 14H180M2 38H180M2 62H180" fill="none" stroke="currentColor" opacity=".12"/><path id="goal" fill="none" stroke="#049480" stroke-width="2" stroke-dasharray="4 3"/><path id="actual" fill="none" stroke="currentColor" stroke-width="2.5"/><circle id="dot" r="4.5" fill="#ef7927" stroke="white"/></svg>
 <small>虚线为目标角，实线为延迟后的角度</small>
 <button id="preview" type="button">播放一个周期</button><a href="read.html?course=twin#lab">进入虚拟机器人 →</a></div></aside></div></details><div class="switch-row" id="labFilters"></div><div class="gates" id="labList"></div></section>
-<section class="route glass" id="tools" hidden><div class="route-head"><div><h2>工程工具箱</h2><p>查参数、检查文件或对照日志排查故障。本机文件只在浏览器内解析。</p></div></div><div class="gateways" id="gateways"></div><h3>检查与计算</h3><div id="toolList" class="gates"></div></section>
-<section class="route glass" id="cases" hidden><div class="route-head"><div><h2>工程故障排查</h2><a href="#tools">← 返回工具箱</a><p>按故障现象查找案例。对照实验使用合成日志。</p></div></div><div class="gates" id="caseList"></div></section>
+<section class="route glass" id="tools" hidden><div class="route-head"><div><h2>工程工具箱</h2><p>查关节参数、检查模型文件、对照训练日志。本机文件只在浏览器内解析。</p></div></div><div class="gateways" id="gateways"></div><h3>检查与计算</h3><div id="toolList" class="gates"></div></section>
 
 <section id="roadmap" hidden class="route glass" aria-labelledby="routeTitle"><div class="route-head"><div><h2 id="routeTitle">机器人基础课程</h2><p>按知识点学习 10 个阶段。想跟着项目训练一个策略，去 <a href="#home">SuperMimic 项目地图 →</a></p></div><output id="routeProgress" aria-live="polite"></output></div><details class="goal-picker"><summary>按目标找课</summary><div class="switch-row" id="chooseRole"></div><div id="suggestions"></div></details><div id="routeStages"></div></section>
 <section id="book-shelf" hidden class="route glass" aria-labelledby="book-title"><div class="route-head"><div><h2 id="book-title">在线教材与中文笔记</h2></div></div>
@@ -165,7 +164,6 @@ if(location.hash&&location.hash!=='#home'){
 <article class="route-card"><h4><a href="read.html?course=humanoid-imu">IMU 与人形机器人状态估计</a></h4><p>调节三维机身姿态，核对四元数、安装外参和重力投影。用陀螺仪回放对齐策略观测。</p><ul><li><a href="read.html?course=humanoid-imu#quaternion">四元数姿态台</a></li><li><a href="read.html?course=humanoid-imu#imu-rate">积分回放</a></li></ul></article>
 <article class="route-card"><h4><a href="read.html?course=real-runtime">真机运行时：通信、推理与状态机</a></h4><p>通信线程更新状态，推理线程读取快照，状态机决定何时发送目标角。上电先检查反馈，再切换站立与行走。</p></article>
 <article class="route-card"><h4><a href="read.html?course=acceptance">实机验收与仿真差距</a></h4><p>保存同一时钟下的指令、状态和动作。对照失稳前后的日志，定位首次偏差。</p></article>
-<article class="route-card"><h4><a href="#cases">部署故障回放</a></h4><p>用合成日志复现膝关节抖动、起步失稳和原地转向失效，检查最先异常的信号。</p></article>
 </div></section>
 <section class="route-phase" id="chain-advanced"><header><h3><span>05</span>工程进阶课</h3><p>按具体问题选读，实验参数可以独立调整。</p></header><div class="gates" id="newCourses"></div></section>
 <section class="route-phase" id="deploy-options"><header><h3><span>06</span>开源部署方案</h3></header><div class="deployment-table" tabindex="0" role="region" aria-label="开源方案对照表"><table><thead><tr><th>方案</th><th>覆盖范围</th><th>移植时检查</th></tr></thead><tbody>
@@ -184,7 +182,7 @@ if(location.hash&&location.hash!=='#home'){
 </div></section>
 
 <section class="route glass" id="search" hidden><div class="home-title"><h2>全站搜索</h2><a href="#index">分类浏览资料库 →</a></div>
-<form class="finder" id="findForm" role="search"><input type="search" id="findQuery" maxlength="100" autocomplete="off" aria-label="搜索课程、工具和资料" placeholder="搜索课程、公式、关节名或故障现象"><button type="submit">搜索</button></form><div id="searchFilters" class="switch-row"></div><p id="searchInfo" role="status"></p><div id="searchItems"></div><button type="button" id="showMore" class="outline more" hidden>显示更多</button></section>
+<form class="finder" id="findForm" role="search"><input type="search" id="findQuery" maxlength="100" autocomplete="off" aria-label="搜索课程、工具和资料" placeholder="搜索课程、公式、关节名或工具"><button type="submit">搜索</button></form><div id="searchFilters" class="switch-row"></div><p id="searchInfo" role="status"></p><div id="searchItems"></div><button type="button" id="showMore" class="outline more" hidden>显示更多</button></section>
 <div id="library" hidden><section class="learning-banner" aria-label="资料库"><div><h2>资料库</h2><a id="allSearch" href="#search">搜索全站内容</a></div></section>
 <div class="counts" aria-label="目录收录数量">
 <button data-nav="papers"><strong id="paperCount">387</strong><span>篇研究资料</span></button>
@@ -231,7 +229,6 @@ if(location.hash&&location.hash!=='#home'){
 <li><time>12.20</time><a href="xuandun.html">教学机器人 · 31 轴交互模型与步态回放</a></li>
 <li><time>12.20</time><a href="read.html?course=twin#lab">虚拟机器人与双日志对照</a></li>
 <li><time>12.20</time><a href="#tools">工程工具箱与本地文件检查</a></li>
-<li><time>12.20</time><a href="#cases">七种训练与部署故障回放</a></li>
 <li><time>12.20</time><a href="read.html?course=export-policy#code">ONNX 校验与扫频数据导入修正</a></li>
 <li><time>12.19</time><a href="read.html?paper=closing-the-loop#study">Closing the loop · G1 推杆踝精读</a></li>
 </ul></details>

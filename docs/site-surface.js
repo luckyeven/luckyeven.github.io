@@ -17,7 +17,7 @@ function siteNavigation(){
  const routes=[
   ['学习',[['./#home','项目地图'],['./#roadmap','基础课程'],['./#training-chain','训练到真机'],['./#xuandun','按部位选课']]],
   ['教学机器人',[['xuandun.html','整机 3D'],['engineering.html','工程中心'],['physics.html','物理实验'],['motions.html','动作室'],['replay.html','策略对比'],['./#sm-8','Sim2Sim 验收']]],
-  ['资料与工具',[['./#index','资料库'],['./#search','全站搜索'],['./#labs','交互实验'],['./#tools','工具箱'],['./#cases','故障排查'],['compare.html','部署逐帧对照']]]
+  ['资料与工具',[['./#index','资料库'],['./#search','全站搜索'],['./#labs','交互实验'],['./#tools','工具箱'],['compare.html','部署逐帧对照']]]
  ];
  let dialog;
  menu.addEventListener('click',()=>{
@@ -87,7 +87,7 @@ function reader(){
  if(!back)return;
  // readerState restores the originating location when arriving from a search or lesson.
  const locations={home:'项目地图',roadmap:'基础课程','training-chain':'训练到真机',
-  xuandun:'按部位选课',labs:'交互实验',tools:'工具箱',cases:'故障排查',
+  xuandun:'按部位选课',labs:'交互实验',tools:'工具箱',
   search:'全站搜索',papers:'论文库',repos:'开源库',index:'资料库','book-shelf':'书架'};
  const id=back.hash.slice(1);
  const name=Object.hasOwn(locations,id)?locations[id]:(/^sm-[1-8]$/.test(id)?'项目课程':'上一页');

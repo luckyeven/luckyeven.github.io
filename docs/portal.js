@@ -1,5 +1,5 @@
 import {pathsB93,lessonsB93} from './b93-path.js?v=edit1';
-import {courses,topics,tools,experiments,problems,courseURL} from './engineering.js?v=atlas1';
+import {courses,topics,tools,experiments,courseURL} from './engineering.js?v=atlas1';
 import {attachSearch} from './search-ui.js?v=guide3';
 import {recent,saveReturn} from './study-state.js?v=eng2';
 
@@ -32,7 +32,7 @@ function badge(i){
 }
 for(const [i,[title,desc,href]] of [
  ['工程中心','机构分解与工程参数','engineering.html'],['教学机器人 3D','查看关节与限位','xuandun.html'],['物理实验','关节响应与接触力','physics.html'],
- ['模型下载','URDF 与网格','model/xuandun_b93.zip'],['故障排查','七组故障日志','#cases'],['策略对比','本地评测动作跟踪','replay.html']
+ ['模型下载','URDF 与网格','model/xuandun_b93.zip'],['关节参数','额定与峰值扭矩','engineering.html#drives'],['策略对比','本地评测动作跟踪','replay.html']
 ].entries()){
  const a=link(href,undefined,'portal-tile');if(href.endsWith('.zip'))a.download='';
  const copy=el('span');copy.append(el('strong',title),el('small',desc));a.append(badge(i),copy);$('gateways').append(a);
@@ -74,11 +74,11 @@ function laboratory(filter){
  });
  cards('labList',experiments.filter(e=>selected==='全部'||e.category===selected));
 }
-cards('toolList',tools);cards('caseList',problems);
+cards('toolList',tools);
 cards('newCourses',courses.filter(c=>c.anchor==='lab'&&c.id!=='beyondmimic-pd').map(c=>({...c,title:c.titleZh,desc:c.question,href:courseURL(c.id)})));
 const paths={
  '入门学习':[['建立坐标系','book-modern-robotics'],['读四元数','humanoid-imu#quaternion'],['算一次逆动力学','dynamics#lab'],['计算 Kp 和 Kd','beyondmimic-pd'],['练习平衡','balance#lab'],['看一拍策略','policy-io#flow']],
- '强化学习':[['读观测张量','policy-io#tensor'],['训练第一条策略','rsl-rl'],['诊断 PPO','training-debug#lab'],['重定向动作','retarget#lab'],['复查 AMP','faults#amp'],['多步预测','world-model#lab']],
+ '强化学习':[['读观测张量','policy-io#tensor'],['训练第一条策略','rsl-rl'],['诊断 PPO','training-debug#lab'],['重定向动作','retarget#lab'],['对照 AMP 示范','ppo-amp#b93-live'],['多步预测','world-model#lab']],
  '实机部署':[['核对模型','toolkit#model'],['对齐 ONNX','export-policy#code'],['确认并联映射','parallel-ankle#deploy'],['量化通信延迟','realtime#lab'],['比较两份日志','acceptance#simulation']]
 };
 let role='入门学习';
@@ -111,7 +111,7 @@ document.addEventListener('click',e=>{
    if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();go(a.hash);}
  }else if(a.pathname.endsWith('/read.html'))saveReturn(a);
 });
-const groups=[['实验',experiments],['工具',tools],['故障',problems]];
+const groups=[['实验',experiments],['工具',tools]];
 const guides=Array.from(document.querySelectorAll('#training-chain a,#book-shelf a,#routeStages .path-row h4 a'))
   .filter(a=>a.getAttribute('href').startsWith('read.html?course='))
   .map(a=>({title:a.textContent,href:a.getAttribute('href'),desc:a.closest('article')?.querySelector('h4')?.textContent||''}));
@@ -141,7 +141,7 @@ for(const [i,a] of [...$('navLinks').children].entries()){
  path.setAttribute('d',icons[i]);svg.append(path);b.prepend(svg);dock.append(b);
 }
 const routeIds=['roadmap','training-chain','book-shelf','sim2real'];
-const panes=['smReader','home','xuandun','labs','tools','cases','search','library',...routeIds];
+const panes=['smReader','home','xuandun','labs','tools','search','library',...routeIds];
 const chapterLinks=[...document.querySelectorAll('.chain-nav a')];
 const chapters=chapterLinks.map(a=>$(a.hash.slice(1)));
 const sectionRoutes=Object.fromEntries(chapters.map(s=>[s.id,'training-chain']));
@@ -170,6 +170,7 @@ function route(event){
  // Traversal between fragments can send popstate and then hashchange.
  // A second scroll reset would undo the map's saved reading position.
  if(event?.type==='hashchange'&&routedURL===location.href)return;
+ if(location.hash==='#cases')history.replaceState(null,'',location.pathname+'#tools');
  routedURL=location.href;
  const target=location.hash.slice(1);
  if(target==='roadmap')document.dispatchEvent(new Event('study-roadmap'));
@@ -180,7 +181,7 @@ function route(event){
  document.documentElement.classList.remove('route-pending');
  $('course-nav').hidden=!routeIds.includes(tab);
  $('lab-nav').hidden=!['labs','xuandun'].includes(tab);
- const nav=tab==='cases'?'tools':tab==='xuandun'?'labs':routeIds.includes(tab)?'roadmap':tab==='library'?'index':tab;
+ const nav=tab==='xuandun'?'labs':routeIds.includes(tab)?'roadmap':tab==='library'?'index':tab;
  for(const a of document.querySelectorAll('.head nav a,#course-nav a,#lab-nav a,.site-dock a')){
    a.setAttribute('aria-current',String(a.hash==='#'+(a.closest('nav')?nav:tab)));
  }

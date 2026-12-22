@@ -1,40 +1,11 @@
 // Node.js 22.7+   node --test tests/diagnose.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {scenarios,trace,readLog,compare,exampleLogs,jointFields} from '../docs/diagnose-math.js';
+import {readLog,compare,exampleLogs,jointFields} from '../docs/diagnose-math.js';
 import {csv,simulate} from '../docs/twin-math.js';
 
 const near=(x,y,eps=1e-9)=>assert.ok(Math.abs(x-y)<eps,x+' != '+y);
 const logs=mode=>exampleLogs(mode).map(readLog);
-test('七个实验全滑块范围均为有限、递增的记录',()=>{
-  assert.equal(Object.keys(scenarios).length,7);
-  for(const [id,{knob:[,,lo,hi,step]}] of Object.entries(scenarios)){
-    for(let i=0;i<=Math.round((hi-lo)/step);i++){
-      const {rows,peak}=trace(id,+(lo+step*i).toFixed(6));
-      assert.ok(rows.every((row,k)=>row.every(Number.isFinite)&&(!k||row[0]>rows[k-1][0])));
-      near(Math.abs(rows[peak][1]-rows[peak][2]),Math.max(...rows.map(r=>Math.abs(r[1]-r[2]))));
-    }
-  }
-  assert.throws(()=>trace('vibration',26));
-  assert.throws(()=>trace('ankle',Infinity));
-});
-test('教学反例的方向、量纲和时序',()=>{
-  const a=trace('mismatch').rows[10];
-  near(a[1]+a[2],.84);near(a[3],a[1]);near(a[4],a[2]);
-  const vibration=trace('vibration',25).rows;
-  near(vibration[5][3],-2.4);near(vibration[4][3],0);
-  assert.ok(Math.abs(vibration.at(-2)[1])>.09);
-  assert.ok(Math.abs(vibration.at(-2)[2])<.001);
-  const start=trace('start').rows;
-  near(start[0][1],.08);near(start[4][1],0);
-  assert.ok(trace('yaw',.1).rows.every(r=>r[1]===r[2]));
-  assert.ok(trace('yaw').rows.some(r=>r[1]!==r[2]));
-  assert.deepEqual(trace('amp').rows.at(-1).slice(1,3),[97,50]);
-  assert.deepEqual(trace('amp',0).rows.at(-1).slice(1,3),[50,50]);
-  assert.deepEqual(trace('bus').rows.at(-1),[40,2.4,0,6,1080,540]);
-  const ankle=trace('ankle').rows[40];
-  near(ankle[1],19.130738,1e-5);near(ankle[2],-20);
-});
 test('同一时基逐帧比较，保留序号缺口和工况分组，首处分叉只报告一次',()=>{
   const [a,b]=logs('gait');
   const result=compare(a,b,{shiftMs:-12});

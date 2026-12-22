@@ -24,7 +24,7 @@ async function renderEngineering(){
  $('originalTitle').textContent=special.question;
  $('eyebrow').textContent=special.category;
  $('lead').textContent=special.intro;
- const panel=key==='toolkit'?'tools':key==='faults'?'cases':'labs';
+ const panel=key==='toolkit'?'tools':'labs';
  $('back').href='./#'+panel;
  const ctx={section,link,el,meta};
  if(['twin','toolkit','dynamics','retarget'].includes(key))meta.append(link('打开教学机器人 3D','xuandun.html'));
@@ -41,9 +41,6 @@ async function renderEngineering(){
    const bar=el('div',undefined,'related-cards');
    for(const a of toolkitLinks)if(!a.href.startsWith('read.html?course=toolkit'))bar.append(link(a.title,a.href));
    rest.append(bar);
- }else if(key==='faults'){
-   const [m]=await Promise.all([import('./diagnose.js?v=edit1'),styles('diagnose')]);
-   await m.renderFaults(ctx);
  }else if(['motor-sizing','dynamics','balance','wbc'].includes(key)){
    const [m]=await Promise.all([import('./mechanics.js?v=deriv1'),styles('mechanics')]);
    await m.renderMechanics(key,ctx);
@@ -52,7 +49,7 @@ async function renderEngineering(){
    await m.renderAdvanced(key,ctx);
  }
  const nav=section('engine-next','更多实验'),bar=el('div',undefined,'related-cards');
- bar.append(link('交互实验室','./#labs'),link('工程工具箱','./#tools'),link('故障排查','./#cases'));
+ bar.append(link('交互实验室','./#labs'),link('工程工具箱','./#tools'));
  nav.append(bar);showReader();
 }
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
@@ -242,9 +239,9 @@ if(type==='course'&&['mujoco','train-gait','policy-io','actuator-sysid','export-
 }
 const also={
  'book-math':['training-debug'], 'robot-model':['dynamics','motor-sizing'], 'humanoid-imu':['estimation'],
- 'real-runtime':['realtime','faults'], 'export-policy':['toolkit','twin'], 'policy-io':['twin','training-debug'],
+ 'real-runtime':['realtime'], 'export-policy':['toolkit','twin'], 'policy-io':['twin','training-debug'],
  'actuator-sysid':['identification','motor-sizing'], 'mujoco':['twin','balance'], 'bode':['identification','twin'],
- 'ppo-amp':['retarget','training-debug'], 'train-gait':['balance','wbc','world-model'], 'acceptance':['faults','twin']
+ 'ppo-amp':['retarget','training-debug'], 'train-gait':['balance','wbc','world-model'], 'acceptance':['twin']
 };
 if(type==='course')for(const id of also[key]||[]){
  const c=engineering.find(c=>c.id===id);
@@ -353,7 +350,7 @@ if(!isAmpCourse&&(lesson.equations?.length||reading)&&(reading||studyReader||isU
    gait.addExercise(simulation,reading.topic,exercises);
  }
  if(isAcceptance){
-   const [m]=await Promise.all([import('./diagnose.js?v=edit1'),styles('diagnose')]);
+   const [m]=await Promise.all([import('./diagnose.js?v=edit2'),styles('diagnose')]);
    $('readingMeta').append(link('双日志回放','#simulation'));
    m.renderCompare(simulation);
  }else if(isWm){
@@ -479,7 +476,7 @@ function addPrerequisites(prereqs){
 }
 function showReader(prereqs){
   if(type==='paper')placeReview(key,$('article').dataset.scope);
-  if(type==='course'&&['policy-io','export-policy','acceptance','twin','real-runtime','faults','toolkit'].includes(key)){
+  if(type==='course'&&['policy-io','export-policy','acceptance','twin','real-runtime','toolkit'].includes(key)){
     $('readingMeta').prepend(link('逐帧对照 · 找到首个偏差','compare.html?fault=swap&frame=7'));
   }
   addPrerequisites(prereqs);
@@ -514,4 +511,5 @@ function showReader(prereqs){
   // The formula index already opens any closed details and centers the target.
   if(target&&!target.matches('[data-tex]'))requestAnimationFrame(()=>target.scrollIntoView());
 }
-main().catch(error=>{const p=el('p',error.message),a=link('返回研究目录','./');$('loading').replaceChildren(el('h2','暂时无法打开解读'),p,a);});
+if(type==='course'&&key==='faults')location.replace('./#tools');
+else main().catch(error=>{const p=el('p',error.message),a=link('返回研究目录','./');$('loading').replaceChildren(el('h2','暂时无法打开解读'),p,a);});

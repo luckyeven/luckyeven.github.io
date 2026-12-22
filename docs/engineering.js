@@ -14,7 +14,6 @@ export const courses=[
  ['training-debug','PPO 训练诊断','根据训练日志定位性能下降的起点','按更新轮次对齐 KL 散度、策略熵、价值误差和优势，定位异常首次出现的批次。','策略训练','entropy value loss advantage 奖励 学习率'],
  ['world-model','可微世界模型','多步预测中的梯度传播','对照 Dreamer 的隐状态与 SuperMimic 的可微预测，逐步追踪误差和梯度。','策略训练','RSSM rollout Dreamer 反向传播'],
  ['toolkit','机器人工具箱','检查模型、总线与训练记录','在本机浏览器里检查报文占用、机器人模型、ONNX 接口与 PPO 指标。示例可直接运行，所选文件留在本机。','工程工具','计算器 检查器','can'],
- ['faults','工程故障排查','按时间戳定位首个异常信号','七组故障案例均使用合成日志。每次只改一个条件，比较观测、指令和反馈首次出现偏差的时刻。','工程案例','排障 诊断 失稳','mismatch']
 ].map(([id,titleZh,question,intro,category,keywords,anchor='lab'])=>({id,titleZh,question,intro,category,keywords,anchor,href:courseURL(id,anchor)}));
 
 const item=([target,title,desc,tags=''])=>{
@@ -36,15 +35,6 @@ export const tools=[
  ['bode#sweep','扫频 CSV 分析','拟合带宽、延迟与相位','伯德图'],
  ['bode#margins','开环稳定裕度','读增益裕度与相位裕度','闭环 频率响应']
 ].map(item);
-export const problems=[
- ['mismatch','训练正常，换到 MuJoCo 就失稳','对照同一状态的观测与动作','Sim2Sim ONNX'],
- ['vibration','膝关节高频抖动','沿采样、延迟、增益追踪响应','PD 震荡 振荡 伯德图'],
- ['start','起步时身体不稳','检查初始姿态、历史与目标交接','扶腰 复位'],
- ['yaw','直行正常，原地转不动','分开看线速度和偏航指令','转向 yaw 站立奖励'],
- ['amp','AMP 判别器准确率接近 100%','对齐专家和策略的特征定义','风格奖励 四元数'],
- ['bus','新增电机后有节点掉线','区分 ID 冲突和总线拥堵','CAN 丢帧'],
- ['ankle','并联踝运动方向反了','核对装配分支、符号和槽位','AB PR 脚踝']
-].map(([key,...rest])=>item(['faults#'+key,...rest]));
 export const experiments=[
  {title:'MuJoCo · 关节响应',href:'physics.html',desc:'比较驱动增益、延迟和附载对同一关节的影响。',tags:'物理仿真教学机器人 PD MuJoCo WASM',category:'建模与控制'},
  {title:'MuJoCo · 双足接触',href:'physics.html?mode=contact',desc:'改变外力与地面摩擦，观察足底滑移和接触反力。',tags:'推力 打滑 倾覆',category:'建模与控制'},

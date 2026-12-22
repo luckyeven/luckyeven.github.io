@@ -47,7 +47,7 @@ function unique(){
   assert.deepEqual(ids.filter((id,i)=>ids.indexOf(id)!==i),[],location.href);
 }
 async function main(){
-  const {courses,experiments,tools,problems,topics}=await import('../docs/engineering.js');
+  const {courses,experiments,tools,topics}=await import('../docs/engineering.js');
   const {lessonsB93}=await import('../docs/b93-path.js');
   const w=install('index.html');
   const catalogFiles=['communities.json','lessons/index.json','papers.json','repos.json'];
@@ -75,15 +75,19 @@ async function main(){
   const route=(url)=>{history.replaceState(null,'',url); w.dispatchEvent(new Event('popstate'));};
   for(const page of ['roadmap','tools','labs','home'])route('/#'+page);
   assert.deepEqual(requests,[]);
-  for(const [q,href] of [['实验机 URDF','xuandun.html'],['Kp/Kd','beyondmimic-pd#lab'],['BeyondMimic','course=beyondmimic-pd'],['Muon','book-math#muon'],['伯德图','bode#bode-lab'],['四元素','humanoid-imu#quaternion'],['ONNX','toolkit#onnx'],['2402.18380','paper=2402.18380'],['WMsysID','paper=2612.25700'],['世界模型 系统辨识','paper=2612.25700']]){
+  for(const [q,href] of [['教学机器人 URDF','xuandun.html'],['Kp/Kd','beyondmimic-pd#lab'],['BeyondMimic','course=beyondmimic-pd'],['Muon','book-math#muon'],['伯德图','bode#bode-lab'],['四元素','humanoid-imu#quaternion'],['ONNX','toolkit#onnx'],['2402.18380','paper=2402.18380'],['WMsysID','paper=2612.25700'],['世界模型 系统辨识','paper=2612.25700']]){
     byId('quickQuery').value=q;
     byId('quickForm').requestSubmit();
     assert.equal(location.hash,'#search');
     await until(()=>all('#searchItems a').some(a=>a.href.endsWith(href)));
   }
-  for(const [hash,id,items] of [['labs','labList',experiments],['cases','caseList',problems],['tools','toolList',tools]]){
+  for(const [hash,id,items] of [['labs','labList',experiments],['tools','toolList',tools]]){
     route('/#'+hash);assert.ok(!byId(hash).hidden);assert.equal(byId(id).children.length,items.length);
   }
+  route('/#cases');
+  assert.equal(location.hash,'#tools');
+  assert.ok(!byId('tools').hidden);
+  assert.equal(all('#cases,a[href$="#cases"],a[href*="course=faults"]').length,0);
   route('/#xuandun');
   assert.equal(all('#b93Cards .portal-card').length,lessonsB93.length);
   all('#b93Groups button')[1].click();
@@ -103,7 +107,7 @@ async function main(){
   w.close();
 
   const pages=new Map();
-  for(const {href} of [...courses,...experiments,...tools,...problems,...topics]){
+  for(const {href} of [...courses,...experiments,...tools,...topics]){
     if(/^(engineering|physics)\.html/.test(href)){
       const target=new URL(href,'https://luckyeven.github.io/');
       const demo=install(target.pathname.slice(1),target.search);

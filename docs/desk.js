@@ -1,4 +1,4 @@
-import {notes,saveNotes,snapshot,merge,decode,notesKey} from './desk-store.js?v=1';
+import {notes,saveNotes,snapshot,merge,decode,notesKey} from './desk-store.js?v=2';
 import {concepts,prerequisites,lexicon,topicOf} from './desk-content.js?v=1';
 import {offlineControls} from './desk-offline.js?v=1';
 

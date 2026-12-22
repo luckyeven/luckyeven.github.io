@@ -1,138 +1,15 @@
-// Pure offline calculations. Teaching scenarios deliberately perturb one factor at a time.
+// Offline comparison of two time-stamped logs.
 import {parseCSV} from './csv.js?v=eng1';
-import {DEG,pose,forward} from './ankle-math.js?v=ank1';
 import {transferAxis} from './b93-transfer.js?v=6';
 import {axis as benchAxes} from './twin-math.js?v=eng1';
 
 const twoPi=2*Math.PI;
 const check=(ok,msg)=>{if(!ok)throw new Error(msg);};
-const sample=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
-export const scenarios={
-  mismatch:{
-    knob:['双膝摆幅','rad',.02,.3,.01,.14],unit:'rad',x:'ms',value:'左膝目标',
-    extra:['输入槽 0 · 右膝 rad','输入槽 1 · 左膝 rad'],
-    frames:a=>sample(101,i=>{
-      const d=a*Math.sin(twoPi*i/50),left=.42+d,right=.42-d;
-      return [i*20,right,left,right,left];
-    })
-  },
-  vibration:{
-    knob:['力矩延迟','ms',5,60,5,25],unit:'rad',x:'ms',value:'膝关节偏移',
-    extra:['原模型实际力矩 N·m','对照实际力矩 N·m'],
-    frames:ms=>{
-      const lag=ms/5;
-      function integrate(kp,kd){
-        let q=.02,v=0;
-        const cmd=[];
-        return sample(201,i=>{
-          cmd.push(Math.max(-12,Math.min(12,-kp*q-kd*v)));
-          const u=cmd[i-lag]??0;
-          const step=[q,u];
-          v+=.005*u/.12;
-          q+=.005*v;
-          return step;
-        });
-      }
-      const before=integrate(120,5),after=integrate(12,1.4);
-      return before.map(([q,t],i)=>[5*i,q,after[i][0],t,after[i][1]]);
-    }
-  },
-  start:{
-    knob:['历史残留','rad',-.6,.6,.02,.4],unit:'rad',x:'ms',value:'额外目标偏移',
-    extra:['旧帧数','残留帧的值 rad'],
-    frames:a=>sample(13,i=>{
-      const old=Math.max(0,4-i);
-      return [20*i,.25*(old*a/5),0,old,old?a:0];
-    })
-  },
-  yaw:{
-    knob:['原地转向峰值','rad/s',.05,1,.05,.5],unit:'',x:'ms',value:'站立惩罚开关',step:true,
-    extra:['偏航命令 rad/s','平移速率 m/s','命令积分 rad'],
-    frames:a=>{
-      let yaw=0,prev=0;
-      return sample(201,i=>{
-        const w=i>=20&&i<180?a*Math.sin((i-20)*twoPi/160):0;
-        yaw+=(prev+w)*.02/2;
-        prev=w;
-        return [20*i,1,+(Math.abs(w)<.12),w,0,yaw];
-      });
-    }
-  },
-  amp:{
-    knob:['两轴均值间距','rad',0,.6,.02,.32],unit:'%',x:'样本',value:'累计分类准确率',
-    extra:['专家第 1 列 rad','换序前策略第 1 列 rad','换序后策略第 1 列 rad'],
-    frames:a=>{
-      let bad=0,fixed=0;
-      return sample(100,i=>{
-        const s=.12*Math.sin(2.415*i)+.05*Math.cos(5.22*i),k=s+a/2,h=s-a/2;
-        bad+=+(k>0) + +(h<=0);
-        fixed+=+(k>0) + +(k<=0);
-        return [i+1,bad*50/(i+1),fixed*50/(i+1),k,h,k];
-      });
-    }
-  },
-  bus:{
-    knob:['单帧占线','μs',60,200,5,90],unit:'ms',x:'周期',value:'队尾积压',
-    extra:['电机数','单路总需求 μs','分流后最忙一路 μs'],
-    frames:dur=>{
-      let one=0,two=0;
-      return sample(40,i=>{
-        const n=i<10?5:6,need=n*2*dur,busy=Math.ceil(n/2)*2*dur;
-        one=Math.max(0,one+need-1000);
-        two=Math.max(0,two+busy-1000);
-        return [i+1,one/1000,two/1000,n,need,busy];
-      });
-    }
-  },
-  ankle:{
-    knob:['俯仰幅度','°',1,20,1,20],unit:'°',x:'ms',value:'左踝俯仰',
-    extra:['请求俯仰 °','请求横滚 °','A °','B °','原设置横滚 °','对照横滚 °'],
-    frames:a=>sample(81,i=>{
-      const p=-a*(1-Math.cos(i*twoPi/80))/2,r=-p*.4;
-      const state=pose(p*DEG,r*DEG);
-      check(state.valid,'请求超过示例左踝的可行域');
-      const [A,B]=state.u,wrong=forward([B,A]).q,aligned=forward([A,B]).q;
-      return [20*i,wrong[0]/DEG,aligned[0]/DEG,p,r,A/DEG,B/DEG,wrong[1]/DEG,aligned[1]/DEG];
-    })
-  }
-};
-
-// Leave every trace in its original units. Only the 3-D viewer limits the pose.
-export function faultPose(id,row,aligned){
-  const q=row[aligned?2:1];
-  switch(id){
-    case 'mismatch':
-      return {joint:'left_knee_pitch',angles:{left_knee_pitch:q,right_knee_pitch:row[aligned?3:4]}};
-    case 'vibration':
-      return {joint:'left_knee_pitch',angles:{left_knee_pitch:.42+q}};
-    case 'start':
-      return {joint:'left_hip_pitch',angles:{left_hip_pitch:q}};
-    case 'yaw':
-      return {rot:[0,0,row[5]]};
-    case 'amp':
-      return {joint:'left_knee_pitch',angles:{left_knee_pitch:row[aligned?5:4],left_hip_pitch:row[aligned?4:3]}};
-    case 'ankle':
-      return {joint:'left_ankle_pitch',angles:{left_ankle_pitch:q*DEG,left_ankle_roll:row[aligned?8:7]*DEG}};
-    default:return null;
-  }
-}
-
 // Only known identifiers: exact URDF names or axes exported by the teaching bench.
 export function logAxis(joints,axis){
   if(joints.some(j=>j.name===axis))return {joint:axis,sign:1};
   const {index,sign}=transferAxis(benchAxes.indexOf(axis));
   return index<0?null:{joint:joints[index].name,sign};
-}
-
-export function trace(id,value){
-  const s=scenarios[id];
-  check(s&&s.knob,'未知情景');
-  const [,,lo,hi,step,initial]=s.knob;
-  const a=value??initial;
-  check(Number.isFinite(a)&&a>=lo&&a<=hi&&Math.abs(Math.round((a-lo)/step)-(a-lo)/step)<1e-7,'实验参数超出范围或步进不符');
-  const rows=s.frames(a);
-  const peak=rows.reduce((best,row,i)=>Math.abs(row[1]-row[2])>Math.abs(rows[best][1]-rows[best][2])?i:best,0);
-  return {rows,peak};
 }
 
 export const gaitFields=['t_s','phase','cmd_mps','v_mps','contact','foot_mps','saturated','delay_ms','seq'];

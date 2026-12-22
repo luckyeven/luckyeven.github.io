@@ -33,6 +33,17 @@ test('备份 · 仅携带已读、练习、阶段、自测和批注，保留原�
   const target=memory();merge(target,pack);assert.deepEqual(snapshot(target),pack);
 });
 
+test('旧备份 · 忽略下架课程的练习勾选，保留批注、阅读记录和其他课程进度',()=>{
+  const s=memory();
+  const old={...snapshot(s),lessons:['faults','acceptance'],read:{'course:faults':date},
+    notes:[{...note('old'),page:'read.html?course=faults',section:'mismatch'}]};
+  const expected={...old,lessons:['acceptance']};
+  assert.deepEqual(decode(JSON.stringify(old)),expected);
+  merge(s,old);
+  assert.deepEqual(snapshot(s),expected);
+  assert.throws(()=>decode(JSON.stringify({...old,lessons:['faults','unknown']})));
+});
+
 test('合并 · 已完成项目取并集，本机自测优先，同一条批注取较新版本，重复导入不增量',()=>{
   const s=memory(),other=memory();
   record(s,'dynamics',true);record(other,'bode',true);

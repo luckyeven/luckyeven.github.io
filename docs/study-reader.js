@@ -47,7 +47,6 @@ const practiceSteps={
   'realtime':[['theory','采样时钟'],['lab','滞后实验'],['practice','周期对齐']],
   'real-runtime':[['equations','反馈时延'],['simulation','超时实验'],['walking-test','停步对齐']],
   'acceptance':[['equations','跟踪误差'],['simulation','双日志对照'],['calculation','偏差复算']],
-  'faults':[['symptoms','定位异常'],['mismatch','仿真偏差'],['yaw','转向排查']],
   'wbc':[['derive','零空间'],['lab','伸手实验'],['floating','浮动基座']],
   'world-model':[['theory','潜在状态'],['lab','梯度传播'],['practice','误差验证']],
 };
@@ -69,7 +68,7 @@ function courseOverview(lesson,hero){
     'book-estimation':'book-math','train-gait':'isaac-lab','microduck-bam':'actuator-sysid',
     'parallel-ankle':'book-modern-robotics','isaac-lab':'book-rl','mujoco':'robot-model',
     'bode':'first-order','rsl-rl':'book-rl','ppo-amp':'retarget','toolkit':'robot-model',
-    'real-runtime':'realtime','acceptance':'export-policy','faults':'acceptance'
+    'real-runtime':'realtime','acceptance':'export-policy'
   };
   if(bases[lesson.id])requirement=lessonFor(bases[lesson.id]);
   if(requirement)line.append(anchor('前置 · '+requirement.title,courseHref(requirement.id)));

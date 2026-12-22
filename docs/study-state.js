@@ -9,6 +9,7 @@ export function isRead(state,type,key){
 export function recent(){
   try{
     const r=JSON.parse(localStorage.getItem(lastKey));
+    if(r?.id==='course:faults'||/^read\.html\?course=faults(?:[&#]|$)/.test(r?.href))return;
     if(r&&/^read\.html\?(course|paper|repo)=/.test(r.href)&&typeof r.title==='string')return r;
   }catch{}
 }
@@ -31,7 +32,7 @@ export function readerState({type,key,back,article,title}){
   const id=courseKey(type,key);
   const sliderKey='notes-sliders-v1:'+id;
   const sliderIds=new Map();
-  if(type==='course'&&!['toolkit','faults','acceptance','twin'].includes(key)){
+  if(type==='course'&&!['toolkit','acceptance','twin'].includes(key)){
     for(const s of article.children){
       [...s.querySelectorAll('input[type=range],input[type=number][data-study-number]')].forEach((r,i)=>{
         if(r.closest('.file-view,.tk-panel')||r.disabled)return;
