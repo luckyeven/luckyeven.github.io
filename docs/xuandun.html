@@ -12,18 +12,18 @@
 <link rel="stylesheet" href="glass.css?v=inline1">
 <link rel="stylesheet" href="experience.css?v=eng1">
 <link rel="stylesheet" href="studio.css?v=motions1">
-<link rel="stylesheet" href="xuandun.css?v=frost1">
+<link rel="stylesheet" href="xuandun.css?v=lean1">
 <link rel="stylesheet" href="anatomy-view.css?v=atlas1">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="theme.js?v=guide2"></script>
-<link rel="stylesheet" href="co-create.css?v=1">
-<script defer src="co-create.js?v=1"></script>
+<link rel="stylesheet" href="co-create.css?v=2">
+<script defer src="co-create.js?v=2"></script>
 <link rel="modulepreload" href="b93-data.js?v=7">
 <link rel="modulepreload" href="vendor/three/core.js">
-<script type="module" src="xuandun.js?v=9"></script>
-<link rel="stylesheet" href="surface.min.css?v=979df72bad">
-<link rel="stylesheet" href="site-surface.css?v=1">
-<script type="module" src="site-surface.js?v=3"></script>
+<script type="module" src="xuandun.js?v=10"></script>
+<link rel="stylesheet" href="surface.min.css?v=8c2bc6429f">
+<link rel="stylesheet" href="site-surface.css?v=2">
+<script type="module" src="site-surface.js?v=5"></script>
 <script type="module" src="proof-pages.js"></script>
 </head>
 <body class="lab-page">
@@ -32,14 +32,10 @@
 <div class="head-actions"><a class="primary" href="model/xuandun_b93.zip" download>下载 URDF <svg width="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 1v12m-5-5 5 5 5-5M3 13v4h14v-4"/></svg></a><button type="button" class="theme-toggle" aria-label="切换深色模式">◐</button></div>
 </header>
 <main class="wrap">
-<div class="lab-intro"><h1>整机 3D <span>教学机器人</span></h1><div id="meta">三维关节实验</div>
-<a class="motion-link" href="motions.html" aria-label="进入动作室，浏览舞蹈、行走、格斗等十二个系列"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1 11 6 2 11Z"/></svg>动作室</a></div>
+<div class="lab-intro"><h1>整机关节实验</h1>
+<a class="motion-link" href="motions.html" aria-label="进入动作室"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1 11 6 2 11Z"/></svg>动作室</a></div>
 <div class="workstation">
 <section class="lab-machine" id="machine" aria-label="三维预览与步态控制">
-<div id="guide" class="guide">
-  <div class="guide-title"><span id="part-label">关节课程</span><a id="part-spec" href="engineering.html">工程参数 ↗</a><a id="part-sim" href="physics.html">物理实验 ↗</a></div>
-  <div id="part-courses" aria-label="当前部位的课程"></div>
-</div>
 <div class="stage-box">
 <div id="stage" class="b-stage"><img class="standin" src="b93.webp" alt="教学机器人整机预览"></div>
 <div class="mode pose-tabs" aria-label="显示内容"><button data-mode="body" aria-pressed="true">实体</button><button data-mode="axes" aria-pressed="false">关节</button><button data-mode="xray" aria-pressed="false">透视</button><button data-mode="collision" aria-pressed="false">碰撞体</button></div>
@@ -70,10 +66,10 @@
     <div id="layer-error" hidden role="status"></div>
   </div>
 </div>
-<div class="transport">
+<div class="transport" id="transport">
 <div class="lab-line">
 <div class="pose-tabs" aria-label="动作"><button data-pose="stand" aria-pressed="true">零位</button><button data-pose="walk" aria-pressed="false">行走</button><button data-pose="run" aria-pressed="false">慢跑</button></div>
-<button id="play" disabled>播放</button>
+<span id="poseHint">选行走或慢跑看回放</span><button id="play" disabled>播放</button>
 <select id="rate" aria-label="回放速度"><option value=".25">0.25 倍速</option><option value=".5">0.5 倍速</option><option value="1" selected>1 倍速</option></select>
 </div>
 <label class="scrub"><input id="time" type="range" disabled min="0" max="1000" value="0" aria-label="步态周期进度"><output id="elapsed">零位</output></label>
@@ -88,11 +84,16 @@
 <code id="axis-id"></code>
 <dl id="values"></dl>
 <p id="tip">点选机身或拖动滑块，查看单个关节的运动。</p>
+<div class="part-links"><a id="part-spec" href="engineering.html">工程参数 ↗</a><a id="part-sim" href="physics.html">物理实验 ↗</a></div>
+<details class="part-lessons" id="guide">
+  <summary id="part-label">相关课程</summary>
+  <div id="part-courses" aria-label="当前部位的课程"></div>
+</details>
 </div>
 </section>
 </div>
 <div class="about-model">
-<section><h2>模型与图层</h2>
+<section><h2>模型与图层</h2><p id="meta">教学机器人</p>
 <p>蓝色表示所选关节的子连杆，橙点表示转轴原点。左右以机器人自身为准。「碰撞体」显示仿真使用的简化几何。</p>
 <p>关节位置取自 URDF。为演示四点支撑起身，模型放宽了髋、膝、踝和腰的俯仰限位。膝关节在仿真中可弯到 135°，但超过约 94.7° 时外壳就会干涉。行走和慢跑按预设轨迹回放，未验证动态平衡。并联机构用等效输出轴表示，多轴联动仍可能发生碰撞。</p>
 <details class="basis"><summary>图层的坐标与计算依据</summary>
@@ -105,7 +106,6 @@
 <section><h2>继续实验</h2>
 <a href="physics.html?mode=contact">地面摩擦与推力实验 <span>→</span></a>
 <a href="./#xuandun">按部位选课 <span>→</span></a>
-<a href="engineering.html#drives">核对 31 轴参数 <span>→</span></a>
 <a href="read.html?course=mujoco#workshop">在 MuJoCo 里复现屈膝 <span>→</span></a>
 <a href="read.html?course=twin#lab">对照简化台架的延迟与反馈 <span>→</span></a>
 </section></div>

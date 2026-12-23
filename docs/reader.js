@@ -49,7 +49,7 @@ async function renderEngineering(){
    await m.renderAdvanced(key,ctx);
  }
  const nav=section('engine-next','更多实验'),bar=el('div',undefined,'related-cards');
- bar.append(link('交互实验室','./#labs'),link('工程工具箱','./#tools'));
+ bar.append(link('交互实验','./#labs'),link('工具箱','./#tools'));
  nav.append(bar);showReader();
 }
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
@@ -64,8 +64,19 @@ addEventListener('pageshow',e=>{if(e.persisted)markState();});
 addEventListener('storage',e=>{if(!e.key||e.key==='humanoid-radar-read-v1')markState();});
 $('markRead').addEventListener('click',()=>{const s=readState();if(storeKey==='course:parallel-ankle'&&s['paper:closing-the-loop']){s[storeKey]=s['paper:closing-the-loop'];delete s['paper:closing-the-loop'];}if(s[storeKey])delete s[storeKey];else s[storeKey]=new Date().toISOString();try{localStorage.setItem('humanoid-radar-read-v1',JSON.stringify(s));}catch{}markState();});
 try{if(localStorage.getItem('humanoid-radar-large')==='true')document.body.classList.add('reader-large');}catch{}
-$('font').setAttribute('aria-pressed',String(document.body.classList.contains('reader-large')));
-$('font').addEventListener('click',()=>{document.body.classList.toggle('reader-large');try{localStorage.setItem('humanoid-radar-large',document.body.classList.contains('reader-large'));}catch{}$('font').setAttribute('aria-pressed',String(document.body.classList.contains('reader-large')));});
+function updateFont(){
+ const large=document.body.classList.contains('reader-large');
+ const label=large?'恢复默认字号':'增大阅读字号';
+ $('font').title=label;
+ $('font').setAttribute('aria-label',label);
+ $('font').setAttribute('aria-pressed',String(large));
+}
+updateFont();
+$('font').addEventListener('click',()=>{
+ const large=document.body.classList.toggle('reader-large');
+ try{localStorage.setItem('humanoid-radar-large',large)}catch{}
+ updateFont();
+});
 // A formula-specific check keeps older #simulation links useful even without a matching animation.
 function symbolCheck(equations){
  const eq=equations?.find(x=>x.symbols?.length>=2);
@@ -197,7 +208,7 @@ function readProgress(){
    }
  }
 }
-async function main(){if(!key)throw Error('没有指定论文或仓库，请从研究目录打开中文解读。');if(special)return renderEngineering();
+async function main(){if(!key)throw Error('请从课程或资料库选择要阅读的内容。');if(special)return renderEngineering();
 if(type==='course'&&key==='rsl-rl'){
   const {renderRslGuide}=await import('./rsl-guide.js?v=humanoid2');
   await renderRslGuide({section, link});
@@ -228,7 +239,7 @@ if(type==='course'&&key==='ppo-amp'){
   row=catalog.find(x=>(x.id||x.repo)===key);
   if(lesson?.visualMimic==='paper')repoLesson=all.find(x=>x.repo===row?.repo);
 }
-if(!lesson||!row)throw Error('解读内容未找到，请返回目录重试。');document.title=lesson.titleZh+' · 人形机器人开源社区';$('back').href='./#'+(type==='course'?(key.startsWith('book-')?'book-shelf':key==='ppo-amp'?'roadmap':'training-chain'):type==='paper'?'papers':'repos');$('readerTitle').textContent=lesson.titleZh;$('originalTitle').textContent=row.title||row.repo||'';$('eyebrow').textContent=row.category;$('lead').textContent=lesson.intro;$('readingMeta').append(...(row.date?[el('span',row.date)]:[]));
+if(!lesson||!row)throw Error('未找到这条内容，请返回目录重试。');document.title=lesson.titleZh+' · 人形机器人开源社区';$('back').href='./#'+(type==='course'?(key.startsWith('book-')?'book-shelf':key==='ppo-amp'?'roadmap':'training-chain'):type==='paper'?'papers':'repos');$('readerTitle').textContent=lesson.titleZh;$('originalTitle').textContent=row.title||row.repo||'';$('eyebrow').textContent=[row.category,row.date].filter(Boolean).join(' · ');$('lead').textContent=lesson.intro;
 if(type==='course'&&['actuator-sysid','microduck-bam','humanoid-imu','mujoco'].includes(key)){
   const imu=key==='humanoid-imu';
   $('readingMeta').append(link(imu?'低通滤波实验':'关节阶跃分析','read.html?course=first-order#'+(imu?'filter':'identify')),
@@ -248,8 +259,14 @@ if(type==='course')for(const id of also[key]||[]){
  $('readingMeta').append(link(c.titleZh,id==='toolkit'?'read.html?course=toolkit#onnx':c.href));
 }
 if(lesson.bookUrl)$('readingMeta').append(link('在线原书',lesson.bookUrl));
-if(type==='paper'&&row.authors)$('originalTitle').after(el('p',row.authors,'paper-authors'));
 if(type==='paper')$('readingMeta').append(link(row.source==='技术文章'?'作者原文':'论文原文',row.url));else if(type==='repo') $('readingMeta').append(link('GitHub 仓库','https://github.com/'+key));
+if(type==='paper'&&row.title){
+ const info=el('details',undefined,'study-citation');
+ info.setAttribute('name','study-actions');
+ info.append(el('summary',row.authors?'原题与作者':'原题'),$('originalTitle'));
+ if(row.authors)info.append(el('p',row.authors,'paper-authors'));
+ $('readingMeta').append(info);
+}
 if((type==='repo'&&key==='leggedrobotics/rsl_rl')||(type==='course'&&['isaac-lab','train-gait'].includes(key))){
   $('readingMeta').append(link('RSL-RL 分版本训练教程','read.html?course=rsl-rl'));
 }
@@ -486,8 +503,8 @@ function showReader(prereqs){
   if(sample){
     const quick=sample.matches('.transfer-body')?sample.parentElement:sample;
     if(!quick.id)quick.id='b93-live';
-    $('readingMeta').prepend(link('教学机器人联动实验','#'+quick.id));
-    $('readingMeta').append(link('全部教学机器人课程','./#xuandun'));
+    $('readingMeta').prepend(link('机器人实验','#'+quick.id));
+    $('readingMeta').append(link('按部位选课','./#xuandun'));
   }
   savePosition=readerState({type,key,back:$('back'),article:$('article'),title:$('readerTitle').textContent});
   prepareCode($('article'),key);
@@ -511,4 +528,8 @@ if(type==='course'&&key==='acceptance'&&['#simulation','#b93-live'].includes(loc
  history.replaceState(history.state,'','#calculation');
 }
 if(type==='course'&&(key==='faults'||(key==='toolkit'&&location.hash==='#model')))location.replace('./#tools');
-else main().catch(error=>{const p=el('p',error.message),a=link('返回研究目录','./');$('loading').replaceChildren(el('h2','暂时无法打开解读'),p,a);});
+else main().catch(error=>{
+ $('markRead').hidden=$('font').hidden=true;
+ const p=el('p',error.message),a=link('浏览基础课程','./#roadmap'),b=link('打开资料库','./#index');
+ $('loading').replaceChildren(el('h2','暂时无法打开内容'),p,a,'　',b);
+});

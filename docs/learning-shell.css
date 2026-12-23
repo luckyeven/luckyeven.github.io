@@ -4,12 +4,6 @@
 .portal main.wrap,.portal .notebook-footer{max-width:1160px}
 .portal .header button.desk-menu{display:grid;place-items:center;min-width:36px;height:38px;width:38px;padding:0;border-radius:13px;border:1px solid var(--stroke);background:var(--chip);color:var(--ink)}
 .portal .header .head.glass #navLinks a{min-height:46px}
-.portal #home .next-shelf{max-width:1160px;margin:0 auto 20px}
-.portal #home .next-shelf h2{letter-spacing:-.03em;font-size:1.35rem;margin:0 0 14px}
-.portal #home .start-grid{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0}
-.portal #home .start-card{padding:17px 17px 17px 21px;text-decoration:none;align-items:center;min-height:100px}
-.portal #home .start-card strong{font-size:1.12rem}
-.portal #home .start-card img{max-width:34%;height:auto;position:static}
 .portal #home #smTrail{margin-bottom:30px}
 .portal #smTrail .continue{background:#2059d8;color:white;border-radius:13px;font-weight:620;font-size:14px;padding:12px;margin-top:13px;width:100%}
 .portal #smTrail .continue svg:last-child{margin-left:auto}
@@ -46,20 +40,12 @@
 .portal .goal-picker summary,.portal .quick-knee summary,.portal .updates summary{font-weight:620;color:var(--blue);cursor:pointer;line-height:1.5;padding:13px 0;font-size:.93rem}
 .portal #roadmap .goal-picker[open]{padding-bottom:15px}
 .portal #roadmap #suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 24px}
-.portal #roadmap .path-overview{margin:0 0 16px;padding:4px 0}
 .portal #roadmap .path-top{border:1px solid var(--stroke);border-radius:19px;background:linear-gradient(115deg,var(--tab),color-mix(in srgb,var(--positive,#16b891) 8%,var(--surface)))}
 .portal #roadmap .path-exercise{border:1px solid var(--stroke);padding:18px;border-radius:17px;box-shadow:none;background:var(--paper)}
 .portal #roadmap .path-tab{min-height:49px;border-radius:13px}
 .portal #roadmap .path-tab[aria-current=step]{box-shadow:0 1px 5px #1735580a;background:var(--chip-on)}
 .portal #roadmap .path-choose{align-items:center}
 .portal #roadmap .path-picker select{font-size:16px}
-.portal .featured-labs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0 10px}
-.portal .featured-labs a{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 14px;background:linear-gradient(110deg,var(--tab),var(--chip));padding:16px 20px;border-radius:17px;border:1px solid var(--stroke);text-decoration:none}
-.portal .featured-labs a+a{background:linear-gradient(110deg,color-mix(in srgb,#24b78e 12%,var(--chip)),var(--chip))}
-.portal .featured-labs span{grid-row:1/3;font-size:1.65rem;color:var(--blue);font-weight:680;letter-spacing:-.07em}
-.portal .featured-labs a+a span{color:var(--accent)}
-.portal .featured-labs strong{font-size:1.13rem;color:var(--ink)}
-.portal .featured-labs small{color:var(--muted)}
 .portal #delay-lab{border:1px solid var(--stroke);border-radius:16px;background:var(--chip);margin:12px 0 22px;padding:0 18px}
 .portal .delay-demo{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:18px;padding:14px 6px 23px}
 .portal .delay-demo p{font-size:.93rem;line-height:1.7;color:var(--muted)}
@@ -69,7 +55,6 @@
 #delayReadout{float:right;color:var(--blue)}
 #delaySteps{display:block;width:100%;height:32px;accent-color:var(--blue)}
 .portal #delay-lab .bench{width:100%;margin:0;box-shadow:none}
-.portal #library>.counts{display:flex;flex-wrap:wrap;margin:0 0 16px;gap:6px 24px;color:var(--muted);font-size:.88rem}
 .portal #library .learning-banner{margin-bottom:4px}
 .portal #library .updates{padding:0 22px;border-radius:18px;margin-top:22px}
 .portal #library .updates li{line-height:1.65}
@@ -79,12 +64,11 @@
 .portal #search .finder input{min-height:44px}
 .portal #library .status{line-height:1.6}
 @media(hover:hover){
- .portal :is(.portal-card,.start-card,.portal-tile,.featured-labs a):hover{box-shadow:var(--float);transform:translateY(-2px);border-color:var(--blue)}
+ .portal :is(.portal-card,.portal-tile):hover{box-shadow:var(--float);transform:translateY(-2px);border-color:var(--blue)}
  .portal :is(#course-nav,#lab-nav) a:hover{color:var(--blue)}
 }
 @media(max-width:960px){
  .portal .route>.gates,.portal #b93Cards .gates{grid-template-columns:repeat(2,minmax(0,1fr))}
- .portal #home .start-card img{max-width:27%}
 }
 @media(max-width:900px){
  .portal .header,.portal main.wrap{max-width:100%}
@@ -94,10 +78,6 @@
  .portal .site-dock a[aria-current=true]{color:var(--blue);background:var(--tab)}
  .portal .site-dock svg{display:block;width:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
  .portal .notebook-footer{margin-bottom:calc(86px + env(safe-area-inset-bottom))}
- .portal #home .next-shelf{max-width:670px}
- .portal #home .start-grid{grid-template-columns:1fr;gap:10px}
- .portal #home .start-card{min-height:78px;padding:9px 18px}
- .portal #home .start-card img{max-width:82px}
  .portal .gateways{grid-template-columns:repeat(2,minmax(0,1fr))}
  html:has(.site-dock){scroll-padding-bottom:96px}
  .portal:has(.desk-drawer[open]) .site-dock,.portal:has(.head-search:focus-within) .site-dock,.portal:has(.finder input:focus) .site-dock{visibility:hidden}
@@ -121,21 +101,13 @@
  .portal .portal-tile .portal-icon svg{width:18px}
  .portal .portal-tile strong{font-size:.92rem}
  .portal .portal-tile small{font-size:.73rem}
- .portal .featured-labs{gap:8px;margin:10px 0}
- .portal .featured-labs a{display:block;padding:12px;border-radius:14px}
- .portal .featured-labs strong{font-size:.96rem}
- .portal .featured-labs small{display:block;font-size:.73rem}
- .portal .featured-labs span{display:none}
  .portal #delay-lab{padding:0 12px}
  .portal #delay-lab summary{font-size:.85rem}
  .portal .delay-demo{grid-template-columns:1fr;padding:8px 1px 14px}
- .portal #labFilters,.portal #b93Groups{flex-wrap:wrap;margin-bottom:15px}
+ .portal #b93Groups{flex-wrap:wrap;margin-bottom:15px}
  .portal .switch-row button{font-size:.82rem;min-height:38px;padding:7px 10px}
- .portal #library>.counts{gap:2px 12px}
- .portal #library .counts strong{font-size:.92rem}
  .portal #xuandun.route.glass{border:none;padding:0;background:none;box-shadow:none}
  .portal #xuandun>.route-head{margin-top:23px}
- .portal #home .start-card strong{font-size:1rem}
 }
 @media(max-width:370px){
  .portal .portal-tile .portal-icon{display:none}
@@ -147,3 +119,51 @@
 }
 
 #home .map-label{position:absolute;clip-path:inset(50%);inline-size:1px;block-size:1px;overflow:hidden;white-space:nowrap;margin:0}
+
+/* The primary action and the next lesson stay above the full reading log. */
+.portal #roadmap .route-head,.portal #labs .route-head{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:10px}
+.portal :is(#labs,#roadmap) .route-head h2{margin:0}
+.portal #roadmap #routeProgress{display:grid;gap:5px;min-width:106px;font-size:.83rem;text-align:right;line-height:1.4}
+#routeProgress progress{width:100%;height:5px;border:none;border-radius:8px;overflow:hidden;background:var(--tab);accent-color:var(--blue)}
+#routeProgress progress::-webkit-progress-bar{background:var(--tab)}
+#routeProgress progress::-webkit-progress-value{background:var(--blue)}
+.portal #roadmap .path-top{margin-bottom:12px}
+.portal #roadmap .path-history{grid-column:1/-1;font-size:.88rem;color:var(--muted);border-top:1px solid var(--stroke);margin-top:16px}
+.portal #roadmap .path-history summary,.portal .part-all summary{padding:14px 0;cursor:pointer;font-weight:600;line-height:1.45}
+.portal #roadmap .path-history p{line-height:1.7;margin:0 0 10px}
+.portal #roadmap .path-records{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:4px 12px}
+.portal #roadmap .path-records label{display:flex;min-height:40px;width:fit-content}
+.portal #roadmap .path-quiz summary{display:flex;align-items:center;gap:12px}
+.portal #roadmap .path-quiz summary::after{content:'⌄';margin-left:auto;font-size:18px;line-height:1;transform:translateY(-2px)}
+.portal #roadmap .path-quiz[open] summary::after{transform:rotate(180deg)}
+.portal #roadmap .path-score{margin:0}
+.portal #labFilters{display:block;width:auto;min-width:128px;max-width:60%;min-height:42px;padding:9px 32px 9px 13px;font-size:.9rem;margin:0;color:var(--ink);border-radius:13px}
+.portal .part-all{background:var(--paper);border-radius:17px;margin-top:18px;box-shadow:inset 0 0 0 1px var(--stroke);padding:2px 17px}
+.portal .part-all[open]{padding-bottom:17px}
+.portal .part-all summary{color:var(--blue)}
+.portal #xuandun .part-all h3{font-size:1rem;margin:18px 0 10px}
+.portal .topic-list section h3,.portal #tools h3{font-size:1.04rem;line-height:1.5;letter-spacing:-.015em;color:var(--ink);margin:23px 0 9px}
+.portal .topic-list .gates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.portal :is(.topic-list,#b93Cards) .portal-card{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-content:center;
+ padding:15px 18px;min-width:0;text-decoration:none;
+}
+.portal :is(.topic-list,#b93Cards) .portal-card>strong{font-size:1rem;letter-spacing:-.01em;line-height:1.45}
+.portal :is(.topic-list,#b93Cards) .portal-card>span{grid-column:1;font-size:.88rem;line-height:1.55}
+.portal :is(.topic-list,#b93Cards) .portal-card::after{
+ content:'';align-self:center;grid-column:2;grid-row:1/3;color:var(--blue);
+ width:7px;height:7px;border-top:1.6px solid;border-right:1.6px solid;transform:rotate(45deg);margin-right:2px
+}
+.portal #labs .quick-knee{margin-top:18px}
+.portal #labs .topic-list{margin-top:12px}
+@media(max-width:700px){
+ .portal .topic-list .gates{grid-template-columns:minmax(0,1fr);gap:0;border-radius:16px;background:var(--paper);border:1px solid var(--stroke);padding:0 14px}
+ .portal .topic-list .gates .portal-card{border:0;border-radius:0;background:transparent;padding:14px 0}
+ .portal .topic-list .gates .portal-card+.portal-card{border-top:1px solid var(--stroke)}
+ .portal .topic-list .gates .portal-card:hover{transform:none;box-shadow:none}
+ .portal .topic-list .gates .portal-card:focus-visible{outline-offset:-1px}
+ .portal .topic-list section h3,.portal #tools h3{font-size:.91rem;margin:20px 2px 8px;color:var(--muted)}
+ .portal .topic-list .gates .portal-card>span{font-size:.85rem}
+ .portal #roadmap .route-head h2,.portal #labs .route-head h2{font-size:1.32rem}
+ .portal #roadmap .goal-picker{margin:10px 0 12px}
+}

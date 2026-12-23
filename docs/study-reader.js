@@ -71,13 +71,11 @@ function courseOverview(lesson,hero){
     'real-runtime':'realtime','acceptance':'export-policy'
   };
   if(bases[lesson.id])requirement=lessonFor(bases[lesson.id]);
-  if(requirement)line.append(anchor('前置 · '+requirement.title,courseHref(requirement.id)));
-  else line.append(node('span','预备知识 · Python 与基础代数'));
+  const prerequisite=requirement?anchor(requirement.title,courseHref(requirement.id)):node('span','Python 与基础代数');
   hero.querySelector('.reading-eyebrow').replaceWith(line);
   const practice=node('details',undefined,'study-practice');
   const summary=node('summary');
-  const name=node('strong','本课练习'),done=node('span');
-  summary.append(name,done);
+  practice.setAttribute('name','study-actions');
   practice.append(summary);
   for(const [title,text] of [['任务',lesson.exercise],['自查',lesson.goal]]){
     const p=node('p');p.append(node('b',title),node('span',text));practice.append(p);
@@ -93,13 +91,13 @@ function courseOverview(lesson,hero){
   const flag=node('input');flag.type='checkbox';
   const confirm=node('label');
   confirm.append(flag,'已完成本课练习');
-  const feedback=node('small','只在此浏览器记录，不会更改已读标记。');
+  const feedback=node('small','');feedback.setAttribute('role','status');
   const onward=anchor('',stageHref(stage.number),'practice-next');
-  practice.append(confirm,feedback,onward);hero.append(practice);
+  practice.append(confirm,feedback,onward);hero.querySelector('.study-actions').prepend(practice);
   const update=()=>{
     const {marked}=activity(store);
     flag.checked=marked.has(lesson.id);
-    done.textContent=(flag.checked?'已完成':'待完成')+'　·　阶段练习 '+stage.lessons.filter(l=>marked.has(l.id)).length+' / '+stage.lessons.length;
+    summary.textContent=flag.checked?'练习已完成':'本课练习';
     practice.classList.toggle('done',flag.checked);
     const remaining=nextExercise(stage,marked);
     onward.textContent=remaining?'本阶段待练 · '+remaining.title+' →':'本阶段练习完成 · 进入自测 →';
@@ -108,7 +106,7 @@ function courseOverview(lesson,hero){
   };
   update();
   flag.onchange=()=>{
-    if(!record(store,lesson.id,flag.checked))feedback.textContent='此浏览器未允许保存，请检查本地存储。';
+    feedback.textContent=record(store,lesson.id,flag.checked)?'':'无法保存进度，请检查浏览器的本地存储设置。';
     update();
   };
   window.addEventListener('storage',e=>{if(!e.key||e.key===activityKey)update();});
@@ -116,12 +114,13 @@ function courseOverview(lesson,hero){
   const nav=node('nav',undefined,'study-next');
   nav.setAttribute('aria-label','按学习路线导航');
   if(previous)nav.append(anchor('← '+previous.title,courseHref(previous.id)));
-  nav.append(anchor('阶段 '+num(lesson.stage)+' · 路线',stageHref(lesson.stage)));
+  nav.append(anchor('返回阶段 '+num(lesson.stage),stageHref(lesson.stage)));
   if(lesson===stage.lessons.at(-1))nav.append(anchor('本阶段自测',stageQuizHref(stage.number),'study-test'));
   if(next)nav.append(anchor(next.title+' →',courseHref(next.id)));
   const previousNav=document.getElementById('lessons');
   if(previousNav)previousNav.replaceChildren(node('h2','课程导航'),nav);
   else hero.closest('#reader').append(nav);
+  return prerequisite;
 }
 
 const formulaTargets=new Set(['beyondmimic-pd','book-feedback','book-modern-robotics','dynamics','robot-model','motor-sizing']);
@@ -332,17 +331,48 @@ function indexMath(key,article,rail){
   }
 }
 
+// Preserve the original anchors and any version controls. Only one place
+// decides which shortcuts appear in the header and how the rest are grouped.
+function organizeLinks(meta,prerequisite){
+ const selector=meta.querySelector('#rsl-version'),label=meta.querySelector('label[for="rsl-version"]');
+ if(selector&&label){
+   const group=node('div',undefined,'study-version');
+   label.before(group);
+   group.append(label,selector);
+ }
+ const links=[...meta.querySelectorAll(':scope > a')],targets=new Set();
+ const local=a=>a.getAttribute('href')?.startsWith('#');
+ const source=links.find(a=>/^(论文原文|作者原文|在线原书|GitHub 仓库|本版源码)$/.test(a.textContent));
+ const primary=source||links.find(a=>local(a)&&a.hash!=='#b93-live')||links[0];
+ for(const a of [primary,prerequisite])if(a?.href)targets.add(a.href);
+ const here=[],related=[];
+ for(const a of links){
+   if(a===primary)continue;
+   if(targets.has(a.href)){a.remove();continue}
+   targets.add(a.href);
+   (local(a)?here:related).push(a);
+ }
+ if(!prerequisite&&!here.length&&!related.length)return;
+ if(!prerequisite&&here.length+related.length===1&&!meta.querySelector('.study-citation'))return;
+ const more=node('details',undefined,'study-links');
+ more.setAttribute('name','study-actions');
+ more.append(node('summary','相关资料'));
+ const group=(title,items)=>{
+   if(!items.length)return;
+   const row=node('div');
+   row.append(node('strong',title),...items);
+   more.append(row);
+ };
+ group('先修',prerequisite?[prerequisite]:[]);
+ group('本页',here);
+ group('延伸阅读',related);
+ meta.append(more);
+}
+
 export function studyReader(type,key,article,rail){
   const lesson=type==='course'&&lessonFor(key);
   const hero=document.querySelector('.reading-hero');
-  if(lesson)courseOverview(lesson,hero);
-  const meta=document.getElementById('readingMeta');
-  if(meta.childElementCount>5){
-    const extra=node('details',undefined,'study-links');
-    const toggle=node('summary','更多关联 · '+(meta.childElementCount-4));
-    const rest=node('div');
-    rest.append(...[...meta.children].slice(4));
-    extra.append(toggle,rest);meta.append(extra);
-  }
+  const prerequisite=lesson&&courseOverview(lesson,hero);
+  organizeLinks(document.getElementById('readingMeta'),prerequisite);
   indexMath(type==='course'?key:'',article,rail);
 }

@@ -62,3 +62,11 @@ html[data-theme="dark"] #site-co-create > a {
   #site-co-create > a { border-color: LinkText; }
 }
 @media print { #site-co-create { display:none } }
+
+#site-co-create[hidden]{display:none!important}
+site-feedback{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;margin-top:16px;padding:10px 0 0;border-top:1px solid var(--edge,#8297b63b)}
+body site-feedback a,body site-feedback label{font:550 14px/1.5 system-ui,sans-serif;min-height:42px;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+body site-feedback a{color:var(--sf-accent,var(--blue));text-decoration:none}
+body site-feedback a:hover{text-decoration:underline}
+body site-feedback label{color:var(--sf-sub,var(--muted));font-size:13px}
+body site-feedback input[type=checkbox]{margin:0;width:16px;height:16px;accent-color:var(--sf-accent,#1e59ce)}

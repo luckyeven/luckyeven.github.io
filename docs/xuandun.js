@@ -21,7 +21,7 @@ function make(tag,label){
 }
 function updateGuide(joint){
   const guide=regionGuide(joint.name);
-  $('part-label').textContent=guide.label+' · 课程';
+  $('part-label').textContent=guide.label+'的相关课程';
   $('part-spec').href=guide.engineering;
   $('part-sim').href=guide.physics;
   const cards=guide.lessons.map(({title,href,desc})=>{
@@ -66,7 +66,7 @@ async function main(){
   viewReady.catch(()=>{});
   const model=await loadModel();
   const {links,joints,motion}=model;
-  $('meta').textContent=joints.length+' 关节 · '+links.length+' 连杆 · '+model.mass.toFixed(2)+' kg（模型）';
+  $('meta').textContent='教学机器人 · '+joints.length+' 关节 · '+links.length+' 连杆 · '+model.mass.toFixed(2)+' kg';
   let engine, selected=-1,group=-1,mode='body',rows=[],state=poseFromFrame();
   let kind='stand',active=false,phase=0,raf=0,last=0,request=0;
   const evaluate=createSampler();
@@ -121,6 +121,11 @@ async function main(){
     if(layers[key]&&key==='gravity'){layers.support=false;pause();}
     syncLayers();
   };
+  function motionControls(on){
+    $('transport').classList.toggle('has-motion',on);
+    $('play').disabled=$('time').disabled=!on;
+    $('poseHint').textContent=kind==='custom'?'手动姿态':'选行走或慢跑看回放';
+  }
   function controls(){
     for(const {input,output,i} of rows){
       const label=labelAngle(state.q[i]);
@@ -145,7 +150,7 @@ async function main(){
   }
   function edit(i,angle){
     pause();request++;kind='custom';
-    $('play').disabled=$('time').disabled=true;
+    motionControls(false);
     $('time').value=0;$('elapsed').textContent='手动姿态';
     buttons('pose','');
     const j=joints[i];state.q[i]=Math.min(j.upper,Math.max(j.lower,angle*RAD));
@@ -213,12 +218,12 @@ async function main(){
     request++;
     if(name==='stand'){
       pause();kind=name;reference='walk';phase=0;buttons('pose',name);
-      $('play').disabled=$('time').disabled=true;
+      motionControls(false);
       $('time').value=0;$('elapsed').textContent='零位';
       state=poseFromFrame();syncLayers();refresh();return;
     }
     kind=reference=name;phase=0;lastReadout=-Infinity;buttons('pose',name);
-    $('play').disabled=$('time').disabled=false;play();
+    motionControls(true);play();
   }
   $('play').onclick=()=>active?pause():play();
   $('time').oninput=()=>{const t=$('time').valueAsNumber/1000;pause();seek(t);};
@@ -259,7 +264,7 @@ async function main(){
     }
   }
   function unavailable(){
-    pause();engine=null;
+    pause();engine=null;$('transport').hidden=true;
     $('stage').classList.remove('is-ready');$('locator').hidden=true;
     $('hint').textContent='静态预览 · 可查看模型参数';
     $('tip').textContent='三维视图暂不可用。可切换关节查看参数，或下载模型。';

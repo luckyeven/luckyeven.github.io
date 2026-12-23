@@ -82,7 +82,7 @@ async function main(){
     await until(()=>all('#searchItems a').some(a=>a.href.endsWith(href)));
   }
   for(const [hash,id,items] of [['labs','labList',experiments],['tools','toolList',tools]]){
-    route('/#'+hash);assert.ok(!byId(hash).hidden);assert.equal(byId(id).children.length,items.length);
+    route('/#'+hash);assert.ok(!byId(hash).hidden);assert.equal(byId(id).querySelectorAll('.portal-card').length,items.length);
   }
   route('/#cases');
   assert.equal(location.hash,'#tools');
@@ -108,7 +108,7 @@ async function main(){
 
   const pages=new Map();
   for(const {href} of [...courses,...experiments,...tools,...topics]){
-    if(/^(engineering|physics)\.html/.test(href)){
+    if(/^(derive|engineering|physics)\.html/.test(href)){
       const target=new URL(href,'https://luckyeven.github.io/');
       const demo=install(target.pathname.slice(1),target.search);
       if(target.hash)assert.ok(byId(target.hash.slice(1)),href);

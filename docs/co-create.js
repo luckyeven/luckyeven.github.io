@@ -6,7 +6,7 @@
   layer.innerHTML = `
     <a href="https://github.com/luckyeven/luckyeven.github.io/issues/new"
        target="_blank" rel="noopener noreferrer" draggable="false"
-       aria-label="共创，在 GitHub 新建 Issue（新标签页）"
+       aria-label="反馈与纠错，在 GitHub 新建 Issue（新标签页）"
        aria-description="可拖动或用方向键移动，按 Home 键恢复默认位置。"
        title="去 GitHub 提建议 · 拖动调整位置，Home 键复位">
       <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true">
@@ -14,13 +14,44 @@
         <path fill="white" stroke="#205ae0" stroke-width="1.2" stroke-linejoin="round" d="M10.9 2.5C5.2 2.5 1 6.1 1 10.6c0 2.3 1 4.3 3 5.9l-.6 4.2 5-2.3c.8.2 1.6.3 2.5.3 5.6 0 10-3.5 10-8.1s-4.4-8.1-10-8.1Z"/>
         <path stroke="#205ae0" stroke-width="2.8" stroke-linecap="round" d="M8 10.7h.1m5.4 0h.1"/>
       </svg>
-      <span>共创</span>
+      <span>反馈</span>
       <svg width="8" height="16" viewBox="0 0 8 16" aria-hidden="true">
         <path stroke="currentColor" stroke-opacity=".68" stroke-width="2.3" stroke-linecap="round" d="M1.5 3h0m5 0h0m-5 5h0m5 0h0m-5 5h0m5 0h0"/>
       </svg>
     </a>`;
   const link = layer.firstElementChild;
+  // Feedback is available from each menu without covering the current lesson or canvas.
+  const visibilityKey='notes-feedback-float-v1';
+  function enabled(){
+    try{return localStorage.getItem(visibilityKey)==='show'}catch{return false}
+  }
+  function show(visible){
+    layer.hidden=!visible;
+    document.querySelectorAll('site-feedback input').forEach(box=>{box.checked=visible});
+    if(visible)layout();
+  }
+  class Feedback extends HTMLElement {
+    connectedCallback(){
+      if(this.firstChild)return;
+      const a=document.createElement('a');
+      a.href=link.href;a.rel=link.rel;a.target=link.target;
+      a.textContent='反馈与纠错 · GitHub ↗';
+      this.append(a);
+      if(this.hasAttribute('compact'))return;
+      const label=document.createElement('label'),box=document.createElement('input');
+      box.type='checkbox';box.checked=!layer.hidden;
+      label.append(box,'悬浮显示');
+      box.addEventListener('change',()=>{
+        try{localStorage.setItem(visibilityKey,box.checked?'show':'hide')}catch{}
+        show(box.checked);
+      });
+      this.append(label);
+    }
+  }
+  layer.hidden=!enabled();
   document.body.append(layer);
+  customElements.define('site-feedback',Feedback);
+  addEventListener('storage',e=>{if(!e.key||e.key===visibilityKey)show(enabled())});
 
   // Save fractions of the free travel, so a different screen size keeps the link in reach.
   const clamp = (n, max) => Math.min(Math.max(0, n), max);
@@ -43,6 +74,7 @@
   }
 
   function layout() {
+    if(layer.hidden)return;
     const area = layer.getBoundingClientRect();
     const w = link.offsetWidth, h = link.offsetHeight;
     const left = Math.max(0, (viewport?.offsetLeft || 0) - area.left + 6);

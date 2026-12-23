@@ -109,7 +109,7 @@ function setup(mode,name){
   for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
   for(const id of ['modes','inputs','metric','comparison','steps'])$(id).replaceChildren();
   for(const [i,m] of metrics[mode].entries())$('metric').add(new Option(m.label,i));
-  $('brief').textContent=bench?'固定骨盆，只让一个关节运动。比较相同负载下两种控制器的响应。':'给胸部一个水平推力，观察摩擦力和关节控制怎样影响脚底滑动。';
+  $('brief').textContent=bench?'调节反馈延迟，比较两种控制器的角度误差。':'调节地面摩擦，观察受推后脚底是否打滑。';
   if(bench){
     pick('modes','测试关节',Object.fromEntries(robot.joints.map(j=>[j.name,jointLabel(j.name)])),joint.name,v=>setup('joint',v));
     pick('modes','本次控制器',laws,c.law,v=>{
@@ -121,11 +121,11 @@ function setup(mode,name){
     slider('kp','位置增益 Kp',0,c.kp*3,.5,'',1);
     slider('kd','速度增益 Kd',0,Math.max(c.kd*3,1),c.kd<1?.01:.1,'',2);
     slider('load',mountPoint(c.joint)[2]+'附载',0,4,.1,' kg',1);
-    $('model-note').textContent='力矩限幅 ±'+n(joint.effort,2)+' N·m。两次求解的反馈延迟与负载相同。仅 P 时忽略 Kd。';
+    $('model-note').textContent='两组共用延迟和负载，限矩 ±'+n(joint.effort,2)+' N·m。纯 P 控制不使用 Kd。';
     $('note-title').textContent='固定基座的单轴台架';
     $('notes').innerHTML=`<p>仅释放${jointLabel(joint.name)}，其他关节锁在零位。移除地面与碰撞，保留重力。附载等效为固定在${mountPoint(c.joint)[2]}的半径 10 mm 实心球。橙色箭头表示附载重力。</p>
-      <p>控制器用 Kp 乘以目标角与实际角之差，再减去 Kd 与角速度的乘积。Kp 的单位是 N·m/rad，Kd 的单位是 N·m·s/rad。启用重力补偿时，再加上该轴的偏置力矩。反馈延迟同时作用于角度、速度和补偿项，起始阶段没有足够的历史数据时使用初值。</p>
-      <p>把反馈延迟调到 40 ms，比较两条曲线的峰值、力矩饱和时间和 2 秒末的角度误差。点选三维模型可切换测试关节。</p>`;
+      <details><summary>控制器如何计算力矩</summary><p>控制器用 Kp 乘以目标角与实际角之差，再减去 Kd 与角速度的乘积。Kp 的单位是 N·m/rad，Kd 的单位是 N·m·s/rad。启用重力补偿时，再加上该轴的偏置力矩。反馈延迟同时作用于角度、速度和补偿项，起始阶段没有足够的历史数据时使用初值。</p></details>
+      <p>试着将反馈延迟从 0 调到 40 ms，观察力矩达到上限的时间有多长。点选模型可以切换关节。</p>`;
     $('steps').innerHTML='<a href="read.html?course=beyondmimic-pd">增益推导</a><a href="read.html?course=dynamics">关节动力学</a>';
     $('source-info').textContent='执行器按 MJCF 中的 gear = 1 与 ctrlrange 限幅。单轴转动惯量含下游连杆，未另加摩擦和背隙。';
   }else{
@@ -135,7 +135,7 @@ function setup(mode,name){
     slider('mu','地面摩擦系数',.02,1.2,.01,'',2);
     $('model-note').textContent='第 0.30 s 施力。正值朝前（+X），负值朝后。摩擦系数同时写入地面和 41 个碰撞盒。';
     $('note-title').textContent='双足接触与稳定性';
-    $('notes').innerHTML='<p>两组实验均释放骨盆的六个自由度。刚体模式把全部关节锁在零位。PD 模式保留 31 个关节，各轴独立跟踪零位，未使用主动平衡策略。骨盆倾角超过 35° 时，该组计算停止，以免把跌倒后的碰撞计入站立数据。</p><p>橙色箭头为施加在上体质心的水平推力。绿色箭头从压力中心出发，表示地面反力的前向与竖直分量。箭头长度单独缩放，标签显示竖向反力。</p><p>滑速取各接触点水平速率的加权平均值，权重为法向力。双脚离地时该值留空。双踝位移是两个踝中心沿 X 方向位移的均值。即使脚底没滑，脚板转动也会带动踝中心移动。MuJoCo 的接触软约束可能产生微小滑移。</p>';
+    $('notes').innerHTML='<p>两组实验均释放骨盆的六个自由度。刚体模式把全部关节锁在零位。PD 模式保留 31 个关节，各轴独立跟踪零位，未使用主动平衡策略。骨盆倾角超过 35° 时，该组计算停止，以免把跌倒后的碰撞计入站立数据。</p><p>橙色箭头为施加在上体质心的水平推力。绿色箭头从压力中心出发，表示地面反力的前向与竖直分量。箭头长度单独缩放，标签显示竖向反力。</p><details><summary>脚底滑速与踝部位移的区别</summary><p>滑速取各接触点水平速率的加权平均值，权重为法向力。双脚离地时该值留空。双踝位移是两个踝中心沿 X 方向位移的均值。即使脚底没滑，脚板转动也会带动踝中心移动。MuJoCo 的接触软约束可能产生微小滑移。</p></details>';
     $('steps').innerHTML='<a href="read.html?course=balance">接触与平衡</a><a href="read.html?course=wbc">全身控制</a>';
     $('source-info').textContent='零位保持采用示例 Kp / Kd（SI 单位）。'+['踝','髋膝','腰','肩肘','腕颈'].map((label,i)=>label+' '+holdGains(['ankle','hip','waist','shoulder','neck'][i]).join(' / ')).join('，')+'。合力来自浮基约束力，压力中心与滑速取自地面接触点。';
   }
@@ -195,18 +195,44 @@ function plot(){
 }
 function fit(run){
   if(c.mode==='joint')return laws[run.config.law];
-  return referenceMode==='friction'?'μ = '+n(run.config.mu,2):support[run.config.strategy];
+  return referenceMode==='friction'?'摩擦系数 '+n(run.config.mu,2):support[run.config.strategy];
+}
+// Label both curves explicitly even when only the values differ.
+function results(rows,warning){
+  const root=$('comparison-note');
+  const table=document.createElement('table');
+  table.setAttribute('aria-label','本次与对照组的仿真结果');
+  const head=table.createTHead().insertRow();
+  for(const caption of ['指标','本次','对照']){
+    const th=document.createElement('th');th.scope='col';th.textContent=caption;head.append(th);
+  }
+  const body=table.createTBody();
+  for(const [label,a,b] of rows){
+    const tr=body.insertRow(),th=document.createElement('th');
+    th.scope='row';th.textContent=label;tr.append(th);
+    tr.insertCell().textContent=a;tr.insertCell().textContent=b;
+  }
+  root.replaceChildren(table);
+  if(warning)root.append(warning);
 }
 function summary(){
-  $('main-key').textContent=fit(primary);
-  $('ref-key').textContent=fit(secondary);
+  $('main-key').textContent='本次 · '+fit(primary);
+  $('ref-key').textContent='对照 · '+fit(secondary);
   const a=primary,b=secondary;
   if(c.mode==='joint'){
     const exceeded=a.peakSpeed>joint.velocity||b.peakSpeed>joint.velocity;
-    $('comparison-note').innerHTML=`2 s 末角度误差 <b>${n(err(a),2)}° / ${n(err(b),2)}°</b>，超调 ${n(a.peak/RAD)}° / ${n(b.peak/RAD)}°。饱和时间 ${Math.round(1000*a.saturated)} / ${Math.round(1000*b.saturated)} ms。${exceeded?'有轨迹超过 URDF 速度上限。':''}${Math.max(a.limit,b.limit)>.00001?'软限位最大越界 '+n(Math.max(a.limit,b.limit)/RAD,3)+'°。':''}`;
+    results([
+      ['2 秒末角度误差',n(err(a),2)+'°',n(err(b),2)+'°'],
+      ['超调量',n(a.peak/RAD)+'°',n(b.peak/RAD)+'°'],
+      ['力矩饱和时间',Math.round(1000*a.saturated)+' ms',Math.round(1000*b.saturated)+' ms']
+    ],(exceeded?'有轨迹超过 URDF 速度上限。':'')+
+      (Math.max(a.limit,b.limit)>.00001?'软限位最大越界 '+n(Math.max(a.limit,b.limit)/RAD,3)+'°。':''));
   }else{
-    const cut=[a,b].filter(x=>x.stopped).map(x=>fit(x)+' 在 '+n(x.samples.at(-1).t,3)+' s 截止').join('，');
-    $('comparison-note').innerHTML=`峰值滑速 <b>${n(peakSlip(a))} / ${n(peakSlip(b))} mm/s</b>，最大骨盆倾角 ${n(a.peakTilt/RAD,2)}° / ${n(b.peakTilt/RAD,2)}°。${cut?cut+'，各自统计到截止帧。':'两组均计算至 2 s。'}`;
+    const cut=[a,b].map((x,i)=>x.stopped?(i?'对照':'本次')+'在 '+n(x.samples.at(-1).t,3)+' s 截止':'').filter(Boolean).join('，');
+    results([
+      ['峰值滑速',n(peakSlip(a))+' mm/s',n(peakSlip(b))+' mm/s'],
+      ['最大骨盆倾角',n(a.peakTilt/RAD,2)+'°',n(b.peakTilt/RAD,2)+'°']
+    ],cut?cut+'，各组统计至各自的截止帧。':'两组均计算至 2 s。');
   }
 }
 function accepted({run,reference},early=false){

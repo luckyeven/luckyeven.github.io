@@ -42,7 +42,7 @@ const fresh=record=>Date.now()-(Date.parse(record?.captured)||0)<MAX_METRIC_AGE;
 function coverage(){
   const values=state.repos.map(r=>state.metrics.get(r.repo));
   const current=values.filter(fresh).length,missing=values.filter(x=>!x?.captured).length;
-  return '近 1 小时已更新 '+current+' / '+values.length+' · 待更新 '+(values.length-current-missing)+' · 缺数据 '+missing;
+  return '近 1 小时已更新 '+current+' / '+values.length+(missing?' · 暂无数据 '+missing:'');
 }
 function metricsHeader() {
   const values = state.repos.map(row=>state.metrics.get(row.repo)).filter(fresh);
@@ -50,7 +50,7 @@ function metricsHeader() {
   $('activeCount').textContent = values.length ? values.filter(record=>!record.data.archived && Date.parse(record.data.pushed_at) >= threshold).length + ' / ' + values.length : '—';
   $('metricState').textContent = state.status;
   $('metricTime').textContent=coverage();
-  $('refresh').textContent=state.refreshing?'正在刷新':'刷新一批（最多 20 个）';
+  $('refresh').textContent=state.refreshing?'正在刷新':'刷新 20 个以内的仓库';
   $('refresh').disabled = state.refreshing;
 }
 function lessonAction(row, type) {
@@ -100,25 +100,30 @@ function repoCard(row, detail = state.metrics.get(row.repo)) {
   card.append(lessonAction(row,'repo'));
   return card;
 }
-function paperCard(row) {
+function paperCard(row,grouped) {
   const card = node('article', undefined, 'card');
-  const heading = node('h3');
-  heading.append(link(row.title, row.url));
-  card.append(node('div', [row.category,row.source,row.date].filter(Boolean).join(' · '), 'tag'), heading);
   const zh=lessonIndex.papers[row.id]?.titleZh;
-  if(zh)card.append(node('strong',zh,'catalog-zh'));
-  const description = row.summary || row.authors;
-  if (description) card.append(node('p', description));
-  if (row.summary && row.authors) {
-    const authors = row.authors.split(', ');
-    if (authors.length > 4) {
-      const list = node('details', undefined, 'meta author-list');
-      list.append(node('summary', authors.slice(0,3).join(', ')+' 等'), node('div',row.authors));
-      card.append(list);
-    } else card.append(node('small',row.authors,'meta'));
+  const heading=node('h3');
+  heading.append(link(zh||row.title,row.url));
+  heading.querySelector('a').title='打开原文';
+  const tag=node('div',[grouped?'':row.category,row.source,row.date].filter(Boolean).join(' · '),'tag');
+  const source=link('原文 ↗',row.url);
+  source.className='paper-source';
+  source.setAttribute('aria-label','打开原文 '+row.title);
+  tag.append(' · ',source);
+  card.append(tag,heading);
+  if(row.summary)card.append(node('p',row.summary));
+  const original=zh&&zh!==row.title?row.title:'';
+  if(original||row.authors){
+    const more=node('details',undefined,'meta author-list');
+    const label=original?(row.authors?'原标题与作者':'原标题'):'作者';
+    more.append(node('summary',label));
+    if(original)more.append(node('p',original));
+    if(row.authors)more.append(node('p',row.authors));
+    card.append(more);
   }
-  if (row.repo) card.append(link('查看配套代码', 'https://github.com/' + row.repo));
-  if (Number.isFinite(row.citations)) card.append(node('small','Crossref 引用 '+formatter.format(row.citations), 'meta'));
+  if(row.repo)card.append(link('配套代码 ↗','https://github.com/'+row.repo));
+  if(Number.isFinite(row.citations))card.append(node('small','Crossref 引用 '+formatter.format(row.citations),'meta'));
   card.append(lessonAction(row,'paper'));
   return card;
 }
@@ -154,13 +159,19 @@ direction.id='catalogDirection';
 direction.setAttribute('aria-label','筛选研究方向');
 const directionLabel=node('label',undefined,'library-direction');
 directionLabel.append(direction);
-$('query').parentElement.after(directionLabel);
+$('filterFields').prepend(directionLabel);
+const toggle=$('filterToggle');
+function filtersOpen(open){
+ $('filterFields').hidden=!open;
+ toggle.setAttribute('aria-expanded',String(open));
+}
+toggle.onclick=()=>filtersOpen($('filterFields').hidden);
 direction.onchange=()=>selectCategory(direction.value);
 const statusLine=node('div',undefined,'library-summary');
 const clearFilters=node('button','清空筛选','library-clear');
 clearFilters.type='button';
 $('status').before(statusLine);
-statusLine.append($('status'),clearFilters);
+statusLine.append($('status'),$('allSearch'),clearFilters);
 clearFilters.onclick=()=>{
   $('query').value='';
   $('reviewFilter').value='';
@@ -171,9 +182,7 @@ clearFilters.onclick=()=>{
 };
 const viewCounts={};
 for(const key of localViews){
-  const counter=node('span',undefined,'library-count');
-  counter.hidden=true;
-  document.querySelector('#library [data-view="'+key+'"]').append(counter);
+  const counter=document.querySelector('#library [data-view="'+key+'"] .library-count');
   viewCounts[key]=counter;
 }
 
@@ -204,7 +213,7 @@ function catalogRows(tokens){
   for(const view of localViews){
     tabs[view]=matched(view,tokens);
     const n=viewCounts[view];
-    n.hidden=!tokens.length;
+
     n.textContent=String(tabs[view].length);
   }
   let rows=tabs[state.view];
@@ -215,7 +224,7 @@ function catalogRows(tokens){
     f.options[1].textContent='有核验记录 · '+n;
     f.options[2].textContent='待核验 · '+(rows.length-n);
     const recent=r=>reviewStatus(r.id,lessonIndex.papers[r.id]?.level)[2]?.batch==='r3';
-    f.options[3].textContent='本轮校订 · '+rows.filter(recent).length;
+    f.options[3].textContent='12 月 22 日校订 · '+rows.filter(recent).length;
     if(f.value==='r3')rows=rows.filter(recent);
     else if(f.value)rows=rows.filter(r=>reviewed(r)===(f.value==='reviewed'));
   }
@@ -260,14 +269,19 @@ function render() {
   const main=$('results');
   main.replaceChildren();
   const globalHref=(q?'?'+new URLSearchParams({q}):'')+'#search';
+  $('allSearch').hidden=!q||isRemote;
   $('allSearch').href=globalHref;
   $('allSearch').classList.add('library-global');
   clearFilters.hidden=isRemote||!(q||category||$('reviewFilter').value||$('kind').value||sort!=='category');
   if(!ready&&!isRemote){
+    statusLine.hidden=false;
     $('status').textContent='正在加载目录…';
     return;
   }
   const rows=isRemote?state.remote:catalogRows(query);
+  const choices=[$('kind').value,$('reviewFilter').value&&$('reviewFilter').selectedOptions[0].textContent.split(' · ')[0],
+    sort&&sort!=='category'&&$('sort').selectedOptions[0].textContent].filter(Boolean);
+  toggle.classList.toggle('active',Boolean(category||choices.length));
   if (!isRemote) {
     rows.sort((a,b) => {
       const compareName = () => (a.title || a.repo).localeCompare(b.title || b.repo,'zh-CN');
@@ -291,7 +305,7 @@ function render() {
   function cardGrid(items) {
     const grid = node('div', undefined, 'grid '+type);
     for (const row of items) {
-      if (type==='papers') grid.append(paperCard(row));
+      if (type==='papers') grid.append(paperCard(row,grouped));
       else if (type==='communities') grid.append(communityCard(row));
       else grid.append(repoCard(row,isRemote ? {data:row.snapshot,captured:row.captured} : undefined));
       grid.lastElementChild.dataset.result=row.id || row.repo || row.url;
@@ -311,7 +325,8 @@ function render() {
     });
     if(hits.length){
       suggestions.hidden=false;
-      const see=node('a','全站搜索 →','library-global');see.href=globalHref;
+      $('allSearch').hidden=true;
+      const see=node('a','搜全站 →','library-global');see.href=globalHref;
       suggestions.replaceChildren(node('strong','站内教学 · '+hits.length),...hits.slice(0,4).map(r=>{
         const a=node('a',r.title);a.href=r.href;return a;
       }),see);
@@ -325,18 +340,18 @@ function render() {
       if (!groups.has(row.category)) groups.set(row.category,[]);
       groups.get(row.category).push(row);
     }
-    for (const [direction, items] of groups) {
+    for (const [groupName, items] of groups) {
       const group = node('section',undefined,'catalog-group');
       const header = node('header');
-      header.append(node('h3',direction+' · '+items.length));
+      header.append(node('h3',groupName+' · '+items.length));
       if (items.length>2) {
         abbreviated=true;
         const open = node('button','查看全部');
-        open.setAttribute('aria-label','查看全部'+direction);
+        open.setAttribute('aria-label','查看全部'+groupName);
         open.addEventListener('click',()=>{
-          selectCategory(direction);
+          selectCategory(groupName);
           $('index').scrollIntoView({block:'start'});
-          const active=direction.offsetWidth?direction:$('topics').querySelector('[aria-pressed="true"]');
+          const active=$('topics').offsetWidth?$('topics').querySelector('[aria-pressed="true"]'):toggle;
           active?.focus({preventScroll:true});
         });
         header.append(open);
@@ -348,6 +363,7 @@ function render() {
   if(!rows.length&&!isRemote){
     const empty=node('p',suggestions.hidden?'当前筛选下没有结果。':'当前筛选下没有结果，可查看上方课程。','card library-empty');
     if(q&&suggestions.hidden){
+      $('allSearch').hidden=true;
       const all=node('a','在全站搜索“'+q+'”','library-global');
       all.href=globalHref;
       empty.append(all);
@@ -356,10 +372,12 @@ function render() {
   }
   $('more').hidden = grouped || rows.length <= state.page;
   $('status').textContent = isRemote
-    ? (state.busy ? '正在检索…' : state.remoteError || (state.discovered ? '在线发现 · '+rows.length+' 条结果' : '使用英文关键词搜索论文或仓库。'))
-    : ({papers:'研究资料',repos:'开源代码',communities:'社区'})[type]+' · '+rows.length + ' 条结果' + (category ? ' · '+category : '') + (abbreviated ? ' · 每组预览前 2 条' : '');
+    ? (state.busy ? '正在检索…' : state.remoteError || (state.discovered ? '站外搜索 · '+rows.length+' 条结果' : '使用英文关键词搜索论文或仓库。'))
+    : [category,...choices,(q||category||choices.length)?rows.length+' 条结果':'',abbreviated?'每个方向显示前 2 条':''].filter(Boolean).join(' · ');
+  statusLine.hidden=!$('status').textContent&&clearFilters.hidden&&$('allSearch').hidden;
 }
 function switchView(view) {
+  if(state.view!==view)filtersOpen(false);
   state.view = view;
   $('reviewFilter').value='';
   $('reviewScope').hidden=view!=='papers';
@@ -544,7 +562,7 @@ async function loadCatalogs(){
   for(const [i,view] of localViews.entries()){
     if(catalogs[i].status!=='fulfilled')continue;
     state[view]=catalogs[i].value;
-    document.querySelector('.counts [data-nav="'+view+'"] strong').textContent=state[view].length;
+    viewCounts[view].textContent=state[view].length;
   }
   const cached=cacheRead();
   for(const row of state.repos){
@@ -558,7 +576,7 @@ async function loadCatalogs(){
   // The user may have typed or navigated while the files were arriving.
   restoreCatalog();
   document.dispatchEvent(new CustomEvent('notes-catalog',{detail:{papers:state.papers,repos:state.repos,communities:state.communities,lessons:lessonIndex}}));
-  if(catalogs.some(item=>item.status==='rejected'))$('status').textContent='部分目录加载失败，请重新打开页面。';
+  if(catalogs.some(item=>item.status==='rejected')){statusLine.hidden=false;$('status').textContent='部分目录加载失败，请重新打开页面。'}
   setInterval(refreshVisible,REFRESH);
   document.addEventListener('visibilitychange',refreshVisible);
 }

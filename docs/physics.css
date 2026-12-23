@@ -145,8 +145,7 @@ body:has(.expanded){overflow:hidden}
  .phys-heading h2{font-size:1rem}
 }
 @media(max-width:400px){
- .phys-head nav a span{display:none}
- .phys-head nav a{display:grid;place-items:center;min-height:36px;min-width:28px}
+ .phys-head nav a{min-height:36px;display:flex;align-items:center}
 }
 @media(max-width:380px){
  .phys-head,.phys-head nav{gap:6px}
@@ -167,4 +166,16 @@ body:has(.expanded){overflow:hidden}
  .expanded #readings{grid-template-columns:1fr;gap:5px}
  .expanded #readings span{display:flex;align-items:center;justify-content:space-between;gap:8px}
  .expanded #readings b{font-size:.91rem}
+}
+
+#comparison-note table{width:100%;border-collapse:collapse;margin:4px 0;font-variant-numeric:tabular-nums;font-size:inherit}
+#comparison-note :is(th,td){padding:4px 2px;border-bottom:1px solid var(--edge);text-align:right;line-height:1.45}
+#comparison-note th:first-child{text-align:left;font-weight:500}
+#comparison-note thead th:nth-child(2){color:var(--curve)}
+#comparison-note thead th:last-child{color:var(--green)}
+#comparison-note td{color:var(--ink);white-space:nowrap}
+@media(max-width:380px){
+ #comparison-note table{font-size:.77rem}
+ .phys-tools #restart{padding-inline:6px}
+ .physics .phys-tools select{padding-inline:5px}
 }

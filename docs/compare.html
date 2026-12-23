@@ -11,15 +11,15 @@
 <meta name="apple-mobile-web-app-title" content="人形机器人开源社区">
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" href="notebook.min.css?v=a44a3b6f33">
-<link rel="stylesheet" href="surface.min.css?v=979df72bad">
-<link rel="stylesheet" href="compare-lab.css?v=1">
+<link rel="stylesheet" href="notebook.min.css?v=1b8c1cc889">
+<link rel="stylesheet" href="surface.min.css?v=8c2bc6429f">
+<link rel="stylesheet" href="compare-lab.css?v=2">
 <script defer src="theme.js?v=guide2"></script>
-<link rel="stylesheet" href="co-create.css?v=1">
-<script defer src="co-create.js?v=1"></script>
-<script type="module" src="compare-lab.js?v=1"></script>
-<link rel="stylesheet" href="site-surface.css?v=1">
-<script type="module" src="site-surface.js?v=3"></script>
+<link rel="stylesheet" href="co-create.css?v=2">
+<script defer src="co-create.js?v=2"></script>
+<script type="module" src="compare-lab.js?v=2"></script>
+<link rel="stylesheet" href="site-surface.css?v=2">
+<script type="module" src="site-surface.js?v=5"></script>
 <script type="module" src="proof-pages.js"></script>
 </head>
 <body class="reader-page comparing">
@@ -30,18 +30,18 @@
 </div></header>
 <main class="wrap">
   <div class="c-head">
-    <div><div class="c-kicker">部署排查　/　23 关节 · 5 帧 · 380 维</div>
+    <div><div class="c-kicker">合成记录 · 23 个关节 · 64 帧</div>
     <h1>训练与部署逐帧对照</h1></div>
     <button id="share">复制实验链接</button>
   </div>
   <input id="shareText" aria-label="实验链接，长按复制" readonly hidden>
-  <p class="c-lead">先选一个故障，再拖动时间轴，找出训练端和部署端首次出现偏差的那一列。这里用 23 轴合成数据。<a href="replay.html">教学机器人策略对比 ↗</a></p>
+  <p class="c-lead">切换故障，拖动时间轴，找出最先出错的环节。</p>
   <p id="loadMessage" role="status">正在校验 64 帧参考输出…</p>
   <noscript>启用 JavaScript 后可以逐帧对照。<a href="examples/verify_actor.py">查看 Python 源码</a></noscript>
   <div id="experiment" hidden>
     <div class="c-grid">
       <section class="c-card c-diagnosis">
-        <h2><label for="fault">部署端设置</label></h2>
+        <h2><label for="fault">模拟故障</label></h2>
         <select id="fault"></select>
         <div class="c-find" role="status"><strong id="finding"></strong><span id="context"></span></div>
         <p id="cause"></p>
@@ -67,19 +67,19 @@
     </div>
     <section class="c-card c-flow">
       <h2>这一帧，差异从哪里开始？</h2>
-      <p>沿帧序列、观测、动作、目标角、力矩依次排查。每项显示首个超出容差的位置，一致时对照最新槽或所选关节。索引从 0 开始。</p>
+      <p>训练端从旧到新排列 5 帧，历史位置从 0 到 4。每项列出第一处差异，一致时展示序列末尾或所选关节。描边标出最先出错的环节。</p>
       <div id="stages"></div>
-      <div class="c-work">
-        <h3 id="worked"></h3><p id="inputTrace"></p>
+      <details class="c-work">
+        <summary id="worked"></summary><p id="inputTrace"></p>
         <div><p id="trainCalc"></p><p id="deployCalc"></p></div>
-      </div>
+      </details>
     </section>
   </div>
   <details class="c-card c-notes">
-    <summary>复算方式、参考数据与误差界</summary>
+    <summary>输入顺序、复算方法与误差容限</summary>
     <p id="verification"></p>
     <h3>从 76 个数到 380 列</h3>
-    <p>每帧按角速度 3、重力投影 3、相对位置 23、关节速度 23、上一拍动作 23 和相位 1 排列。五整帧由旧到新拼接，开始时复制首帧补齐。最新帧的左膝相对角在槽 4 中的索引 9，即 x[4 × 76 + 6 + 3] = x[313]。时钟每拍前进 20 ms。本页帧号从 0 到 63，第一帧时间为 0 ms。上一拍动作取自日志，两条分支都不会改写后续观测。</p>
+    <p>每帧按角速度 3、重力投影 3、相对位置 23、关节速度 23、上一拍动作 23 和相位 1 排列。五整帧由旧到新拼接，开始时复制首帧补齐。最新帧的左膝相对角在历史位置 4，帧内索引为 9，即 x[4 × 76 + 6 + 3] = x[313]。时钟每拍前进 20 ms。本页帧号从 0 到 63，第一帧时间为 0 ms。上一拍动作取自日志，两条分支都不会改写后续观测。</p>
     <p>输入来自 <a href="examples/verify_actor.py">verify_actor.py</a> 的合成序列。训练侧按原顺序拼接参考帧。部署侧先用默认角还原关节位置，再按自己的时钟、索引与单位独立编码。两端使用同一组权重。帧号和输入逐项精确比较。</p>
     <h3>用倒序故障检查首帧补齐</h3>
     <p>选择“历史倒序”，回到帧 0。两端都读 [0, 0, 0, 0, 0]。推进一拍，训练端读 [0, 0, 0, 0, 1]，部署端却读 [1, 0, 0, 0, 0]。输入形状始终相同，只检查形状或首帧都会漏掉这个问题。</p>
@@ -89,6 +89,7 @@
     <p>动作与目标角满足 |部署值 − 参考值| ≤ 10⁻⁵ + 10⁻⁴ |参考值| 时判为一致。力矩绝对容差取 0.001 N·m。这些值用于本页数值对照。</p>
     <p><a href="read.html?course=export-policy#code">查看 PyTorch 与 ONNX 校验代码</a>　·　<a href="read.html?course=policy-io#tensor">对照另一个 29 关节案例</a>。后者按字段拼接八帧，共 768 维，两套接口不能混用。</p>
   </details>
+  <a href="replay.html" class="c-replay">想用自己的权重测试？进入策略对比 →</a>
 </main>
 <footer class="wrap notebook-footer"><span>人形机器人开源社区</span><nav aria-label="页脚" class="sf-footer"><a href="./#home">项目地图</a><a href="./#roadmap">基础课程</a><a href="./#sources">数据来源</a></nav></footer>
 </body>

@@ -37,16 +37,26 @@ for(const [i,[title,desc,href]] of [
  const a=link(href,undefined,'portal-tile');if(href.endsWith('.zip'))a.download='';
  const copy=el('span');copy.append(el('strong',title),el('small',desc));a.append(badge(i),copy);$('gateways').append(a);
 }
-function cards(id,rows){
- $(id).replaceChildren(...rows.map((item,i)=>{
-   const a=link(item.href,undefined,'portal-card');
-   const head=el('div');head.append(el('span',item.kind||item.category||String(i+1).padStart(2,'0')),el('span','↗'));
-   a.append(head,el('strong',item.title),el('span',item.desc));return a;
- }));
+function card(item){
+ const a=link(item.href,undefined,'portal-card');
+ a.append(el('strong',item.title),el('span',item.desc));
+ return a;
+}
+function groupedCards(id,groups){
+ const host=$(id);
+ host.replaceChildren();
+ for(const [title,items] of groups){
+  if(!items.length)continue;
+  const section=el('section'),grid=el('div',undefined,'gates');
+  grid.append(...items.map(card));
+  if(title)section.append(el('h3',title));
+  section.append(grid);host.append(section);
+ }
 }
 function b93Courses(group='全部'){
  const groups=['全部',...pathsB93.map(([name])=>name)];
  if(!groups.includes(group))group='全部';
+ if(group!=='全部')$('partAll').open=true;
  switches($('b93Groups'),groups,group,value=>{
    const u=new URL(location.href);
    if(value==='全部')u.searchParams.delete('subject');else u.searchParams.set('subject',value);
@@ -56,26 +66,44 @@ function b93Courses(group='全部'){
  for(const [name,items] of pathsB93){
    if(group!=='全部' && group!==name)continue;
    const title=el('h3',name),grid=el('div',undefined,'gates');
-   for(const [i,[key,title,desc]] of items.entries()){
-     const a=link('read.html?course='+key+'#b93-live',undefined,'portal-card');
-     const head=el('div');head.append(el('span','练习 '+String(i+1).padStart(2,'0')),el('span','↗'));
-     a.append(head,el('strong',title),el('span',desc));grid.append(a);
-   }
+   for(const [key,title,desc] of items)grid.append(card({href:'read.html?course='+key+'#b93-live',title,desc}));
    list.append(title,grid);
  }
 }
-const filters=['全部',...new Set(experiments.map(e=>e.category))];
-function laboratory(filter){
- const selected=filters.includes(filter)?filter:'全部';
- switches($('labFilters'),filters,selected,label=>{
-    const u=new URL(location.href);
-    if(label==='全部')u.searchParams.delete('lab');else u.searchParams.set('lab',label);
-    history.replaceState(null,'',u);laboratory(label);
- });
- cards('labList',experiments.filter(e=>selected==='全部'||e.category===selected));
+const topicsForLabs=[...new Set(experiments.map(e=>e.category))];
+const filter=$('labFilters');
+filter.append(new Option('全部主题',''),...topicsForLabs.map(t=>new Option(t,t)));
+filter.onchange=()=>{
+ const u=new URL(location.href);
+ if(filter.value)u.searchParams.set('lab',filter.value);else u.searchParams.delete('lab');
+ if(u.hash==='#delay-lab')u.hash='labs';
+ history.replaceState(null,'',u);
+ laboratory(filter.value);
+};
+function laboratory(value){
+ const selected=topicsForLabs.includes(value)?value:'';
+ filter.value=selected;
+ const demo=$('delay-lab');
+ demo.hidden=!!selected&&selected!=='建模与控制';
+ if(demo.hidden)demo.open=false;
+ groupedCards('labList',topicsForLabs.filter(t=>!selected||selected===t)
+  .map(t=>[selected?'':t,experiments.filter(e=>e.category===t)]));
 }
-cards('toolList',tools);
-cards('newCourses',courses.filter(c=>c.anchor==='lab'&&c.id!=='beyondmimic-pd').map(c=>({...c,title:c.titleZh,desc:c.question,href:courseURL(c.id)})));
+const toolsByTopic=new Map([
+ ['电机与机构',['motor-sizing','parallel-ankle']],
+ ['关节控制',['beyondmimic-pd','twin','bode']],
+ ['传感、通信与策略',['humanoid-imu','toolkit']]
+]);
+const toolGroups=new Map([...toolsByTopic.keys()].map(name=>[name,[]]));
+for(const tool of tools){
+ const course=new URL(tool.href,location.href).searchParams.get('course');
+ const label=[...toolsByTopic].find(([,ids])=>ids.includes(course))?.[0]||'其他工具';
+ if(!toolGroups.has(label))toolGroups.set(label,[]);
+ toolGroups.get(label).push(tool);
+}
+groupedCards('toolList',toolGroups);
+groupedCards('newCourses',[['',courses.filter(c=>c.anchor==='lab'&&c.id!=='beyondmimic-pd')
+ .map(c=>({title:c.titleZh,desc:c.question,href:courseURL(c.id)}))]]);
 const paths={
  '入门学习':[['建立坐标系','book-modern-robotics'],['读四元数','humanoid-imu#quaternion'],['算一次逆动力学','dynamics#lab'],['计算 Kp 和 Kd','beyondmimic-pd'],['练习平衡','balance#lab'],['看一拍策略','policy-io#flow']],
  '强化学习':[['读观测张量','policy-io#tensor'],['训练第一条策略','rsl-rl'],['诊断 PPO','training-debug#lab'],['重定向动作','retarget#lab'],['对照 AMP 示范','ppo-amp#b93-live'],['多步预测','world-model#lab']],
@@ -100,7 +128,7 @@ function resume(){
  panel.hidden=!data;if(!data)return;
  const url=new URL(data.href,location.href);url.searchParams.set('resume','1');
  const a=link(url.href,undefined);
- a.append(el('small','继续学习'),el('strong',data.title),el('span',data.section||'开篇'),el('b','→'));
+ a.append(el('small','上次阅读'),el('strong',data.title),el('span',data.section||'开篇'),el('b','→'));
  panel.replaceChildren(a);
 }
 document.addEventListener('click',e=>{
@@ -179,6 +207,7 @@ function route(event){
  document.body.dataset.pane=tab;
  for(const id of panes)$(id).hidden=id!==tab;
  document.documentElement.classList.remove('route-pending');
+ $('quickForm').hidden=tab==='search';
  $('course-nav').hidden=!routeIds.includes(tab);
  $('lab-nav').hidden=!['labs','xuandun'].includes(tab);
  const nav=tab==='xuandun'?'labs':routeIds.includes(tab)?'roadmap':tab==='library'?'index':tab;
@@ -200,17 +229,17 @@ function route(event){
  if(selected && selected.parentNode.scrollWidth>selected.parentNode.clientWidth){
    selected.parentNode.scrollLeft=selected.offsetLeft-selected.parentNode.offsetLeft-20;
  }
- if(tab==='labs')laboratory(p.get('lab'));
+ if(tab==='labs')laboratory(target==='delay-lab'?'':p.get('lab'));
  if(tab==='search'){
    showSearch(p);
    document.dispatchEvent(new Event('notes-search'));
  }
+ if(target==='sources')$('sources').open=true;
  if(tab==='library')document.dispatchEvent(new Event('notes-library'));
  if(target&&target!==tab&&$(target)&&!['index','repos','papers','communities'].includes(target))$(target).scrollIntoView();
  else window.scrollTo(0,0);
  document.dispatchEvent(new Event('study-project'));
 }
-for(const b of document.querySelectorAll('.counts [data-nav]'))b.onclick=()=>go('#'+b.dataset.nav);
 addEventListener('hashchange',route);
 addEventListener('popstate',route);
 addEventListener('pageshow',e=>{if(e.persisted)resume();});

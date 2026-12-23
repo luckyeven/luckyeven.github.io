@@ -34,6 +34,7 @@ export const tools=[
  ['toolkit#ppo','PPO 更新曲线','对比 KL 散度、策略熵和价值损失','loss entropy']
 ].map(item);
 export const experiments=[
+ {title:'惯量与阶跃响应',href:'derive.html#experiment',desc:'改变负载，观察超调和稳定时间。',tags:'惯量 负载 阶跃',category:'建模与控制'},
  {title:'MuJoCo · 关节响应',href:'physics.html',desc:'比较驱动增益、延迟和附载对同一关节的影响。',tags:'物理仿真教学机器人 PD MuJoCo WASM',category:'建模与控制'},
  {title:'MuJoCo · 双足接触',href:'physics.html?mode=contact',desc:'改变外力与地面摩擦，观察足底滑移和接触反力。',tags:'推力 打滑 倾覆',category:'建模与控制'},
  {title:'教学机器人工程中心',href:'engineering.html',desc:'31 轴驱动表、连杆分解与运动避让。',tags:'B93 爆炸图 电机 MJCF IMU',category:'建模与控制'},

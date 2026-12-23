@@ -1,12 +1,5 @@
 /* Keep the query, facets and result count in one visual group. */
-#library .learning-banner{
- display:flex;flex-direction:row;justify-content:space-between;align-items:center;
- padding:6px 2px 15px;margin:0;gap:10px;border:0;box-shadow:none;background:none;
-}
-#library .learning-banner>div{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
-#library .learning-banner h2{font-size:1.48rem;letter-spacing:-.02em;margin:0}
-#library #allSearch{font-size:.88rem;font-weight:600;text-decoration:none}
-#library #allSearch::after{content:" →"}
+#library #allSearch{color:var(--blue);font-size:.88rem;white-space:nowrap;font-weight:600;text-decoration:none}
 #library .layout{grid-template-columns:200px minmax(0,1fr);gap:16px}
 #library .sidebar,#library .workspace{
  background:var(--surface);border:1px solid var(--edge);border-radius:18px;box-shadow:none;
@@ -28,8 +21,7 @@
 }
 #library .tabs button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 3px #193e811a}
 #library .library-count{font-size:.8em;font-weight:650;font-variant-numeric:tabular-nums}
-#library .toolbar{display:grid;grid-template-columns:minmax(145px,1fr) auto auto;gap:8px}
-#library[data-catalog=repos] #toolbar{grid-template-columns:minmax(145px,1fr) auto}
+#library .toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
 #library .toolbar :is(label,input,select){min-width:0}
 #library .toolbar :is(input,select){width:100%;min-height:43px;border-color:var(--edge);border-radius:10px;color:var(--ink);font-size:.92rem}
 #library .toolbar input{background-color:var(--surface);font-size:1rem}
@@ -45,6 +37,7 @@
 #library .card h3{line-height:1.5}
 #library .card .catalog-zh{color:var(--ink)}
 #library .card .tag{color:var(--muted);font-size:.82rem}
+#library .tag .paper-source{display:inline-block;color:var(--blue);white-space:nowrap;padding-block:3px;margin-block:-3px}
 #library .catalog-group>header{align-items:center;min-height:36px}
 #library .catalog-group>header button{font-size:.89rem;font-weight:600}
 #library .library-empty{padding:20px;margin:0;line-height:1.7}
@@ -52,21 +45,12 @@
  #library .layout{grid-template-columns:minmax(0,1fr)}
  #library .sidebar{display:none}
  #library .library-direction{display:block}
- #library #toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}
- #library #toolbar .search{grid-column:1/-1}
- #library[data-catalog=repos] #toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:620px){
  #library .workspace{border-radius:15px;padding:11px}
- #library .learning-banner{padding:3px 2px 10px}
- #library .learning-banner h2{font-size:1.28rem}
- #library .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
- #library .tabs button{font-size:.86rem;min-height:37px}
+ #library .tabs{display:grid;grid-template-columns:1.2fr 1.1fr .82fr 1fr;gap:2px}
+ #library .tabs button{gap:3px;padding-inline:1px;min-width:0;font-size:clamp(11px,3.3vw,14px);min-height:38px}
  #library .toolbar{gap:7px;padding-top:10px}
- #library #toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
- #library #toolbar .library-direction{grid-column:1/-1}
- #library[data-catalog=repos] #toolbar .library-direction{grid-column:auto}
- #library[data-catalog=repos] #toolbar{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
  #library .toolbar select{font-size:.84rem;padding-left:9px;padding-right:24px}
  #library #discovery{grid-template-columns:minmax(0,1fr) auto}
  #library #discovery .search{grid-column:1/-1;grid-row:1}
@@ -79,7 +63,38 @@
 }
 @media(max-width:365px){
  #library .workspace{padding:9px}
- #library[data-catalog=repos] #toolbar{grid-template-columns:minmax(0,1.29fr) minmax(0,1fr)}
  #library .toolbar select{font-size:.79rem;padding-left:7px;padding-right:20px;background-position:calc(100% - 12px) 52%,calc(100% - 7px) 52%}
  #library #status,#library .library-clear{font-size:.79rem}
+}
+
+#library #toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+#library #toolbar .search{min-width:0}
+#filterToggle{min-height:43px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--edge);background:var(--surface);color:var(--blue);border-radius:11px;font:600 .91rem system-ui;padding:0 14px}
+#filterToggle.active,#filterToggle[aria-expanded=true]{border-color:var(--blue);background:var(--tab)}
+#filterToggle.active:after{content:'';width:6px;height:6px;border-radius:50%;background:var(--blue)}
+#filterFields{display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px}
+#filterFields #reviewScope{display:block;padding:0}
+#library .card .author-list{margin:0;max-width:100%;font-size:.86rem;color:var(--muted);overflow-wrap:anywhere}
+#library .author-list summary{cursor:pointer;width:fit-content;min-height:30px;padding:5px 0}
+#library .author-list a{display:block;color:var(--blue);font-size:.9rem;line-height:1.55;margin:4px 0}
+#library .author-list p{font-size:.87rem;color:var(--muted)}
+#library #githubPanel>summary,#library #sources summary{cursor:pointer;font-size:.9rem;color:var(--blue);padding:12px 0;font-weight:600}
+#library #sources{margin-top:14px;padding:0 22px;border-radius:18px}
+#library #sources p{margin:3px 0 15px}
+#library .library-summary{flex-wrap:wrap;gap:0 12px}
+#library .library-summary #status{flex:1 1 55%}
+#library .card .lesson-action{margin-top:auto}
+#library #results .card{gap:7px}
+#library .library-count{opacity:.86}
+@media(max-width:620px){
+ #library #filterFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #library #filterFields label:last-child:nth-child(odd):not([hidden]){grid-column:1/-1}
+ #library #filterToggle{padding-inline:11px;font-size:.88rem}
+ #library #toolbar select{font-size:.84rem}
+ #library #status{font-size:.8rem;line-height:1.45}
+ #library .tabs button:not(:last-child){flex-direction:column;gap:2px;line-height:1.2;padding:5px 0}
+ #library .tabs button .library-count{font-size:11px}
+ #library .library-summary #status{flex-basis:47%}
+ #library .card .tag{font-size:.78rem}
+ #library .card h3{font-size:1rem}
 }

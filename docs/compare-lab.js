@@ -18,12 +18,15 @@ function updateLink(){
   $('shareText').hidden=true;
   put('share','复制实验链接');
 }
+function inputLabel(i){
+  return column(i).replace('槽 ','历史位置 ');
+}
 function load(){
   rows=Array.from({length:L},(_,i)=>evaluate(i,mode));
   first=rows.findIndex(r=>r.first!==-1);
   put('cause',faults[mode][1]);
   $('firstFrame').hidden=first<0;
-  if(first>=0)put('firstFrame','跳到首个异常帧 · '+first);
+  if(first>=0)put('firstFrame','查看首次异常（帧 '+first+'）');
   render();
 }
 function plot(){
@@ -64,9 +67,9 @@ function render(){
   let context='全部 64 帧均在容差内。';
   if(miss){
     const key=stages[stage][0],i=errors[stage].first;
-    const pair=(a,b)=>fixed(a,6)+' → '+fixed(b,6);
-    const prefix=stage===0?'槽 '+i+' 读取第 '+a.slots[i]+' → '+b.slots[i]+' 帧':stage===1?
-      column(i)+'\n'+pair(a.x[i],b.x[i]):joint(i)+'\n'+pair(a[key][i],b[key][i])+' '+stages[stage][2];
+    const pair=(a,b)=>'训练端 '+fixed(a,6)+'　部署端 '+fixed(b,6);
+    const prefix=stage===0?'历史位置 '+i+'　训练端读帧 '+a.slots[i]+'，部署端读帧 '+b.slots[i]:stage===1?
+      inputLabel(i)+'\n'+pair(a.x[i],b.x[i]):joint(i)+'\n'+pair(a[key][i],b[key][i])+' '+stages[stage][2];
     context=prefix;
     if(!stage&&errors[1].count)context+='\n首个不同输入为 x['+errors[1].first+']。';
   }else if(first>=0)context='这一拍没有暴露错误。第 '+first+' 帧首次出现偏差。';
@@ -78,8 +81,8 @@ function render(){
     const box=document.createElement('section'),error=errors[s],bad=error.first>=0;
     if(bad)box.className=s===stage?'bad start':'bad';
     const i=bad?error.first:s===0?4:s===1?310+j:j;
-    const texts=[label+' · '+(bad?error.count+' 处':'一致'),s===0?'历史槽 '+i:s===1?column(i):joint(i)+(units?' '+units:''),
-      '训 '+(s===0?a.slots[i]:fixed(a[key][i],6)),'部 '+(s===0?b.slots[i]:fixed(b[key][i],6))];
+    const texts=[label+' · '+(bad?error.count+' 处':'一致'),s===0?'历史位置 '+i:s===1?inputLabel(i):joint(i)+(units?' '+units:''),
+      '训练端 '+(s===0?a.slots[i]:fixed(a[key][i],6)),'部署端 '+(s===0?b.slots[i]:fixed(b[key][i],6))];
     texts.forEach((text,n)=>{
       const el=document.createElement(n?'span':'strong');el.textContent=text;
       if(n>1)el.className='num';
@@ -90,7 +93,7 @@ function render(){
   $('stages').replaceChildren(...boxes);
   put('worked',joint(j)+' · 从动作算到力矩');
   const channel=mode==='swap'&&[3,9].includes(j)?12-j:j;
-  put('inputTrace','原始反馈 q = '+fixed(r.q[j])+' rad，dq = '+fixed(r.dq[j])+' rad/s。末槽 x['+(310+j)+'] 的相对角来自'+
+  put('inputTrace','原始反馈 q = '+fixed(r.q[j])+' rad，dq = '+fixed(r.dq[j])+' rad/s。历史序列末尾 x['+(310+j)+'] 的相对角来自'+
     '训练端帧 '+a.slots[4]+' 的'+joint(j)+' 和部署端帧 '+b.slots[4]+' 的'+joint(channel)+'，读数分别为 '+fixed(a.x[310+j])+'、'+fixed(b.x[310+j])+'。');
   for(const [label,row,id] of [['训练端',a,'trainCalc'],['部署端',b,'deployCalc']]){
     const test=row===b,k=test&&mode==='remap'&&[3,9].includes(j)?12-j:j;

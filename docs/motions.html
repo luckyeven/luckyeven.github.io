@@ -9,11 +9,11 @@
 <meta name="theme-color" content="#edf5ff">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="theme.js?v=guide2"></script>
-<link rel="stylesheet" href="co-create.css?v=1">
-<script defer src="co-create.js?v=1"></script>
+<link rel="stylesheet" href="co-create.css?v=2">
+<script defer src="co-create.js?v=2"></script>
 <link rel="stylesheet" href="avatar.css?v=1">
-<link rel="stylesheet" href="motions/style.css?v=motion4">
-<link rel="modulepreload" href="motions/main.js?v=motion4">
+<link rel="stylesheet" href="motions/style.css?v=motion5">
+<link rel="modulepreload" href="motions/main.js?v=motion5">
 <link rel="modulepreload" href="motions/library.js?v=b9401">
 <link rel="modulepreload" href="motions/catalog.js?v=b9302">
 <link rel="modulepreload" href="motions/series.js?v=5">
@@ -26,9 +26,9 @@
 <link rel="modulepreload" href="motions/trail.js">
 <link rel="modulepreload" href="b93-buffers.js?v=7">
 <link rel="modulepreload" href="b93-data.js?v=7">
-<script type="module" src="motions/main.js?v=motion4"></script>
-<link rel="stylesheet" href="site-surface.css?v=1">
-<script type="module" src="site-surface.js?v=4"></script>
+<script type="module" src="motions/main.js?v=motion5"></script>
+<link rel="stylesheet" href="site-surface.css?v=2">
+<script type="module" src="site-surface.js?v=5"></script>
 </head>
 <body class="sf-motions">
 <main id="studio">
@@ -38,7 +38,7 @@
     <strong>教学机器人</strong><i></i><h1>动作室</h1></div>
   <button class="theme-toggle" aria-label="切换深色模式" type="button">◐</button>
   <div class="links" inert>
-    <a id="switch" href="?source=studio" title="切换到参考动作和双机对练">原动作演示</a>
+    <a id="switch" href="?source=studio" title="切换到参考动作和双机对练">参考演示</a>
     <button id="hd" type="button" title="切换模型精度" aria-pressed="false">高清</button>
     <button type="button" id="impact" hidden aria-pressed="true" title="切换双机对练与单机原速">双机对练</button>
     <button type="button" id="sfx" hidden aria-label="开启合成音效" aria-pressed="false" title="开启合成音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="wave" d="m16 9 6 6m0-6-6 6"/></svg></button>
@@ -46,7 +46,7 @@
   </div>
 </header>
 <div class="deck">
-  <aside><div class="library"><strong>动作库</strong><span id="count"></span><select id="series" disabled aria-label="跳转到动作系列"></select><button disabled id="all" title="从头依次播放全部动作">全部播放 ▷</button></div>
+  <aside><div class="library"><strong>动作库</strong><span id="count"></span><select id="series" disabled aria-label="选择一组动作并循环播放"></select><button disabled id="all" title="从头依次播放全部动作">从头连播 ▷</button></div>
     <div id="list"></div>
   </aside>
   <section class="player">
@@ -72,7 +72,7 @@
         <button id="next" aria-label="下一段" title="下一段"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button></div>
         <div class="time"><strong id="now">0.00</strong><span id="duration">/ 0.00 s</span></div>
         <div class="right"><select id="speed" aria-label="播放速度"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1.0×</option><option value="1.5">1.5×</option></select>
-        <select id="mode" aria-label="播放方式"><option value="sequence">顺序播放</option><option value="focus">组合连播</option><option value="group">系列循环</option><option value="repeat">单段循环</option><option value="once">单次播放</option></select></div>
+        <select id="mode" aria-label="播放方式"><option value="sequence">顺序连播</option><option value="focus">格斗组合</option><option value="group">本组循环</option><option value="repeat">单段循环</option><option value="once">单次播放</option></select></div>
       </div>
     </div>
   </section>

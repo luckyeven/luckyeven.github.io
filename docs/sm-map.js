@@ -36,8 +36,7 @@ function airWay(){
 
 const $=s=>document.querySelector(s), root=$('#smTrail'), dialog=$('#smPanel'), reader=$('#smReader'), locate=$('#smLocate');
 const stages=['准备参考动作','强化学习基础','可微世界模型','训练与验收'];
-const names=['参考动作','策略与奖励','世界模型','训练与评测'];
-const titles=['选动作与重定向','关节映射与 PD','观测与奖励','Actor、Critic 与 PPO','学习动力学','想象轨迹与 BPTT','训练、Play 与权重选择','Sim2Sim 验收'];
+const titles=['选动作与重定向','关节映射与 PD','观测与奖励','Actor、Critic 与 PPO','学习动力学','想象轨迹与 BPTT','训练与选权重','Sim2Sim 验收'];
 const fields=[
  ['动作 ID、帧率和起止帧','关节名、顺序、零点和方向','角度单位、PD 增益和控制周期'],
  ['Actor 观测分组、维度与历史顺序','Critic 额外输入和回报目标','动作缩放、裁剪和目标角换算'],
@@ -54,23 +53,25 @@ read();
 const num=i=>String(i+1).padStart(2,'0'),win=i=>state['pass'+i]===true;
 const next=()=>titles.findIndex((_,i)=>!win(i)), count=()=>titles.filter((_,i)=>win(i)).length;
 const resumeAt=()=>Number.isInteger(state.last)&&titles[state.last]&&!win(state.last)?state.last:next();
-const picker=()=>`<button class="switch" data-pick>${I('layers',16)} 切换项目 ${I('down',13)}</button>`;
+// Enable project selection when there is another published route.
+const projects=[{name:'SuperMimic',href:'#home'}];
+const picker=()=>projects.length<2?'':`<button class="switch" data-pick>${I('layers',16)} 切换项目 ${I('down',13)}</button>`;
 const links=`<div class="shortcuts"><a href="motions.html">${I('motion',16)} 动作库</a><a href="replay.html">${I('play',15)} 策略对比</a><a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">${I('code',15)} GitHub</a></div>`;
 function paint(){
  let n=resumeAt(),k=count(),bar=`<div class="bar"><i style="width:${k*12.5}%"></i></div>`;
- const intro=`<div class="pill">${I('way',16)} 项目实战</div>`,goal='<p>用教学机器人练习动作跟踪，学习策略训练和跨仿真器评测。</p>';
+ const intro=`<div class="pill">${I('way',16)} 项目实战</div>`,goal='<p>选一段动作，训练跟踪策略，再到另一个仿真器里验证。</p>';
  root.innerHTML=`<aside class="rail"><div class="railInner">${intro}<h2 class="pcpick">SuperMimic</h2>${goal}
- <div class="metarow">${picker()}<b>自测　${k} / 8</b></div>${bar}
+ <div class="metarow">${picker()||'<span>4 阶段 · 8 课</span>'}<b>自测 ${k} / 8</b></div>${bar}
  <div class="rlist">${stages.map((s,i)=>`<button data-jump="${i}" class="${i===n>>1?'here':''}"><span>${win(i*2)&&win(i*2+1)?I('check',15):num(i)}</span>${s}${I('chev',15)}</button>`).join('')}</div>
  <button class="smGo" data-lesson="${n<0?0:n}">${n<0?'从第 01 课复习':(k||state.last!=null)?'继续第 '+num(n)+' 课':'从第 01 课开始'}${I('right',18)}</button>${links}</div></aside>
  <div class="map"><div class="mapbody"><div class="mapintro">${intro}<div class="hrow"><h2>SuperMimic</h2>${picker()}</div>${goal}
  <div class="progress"><span>4 阶段 · 8 课</span>${bar}<b>自测 ${k} / 8</b></div>
  ${state.last!=null?`<button class="continue" data-lesson="${n<0?0:n}">${I('play',14)} ${n<0?'从第 01 课复习':'继续第 '+num(n)+' 课　'+titles[n]}${I('chev',14)}</button>`:''}${links}</div>
  <div class="skyarea">${clouds()}${airWay()}${balloon()}
- ${names.map((name,j)=>`<article id="smLand${j}" class="port s${j} ${j%2?'flip':''}">
+ ${stages.map((name,j)=>`<article id="smLand${j}" class="port s${j} ${j%2?'flip':''}">
  <button class="islandShell" aria-label="进入${name}" data-lesson="${j*2+(win(2*j)&&!win(2*j+1)?1:0)}"><span class="isle isle${j}" aria-hidden="true"></span>
  ${j===n>>1?'<img class="pilot" src="trailbot.webp" alt="教学机器人">':''}</button>
- <div class="plaque"><div class="over"><strong>${num(j)}</strong> ${stages[j]}</div><h2>${name}</h2>
+ <div class="plaque"><div class="over">阶段 <strong>${num(j)}</strong></div><h2>${name}</h2>
  <div class="smallrows">${[j*2,j*2+1].map(i=>`<button class="entry ${win(i)?'done':i===n?'now':''}" data-lesson="${i}" aria-label="第 ${num(i)} 课 ${titles[i]}${win(i)?'，自测通过':''}" ${i===n?'aria-current="step"':''}><span class="num">${win(i)?I('check',14):num(i)}</span><b>${titles[i]}</b>${I('chev',13)}</button>`).join('')}</div>
  </div></article>`).join('')}</div>
  <a class="end" href="replay.html"><span class="cup">${I('flag',24)}</span><div><small>项目终点 · 自测 ${k} / 8</small><h2>进入策略对比</h2></div><span class="end-arrow">${I('right',17)}</span></a>
@@ -139,7 +140,7 @@ function handle(e){
  const t=e.target.closest('[data-lesson],button');if(!t)return;
  const d=t.dataset;
  if('close'in d)close();
- else if('pick'in d)pop('切换项目',`<div class="smrows"><button data-close><span>SuperMimic<small>动作跟踪 · 4 阶段 8 课</small></span>${I('circle',20)}</button></div><p>当前开放 SuperMimic。每个项目会单独保存学习进度。</p>`);
+ else if('pick'in d)pop('切换项目',`<div class="smrows">${projects.map(({name,href})=>href==='#home'?`<button data-close aria-current="page">${name}${I('check')}</button>`:`<a href="${href}">${name}</a>`).join('')}</div>`);
  else if('jump'in d)jump(+d.jump);
  else if('lesson'in d)lesson(+d.lesson);
  else if('notebook'in d)notebook(+d.notebook);
@@ -175,7 +176,7 @@ async function route(){
  window.scrollTo(0,0);
  try{
   const [{openLesson},course,picker]=await Promise.all([
-   import('./sm-reader.js?v=15'),import('./sm-course.js?v=16'),
+   import('./sm-reader.js?v=16'),import('./sm-course.js?v=17'),
    i===0?import('./sm-motion-picker.js?v=2'):null
   ]);
   if(task!==id)return;

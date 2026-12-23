@@ -37,9 +37,9 @@ function check(label,description,key){
  };
  return {wrap,box};
 }
-const board=node('div','','path-overview'),guide=node('p','','path-note');
+const guide=node('details','','path-history');
 const meter=node('progress');meter.max=lessons.length;meter.setAttribute('aria-label','全程练习完成度');
-const summary=node('strong'),reading=node('span');
+const reading=node('p');
 const resume=link('#roadmap','','path-resume');
 const tracks=node('nav','','path-track');tracks.setAttribute('aria-label','全部阶段');
 const pick=node('select');pick.setAttribute('aria-label','跳转到学习阶段');
@@ -52,8 +52,10 @@ picker.append(selection,pick);
 choose.append(prev,picker,forward);
 const panels=node('div','','path-panels');
 const entries=[],rows=[];
-board.append(summary,meter,reading);
-grid.append(board,resume,notice,choose,tracks,panels,guide);
+const records=node('div','','path-records');
+guide.append(node('summary','学习记录与自评'),reading,records);
+progress.append(meter);
+grid.append(resume,notice,choose,tracks,panels,guide);
 let current=0,marked=new Set(),answers={};
 const transient={};
 const indexFromURL=()=>stageIndex(location,marked,recent()?.id);
@@ -80,7 +82,7 @@ function openQuiz(row){
 }
 function select(index,scroll=false){
  current=index;pick.selectedIndex=index;
- selection.textContent='切换阶段　'+num(index+1)+' / '+stages.length;
+ selection.textContent='第 '+num(index+1)+' 阶段　/　'+stages.length;
  prev.disabled=!index;forward.disabled=index===stages.length-1;
  for(const [i,row] of rows.entries()){
   row.panel.hidden=i!==current;
@@ -173,7 +175,7 @@ for(const stage of stages){
  const top=node('div','','path-top');
  const stat=node('div','','path-info'),heading=node('h3',title);
  const total=stage.lessons.reduce((t,v)=>t+v.minutes,0);
- const detail=node('span'),quiz=makeQuiz(stage);
+ const quiz=makeQuiz(stage);
  const next=link(stageHref(number),'','path-next');
  stat.append(node('span','阶段 '+num(number)+' / '+stages.length),node('span',stage.lessons.length+' 课 · 约 '+total+' 分钟'));
  const meta=node('div','','path-steps');
@@ -182,9 +184,7 @@ for(const stage of stages){
  meta.append(next,quizLink);
  top.append(stat,heading,node('p',stage.task,'path-task'),meta);
  panel.append(top);
- const strip=node('div','','path-strip');
- strip.append(node('strong','本阶段课程'),detail);
- panel.append(strip);
+
  for(const [i,l] of stage.lessons.entries()){
   const item=node('article','','path-exercise');
   const head=node('div','','path-row');
@@ -206,17 +206,16 @@ for(const stage of stages){
  const moreBody=node('div');
  for(const [label,href] of stage.extra)moreBody.append(link(href,label));
  more.append(node('summary','实验与延伸阅读 · '+stage.extra.length),moreBody);
- const milestone=check('我已掌握本阶段内容','阶段自评 · '+title,'stage:'+id);
- const evaluation=node('div','','path-eval');
- evaluation.append(milestone.wrap,node('span','自评与答题结果分开记录。'));
- panel.append(quiz,evaluation,more);
+ const milestone=check(title,'已掌握 · '+title,'stage:'+id);
+ records.append(milestone.wrap);
+ panel.append(quiz,more);
  const nav=node('div','','path-stepnav');
  for(const offset of [-1,1]){
   const neighbor=stages[stage.index+offset];if(!neighbor)continue;
   nav.append(stageLink(neighbor,offset<0?'← '+neighbor.title:neighbor.title+' →'));
  }
  panel.append(nav);panels.append(panel);
- rows.push({button,count,panel,check:milestone.box,stage,next,detail,quiz,quizLink});
+ rows.push({button,count,panel,check:milestone.box,stage,next,quiz,quizLink});
 }
 function refresh(){
  const state=activity(storage);
@@ -227,11 +226,11 @@ function refresh(){
   input.checked=marked.has(l.id);item.classList.toggle('done',input.checked);
   const value=isRead(readState,'course',l.id);
   if(value)readLessons.add(l.id);
-  read.textContent=value?'已读':'未读';
+  read.textContent=value?'已读':'';read.hidden=!value;
   read.classList.toggle('done',value);
  }
  let correct=0,questions=0;
- for(const {stage,button,count,check,panel,detail,next,quiz,quizLink} of rows){
+ for(const {stage,button,count,check,panel,next,quiz,quizLink} of rows){
   const {lessons}=stage;
   const done=lessons.filter(l=>marked.has(l.id)).length;
   const read=lessons.filter(l=>readLessons.has(l.id)).length;
@@ -242,24 +241,20 @@ function refresh(){
   button.classList.toggle('done',done===lessons.length);
   pick.options[stage.index].textContent=num(stage.number)+'　'+stage.title+'　'+done+' / '+lessons.length;
   button.title='已读 '+read+' 课，完成练习 '+done+' 项，自测答对 '+score.correct+' 题';
-  detail.textContent='已读 '+read+' / '+lessons.length+'　练习 '+done+' / '+lessons.length;
   const lesson=nextExercise(stage,marked);
   next.hidden=!lesson;
   if(lesson){
     next.href=courseHref(lesson.id);
-    next.textContent=(done?'继续练习':'开始练习')+' · '+lesson.title+' →';
+    next.textContent=(done?'继续学习':'开始学习')+' →';
+    next.setAttribute('aria-label',next.textContent+' '+lesson.title);
   }
-  quizLink.textContent=(lesson?'阶段自测':'本阶段练习已完成 · 自测')+(score.attempted?' '+score.correct+'/'+score.total:'')+' ↓';
+  quizLink.hidden=lessons.length<=2&&!!lesson;
+  quizLink.textContent='阶段自测 ↓';
   quiz.paint();
  }
- progress.textContent='自评掌握 '+Object.values(state.stageChecks).filter(Boolean).length+' / '+stages.length+' 阶段';
- summary.textContent='练习 '+marked.size+' / '+lessons.length;
  meter.value=marked.size;
- reading.textContent='已读 '+readLessons.size+' / '+lessons.length+'　自测答对 '+correct+' / '+questions;
- const notes=['学习时长为估算值。阅读、练习、自测与掌握度分别保存在当前浏览器。'];
- if(state.migrated.length)notes.push('阶段 '+state.migrated.map(x=>num(x.number)).join('、')+' 沿用旧版自查记录。');
- if(state.partial)notes.push('强化学习与 PPO 已合并，原两项中已完成一项。');
- guide.textContent=notes.join(' ');
+ progress.replaceChildren('练习完成 '+marked.size+' / '+lessons.length,meter);
+ reading.textContent='已读 '+readLessons.size+' / '+lessons.length+' 课，答对 '+correct+' / '+questions+' 题。可勾选已掌握的阶段，仅供自己回顾。';
  updateResume();
 }
 function restore(){

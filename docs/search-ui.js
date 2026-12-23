@@ -24,7 +24,7 @@ function recentQueries(){
   }catch{}
   return [];
 }
-const samples=['过阻尼','左膝','并联踝','Kp Kd','PPO','四元数'];
+const samples=['SuperMimic','PPO','左膝','并联踝','Kp Kd','四元数','伯德图','权重对比'];
 const kindOrder=['课程','关节','实验','工具','教学机器人','章节','研究','代码','社区'];
 const tagName=kind=>kind==='章节'?'小节':kind;
 function renderGroup(group,filter,terms){
@@ -145,11 +145,11 @@ export function attachSearch(entries,go){
   function showRecent(){
     recent.hidden=!recentList.length;
     if(recent.hidden){recent.replaceChildren();return;}
-    recent.replaceChildren(elem('span','','本次搜索'),...recentList.map(q=>action(q,()=>choose(q))),
+    recent.replaceChildren(elem('span','','最近搜索'),...recentList.map(q=>action(q,()=>choose(q))),
       action('清空',()=>{store([]);field.focus();},'clear-searches'));
   }
   showRecent();
-  examples.append(elem('span','','常用检索'),...samples.map(s=>action(s,()=>choose(s))));
+  examples.append(elem('span','','试试这些关键词'),...samples.map(s=>action(s,()=>choose(s))));
   function reveal(href){
     if(!href)return;
     const target=[...results.querySelectorAll('a[data-result]')].find(a=>a.dataset.result===href);
@@ -163,8 +163,7 @@ export function attachSearch(entries,go){
   function display(write=true){
     const q=field.value.trim();
     if(textLast!==q){
-      matches=q?findGroups(index,q):index.filter(r=>r.kind==='实验').slice(0,8)
-        .map(r=>({href:r.page,match:r,kinds:r.kinds,others:[]}));
+      matches=q?findGroups(index,q):[];
       textLast=q;
     }
     const types=q?kindOrder.filter(k=>matches.some(g=>g.kinds.has(k))):[];
@@ -177,6 +176,8 @@ export function attachSearch(entries,go){
     const focus=write?null:results.contains(prev)?prev.dataset.result:new URLSearchParams(location.search).get('focus');
     const selected=facets.contains(prev)?prev.dataset.facet:null;
     facets.hidden=types.length<2;
+    summary.hidden=!q&&!failed;
+    results.hidden=!q;
     facets.replaceChildren(...['全部',...types].map(kind=>{
       const b=action(tagName(kind),()=>{filter=kind;pageSize=14;display();});
       b.dataset.facet=kind;
@@ -185,9 +186,9 @@ export function attachSearch(entries,go){
     }));
     if(selected)[...facets.children].find(b=>b.dataset.facet===selected)?.focus({preventScroll:true});
     const showCount=rows.length>0||(settled&&!failed);
-    const count=!q?'常用实验':showCount?rows.length+' 条结果':'';
+    const count=!q?'':showCount?rows.length+' 条结果':'';
     const loading=failed?'章节索引暂时不可用':!chapters?'正在载入课程小节':!complete?'正在载入资料':'';
-    status.textContent=[count,loading].filter(Boolean).join(' · ');
+    status.textContent=[count,(q||failed)?loading:''].filter(Boolean).join(' · ');
     if(write){
       const params=new URLSearchParams();
       if(q)params.set('q',q);
@@ -197,7 +198,7 @@ export function attachSearch(entries,go){
     }
     hints.hidden=!!q&&(rows.length>0||!settled);
     results.replaceChildren(...rows.slice(0,pageSize).map(group=>renderGroup(group,filter,q)));
-    if(!rows.length&&settled&&!failed){
+    if(q&&!rows.length&&settled&&!failed){
       const none=elem('div','found-empty');
       none.append(elem('strong','','没有匹配的结果'),elem('p','','可输入课程小节、公式符号或关节名，例如「ωₙ」「left_knee_pitch」。'));
       results.append(none);

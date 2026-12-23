@@ -1,4 +1,4 @@
-import {selectionURL} from './replay-frameworks.js?v=2';
+import {selectionURL} from './replay-frameworks.js?v=3';
 import {clips,release} from './motions/verified-index.js?v=492900';
 import {getPlayback,referenceFrames,base,iterationLabel} from './motions/policy-data.js?v=3';
 import {getSequence} from './motions/policy-source.js?v=5';
@@ -27,11 +27,8 @@ if(lab){
  const files=$('labFiles');
  files.append($('actions'),$('weights'),$('clear'));
  $('load').textContent='导入练习 JSON';$('input').accept='.json';
- const back=document.querySelector('header nav a');
- back.href='./#sm-7';back.textContent='第 7 课';
- document.querySelector('.tools hr').hidden=true;
  document.querySelector('#stats h2').textContent='逐帧看关节角';
- document.querySelector('#stats .plot + #values + p').textContent='虚线是参考动作。点曲线定位到对应帧，比较实际关节角。上方关节误差汇总全部关节，限矩比例表示电机指令达到力矩上限的占比。';
+ $('plotHint').textContent='点曲线跳到对应帧。虚线代表参考动作，限矩比例表示达到力矩上限的占比。';
 }
 let labRuns=[],focusFrame=null,labView,preview=false;
 const labUI=lab?import('./replay-lab.js'):null;
@@ -147,7 +144,7 @@ function urlFor(id){
 }
 function options(){
  configs.clear();configs.set('ref',ref);
- if(!lab)configs.set('default',{label:iterationLabel,kind:iterationLabel,record:clip,
+ if(!lab)configs.set('default',{label:'默认策略',kind:iterationLabel,record:clip,
    rmseDeg:clip.jointRMSE,rootRmseM:clip.rootRMSE,stop:clip.stop,reason:clip.reason});
  for(const item of labRuns)configs.set(item.key,item);
  for(const item of local)if(!item.id||item.id===clip.id)configs.set(item.key,item);
@@ -158,6 +155,7 @@ function options(){
   for(const [key,item] of configs){
    if(lab&&i&&key==='ref')continue;
    opt(item.label,key,el);
+   if(item.record)el.lastElementChild.title='默认策略 · 训练 '+iterationLabel;
    if(lab&&key===(i?left:right))el.lastElementChild.disabled=true;
   }
   el.value=i?right:left;
@@ -189,8 +187,8 @@ async function compare(){
  const pending=[],failures=[];
  showChecks();
  if(!lab){
-  $('availability').textContent='31 轴 · 50 Hz';
-  $('how').textContent=mixed?'导入的权重从同一参考首帧开始仿真。不同引擎的接触计算可能有差异。':live?'两侧可分别选择导入的权重。网页仿真从参考首帧开始。':'拖动时间轴，对照参考动作与策略回放的关节角度。';
+  $('how').hidden=!live;
+  $('how').textContent=mixed?'从同一首帧开始，浏览器仿真与默认回放的接触计算可能有差异。':'两侧仿真都从参考动作的首帧开始。';
  }
  for(const [i,key] of [left,right].entries()){
   const item=configs.get(key);
@@ -204,6 +202,7 @@ async function compare(){
   if(lab&&labView)focusFrame=labView.showFocus(clip,lines,right,data.joints);
   $('la').textContent=(lab&&lines[0]===ref?'参考动作':lines[0]?.kind)||'';
   $('lb').textContent=b?.kind||'';
+  $('leg').classList.toggle('sourcesKnown',!!lines[0]&&!!b);
   scores();refresh();
  }
  sync();tell('');
@@ -257,7 +256,7 @@ async function change(){
  if(localRef?.id!==c.id)localRef=null;
  $('clear').disabled=true;$('checks').hidden=true;
  clip=null;lines=[];paths=[];runs.clear();frame=0;urlFor(c.id);
- $('availability').textContent='正在载入动作…';tell('');
+ $('how').hidden=true;tell('');
  $('hint').hidden=false;$('hint').firstChild.textContent='正在载入 '+c.title+'…';
  $('metrics').replaceChildren();$('values').replaceChildren();$('plot').getContext('2d').clearRect(0,0,$('plot').width,$('plot').height);
  try{
@@ -266,7 +265,7 @@ async function change(){
   if(model.joints.some((j,i)=>j.name!==data.joints[i]))throw Error('关节表与动作的轴顺序不一致');
   draw??=viewer(model,refresh);
   if(!$('joint').options.length){
-   data.joints.forEach((name,i)=>opt(lab?jointLabel(name):name,String(i),$('joint')));
+   data.joints.forEach((name,i)=>opt(jointLabel(name),String(i),$('joint')));
    $('joint').value='3';
   }
   seq=reference;
@@ -287,7 +286,7 @@ async function change(){
   if(current!==version)return;
   $('hint').hidden=false;$('hint').firstChild.textContent='载入失败。';
   const a=document.createElement('a');a.href=location.href;a.textContent='重新加载';$('hint').firstChild.append(a);
-  tell(e.message,true);$('availability').textContent='可从本机选择对应的 '+c.id+'.npz 再试。';$('offline').open=true;
+  tell(e.message,true);$('offline').open=true;
  }
 }
 function play(endFrame){
@@ -316,24 +315,23 @@ function refresh(){
 function scores(){
  const container=$('metrics');container.replaceChildren();
  for(let i=0;i<2;i++){
-  const x=lines[i],el=document.createElement('div');el.className='score';
-  const label=document.createElement('b');label.textContent=(i?'B　':'A　')+(x?.label||'等待轨迹');el.append(label);
-  if(!x||x===ref){
-   const s=document.createElement('small');s.textContent=x?'跟踪目标 · 不计作策略结果':'等待仿真结果';el.append(s);
-  }else{
-   const row=document.createElement('div');row.className='row';
-   for(const [name,val] of [['关节',x.rmseDeg.toFixed(2)+'°'],lab?['骨盆位置',(100*x.rootRmseM).toFixed(1)+' cm']:['根位置',x.rootRmseM.toFixed(3)+' m'],['限矩',Number.isFinite(x.saturation)?(100*x.saturation).toFixed(1)+'%':'—']]){
-    const cell=document.createElement('span'),strong=document.createElement('strong');strong.textContent=val;cell.append(name+' ',strong);row.append(cell);
-   }
-   el.append(row);
-   if(!lab||x.stop!=null){
-    if(x.stop!=null){
-     const jump=document.createElement('button');jump.textContent='第 '+x.stop+' 帧 · '+x.reason+(lab?'':'超限')+' ↗';
-     jump.onclick=()=>seek(x.stop);el.append(jump);
-    }else{
-     const ok=document.createElement('small');ok.textContent='未触发高度或倾斜预警';el.append(ok);
-    }
-   }
+  const x=lines[i];
+  // Reference data has no tracking error. Only score computed trajectories.
+  if(x===ref||!x||(i===1&&lines[0]===x))continue;
+  const el=document.createElement('div');el.className='score';el.dataset.side=i?'b':'a';
+  const label=document.createElement('b');label.textContent=(lines[0]===lines[1]?'A / B　':i?'B　':'A　')+(x.record?x.label+' · 训练 '+iterationLabel:x.label);el.append(label);
+  const metrics=[['关节',x.rmseDeg.toFixed(2)+'°'],['骨盆位置',(100*x.rootRmseM).toFixed(1)+' cm']];
+  if(Number.isFinite(x.saturation))metrics.push(['限矩',(100*x.saturation).toFixed(1)+'%']);
+  const row=document.createElement('div');row.className='row';
+  for(const [name,val] of metrics){
+   const cell=document.createElement('span'),strong=document.createElement('strong');strong.textContent=val;cell.append(name+' ',strong);row.append(cell);
+  }
+  el.append(row);
+  if(x.stop!=null){
+   const jump=document.createElement('button');jump.textContent='第 '+x.stop+' 帧 · '+x.reason+(lab?'':'超限')+' ↗';
+   jump.onclick=()=>seek(x.stop);el.append(jump);
+  }else if(!lab){
+   const ok=document.createElement('small');ok.textContent='未触发高度或倾斜预警';el.append(ok);
   }
   container.append(el);
  }
@@ -345,7 +343,7 @@ function preparePlot(){
  if(!lab){
   const [,,,limit,kp,kd]=axes[j];
   $('gains').hidden=false;
-  $('gains').textContent='网页控制参数　Kp '+kp.toFixed(3)+' N·m/rad　Kd '+kd.toFixed(3)+' N·m·s/rad　限矩 ±'+Number(limit.toFixed(3))+' N·m';
+  $('gains').textContent=jointLabel(data.joints[j])+' · '+data.joints[j]+'　Kp '+kp.toFixed(3)+' N·m/rad　Kd '+kd.toFixed(3)+' N·m·s/rad　限矩 ±'+Number(limit.toFixed(3))+' N·m';
  }
  paths=[{item:ref,color:'--sub',title:'参考',dash:true}];
  lines.forEach((item,i)=>{if(item&&item!==ref)paths.push({item,color:colors[i],title:i?'B':'A'})});

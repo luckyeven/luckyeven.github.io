@@ -39,10 +39,25 @@ async function compare(browser,width){
   await page.selectOption('#joint','3');
   for(const side of ['left','right']){
     const labels=await page.locator('#'+side+' option').allTextContents();
-    assert.deepEqual(labels,['参考动作','492900 步']);
+    assert.deepEqual(labels,['参考动作','默认策略']);
   }
   assert.doesNotMatch(await page.textContent('body'),/Windows|482,?900|公开权重|作者权重/);
   assert.equal(await page.textContent('#lb'),'492900 步');
+  assert.equal(await page.locator('#metrics .score').count(),1);
+  assert.match(await page.textContent('#metrics'),/默认策略 · 训练 492900 步/);
+  assert.doesNotMatch(await page.textContent('#metrics'),/限矩 —|不计作策略结果/);
+  assert.equal(await page.locator('#joint option:checked').innerText(),'左膝俯仰');
+  assert.equal(await page.locator('#gains').isVisible(),false);
+  await page.click('#real summary');
+  assert.ok(await page.locator('#gains').isVisible());
+  assert.match(await page.textContent('#gains'),/left_knee_pitch/);
+  await page.click('#real summary');
+  await page.selectOption('#left','default');
+  await page.waitForFunction(()=>document.querySelector('#message').textContent.includes('同一条轨迹'));
+  assert.equal(await page.inputValue('#right'),'default');
+  assert.equal(await page.locator('#metrics .score').count(),1);
+  await page.selectOption('#left','ref');
+  await ready(ids[0],'492900');
   assert.ok(!new URL(page.url()).searchParams.has('compare'));
   if(checkpoint)await page.setInputFiles('#input',checkpoint);
   for(const id of ids){

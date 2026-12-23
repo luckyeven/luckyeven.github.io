@@ -3,17 +3,17 @@
 <meta name="theme-color" content="#eef5ff"><title>教学机器人 · 策略对比｜人形机器人开源社区</title>
 <meta property="og:site_name" content="人形机器人开源社区">
 <meta name="apple-mobile-web-app-title" content="人形机器人开源社区">
-<link rel="icon" href="shifeng.jpg"><link rel="stylesheet" href="avatar.css?v=1"><link rel="stylesheet" href="replay.css?v=8">
+<link rel="icon" href="shifeng.jpg"><link rel="stylesheet" href="avatar.css?v=1"><link rel="stylesheet" href="replay.css?v=9">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="theme.js?v=guide2"></script>
-<link rel="stylesheet" href="co-create.css?v=1">
-<script defer src="co-create.js?v=1"></script>
-<link rel="stylesheet" href="site-surface.css?v=1">
-<script type="module" src="site-surface.js?v=4"></script>
-<script type="module" src="replay-entry.js?v=2"></script><script type="module" src="proof-pages.js"></script>
+<link rel="stylesheet" href="co-create.css?v=2">
+<script defer src="co-create.js?v=2"></script>
+<link rel="stylesheet" href="site-surface.css?v=2">
+<script type="module" src="site-surface.js?v=5"></script>
+<script type="module" src="replay-entry.js?v=3"></script><script type="module" src="proof-pages.js"></script>
 </head><body class="sf-replay">
 <header><div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="查看 LinkedIn 主页"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./">人形机器人开源社区</a></div>
-<nav><a href="./#sm-8">第 8 课</a><a id="studio" href="motions.html">动作库</a><button class="theme-toggle" aria-label="切换主题">◐</button></nav></header>
+<nav><a id="studio" href="motions.html">动作库</a><button class="theme-toggle" aria-label="切换主题">◐</button></nav></header>
 <main>
 <div id="frameworkPicker" hidden>
  <div class="picker-title">
@@ -37,7 +37,7 @@
    </div>
   </a>
  </template>
- <div class="picker-help"><a href="./#sm-7">训练、Play 与权重选择 ↗</a><a href="./#sm-8">Sim2Sim 验收 ↗</a></div>
+ <div class="picker-help"><a href="./#sm-7">第 7 课 · 训练与选权重 ↗</a><a href="./#sm-8">第 8 课 · 仿真验收 ↗</a></div>
 </div>
 <div id="replayBoot" hidden role="status"><span id="bootText"></span> <a id="bootRetry" hidden>重试</a></div>
 <noscript>请启用 JavaScript 后选择训练框架。</noscript>
@@ -51,7 +51,7 @@
 <p id="labIntro" hidden>左边是示范，右边是仿真。点「慢放片段」看机器人从哪里开始跟不上。</p>
 <div class="grid">
 <section id="player" aria-label="同步回放">
-<div id="slots"><label><b>A</b><select id="left" aria-label="左侧策略"></select></label><label><b>B</b><select id="right" aria-label="右侧策略"></select></label></div>
+<div id="slots"><label><b>A</b><select id="left" aria-label="左侧来源" aria-describedby="la"></select></label><label><b>B</b><select id="right" aria-label="右侧来源" aria-describedby="lb"></select></label></div>
 <div id="stage">
 <canvas id="view" aria-label="教学机器人同步回放，左右拖动可旋转视角"></canvas><canvas id="fallback" hidden></canvas>
 <div id="hint"><span>正在载入参考动作…</span></div><div id="labWait" hidden></div>
@@ -67,22 +67,16 @@
 <div class="meta"><span id="frame"></span><span id="fps"></span></div></div>
 </section>
 <aside class="tools">
-<div class="toolHead"><h2 id="toolTitle">我的权重</h2><button id="clear" hidden>移除本机模型</button></div>
-<p id="privacy">从训练目录选择 <code>latest.pt</code>。本页最多同时保留两份权重，文件不上传，刷新或切换框架后清空。</p>
+<div class="toolHead"><h2 id="toolTitle">对比自己的策略</h2><a id="guide" href="#formats">导入说明</a></div>
+<p id="privacy">选择训练得到的 <code>latest.pt</code> 与默认策略对比。文件仅在本机读取，刷新或切换框架后清空。</p>
 <div class="row" id="actions"><button id="load" class="primary" disabled>导入我的 .pt</button></div>
 <input type="file" id="input" hidden accept=".pt">
-<div class="row info"><a id="guide" href="#formats">导入说明</a></div>
+<button id="clear" hidden>移除本机模型</button>
 <div id="checks" hidden></div>
 <input type="file" id="profile" hidden accept=".json,application/json">
 <div id="process" hidden><progress aria-label="仿真进度" max="1"></progress><button id="cancel">取消</button></div>
 <p id="message" role="status"></p>
-<hr>
-<div id="real">
-<h2>仿真设置</h2>
-<p id="availability">正在载入参考动作…</p>
-<p id="how">选择两条轨迹，拖动时间轴对比同一帧的关节角。</p>
-<a href="https://github.com/luckyeven/supermimic" rel="noopener noreferrer" target="_blank">GitHub · SuperMimic ↗</a>
-</div>
+<p id="how" hidden></p>
 <div id="tutorial" hidden>
  <div class="lab-head"><h2>训练前后对照</h2><span id="labType">指令拟合</span></div>
  <p id="labOptions">用同一个动作比较直接跟随、训练 20 轮和训练 80 轮。</p>
@@ -120,29 +114,35 @@
 </div>
 <section id="stats">
 <div class="row"><h2>跟踪误差</h2><select id="joint" aria-label="选择关节"></select></div>
-<p id="gains" hidden></p>
+
 <div id="metrics"></div>
 <div class="plot"><canvas id="plot" aria-label="所选关节的实际与参考角度曲线，点选定位帧"></canvas></div>
 <div id="values"></div>
-<p>点曲线可定位到对应帧。关节 RMSE 汇总全段 31 个关节的角度误差，根位置 RMSE 汇总世界坐标中的三维距离。两侧镜头分别跟随根部，位移差以数值为准。</p>
+<p id="plotHint">点曲线跳到对应帧。虚线代表参考动作。</p>
+<details id="real"><summary>关节参数与误差计算</summary>
+<p id="gains"></p>
+<p>每 20 ms 更新一次目标角。Kp 决定角度偏差产生多大力矩，Kd 用于抑制运动，限矩给出可用力矩的上下限。</p>
+<p>关节 RMSE 汇总全段 31 个关节的角度误差。骨盆位置误差是骨盆到参考位置的三维距离的均方根。两侧镜头分别跟随机器人，位移差以数值为准。</p>
+<p>默认回放没有记录限矩比例。导入权重仿真后可查看达到力矩上限的积分子步占比。</p>
+</details>
 <div class="row downloads" hidden><button id="weights" disabled>保存右侧模型</button></div>
 </section>
 <details id="formats"><summary>权重格式与结果判读</summary>
 <h3>选择本机检查点</h3>
 <p>用 <a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">SuperMimic</a> 训练教学机器人后，选择训练目录中由 <code>torch.save</code> 保存的完整 <code>.pt</code> 文件，最大 48 MiB。页面会检查任务、Actor 结构、归一化参数和数值。G1 的检查点、ONNX 文件或只包含部分网络层的权重无法导入。</p>
 <h3>核对文件与训练设置</h3>
-<p>导入 .pt 后，左侧保留默认回放，右侧运行你选择的权重。可以再导入一份文件，在两侧分别选择。</p>
+<p>导入后，左侧保留默认回放，右侧运行你的权重。可在 A、B 两侧切换来源。页面最多保留两份本机权重，再导入会移除最早的一份。</p>
 <p>相同的训练步数可能对应不同的权重。核对 SHA-256 可以识别同一份文件。训练来源指纹用于比较机器人模型、动作和控制配置。</p>
 <p>若来源指纹不同，展开核对结果，选择同次训练生成的 <code>config.json</code>，查看关节映射、观测和 PD 参数的差异。该文件只用于核对，仿真仍使用网页中的控制参数。</p>
 <h3>判断跟踪效果</h3>
-<p>默认回放与浏览器仿真使用相同的碰撞体、31 轴 Kp、Kd 和扭矩上限。每 20 ms 更新一次目标角，每个周期积分 8 步。即使导入同一份权重，求解器和浮点精度的差异也可能改变手脚接触地面的时刻，影响起身结果。</p>
-<p>根部高度与参考动作相差超过 0.25 m，或躯干竖直轴在世界竖直方向上的投影相差超过 0.8 时，Play 会预警。点击提示可跳到首次超限帧。误差仍按全段计算。限矩比例表示所有执行器的积分子步中，达到力矩上限的比例。没有预警时，也要检查脚底滑动和姿态偏差。</p>
-<p><a href="https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/scripts/b93_play_policy.py" target="_blank" rel="noopener noreferrer">查看 Sim2Sim 源码 ↗</a>　<a href="./#sm-8">回到第 8 课</a></p>
+<p>默认回放与浏览器仿真使用相同的碰撞体、31 轴 Kp、Kd 和扭矩上限。每个控制周期积分 8 步。即使导入同一份权重，求解器和浮点精度的差异也可能改变手脚接触地面的时刻，影响起身结果。</p>
+<p>根部高度与参考动作相差超过 0.25 m，或躯干竖直轴在世界竖直方向上的投影相差超过 0.8 时，页面会预警。点击提示可跳到首次超限帧。误差仍按全段计算。没有预警时，也要检查脚底滑动和姿态偏差。</p>
+<p><a href="https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/scripts/b93_play_policy.py" target="_blank" rel="noopener noreferrer">查看 Sim2Sim 源码 ↗</a></p>
 </details>
-<details id="offline"><summary>网络较慢时，从本机读取配套文件</summary>
+<details id="offline"><summary>动作加载失败？从本机选择参考动作</summary>
 <p>参考动作按需从 <a href="https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/data/b93_all_v5" target="_blank" rel="noopener noreferrer">动作数据目录 ↗</a> 读取。也可选择仓库里的同名 NPZ 文件，校验通过后再使用。自己的权重请用上方「导入我的 .pt」。</p>
 <div class="row"><button id="refFile">选择当前动作 NPZ</button><input id="raw" hidden type="file"><span id="localMsg" role="status"></span></div>
 </details>
-<footer><a href="./#sm-7">← 训练、Play 与权重选择</a><a href="./#sm-8">回到 Sim2Sim 验收 →</a></footer>
+<footer><a href="./#sm-7">第 7 课 · 训练与选权重</a><a href="./#sm-8">第 8 课 · 仿真验收</a><a href="https://github.com/luckyeven/supermimic" rel="noopener noreferrer" target="_blank">GitHub · SuperMimic ↗</a></footer>
 </div>
 </main></body></html>

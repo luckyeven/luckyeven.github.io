@@ -155,3 +155,14 @@
  .eng-links{font-size:.83rem;gap:4px 14px}
  .eng-links a{display:inline-flex;align-items:center;min-height:40px}
 }
+
+.eng details.spec{margin-top:16px}
+.eng details.spec>summary{font-weight:620;color:var(--blue);font-size:.93rem;line-height:1.6;cursor:pointer;padding:9px 0}
+.eng .eng-panel details.spec{border-top:1px solid var(--edge)}
+.eng #resources{padding-block:12px}
+.eng #resources>summary{font-size:1rem}
+.eng #jointExtra{margin-top:8px}
+.eng #details{margin-top:8px}
+.eng #status{font-size:.85rem;line-height:1.6}
+.eng #chain{font-family:inherit}
+@media(max-width:410px){.eng #status{font-size:.77rem}}

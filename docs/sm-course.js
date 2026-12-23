@@ -402,7 +402,7 @@ print(loss.item(), k.grad.item())</code></pre>
  options:['把预测状态全部 detach','将模型计算放入 no_grad','冻结模型参数，保留输入梯度'],correct:2,why:'策略产生动作，动作影响未来状态和回报。这条计算路径需要保留，即使当前步骤不更新世界模型参数。'
 },
 {
- title:'训练、Play 与权重选择',summary:'用 SuperMimic 自带的策略跑一遍基线，再训练一段。把两份权重放到同一组动作上复测，决定哪份适合回放、从哪份继续训练。',
+ title:'训练与选权重',summary:'用 SuperMimic 自带的策略跑一遍基线，再训练一段。把两份权重放到同一组动作上复测，决定哪份适合回放、从哪份继续训练。',
  html:String.raw`
  <h3>克隆仓库，准备播放环境</h3>
  <p>从 <a href="${repo}">SuperMimic 仓库</a>获取教学机器人、64 段参考动作和<a href="${tree}checkpoints/latest/">配套权重</a>。先做 CPU 回放，有 NVIDIA 显卡再进行训练。已有代码的读者直接进入项目根目录。</p>

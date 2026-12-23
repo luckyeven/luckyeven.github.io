@@ -91,6 +91,7 @@ function coupling(data,model,selected){
  });
  function draw(){
    const g=data.parallel[pair];
+   const results=$('pairData').closest('details');
    const vector=poseFromFrame();
    const q=ranges.map(({input,output},i)=>{
      const v=input.valueAsNumber*RAD;output.textContent=angle(v);
@@ -101,12 +102,14 @@ function coupling(data,model,selected){
    try{
      const result=closure(g,q);
      drawMechanism(g,result);
+     results.hidden=false;
      fields($('pairData'),[...result.rods.map(r=>[r.id+' 输出角 / 杆长',angle(r.theta)+' / '+fmt(r.length,2)+' mm']),
-       ...result.rods.map(r=>['J · '+r.id,r.jac.map(v=>fmt(v,4)).join('　')]),['条件数 κ₂',fmt(result.condition,3)],['最大杆长残差',result.residual<.00001?'< 0.00001 mm':fmt(result.residual,6)+' mm']]);
-     $('solver').textContent=result.rods.some(r=>r.outside)?'电机角超过项目输入范围。':g.shaft_min?'几何闭合。电机角在项目角域内。':'几何闭合。该组未提供轴端限位。';
+       ...result.rods.map(r=>['雅可比 J · '+r.id,r.jac.map(v=>fmt(v,4)).join('　')]),['条件数 κ₂',fmt(result.condition,3)],['最大杆长残差',result.residual<.00001?'< 0.00001 mm':fmt(result.residual,6)+' mm']]);
+     $('solver').textContent=result.rods.some(r=>r.outside)?'电机角超过设定范围。':g.shaft_min?'两根杆都能闭合，电机角在设定范围内。':'两根杆都能闭合。该组没有提供轴端限位。';
      $('previewPair').href=frameLink(model,vector,g.joint_names[0]);
    }catch(e){
      $('solver').textContent=e.message;
+     results.hidden=true;
      $('pairData').replaceChildren();$('diagram').replaceChildren();
      $('previewPair').removeAttribute('href');
    }
@@ -160,7 +163,7 @@ async function boot(){
  const initial=new URLSearchParams(location.search).get('joint');
  let current=rows.find(j=>j.name===initial)||rows.find(j=>j.name==='left_knee_pitch');
  let stage,mode='body',opening=false;
- $('status').textContent=`${rows.length} 个关节　·　${model.links.length} 个刚体　·　${model.mass.toFixed(2)} kg 估算质量　·　${Object.keys(info.drives).length} 种模组`;
+ $('status').textContent=`教学机器人 · ${rows.length} 关节 · ${Object.keys(info.drives).length} 种模组 · 约 ${model.mass.toFixed(2)} kg`;
  const pair=coupling(info,model,current.transmission);
  for(const j of rows){
    const text=jointLabel(j.name)+'　'+j.name;
@@ -186,13 +189,15 @@ async function boot(){
    for(const tr of $('axes').rows)tr.classList.toggle('is-current',tr.dataset.joint===j.name);
    $('jointLabel').textContent=jointLabel(j.name);
    $('driveType').textContent=j.transmission==='direct'?'单轴直连':title[j.transmission]+'并联';
-   $('chain').textContent=j.parent+'  →  '+j.child;
+   $('chain').textContent='父连杆 '+j.parent+'  →  子连杆 '+j.child;
    fields($('details'),[
     ['驱动模组',j.model],['输入编号',join(j)],
-    ['局部轴向',j.axis.map(x=>fmt(x,3)).join(' / ')],
     ['角度范围',angle(j.lower)+' 至 '+angle(j.upper)],
-    ['单机额定 S2',fmt(j.drive.s2)+' N·m'],['单机峰值',fmt(j.drive.peak)+' N·m'],
-    ['训练限矩',fmt(j.trainingEffort,3)+' N·m'],
+    ['训练限矩',fmt(j.trainingEffort,3)+' N·m']
+   ]);
+   fields($('jointExtra'),[
+    ['局部轴向',j.axis.map(x=>fmt(x,3)).join(' / ')],
+    ['单机短时额定 S2',fmt(j.drive.s2)+' N·m'],['单机峰值',fmt(j.drive.peak)+' N·m'],
     ['训练 Kp',fmt(j.kp,3)+' N·m/rad'],['训练 Kd',fmt(j.kd,3)+' N·m·s/rad'],
     ['URDF 力矩上限',fmt(j.effort,3)+' N·m'],['URDF 速度上限',fmt(j.velocity,3)+' rad/s'],
     ['子连杆质量',fmt(j.link.mass,3)+' kg'],['零位锁轴惯量',fmt(j.locked,6)+' kg·m²']
@@ -279,8 +284,14 @@ async function boot(){
  }
  trace(model);
  const tabs=[...document.querySelectorAll('.eng-tabs a')];
+ const resources=$('resources');
+ for(const a of document.querySelectorAll('a[href="#resources"]'))a.addEventListener('click',()=>{
+   resources.open=true;
+   if(location.hash==='#resources')resources.scrollIntoView();
+ });
  function page(){
-  const id=tabs.find(t=>t.hash===location.hash)?.hash.slice(1)||'assembly';
+  const downloads=location.hash==='#resources';
+  const id=(downloads?tabs.find(t=>t.getAttribute('aria-current')==='true'):tabs.find(t=>t.hash===location.hash))?.hash.slice(1)||'assembly';
   for(const t of tabs){
     const active=t.hash==='#'+id;
     t.setAttribute('aria-current',String(active));
@@ -288,7 +299,7 @@ async function boot(){
     if(active)t.parentElement.scrollLeft=Math.max(0,t.offsetLeft-14);
   }
   if(id==='assembly')mount();
-  if(location.hash==='#resources')$('resources').scrollIntoView();
+  if(downloads){resources.open=true;resources.scrollIntoView();}
   else window.scrollTo(0,0);
  }
  window.addEventListener('hashchange',page);

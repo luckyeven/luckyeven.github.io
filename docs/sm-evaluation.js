@@ -26,7 +26,7 @@ export function mountTraining(host){
    <select aria-label="运行终端" data-shell><option value="windows">PowerShell</option><option value="linux">Ubuntu / WSL</option></select>
   </div>
   <div class="run-switch" role="group" aria-label="选择操作">
-   <button type="button" data-job="play">Play</button><button type="button" data-job="resume">续训</button>
+   <button type="button" data-job="play">回放</button><button type="button" data-job="resume">续训</button>
    <button type="button" data-job="start">从头训练</button><button type="button" data-job="status">看进度</button>
   </div>
   <div class="run-params" hidden>
@@ -44,7 +44,7 @@ export function mountTraining(host){
   const steps=Number(el('[data-steps]').value),envs=Number(el('[data-envs]').value);
   for(const button of host.querySelectorAll('[data-job]'))button.setAttribute('aria-pressed',String(task===button.dataset.job));
   el('.run-params').hidden=task==='play'||task==='status';
-  const budget=`${(steps*envs).toLocaleString('en-US')} 条转移。${steps===32?'短跑只检查流程。':'完成后保留本次目录。'}`;
+  const budget=`${(steps*envs).toLocaleString('en-US')} 条训练样本。${steps===32?'32 步只用来检查流程。':'完成后保留本次目录。'}`;
   el('p').textContent={
    play:win?'用仓库自带的权重打开三个起身和助跑回旋踢。按 1–4 切换动作。':'用仓库自带的权重在 CPU 上跑完行走动作，打印仿真步数和权重步数。全程不打开窗口。',
    resume:'从上次保存处继续，首次从仓库权重起步。预计新增 '+budget,

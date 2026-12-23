@@ -113,9 +113,9 @@ function menu(){
    add('批注当前章节',textOf($('h2',current())),()=>editor(current()));
  }
  add('我的批注',notes(storage).length+' 条 · 仅保存在本机',notebook);
- add('中英术语',lexicon.length+' 个概念 · 公式与实验入口',terms);
+ add('中英术语','查缩写、公式和示例',terms);
  add('备份与离线阅读','合并学习记录，下载离线内容',data);
- content.append(link('训练与部署逐帧对照 ↗','compare.html?fault=swap&frame=7'),link('关节带载实验 ↗','derive.html#experiment'));
+ if(!read)content.append(el('site-feedback'));
 }
 function chapters(){
  if(!show('chapters','章节与公式'))return;

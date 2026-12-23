@@ -122,7 +122,7 @@ async function main(){
     $('provenance').textContent='参考动作演示 · 仅供仿真';
   }else{
     $('mode').querySelector('[value=focus]').remove();
-    $('provenance').textContent=iterationLabel;
+    $('provenance').textContent='训练 '+iterationLabel+' · '+data.clips[0].fps+' Hz';
   }
   const initial=Math.max(0,data.clips.findIndex(c=>c.id.toLowerCase()===params.get('clip')?.toLowerCase()));
   // The list and its click handlers do not depend on Three.js, the hull
@@ -209,7 +209,7 @@ async function main(){
       section.dataset.series=key;
       const title=document.createElement('h3'),count=document.createElement('small');
       const action=document.createElement('button');
-      action.type='button';action.textContent='▶ 连播';
+      action.type='button';action.textContent='▶ 循环本组';
       action.setAttribute('aria-label','循环播放'+seriesNames[key]+'系列');
       action.onclick=()=>{$('mode').value='group';select(i)};
       title.append(seriesNames[key],count,action);
@@ -265,7 +265,8 @@ async function main(){
       $('hits').textContent='击中  '+num(count)+' / '+num(clip.fx.hits.length);
     }
     const marker=clip.events.filter(k=>k.frame<=frame).at(-1)||clip.events[0];
-    if($('cue').textContent!==marker.label)$('cue').textContent=marker.label;
+    const cue=!studio&&marker.frame===0?'策略回放':marker.label;
+    if($('cue').textContent!==cue)$('cue').textContent=cue;
     const chapter=clip.chapters?.filter(([at])=>frame>=at).at(-1);
     const current=chapter?byId.get(chapter[1]):(frame>=clip.joinFrame?clip.recovery:clip);
     const title=numbered(current)?current.id+' · '+current.title:current.title;
@@ -355,10 +356,10 @@ async function main(){
   function timeline(){
     $('study').hidden=!studio?false:clip.group!=='rise'&&!clip.recovery&&!numbered(clip);
     $('study').classList.toggle('warning',clip.stop!=null);
-    $('context').title=studio?'':'全段均方根误差，按 31 个关节角与根部在世界坐标中的位置计算';
+    $('context').title=studio?'':'训练 '+iterationLabel+'，比较全段 31 个关节角及骨盆位置与参考动作的均方根误差';
     $('context').textContent=!studio?(clip.stop!=null?
       (clip.stop/clip.fps).toFixed(2)+' s 起'+clip.reason+'超限 · 可逐帧查看':
-      '关节误差 '+clip.jointRMSE.toFixed(2)+'° · 根位置 '+(clip.rootRMSE*100).toFixed(1)+' cm'):
+      '关节误差 '+clip.jointRMSE.toFixed(2)+'° · 骨盆误差 '+(clip.rootRMSE*100).toFixed(1)+' cm'):
       numbered(clip)?
       (clip.group==='traffic'?'三指手势示意 · 仅供仿真':seriesNames[clip.series]+' · 参考动作'):
       '仅供仿真 · 已放宽限位，深屈膝时外壳干涉';

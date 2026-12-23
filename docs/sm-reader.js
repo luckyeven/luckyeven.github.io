@@ -1,4 +1,4 @@
-import {mountVisual} from './sm-visual.js?v=12';
+import {mountVisual} from './sm-visual.js?v=13';
 let math;
 function formulas(){
  if(window.katex)return Promise.resolve();
@@ -87,7 +87,7 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
     <h1 id="smTopic" tabindex="-1">${m.title}</h1></div>
     ${i===6?'':'<div aria-hidden="true" class="lesson-isle"></div>'}
     <p class="lead">${m.summary}</p>
-    ${i===0?'<div class="motion-shortcuts"><button data-go-fields>NPZ 字段 ↓</button><button data-go-gmr>GMR 实作 ↓</button></div>':''}
+    ${i===0?'<div class="motion-shortcuts"><button data-go-fields>读动作数据 ↓</button><button data-go-gmr>动作重定向 ↓</button></div>':''}
     <button class="read-on" data-resume hidden></button>
    </div>
    <div class="lesson-body">
@@ -201,6 +201,10 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
   pop(title,'<div class="lesson-sheet"></div>');
   const host=dialog.querySelector('.lesson-sheet');
   for(const b of list)host.append(b);
+  if(title==='SuperMimic · 全部课程'){
+   const feedback=document.createElement('site-feedback');
+   feedback.setAttribute('compact','');host.after(feedback);
+  }
   const cur=host.querySelector('[aria-current]');
   if(cur)cur.scrollIntoView({block:'nearest'});
  }

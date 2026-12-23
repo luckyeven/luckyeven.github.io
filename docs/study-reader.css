@@ -15,7 +15,6 @@
 .study-trail a:hover,.study-next a:hover{text-decoration:underline;text-underline-offset:3px}
 .study-practice{order:2;font-size:.91rem;line-height:1.62;border-top:1px solid var(--edge);padding-top:12px;margin-top:4px}
 .study-practice summary,.study-index summary{cursor:pointer;color:var(--ink)}
-.study-practice summary span{color:var(--muted);margin-left:14px;font-size:.85rem}
 .study-practice p{display:flex;gap:12px;margin:7px 0}
 .study-practice p b{font-size:.85rem;flex-shrink:0;color:var(--muted)}
 .practice-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:38rem;margin:13px 0;counter-reset:step}
@@ -26,7 +25,7 @@
 @media(max-width:359px){.practice-steps{grid-template-columns:1fr}.practice-steps a{flex-direction:row;gap:8px}}
 .study-practice label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--blue);margin-right:12px}
 .study-practice input{accent-color:var(--key);width:16px;height:16px}
-.study-practice.done :is(label,summary span){color:var(--accent)}
+.study-practice.done label{color:var(--accent)}
 .study-practice small{color:var(--muted)}
 .study-next{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--edge);border-radius:15px;padding:16px;margin-top:16px;font-size:.94rem}
 .study-next a{color:var(--blue);font-weight:600;text-decoration:none}
@@ -131,9 +130,7 @@
   .study-trail,.study-next{font-size:.83rem}
   .study-trail{gap:4px 10px}
   .study-practice{padding-top:3px;margin-top:3px}
-  .study-practice summary{padding-block:8px}
   .study-practice label{min-height:42px}
-  .study-practice summary span{font-size:.77rem;margin-left:6px}
   .study-practice small{display:block;margin:5px 0}
   .study-next{display:grid;grid-template-columns:1fr;gap:9px}
   .study-next a:last-child{text-align:right}

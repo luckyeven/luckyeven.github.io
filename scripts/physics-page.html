@@ -14,19 +14,21 @@
 <style>/*LAB_CSS*/</style>
 <script type="module">/*LAB_JS*/</script>
 <script defer src="theme.js?v=guide2"></script>
-<link rel="stylesheet" href="co-create.css?v=1">
-<script defer src="co-create.js?v=1"></script>
+<link rel="stylesheet" href="co-create.css?v=2">
+<script defer src="co-create.js?v=2"></script>
+<link rel="stylesheet" href="site-surface.css?v=2">
+<script type="module" src="site-surface.js?v=5"></script>
 <script type="module" src="proof-pages.js"></script>
 </head>
 <body class="physics">
 <header class="phys-wrap phys-head">
   <div class="site-identity"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="查看 LinkedIn 主页"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a class="phys-brand" href="./">人形机器人开源社区</a></div>
-  <nav aria-label="主要导航"><a id="modelLink" href="xuandun.html" aria-label="整机 3D"><span>整机 </span>3D</a><a href="engineering.html" aria-label="工程中心">工程<span>中心</span></a></nav>
+  <nav aria-label="主要导航"><a id="modelLink" href="xuandun.html" aria-label="整机 3D">整机 3D</a><a href="engineering.html" aria-label="工程中心">工程中心</a></nav>
   <button class="theme-toggle" aria-label="切换深色模式">◐</button>
 </header>
 <main class="phys-wrap">
   <div class="lab-top">
-    <div><h1>物理实验室 <small>教学机器人</small></h1><p id="brief">仿真在浏览器中运行，不连接硬件。</p></div>
+    <div><h1>MuJoCo 物理实验</h1><p id="brief">仿真在浏览器中运行，不连接硬件。</p></div>
     <div class="lab-tabs" role="group" aria-label="实验类型">
       <button data-mode="joint" aria-pressed="true">单轴控制</button><button data-mode="contact" aria-pressed="false">双足接触</button>
     </div>
@@ -46,7 +48,7 @@
       </div>
       <div class="phys-transport">
         <div class="phys-tools">
-          <button id="play" class="accent-btn" disabled>播放</button><button id="restart" disabled>重放</button>
+          <button id="play" class="accent-btn" disabled>播放</button><button id="restart" disabled>从头播放</button>
           <select id="rate" aria-label="回放速度"><option value=".25">¼ 倍速</option><option value=".5" selected>½ 倍速</option><option value="1">1 倍速</option></select>
           <output id="time">0.000 s</output>
         </div>
@@ -67,7 +69,7 @@
       </div>
       <div class="key"><span id="main-key">本次</span><span id="ref-key">对照</span><span id="mark-key">目标</span></div>
       <div id="chart"></div>
-      <div id="comparison-note">正在准备实验数据。</div>
+      <div id="comparison-note" aria-live="polite">正在准备实验数据。</div>
       <div id="engine-note" hidden><span></span> <button id="engine-retry" hidden>重试引擎</button></div>
     </section>
   </div>
@@ -77,16 +79,16 @@
       <div class="study-links" id="steps"></div>
     </section>
     <section>
-      <h2>模型与数据</h2>
-      <p><strong>引擎加载期间</strong>，单轴实验先用教学机器人的惯量和重力系数估算响应。双足实验可先看默认工况的回放，每 20 ms 一帧。引擎就绪后，MuJoCo 会按当前参数重新计算，随后可导出 CSV。</p>
-      <p>MuJoCo 从 MJCF 读取连杆质量、惯量、关节轴、驱动惯量和力矩范围，三维视图使用配套的 URDF。实验把积分步长从 2.5 ms 调至 1 ms，采用 implicitfast 积分，每 5 ms 记录一帧。</p>
+      <h2>仿真范围与数据</h2>
       <p>为模拟四点支撑起身，模型放宽了髋、膝、踝和腰的俯仰限位，深屈膝时外壳可能干涉。踝、腰和颈部用等效输出轴表示。角度采用软限位，图中保留求解器算出的越界值，速度上限只作对照。结果不能用于判断实机安全或闭链机构的可动范围。</p>
-      <details><summary>复现实验</summary>
+      <details><summary>数据来源、求解步长与复现方法</summary>
+        <p>引擎加载时，单轴实验先用惯量和重力系数估算响应，双足实验先播放默认工况，每 20 ms 一帧。引擎就绪后，MuJoCo 会按当前参数重新计算，随后可导出 CSV。</p>
+        <p>MuJoCo 从 MJCF 读取连杆质量、惯量、关节轴、驱动惯量和力矩范围，三维视图使用配套的 URDF。实验把积分步长从 2.5 ms 调至 1 ms，采用 implicitfast 积分，每 5 ms 记录一帧。</p>
         <p>浏览器分别计算两组最长 2 秒的轨迹。蓝线对应三维模型的运动，虚线是对照组。曲线与 CSV 使用同一批样本，每个样本记录该物理步开始时的状态和载荷。</p>
         <div id="source-info"></div>
         <p><a href="physics-axis.js">单轴速算</a> · <a href="physics-core.js">完整求解</a> · <a href="vendor/mujoco/README.md">引擎版本与许可</a></p>
       </details>
-      <div class="study-links"><a href="model/xuandun_b93.xml" download>源 MJCF</a><a href="engineering.html">网格与工程数据</a><a href="read.html?course=mujoco">MuJoCo 课程</a></div>
+      <div class="study-links"><a href="model/xuandun_b93.xml" download>下载 MJCF</a><a href="engineering.html">网格与工程数据</a><a href="read.html?course=mujoco">MuJoCo 课程</a></div>
     </section>
   </div>
 </main>

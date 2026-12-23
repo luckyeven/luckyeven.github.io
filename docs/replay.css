@@ -23,7 +23,7 @@ section,aside,#formats{padding:23px;min-width:0}
 #transport select,#stats select{margin-left:auto}
 #time{font:600 14px ui-monospace,monospace}
 #seek{display:block;width:100%;margin:9px 0 3px;height:24px;accent-color:#1959df;cursor:pointer}.meta,.info,.info button,details p{font-size:.85rem;color:var(--sub)}
-.tools .row>*{flex:auto}.tools .row.info{margin:12px 0}.tools .row.info button{background:none;min-height:0;padding:0;text-align:right;justify-content:end}hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.tools .row>*{flex:auto}
 #message{font-size:.84rem;overflow-wrap:anywhere}#message.error{color:var(--orange)}progress{width:60%;flex:auto}
 details summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:.93rem}
 #stats,#formats{margin-top:18px}
@@ -31,7 +31,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:.93re
 #metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
 .score{border-radius:16px;background:var(--back);padding:15px;font-size:.85rem;color:var(--sub)}
 .score>b{display:block;color:var(--blue);overflow-wrap:anywhere;font-size:.95rem}
-.score+.score>b{color:var(--orange)}
+.score[data-side=b]>b{color:var(--orange)}
 .score .row{gap:5px 22px;margin-top:7px}
 .score strong{font-size:1.23rem;color:var(--ink)}
 .score small{font-weight:400;color:inherit}
@@ -43,7 +43,7 @@ footer{font-size:.88rem;padding:25px 6px 40px;color:var(--sub)}
 #offline,#formats,.tools,.score{overflow-wrap:anywhere}
 #localMsg{color:var(--sub)}
 #changeMode{margin-bottom:0}
-#real a,.score button{font-size:.88rem}
+.score button{font-size:.88rem}
 .score button{color:var(--orange);background:none;padding:0;text-align:left;min-height:30px}
 .score small{display:block;color:var(--sub);margin-top:5px}
 #tutorial h2{margin-top:6px}
@@ -52,7 +52,7 @@ footer{font-size:.88rem;padding:25px 6px 40px;color:var(--sub)}
 @media(max-width:670px){
  :root{font-size:14px}body>header,main{width:calc(100% - 24px)}body>header{margin-top:8px;padding:8px 10px;gap:5px;border-radius:16px}nav{gap:12px}header .brand{gap:6px}header a{gap:6px;font-size:1rem}header .avatar-glass,header .avatar-glass img{width:24px;height:24px}nav a{font-size:.86rem}.theme-toggle{min-height:34px;padding:7px}
  .title{display:block;margin:14px 3px 12px}.title h1{display:inline-block;margin-left:10px;font-size:1.42rem}.choose{margin-top:10px}.choose select{flex:1;min-width:0;padding:8px}
- .grid{gap:12px}.tools{display:block}.tools hr{display:block}section,aside,#formats{border-radius:19px;padding:16px}
+ .grid{gap:12px}.tools{display:block}section,aside,#formats{border-radius:19px;padding:16px}
  #slots label{gap:5px;padding:10px 8px;font-size:13px}
  #slots select{font-size:12px;padding:7px 4px;min-height:36px}
  #stage{min-height:clamp(236px,68vw,320px)}
@@ -78,13 +78,11 @@ header .brand>a:not(.avatar-glass){white-space:nowrap}
 #leg #lb{color:var(--orange);grid-column:2}
 #leg #la{grid-column:1}
 .tools{position:relative}
-.toolHead,.row.info{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.toolHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tools #actions{display:flex;gap:9px}
 #actions button{font-size:.95rem;min-height:46px}
 #load:before{content:"";width:17px;height:17px;display:inline-block;margin-right:7px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 16V3m-5 5 5-5 5 5M4 13v6q0 2 2 2h12q2 0 2-2v-6'/%3E%3C/svg%3E") center/contain no-repeat}
-#clear,.check .profileButton,.tools .row.info button{color:var(--blue);font-size:.87rem;min-height:32px;padding:0;background:none;text-align:left;justify-content:flex-start}
-.tools .row.info{margin:6px 0 0}
-.tools .row.info>*{flex:none}
+#clear,.check .profileButton{color:var(--blue);font-size:.87rem;min-height:32px;padding:0;background:none;text-align:left;justify-content:flex-start}
 #privacy{margin:6px 0 13px}
 #guide{line-height:32px}
 #process{margin-top:10px}
@@ -101,7 +99,7 @@ header .brand>a:not(.avatar-glass){white-space:nowrap}
 .check details code{font:500 .84rem/1.4 ui-monospace,monospace;color:var(--ink);overflow-wrap:anywhere;user-select:all}
 .check ul{margin:5px 0 0;padding-left:18px;color:var(--orange);font-size:.85rem}
 .check [role=status]{color:var(--orange)}
-#availability{font-weight:650;color:var(--blue);margin:6px 0 0}
+
 #changeMode{margin-top:12px}
 #changeMode a{display:block;background:var(--tile);border-radius:12px;padding:7px 11px;text-align:center}
 #formats h3{font-size:1.02rem}
@@ -121,8 +119,8 @@ header .brand>a:not(.avatar-glass){white-space:nowrap}
 }
 @media(max-width:910px){
  #how{margin:4px 0 10px}
- .tools hr{display:none}
- #real{margin-top:13px;border-top:1px solid var(--line);padding-top:12px}
+
+
 }
 @media(max-width:670px){
  body>header,main{width:calc(100% - 24px)}
@@ -136,8 +134,8 @@ header .brand>a:not(.avatar-glass){white-space:nowrap}
  #privacy,#message,#how,.check p,#formats p,#offline p,#stats p{font-size:.95rem}
  #privacy{margin:5px 0 10px}
  .tools{padding:14px 16px}
- .tools .row.info>*{font-size:.9rem}
- #clear,.check .profileButton,.tools .row.info button{font-size:.92rem;min-height:36px}
+
+ #clear,.check .profileButton{font-size:.92rem;min-height:36px}
  .check{padding:10px 12px}
  .check summary{font-size:.92rem}
  #offline{padding:16px}
@@ -169,7 +167,6 @@ header .brand>a:not(.avatar-glass){white-space:nowrap}
 .sf-replay>header nav{gap:12px}
 @media(max-width:610px){
  .sf-replay>header nav{gap:7px}
- .sf-replay>header nav a:first-child{display:none}
 }
 @media(max-width:350px){
  .sf-replay>header nav a{display:none}
@@ -182,7 +179,7 @@ header .brand>a:not(.avatar-glass){white-space:nowrap}
 .tracking #labIntro{font-size:1rem;margin:0 5px 18px;max-width:58em}
 .tracking .grid{align-items:start}
 #labWait{position:absolute;inset:0 0 0 50%;display:grid;place-items:center;padding:16px;text-align:center;font-size:.9rem;color:var(--blue);background:var(--glass);pointer-events:none}
-.tracking .toolHead,.tracking .row.info,.tracking #leg{display:none}
+.tracking .toolHead,.tracking #leg{display:none}
 .tracking .tools{padding:19px 20px}
 .tracking #player{position:relative;top:auto}
 .tracking #stage{min-height:clamp(280px,33vw,426px)}
@@ -302,4 +299,38 @@ header .brand>a:not(.avatar-glass){white-space:nowrap}
  #frameworkPicker{margin-top:20px}
  .fw-art{height:130px}
  .fw-copy{padding:144px 18px 18px}
+}
+
+
+/* Source selectors already identify each robot. Only show an overlay for missing playback. */
+#leg.sourcesKnown{clip-path:inset(50%)}
+#guide{font-size:.92rem}
+#how{margin:10px 0 0}
+#privacy{line-height:1.65}
+#clear{margin-top:5px}
+#metrics:empty{display:none}
+#metrics .score:only-child{grid-column:1/-1}
+#metrics .score:only-child .row{display:flex;gap:5px 20px;align-items:baseline}
+#metrics .score span{white-space:nowrap}
+#stats .row h2{flex:none}
+#stats select{width:auto;min-width:8em}
+#stats .plot{margin-top:13px}
+#stats #plotHint{font-size:.9rem;line-height:1.65;margin:6px 0 9px}
+#real{padding-top:12px;border-top:1px solid var(--line)}
+#real #gains{overflow-wrap:anywhere}
+#real p:last-child{margin-bottom:0}
+footer{flex-wrap:wrap;justify-content:flex-start;gap:5px 24px}
+footer a{line-height:2.2}
+footer a:last-child{margin-left:auto}
+@media(max-width:670px){
+ #metrics .score:only-child .row{gap:5px 12px}
+ #metrics .score .row{font-size:.86rem}
+ #metrics .score:not(:only-child) .row{display:flex}
+ footer{gap:4px 15px}
+}
+@media(max-width:520px){
+ footer a:last-child{margin-left:0}
+}
+@media(max-width:370px){
+ #stats #metrics .score span{white-space:normal}
 }
