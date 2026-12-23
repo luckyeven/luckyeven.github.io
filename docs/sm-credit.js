@@ -34,7 +34,7 @@ const sub=n=>String(n).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).joi
 export function mountCredit(host,signal){
  const end=2*H+1;
  if(signal?.aborted)return;
- host.innerHTML=`<h2>第一拍的动作，怎样影响第 16 拍？</h2>
+ host.innerHTML=`<h2>跨时间的梯度累积 · 16 拍标量算例</h2>
  <p class="st-note">简化算例中，每拍都用同一个参数 k 纠正身体偏差 x。蓝柱从左往右显示偏差，橙柱从右往左显示各拍对 k 的梯度贡献。</p>
  <div class="cr-layout">
   <div class="cr-track">
@@ -62,12 +62,12 @@ export function mountCredit(host,signal){
    <p data-cr-result></p>
   </div>
  </div>
- <details><summary>把这一拍的导数算一遍</summary>
+ <details><summary>单步导数与数值验证</summary>
   <div class="cr-steps">
    <p>这是简化算例。初始偏差 x₀ = 1，每拍都存活，折扣 γ = 0.99。第 1 拍从 t = 0 开始。每步奖励 r = −x′²/2，末端价值 V = −cx₁₆²/2。固定 Critic 的参数 c = 1。将折扣回报取负，得到要最小化的损失 L。</p>
    <div><b data-cr-at></b><p data-cr-fwd></p></div>
-   <div><b>先求这一拍结束时的偏差对损失的影响</b><p data-cr-back></p></div>
-   <div><b>再穿过动力学和策略</b><p data-cr-local></p></div>
+   <div><b>损失对下一状态的导数</b><p data-cr-back></p></div>
+   <div><b>动力学与策略的链式求导</b><p data-cr-local></p></div>
    <p data-cr-check></p>
   </div>
  </details>`;
@@ -92,7 +92,7 @@ export function mountCredit(host,signal){
   });
   const h=1e-5,diff=(credit(k+h,tail.checked).loss-credit(k-h,tail.checked).loss)/(2*h);
   put('check',`当前总损失 L ≈ ${fmt(model.loss,6)}。加总 16 拍的贡献，dL/dk ≈ ${fmt(model.grad,6)}。让 k 分别增减 0.00001，把两次损失之差除以 0.00002，得到 ${fmt(diff,6)}。图中蓝柱按初始偏差画，橙柱按本次最大的梯度绝对值画。`);
-  put('result',`只把第一拍动作增大 0.01，偏差就增加 0.005。往后每拍都把这份差异乘以 1 − 0.5k = ${fmt(1-.5*k)}。到第 16 拍，偏差比原来多约 ${fmt(.01*model.sensitivity,7)}。`);
+  put('result',`仅将第一拍动作增大 0.01，偏差增加 0.005。此后每拍的偏差增量乘以 1 − 0.5k = ${fmt(1-.5*k)}。到第 16 拍，偏差比原来多约 ${fmt(.01*model.sensitivity,7)}。`);
  }
  function draw(n){
   current=Math.max(1,Math.min(n,end));
@@ -104,7 +104,7 @@ export function mountCredit(host,signal){
   put('label',label);field('loss').hidden=boot;
   seek.value=current;seek.setAttribute('aria-valuetext',label);
   field('prev').disabled=current===1;field('next').disabled=current===end;
-  put('swap',backward?'看前向':'看反传');
+  put('swap',backward?'前向计算':'反向传播');
   host.dataset.crMode=backward?'back':boot?'tail':'forward';
   bars.forEach((bar,j)=>{
    bar.setAttribute('aria-pressed',String(j===t));
@@ -118,7 +118,7 @@ export function mountCredit(host,signal){
   }else if(boot){
    put('what','尾项对 x₁₆ 的导数');put('value',fmt(model.seed));
    put('total','总损失 L');put('sum',fmt(model.loss));
-   put('note',tail.checked?`Critic 估值为 ${fmt(model.value)}。参数冻结，输入仍能求导。损失中的尾项是 −γ¹⁶V，它对 x₁₆ 的导数是 γ¹⁶x₁₆。`:'已关掉末端估值。尾项的导数为 0，第 16 拍奖励的导数依然会传回来。');
+   put('note',tail.checked?`Critic 估值为 ${fmt(model.value)}。参数冻结，输入仍能求导。损失中的尾项是 −γ¹⁶V，它对 x₁₆ 的导数是 γ¹⁶x₁₆。`:'末端估值已禁用。尾项的导数为 0，第 16 拍奖励的导数依然会传回来。');
   }else{
    put('what','动作 a'+sub(t));put('value',fmt(r.action));
    put('total','偏差 x'+sub(t+1));put('sum',fmt(r.next));

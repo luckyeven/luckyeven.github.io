@@ -132,23 +132,23 @@ export function mount(root,{signal,go}){
  <label class="nn-mobile"><span></span><output></output><input aria-label="图上选中的参数" type="range" min="-2" max="2" step=".001"></label>
  <div class="nn-controls">${['膝角 x₁','角速度 x₂','目标指令 y'].map((s,i)=>`<label>${s} <output></output><input aria-label="${s}" type="range" data-input="${i}" min="-1" max="1" step=".05"></label>`).join('')}</div>
  </div>
- <div class="card nn-edit"><h2>改一个参数</h2><p class="st-note">选中连线或下表的数字，拖动滑杆，看看哪几个输出跟着变。</p>
+ <div class="card nn-edit"><h2>单参数调节</h2><p class="st-note">选择连线或参数值，调节滑杆，比较隐藏层与输出层的变化。</p>
  <div class="nn-weights">${names.map((n,i)=>`<button data-param="${i}"><span>${n}</span><b></b></button>`).join('')}</div>
  <label class="nn-label"><span></span><output></output><input aria-label="所选参数" type="range" min="-2" max="2" step=".001"></label>
  <div class="nn-check"></div>
- <button type="button" data-zero>把 v₁ 设为 0，看哪条路断了</button>
+ <button type="button" data-zero>将 v₁ 置零并检查梯度</button>
  <div class="st-actions"><select aria-label="激活函数"><option>tanh</option><option>无激活</option></select><select aria-label="优化器"><option>SGD</option><option>Adam</option></select><select aria-label="学习率">${[.01,.05,.1,.5].map(n=>`<option value="${n}">η = ${n}</option>`).join('')}</select></div>
  <div class="st-actions"><button data-reset>还原</button><button data-again class="primary">再训练一步</button></div>
  <small class="st-note">手动改值或切换优化器会清空动量。三个滑杆均采用归一化示例值，其中 y 只用于算损失。</small>
  </div></div>
- <div class="nn-guide card"><h2>只有最终指令有目标，隐藏层听谁的？</h2>
- <p>点「把 v₁ 设为 0」，观察 w₁₁、w₁₂ 和 b₁ 的梯度。这时 h₁ 虽然照常算出一个数，输出却完全用不到它。通往 h₁ 的三个参数梯度都是零。v₁ 本身仍可能收到梯度，下一步就能重新接上这条路。</p>
+ <div class="nn-guide card"><h2>输出误差向隐藏层的传播</h2>
+ <p>输出 a = v₁h₁ + v₂h₂ + c。当 v₁ = 0 时，∂a/∂h₁ = 0，因而损失对 w₁₁、w₁₂ 和 b₁ 的偏导数均为零。损失对 v₁ 的偏导数为 (a − y)h₁，仍可能非零。更新后若 v₁ 偏离零，梯度即可重新传至 h₁。</p>
  <div class="nn-math"></div>
- <details open><summary>九个数从哪里来？</summary><p>第一层有两个神经元。每个神经元读两个数，各配一个权重，再加一个偏置，共 6 个参数。输出层再用 2 个权重和 1 个偏置。这里给了便于复算的初值。训练时常随机初始化权重，让不同单元从一开始就提取不同特征。偏置允许所有输入为零时仍给出非零输出。</p></details>
- <details><summary>关掉 tanh 会怎样？</summary><p>去掉激活，两层合起来是 a = V(Wx + b) + c = (VW)x + (Vb + c)，一层就能表示。打开 tanh，隐藏值接近 ±1 时斜率接近 0。把 b₁ 拉到 2，比较开关前后的反传。注意这时输出误差也跟着变了。</p></details>
- <details><summary>换成 Adam，为什么要保留前几步的梯度？</summary><p>SGD 只看当前梯度。Adam 用 m 记方向，用 v 记梯度平方的量级。前几步两者都从零开始，偏差修正后再相除。试着把学习率调到 0.5，连续训练，看看越过目标后 m 是否立刻变号。这是同一个样本的实验，不能据此判断泛化能力。</p><div class="nn-adam"></div></details>
- <details><summary>试一次让训练失控的设置</summary><p>还原后选「无激活」和 η = 0.5，把 x₁、x₂、y 分别调到 1、−1、−1。连续点「再训练一步」。这时较大的权重会同时放大输出误差和反传的斜率，下一次修正可能更猛。实验为方便观察会在数值过大前停住。还原后换成 η = 0.01，保持其他条件相同再试。</p></details>
- <details><summary>从这九个数到玄盾的 31 维动作</summary><p>这里的目标指令是人为指定的，便于观察平方损失。PPO 里没有人直接给每个关节一个正确答案，它按优势调整采到该动作的概率。玄盾把运动目标编码为 32 个数，再与 103 列观测拼起来，经过解码器得到 31 个指令。动作对想象回报的影响，决定反传从输出端带回多少梯度。</p>
+ <details open><summary>网络参数的数量与初始化</summary><p>隐藏层包含两个神经元，各有两个输入权重和一个偏置，共 6 个参数。输出层有两个权重和一个偏置，全网共 9 个参数。本例采用固定初值，便于复算。训练时通常随机初始化权重，打破神经元之间的对称性。引入偏置后，即使输入为零，输出仍可为非零值。</p></details>
+ <details><summary>非线性激活与梯度衰减</summary><p>移除激活函数后，a = V(Wx + b) + c = (VW)x + (Vb + c)，两层可合并为一次仿射变换。使用 h = tanh(z) 时，导数为 1 − h²。h 接近 ±1 时，导数趋近于零。将 b₁ 设为 2，对比两种设置下的激活导数和输出误差，两者均影响反向传播。</p></details>
+ <details><summary>Adam 的一阶矩与二阶矩</summary><p>本例中的 SGD 直接使用当前梯度。Adam 对梯度及其平方分别计算指数移动平均，得到一阶矩 m 与二阶矩 v。两者从零初始化，更新前需进行偏差校正。将学习率设为 0.5，连续训练，比较输出越过目标前后当前梯度与 m 的符号。实验仅使用单个样本，结果不代表泛化能力。</p><div class="nn-adam"></div></details>
+ <details><summary>过大学习率引起的数值不稳定</summary><p>还原后选「无激活」和 η = 0.5，把 x₁、x₂、y 分别调到 1、−1、−1。连续执行「再训练一步」。较大的权重可能同时放大输出误差和反向传播中的导数，导致更新幅度持续增大。实验在数值超过阈值前自动暂停。还原后仅将 η 改为 0.01，比较损失的变化。</p></details>
+ <details><summary>单输出算例与 31 维动作策略</summary><p>本例采用指定目标与平方损失。PPO 依据优势和概率比调整采样动作的相对密度。玄盾的 SuperMimic 策略将 32 维运动目标编码与 103 维观测拼接，再通过解码器得到 31 维指令。动作对想象回报的影响通过链式法则传递至策略参数。</p>
  <div class="st-actions"><button data-open>展开实际策略网络</button><a href="index.html#sm-4">读第 8 课</a></div></details></div>`;
  const selections=root.querySelectorAll('select');
  const fields=[...root.querySelectorAll('[data-input]')];
@@ -203,15 +203,15 @@ export function mount(root,{signal,go}){
   const gradient=s.g[idx];
   const zero=gradient===0;
   const reason=hidden&&before[unit+6]===0?
-    `${names[unit+6]} 为 0，${hname[unit]} 变了也影响不到指令。`:
-    i!==2&&input[i]===0?'这条线的输入是 0，权重怎么改，乘积都不变。':
-    s.e===0?'指令已经到达目标。':'上面的乘数有一项为零。';
+    `${names[unit+6]} 为 0，${hname[unit]}  的变化不影响输出指令。`:
+    i!==2&&input[i]===0?'输入为 0，对应权重与输入的乘积恒为 0。':
+    s.e===0?'指令已经到达目标。':'链式法则中的一个因子为零。';
   const through=hidden&&i!==2&&!zero?'前三项相乘得 '+['δ₁','δ₂'][unit]+'，再乘 '+['x₁','x₂'][i]+'。':'';
   const description=[
    `${i===2?'偏置 '+name+' 直接加 '+signed(before[idx]):name+' 这条线贡献 '+weight+' × '+signed(input[i])+' ≈ '+number(trace.products[i])}。三项相加${hidden?'得 '+['z₁','z₂'][unit]+' = '+number(r.z[unit])+'，'+gain+' = '+action:'，指令 a '+action}。`,
-   `指令${r.e>0?'偏大':r.e<0?'偏小':'正好等于目标'}。损失 L = ½ × 误差² ≈ ${number(r.loss,6)}。对指令求导得到误差 ${number(r.e)}，从这里开始往回算。`,
-   `${through}${name} 的梯度 ≈ ${number(gradient,6)}。${zero?reason:('只把 '+name+' 调大一点，损失会'+(gradient>0?'增大':'减小')+'。')}此时参数还没动。`,
-   `第 ${t} 次更新 · ${adam?'Adam':'SGD'}。${name} 从 ${weight} 变为 ${number(p[idx],6)}。损失 ${number(s.loss,5)} → ${number(r.loss,5)}，${r.loss>s.loss?'离目标更远了，试着减小学习率。':r.loss<s.loss?'更接近目标了。':'与目标的距离不变。'}`
+   `指令${r.e>0?'偏大':r.e<0?'偏小':'正好等于目标'}。损失 L = ½ × 误差² ≈ ${number(r.loss,6)}。对指令求导得到误差 ${number(r.e)}，该导数是反向传播的起点。`,
+   `${through}${name} 的梯度 ≈ ${number(gradient,6)}。${zero?reason:('只把 '+name+' 调大一点，损失会'+(gradient>0?'增大':'减小')+'。')}此时参数保持不变。`,
+   `第 ${t} 次更新 · ${adam?'Adam':'SGD'}。${name} 从 ${weight} 变为 ${number(p[idx],6)}。损失 ${number(s.loss,5)} → ${number(r.loss,5)}，${r.loss>s.loss?'输出与目标的偏差增大，可降低学习率后比较。':r.loss<s.loss?'输出更接近目标。':'与目标的距离不变。'}`
   ];
   q('.nn-desc').textContent=description[phase];
   root.querySelectorAll('[data-nphase]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===phase)));
@@ -227,8 +227,8 @@ export function mount(root,{signal,go}){
   q('.nn-mobile span').textContent='拖动 '+name+' · '+labels[idx];
   q('.nn-mobile output').textContent=number(p[idx],4);
   fields.forEach((el,i)=>{el.value=i<2?x[i]:y;el.previousElementSibling.textContent=f(+el.value)});
-  q('.nn-edit h2').textContent=phase===2?'九个参数的梯度':phase===3?'更新后的参数':'改一个参数';
-  q('.nn-edit .st-note').textContent=phase===2?'橙框里是偏导数。下面的滑杆改的是参数本身。':phase===3?'九个参数用同一轮梯度一起更新。点一个数查看它的变化。':'点连线，拖动滑杆。小条从零开始，向左为负，向右为正，绝对值达到 1 时填满。';
+  q('.nn-edit h2').textContent=phase===2?'九个参数的梯度':phase===3?'更新后的参数':'单参数调节';
+  q('.nn-edit .st-note').textContent=phase===2?'橙框显示损失的偏导数，滑杆调节参数值。':phase===3?'九个参数依据同一轮梯度同时更新。选择参数值查看计算过程。':'选择连线并调节滑杆。色条以零为中心，左负右正。绝对值达到 1 时色条填满。';
   const nextStep=phase===3?'这次更新':'更新预览';
   q('.nn-check').innerHTML=`<b>${name} 的梯度${phase===3?'（更新前）':''}</b><div>${line}</div><div>${nextStep} · ${f(before[idx])} − (${number(u.step[idx],6)}) ≈ <strong>${number(u.p[idx],6)}</strong></div>${adam?'<div>m = '+number(u.m[idx],6)+'　v = '+number(u.v[idx],8)+'</div>':''}`;
  }
@@ -238,7 +238,7 @@ export function mount(root,{signal,go}){
   const candidate=pass(u.p,x,y,nl);
   if(!Number.isFinite(candidate.loss)||candidate.loss>10000||u.p.some(a=>Math.abs(a)>100)){
    phase=2;render();
-   q('.nn-desc').textContent='暂停更新。这一步会让损失超过 10,000 或参数绝对值超过 100。实验保留了上一步的参数。减小学习率，或还原后比较 tanh 如何改变斜率。';
+   q('.nn-desc').textContent='暂停更新。本次更新将导致损失超过 10,000 或参数绝对值超过 100。实验保留上一步参数。可降低学习率，或还原后比较 tanh 对斜率的影响。';
    return;
   }
   t++;

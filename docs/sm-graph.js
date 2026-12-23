@@ -5,9 +5,9 @@ const labels={ppo:'PPO',amp:'PPO + AMP',b93:'SuperMimic'};
 const names={a:'Actor',v:'Critic',w:'动力学',d:'判别器 D'};
 const lesson={ppo:'ppo',amp:'amp',b93:'6'};
 const notes={
- ppo:'第 6 课用 PPO 训练第 5 课的 Actor 和 Critic。点箭头逐条看数据和梯度，也可以点网络查参数。',
- amp:'这里给同一套 PPO 加上第 7 课的判别器，方便单独比较风格奖励的作用。',
- b93:'玄盾 B93 使用可微动力学模型。选「训练策略」，看梯度怎样穿过两张冻结的网络。'
+ ppo:'第 6 课使用 PPO 训练第 5 课的 Actor 与 Critic。选择箭头查看数据和梯度的传播方向，选择网络查阅参数。',
+ amp:'在相同的 PPO 架构上加入第 7 课的判别器，比较风格奖励对优势与策略更新的影响。',
+ b93:'玄盾 B93 使用可微动力学模型。选择「训练策略」，观察动力学和价值网络的参数固定时，梯度向动作传播的路径。'
 };
 const joints='左髋俯仰 左髋侧摆 左髋旋转 左膝 左踝俯仰 左踝侧摆 右髋俯仰 右髋侧摆 右髋旋转 右膝 右踝俯仰 右踝侧摆 腰旋转 腰侧摆 腰俯仰 左肩俯仰 左肩侧摆 左肩旋转 左肘 左腕侧摆 左腕俯仰 左腕旋转 右肩俯仰 右肩侧摆 右肩旋转 右肘 右腕侧摆 右腕俯仰 右腕旋转 颈旋转 颈俯仰'.split(' ');
 const xyz=name=>['X','Y','Z'].map(axis=>name+' '+axis);
@@ -37,22 +37,22 @@ function net(sizes,fields,desc,objective,link,extra=0) {
 }
 const ppo={
  a:net([813,256,128,31],[ppoFeatures,tensor('均值',joint('均值 μ'),3),tensor('探索',joint('对数标准差 ℓ'),3)],
-   '先拼身体 103 列和目标 710 列。每个关节都有自己的均值，另有 31 个跨样本共享的对数标准差。训练时从高斯分布抽取动作。',
-   '用当前网络重新计算旧动作的对数密度。放大好动作的相对密度，抑制差动作，超出裁剪区间的一侧可能停止获益。',null,31),
+   '将 103 维身体观测和 710 维目标拼接为 813 维输入。每个关节都有自己的均值，另有 31 个跨样本共享的对数标准差。训练时从高斯分布抽取动作。',
+   '用当前网络重新计算旧动作的对数密度。优势的符号决定密度的调整方向。正优势对应裁剪上限，负优势对应裁剪下限。',null,31),
  v:net([813,256,128,1],[ppoFeatures,scalar],
-   '和 Actor 读同一行数据，使用独立的权重。动作还没发出，Critic 就要估计接下来能得多少分。',
+   'Critic 与 Actor 使用相同的输入和独立的权重。Critic 在执行动作前估计从当前状态出发的期望折扣回报。',
    '目标 y = 旧估值 + 优势。对 ½(V − y)² 取平均，让当前估值接近这个固定目标。',null)
 };
 const amp={...ppo,
  d:net([160,1024,512,1],[tensor('帧对',['前帧','后帧'].flatMap(t=>frame.map(k=>t+' · '+k)),9),tensor('输出',['风格分数 D'])],
-  '相邻两帧各 80 列。每帧有 6 列基座速度、62 列关节量和 12 列手脚位置。示范和策略都走这张网，来源标签只用来算损失。',
-  '示范分数往 +1 拉，策略分数往 −1 拉。另加示范处的输入梯度惩罚，缓和分数对微小动作变化的反应。',null)};
+  '相邻两帧各 80 列。每帧有 6 列基座速度、62 列关节量和 12 列手脚位置。示范样本与策略样本共用同一判别器，来源标签仅用于计算损失。',
+  '示范样本的目标分数为 +1，策略样本的目标分数为 −1。示范样本上的输入梯度惩罚限制判别器对局部扰动的敏感性。',null)};
 const b93={
  a:net([[710,512,256,128,32],[135,512,256,128,31]],[target,body,tensor('解码', [...Array.from({length:32},(_,i)=>'目标编码 z['+i+']'),...history],45),jointAction],
-  '目标窗口按首个目标帧起算，每 5 帧取一次。710 列运动目标先压成 32 列并经过 tanh，接上 103 列身体观测，再解码为 31 个原始指令。这里只计参与跟踪的两个模块。动作输出层是线性的。',
+  '目标窗口按首个目标帧起算，每 5 帧取一次。编码器将 710 维运动目标压缩为 32 维特征并施加 tanh 激活。与 103 维身体观测拼接后，解码器输出 31 个原始指令。参数统计仅覆盖参与跟踪的两个模块。动作输出层是线性的。',
   '最小化想象回报的负值并计入辅助项。当前仅用运动跟踪任务，辅助匹配项为零。编码器和解码器一起更新。','models.py#L144-L203'),
  w:net([138,512,512,256,37],[tensor('输入',[...state,...joint('目标角'),...context],75),tensor('输出',[...velocity.map(k=>k+'增量'),...joint('角速度增量')],9)],
-  '把 72 列状态、31 列电机目标角和 35 列仿真条件拼起来。输出 37 个速度增量，积分函数再用它们推进姿态。未来参考动作没有直接送进这张网。',
+  '输入由 72 维状态、31 维电机目标角和 35 维仿真条件拼接而成。模型预测 37 个速度增量，积分函数据此更新姿态。未来参考动作不直接作为模型输入。',
   '连续 8 行产生 7 步预测。把各组预测误差除以对应尺度后求平方，合计 74 列取平均。更新时使用仿真记录里的动作。','models.py#L46-L98'),
  v:net([817,256,128,1],[tensor('输入',[...state,...goal,...context],13),scalar],
   '输入依次为 72 列身体状态、710 列目标和 35 列仿真条件。计算策略回报时，用末端状态估计想象窗口之后的收益。',
@@ -61,17 +61,17 @@ const b93={
 export const networks={ppo,amp,b93};
 const choice=(name,loss,focus,forward,backward,read,back,step)=>({name,loss,focus,forward:forward.split(' '),backward:backward?backward.split(' '):[],read,back,step});
 const actor=choice('训练策略','策略损失','a','oa af rf','fa',
- '重看旧观测和旧动作，算出新旧密度比 ρ。优势 Â 和旧密度保持采样时的数值。',
- '用 −min(ρÂ, clip(ρ)Â) 求导。箭头只回到 Actor，优势、旧动作和旧密度都当作常量。',
+ '对同一组观测与采样动作计算新旧策略的密度比 ρ。优势 Â 与旧密度保持固定。',
+ '对 −min(ρÂ, clip(ρ)Â) 求导。梯度只传回 Actor，优势、旧动作和旧密度均视为常量。',
  '优化器修改均值网络和对数标准差。旧轨迹原样保留，下一轮再用新参数采样。');
 const value=choice('训练价值','价值损失','v','ov vf rf','fv',
  'Critic 对同一批观测重新估值。用采样时的旧估值和倒推的优势构造目标。',
- '均方误差的梯度沿 Critic 往回传。这里两网独立，价值损失不会改动 Actor。',
- '优化器调整 Critic 的权重和偏置。给策略用的优势已经算完，不随本次估值改写。');
+ '均方误差的梯度沿 Critic 反向传播。两个网络参数独立，价值损失不更新 Actor。',
+ '优化器调整 Critic 的权重和偏置。用于策略更新的优势在本批训练中保持不变。');
 const jobs={
  ppo:[
   choice('采集','算优势','a','oa ae er ov vf rf','',
-   'Actor 采样并交给仿真，Critic 估分。按时间保存奖励、价值、动作和旧对数密度，再倒推优势。'),
+   'Actor 采样动作并送入仿真器，Critic 估计状态价值。按时间保存奖励、价值、动作和旧对数密度，再倒推优势。'),
   actor,value],
  amp:[
   choice('采集','混合计分','d','oa ae er rp pd df rf ov vf','',
@@ -90,7 +90,7 @@ const jobs={
    '每批裁剪整体梯度后，Adam 与 Muon 分工更新动力学参数。当前配置每次学习取两批。'),
   choice('训练策略','负回报','a','oa aw ws so sv vf sf tf','fv vs fs sw wa os ao',
    '用经验池的起点在模型中走 16 步，累加跟踪奖励，末端再加 Critic 的估值。图中突出经预测状态传递的两路收益。',
-   '从每步打分和末端估值往回走。两张冻结的网仍能对输入求导，梯度经预测状态和动作回到 Actor，跨拍累加。',
+   '奖励与末端估值的梯度经预测状态和动作传回 Actor，沿时间累加。动力学网络和 Critic 的参数固定，仍保留对输入的导数。',
    '只把 Actor 的梯度交给优化器。先限制整体范数，再逐项限幅到 ±0.1。动力学与 Critic 的参数保持原值。'),
   choice('训练价值','价值损失','v','sv vf sf','fv',
    '想象时另存 Critic 输入、奖励和终止概率。更新 Actor 后，用尚未更新的 Critic 计算各拍估值与尾值，再倒推 GAE 目标。',
@@ -172,7 +172,7 @@ function inspect(box,mode,key){
   <input type="range" min="0" step="1" aria-label="张量列索引">
   <output></output>
  </div>
- <div class="ng-purpose"><b>怎样训练</b><p>${net.objective}</p></div>
+ <div class="ng-purpose"><b>训练目标</b><p>${net.objective}</p></div>
  <details><summary>展开每层参数与优化器</summary>
  <p>隐藏层用 ${fn}。权重形状按输出 × 输入列出，参数量含偏置${link?'及隐藏层的归一化增益和偏置':''}。</p>
  <table><thead><tr><th>层</th><th>权重</th><th>参数</th><th>优化器</th></tr></thead><tbody>${weights}
@@ -227,15 +227,15 @@ function drawLines(board,paths,position,mode,job) {
 }
 
 function mountFreeze(box) {
- box.innerHTML=`<h3>把参数锁住，梯度还能走多远？</h3>
- <p>只看第 10 课的两步例子。起点 x₀ = 1，策略给出 a = −kx，动力学按 x′ = x + 0.5a 预测。两步都用同一个 k，固定动力学系数 0.5。唯一的损失是 x₂² / 2。</p>
+ box.innerHTML=`<h3>冻结参数与切断状态梯度的对比</h3>
+ <p>采用第 10 课的两步算例。起点 x₀ = 1，策略给出 a = −kx，动力学按 x′ = x + 0.5a 预测。两步都用同一个 k，固定动力学系数 0.5。唯一的损失是 x₂² / 2。</p>
  <div class="ng-cut" role="group" aria-label="第一拍的梯度连接">${button('cut',0,'保留输入梯度',true)}${button('cut',1,'断开第一拍',false)}</div>
  <label>策略参数 k <strong></strong><input aria-label="策略参数 k" type="range" min=".1" max="1.6" step=".05" value=".4"></label>
  <div class="ng-steps" aria-label="两次连续决策">
   <div>误差 x₀<b>1</b></div><span>→</span><div>误差 x₁<b></b></div><span>→</span><div>误差 x₂<b></b></div>
  </div>
  <div class="ng-metrics"></div><p class="ng-answer" role="status"></p>
- <a href="${repo}learners/policy_learner.py#L83-L123">看训练库怎样冻结参数 ↗</a>`;
+ <a href="${repo}learners/policy_learner.py#L83-L123">冻结参数的训练源码 ↗</a>`;
  const range=box.querySelector('input'),buttons=[...box.querySelectorAll('[data-cut]')];
  let cut=false;
  function draw(){
@@ -248,7 +248,7 @@ function mountFreeze(box) {
   box.querySelector('.ng-steps').classList.toggle('ng-cutoff',cut);
   box.querySelector('.ng-metrics').innerHTML=[['损失',loss],['第一拍贡献',first],['第二拍贡献',last],['梯度之和',grad]].map(([name,value])=>`<div><span>${name}</span><b>${num(value)}</b></div>`).join('');
   box.querySelector('.ng-answer').textContent=cut?
-   '调用 x₁.detach()，第二拍读到相同的 x₁，但反传到此为止。第一拍贡献消失，两步共享的 k 只收到第二拍的梯度。':
+   '调用 x₁.detach() 后，第二拍的输入数值保持不变。梯度在 x₁ 处截断，共享参数 k 仅保留第二拍的梯度贡献。':
    '固定的系数 0.5 仍是下一状态对动作的导数。每拍误差都会乘以 (1 − 0.5k)，所以 x₂ = (1 − 0.5k)²。对 k 求导时，两次决策各贡献一半。';
  }
  buttons.forEach((el,i)=>el.onclick=()=>{cut=Boolean(i);draw()});

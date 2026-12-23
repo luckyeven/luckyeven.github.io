@@ -1,5 +1,5 @@
-import {installDepth} from './sm-depth.js?v=3';
-import {mountVisual} from './sm-visual.js?v=25';
+import {installDepth} from './sm-depth.js?v=4';
+import {mountVisual} from './sm-visual.js?v=26';
 let math;
 function formulas(){
  if(window.katex)return Promise.resolve();
@@ -178,7 +178,7 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
  codeTools(prose,I);
  course.mountLesson(prose,i,stop.signal);typeset(prose);
  let disconnect;
- import('./proof.js?v=sm14').then(m=>m.install(prose,'sm-'+row.id)).then(cleanup=>{disconnect=cleanup});
+ import('./proof.js?v=sm15').then(m=>m.install(prose,'sm-'+row.id)).then(cleanup=>{disconnect=cleanup});
  const fontSizes=[16,18,20];
  function font(value){reader.style.setProperty('--read-size',value+'px');reader.dataset.font=value}
  font(fontSizes.includes(+readPref('size'))?+readPref('size'):16);

@@ -1,12 +1,12 @@
 import {route} from './sm-route.js?v=2';
 const modules={
- flow:['训练全景','SuperMimic 训练全景',8,'M6 4l11 8-11 8zM21 5v14',()=>import('./sm-flow.js?v=2')],
- graph:['网络图','网络与梯度',6,'M5 6l14 6-14 6M5 6v12 M2 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0m0 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0m14-6a3 3 0 1 0 6 0 3 3 0 1 0-6 0',()=>import('./sm-graph.js?v=3')],
- neural:['神经元','九个参数的神经网络',5,'M3 19h18M12 3v18M2 16c6 0 7 0 10-6s5-5 10-5',()=>import('./sm-neural.js?v=2')],
- iteration:['逐帧回放','训练迭代播放器',10,'M5 3v18l15-9z',()=>import('./sm-iteration.js')],
- source:['读源码','源码与公式',8,'m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18',()=>import('./sm-source.js?v=2')],
- faults:['查故障','训练故障诊断',12,'M2 12h5l3-8 4 16 3-8h5',()=>import('./sm-faults.js')],
- projects:['动手练习','动手练习',4,'M4 16 16 4l4 4L8 20H4zM13 7l4 4',()=>import('./sm-projects.js?v=2')]
+ flow:['训练全景','SuperMimic 训练全景',8,'M6 4l11 8-11 8zM21 5v14',()=>import('./sm-flow.js?v=3')],
+ graph:['网络图','网络与梯度',6,'M5 6l14 6-14 6M5 6v12 M2 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0m0 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0m14-6a3 3 0 1 0 6 0 3 3 0 1 0-6 0',()=>import('./sm-graph.js?v=4')],
+ neural:['神经元','九个参数的神经网络',5,'M3 19h18M12 3v18M2 16c6 0 7 0 10-6s5-5 10-5',()=>import('./sm-neural.js?v=3')],
+ iteration:['逐帧回放','训练迭代播放器',10,'M5 3v18l15-9z',()=>import('./sm-iteration.js?v=2')],
+ source:['读源码','源码与公式',8,'m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18',()=>import('./sm-source.js?v=3')],
+ faults:['查故障','训练故障诊断',12,'M2 12h5l3-8 4 16 3-8h5',()=>import('./sm-faults.js?v=2')],
+ projects:['动手练习','动手练习',4,'M4 16 16 4l4 4L8 20H4zM13 7l4 4',()=>import('./sm-projects.js?v=3')]
 };
 const keys=Object.keys(modules),q=s=>document.querySelector(s);
 const back=route.find(r=>r.id===new URLSearchParams(location.search).get('from'));

@@ -36,65 +36,65 @@ function steps(s){
  const [,v,c,d]=s.weights;
  // Title, highlighted nodes, active edges, calculation, intuition, derivation.
  return [
-  ['固定目标，把当前关节往右移','go','',
+  ['固定目标下的关节位置反馈','go','',
    '目标 g = '+f(g)+'　当前 o = '+f(o),
-   '只改当前位置 o，目标编码 z 不变。解码器还能读到 o，所以动作 a 会变。下一拍的预测位置跟着变，橙色弧线就是它与目标还差的距离。',
-   '把关节位置简化成一个数。g 是希望下一拍达到的位置，o 是现在的位置。为方便观察，图中把归一化数值 1 画成向右转 65°，与实际机器人角度无关。图中显示完整试算，点下一步逐项拆开。'],
-  ['同一个输入，三种线性组合','gh','gh',
+   '仅改变当前位置 o 时，目标编码 z 保持不变。解码器根据 o 调整动作 a，下一拍预测位置随之变化。橙色弧线表示预测位置与目标之间的偏差。',
+   '本例用标量描述关节位置，g 表示下一拍目标位置，o 表示当前位置。图中归一化数值 1 对应向右转动 65°，仅用于示意。选择“下一步”查看各项计算。'],
+  ['单输入的三路仿射变换','gh','gh',
    'x₀ = 0.3 × g + 0.1 ≈ '+f(x[0]),
    '三条通路各有一组权重和偏置。权重控制输入影响的方向和大小，偏置决定输入为零时的起点。',
    '第一层只有一个输入 g。另两项是 −0.5g + 0.3 和 0.4g − 0.4。三项合起来得到 x ≈ '+vec(x)+'。下标从 0 开始。'],
-  ['LayerNorm 看同一层的三个数','h','',
+  ['LayerNorm 的均值与方差','h','',
    'n₀ = (x₀ − 均值) / s ≈ '+f(n[0]),
-   '把三项一起移到零附近，再用同一个尺度缩放。即使只改第一项，另外两项也会受影响。反传时要记住这点。',
+   '三个分量共用均值与方差。改变第一项会影响其余两项的归一化结果，反向传播需计入三条路径的贡献。',
    'x ≈ '+vec(x)+'，均值约 '+f(mu)+'。每项减均值再平方，三项取平均，加 0.00001 后开方得到 s ≈ '+f(sd)+'。这里固定增益为 1、偏移为 0，所以 n ≈ '+vec(n)+'。'],
-  ['GELU 如何改变一个数？','h','',
+  ['GELU 的逐分量计算','h','',
    'h₀ = n₀ × '+f(cdf(n[0]))+' ≈ '+f(h[0]),
-   '乘数随输入变化。靠近零时约留一半，较大的正值保留得更多，负值也可能传到下一层。这样网络能表达弯曲的输入输出关系。',
+   'GELU 的乘数随输入变化，输入接近零时约为 0.5。较大的正输入对应的乘数接近 1，负输入对应的乘数小于 0.5。由此引入非线性。',
    '乘数 Φ(n) 是标准正态分布在 n 左侧的面积。对 n ≈ '+vec(n)+' 的每个分量分别算 n × Φ(n)，得到 h ≈ '+vec(h)+'。'],
-  ['把三项合成一个目标编码','hz','hz',
+  ['目标编码的加权与限幅','hz','hz',
    'z = tanh('+f(u)+') ≈ '+f(z),
-   '三项按不同权重相加，得到 u。tanh 把它压到 −1 和 1 之间。现在换个目标 g，观察 z 如何变化。',
+   '对三项加权求和得到 u，再通过 tanh 将编码限制在 −1 与 1 之间。改变目标 g，观察编码 z 的变化。',
    'u = 0.5h₀ + 0.25h₁ − 0.2h₂ ≈ '+f(u)+'。真实策略也把编码器的线性输出送入 tanh，每个编码分量分别处理。'],
-  ['拼接保留两条线索','zoj','zj oj',
+  ['目标编码与身体观测的拼接','zoj','zj oj',
    '[z, o] ≈ '+vec([z,o]),
-   '第一列是目标编码，第二列是身体观测。拼接只把两列排在一起，下一步才由解码器决定各看多少。',
+   '目标编码位于第一列，身体观测位于第二列。拼接保留原值，解码器分别对两列加权。',
    '拼接顺序要和训练时相同。对照 B93 的例子，32 列编码在前、103 列观测在后，观测的第 13 号分量落在第 45 号位置。'],
-  ['解码器怎样决定动作？','ja','ja',
+  ['解码器的动作输出','ja','ja',
    'a = 0.8z − 0.4o ≈ '+f(a),
-   '固定目标，把当前弯曲程度 o 增加 0.1。这个解码器给出的动作会减少 0.04。系数 −0.4 决定了这条反馈有多强。',
-   '两项贡献分别是 '+f(c*z)+' 和 '+f(d*o)+'。这里把解码器缩成一层，真实解码器还有隐藏层。两者末层都是线性输出，动作后面没有再接 tanh。'],
-  ['让动作影响下一拍','oaq','oq aq',
+   '固定目标，将当前位置 o 增加 0.1，解码器输出的动作减少 0.04。系数 −0.4 表示动作对当前位置的局部导数。',
+   '两项贡献分别是 '+f(c*z)+' 和 '+f(d*o)+'。本例将解码器简化为一层。真实解码器含有隐藏层，两者的末层均为线性输出，未对动作施加 tanh。'],
+  ['动作与下一拍位置预测','oaq','oq aq',
    'q′ = o + 0.5a ≈ '+f(q),
-   '用一条可求导的公式代替复杂动力学。动作多给 0.01，预测位置就增加 0.005。反传需要的正是这个比例。',
-   '0.5 是给这道题选的响应系数。SuperMimic 的世界模型从状态、处理后的动作和仿真条件预测速度增量，再积分得到下一状态。'],
-  ['下一拍离目标多远？','gql','gl ql',
+   '简化动力学中，动作每增加 0.01，预测位置增加 0.005。两者的变化量之比 0.5 为反传所需的局部导数。',
+   '响应系数 0.5 仅用于本算例。SuperMimic 的世界模型从状态、处理后的动作和仿真条件预测速度增量，再积分得到下一状态。'],
+  ['下一拍位置的平方误差损失','gql','gl ql',
    'L = ½(q′ − g)² ≈ '+f(loss,5),
-   '把预测位置和目标相减，再平方，偏差越大损失越大。乘 ½ 可以让求导时冒出的 2 正好消掉。',
+   '损失取位置误差平方的一半。因子 ½ 与求导产生的系数 2 相消，损失对预测位置的导数恰为位置误差。',
    '有符号的误差 q′ − g ≈ '+f(error)+'。这里仅考虑一步位置偏差，真实训练还会累计多步奖励并估计后续价值。'],
-  ['沿着预测找到动作梯度','lqa','ql aq',
+  ['损失对动作的梯度','lqa','ql aq',
    '∂L/∂a = (q′ − g) × 0.5 ≈ '+f(da),
-   (da<0?'负号说明稍微增大动作可以减小损失。':da>0?'正号说明稍微减小动作可以减小损失。':'此处预测正好命中目标。')+'橙色数字表示斜率，权重还没改。',
+   (da<0?'负号说明稍微增大动作可以减小损失。':da>0?'正号说明稍微减小动作可以减小损失。':'预测位置与目标重合。')+'橙色数字表示局部导数，权重尚未更新。',
    '先求损失对位置的斜率 ∂L/∂q′ = q′ − g，再乘 ∂q′/∂a = 0.5。目标和初始观测在这里当作给定条件。'],
-  ['从解码器分出两条路径','ajz','ja zj',
+  ['解码器的参数梯度与输入梯度','ajz','ja zj',
    '∂L/∂z = '+f(da)+' × 0.8 ≈ '+f(dz),
-   '要更新解码器，就把动作梯度分别乘 z 和 o。要把误差传给编码器，就乘连接 z 的权重 0.8。',
+   '动作梯度分别乘以 z 和 o，得到解码器的两个权重梯度。动作梯度乘以权重 0.8，得到目标编码 z 的梯度。',
    '写成 a = cz + do。∂L/∂c = z × ∂L/∂a ≈ '+f(grad[2],5)+'，∂L/∂d = o × ∂L/∂a ≈ '+f(grad[3],5)+'。拼接时 z 放第一列，反传时取回第一列的梯度。'],
-  ['穿过 tanh 时，梯度会缩小多少？','z','',
+  ['tanh 的局部导数与梯度衰减','z','',
    '∂L/∂u = ∂L/∂z × (1 − z²) ≈ '+f(du),
    'tanh 在原点附近比较陡，在两端趋于平缓。z 越接近 ±1，传回编码器的这部分梯度就越小。',
    '把 z = tanh(u) 写成 (exp(2u) − 1) / (exp(2u) + 1)，按商法则求导得到 1 − z² ≈ '+f(1-z*z)+'。'],
-  ['给编码器的末层算梯度','zh','hz',
+  ['编码器末层的权重梯度','zh','hz',
    '∂L/∂v = h₀ × ∂L/∂u ≈ '+f(grad[1],5),
    'v 是 h₀ 前面的权重。若 h₀ 接近零，微调 v 对 u 的影响就很小。沿着同一条连接，还能算出传给 h₀ 的梯度。',
    'u = vh₀ + 0.25h₁ − 0.2h₂。对权重求导要乘输入，对输入求导要乘权重，所以 ∂L/∂h₀ = v × ∂L/∂u ≈ '+f(v*du,5)+'。'],
-  ['三条路径汇回第一层','h','',
+  ['首层参数的梯度累积','h','',
    '∂L/∂w = g × ∂L/∂x₀ ≈ '+f(grad[0],5),
-   '第一层的权重 w 只直接改变 x₀，层归一化却会让它影响全部三项。三条路径的梯度先加起来，再乘输入 g。',
+   '首层权重 w 直接影响 x₀，并通过层归一化间接影响三个输出。将三条路径对 x₀ 的梯度相加，再乘输入 g。',
    'GELU 的斜率是 Φ(n) + nφ(n)，其中 φ 是标准正态密度。把 h 的梯度分别乘各自的斜率，得到 r = ∂L/∂n ≈ '+vec(dn)+'。对均值和尺度一起求导，∂L/∂x₀ = [r₀ − mean(r) − n₀ × mean(r × n)] / s ≈ '+f(dx,5)+'。mean 是三项取平均，r × n 逐项相乘。'],
-  ['同时改四个权重，再算一遍','hzjaql','hz zj ja aq ql',
+  ['同步更新四个权重并重新预测','hzjaql','hz zj ja aq ql',
    null,null,
-   '四项梯度都在同一套旧参数上求出。这里每步只改四个权重，其余参数固定。真实训练使用自己的优化器和一批样本。']
+   '四项梯度均在同一组旧参数上计算。本例每步仅更新四个权重，其余参数保持固定。训练库按批次求梯度，再由优化器分组更新。']
  ];
 }
 const coords={g:[49,28],h:[170,28],z:[291,28],o:[170,106],j:[291,106],l:[49,184],q:[170,184],a:[291,184]};
@@ -231,8 +231,8 @@ function weightsTable(s,t){
 }
 export function mountActorLab(host){
  host.classList.add('al-lab');
- host.innerHTML=`<div class="viz-head"><h2>一个关节的前向与反传</h2></div>
- <div class="al-intro">蓝杆是下一拍的预测，绿圈是目标。拖动“当前”，看动作怎么变。切到“更新权重”可以连续练习 30 次。这里用简化模型试算，数值只作示例。</div>
+ host.innerHTML=`<div class="viz-head"><h2>单关节模型的前向计算与反向传播</h2></div>
+ <div class="al-intro">蓝杆表示下一拍的预测位置，绿圈表示目标。拖动“当前”滑块观察位置反馈，选择“更新权重”可在同一样本上连续更新 30 次。参数与数值均为教学示例。</div>
  <div class="units" role="group" aria-label="跳到计算阶段">${groups.map(([name,start])=>'<button type="button" data-al-tab="'+start+'">'+name+'</button>').join('')}</div>
  <div class="al-inputs">${[['目标 g','g',.6],['当前 o','o',-.5]].map(([label,name,v])=>`<label>${label}<b data-al-read="${name}"></b><input type="range" data-al="${name}" aria-label="${label}" min="-1" max="1" step=".05" value="${v}"></label>`).join('')}</div>
  <div class="al-stage">
@@ -243,7 +243,7 @@ export function mountActorLab(host){
  </div>
  <div class="al-strip"></div>
  <div class="al-repeat" hidden>
-   <button type="button" data-al-many>连练至 30 步</button>
+   <button type="button" data-al-many>更新至 30 步</button>
    <label><span>已更新 <b>1</b> 次</span><input type="range" data-al-count min="0" max="30" step="1" aria-label="同一样本更新次数" value="1"></label>
  </div>
  <div class="al-controls">
@@ -252,7 +252,7 @@ export function mountActorLab(host){
  <div class="al-track"><input type="range" data-al-frame min="0" step="1" aria-label="计算步骤"><span></span></div>
  <div class="al-explain" aria-live="polite" aria-atomic="true"><strong></strong><div class="al-formula"></div><div class="al-why"></div></div>
  <div class="al-weights"></div>
- <details class="al-more"><summary>展开这一步的计算</summary><div></div></details>`;
+ <details class="al-more"><summary>本步计算过程</summary><div></div></details>`;
  const q=s=>host.querySelector(s);
  const goal=q('[data-al=g]'),obs=q('[data-al=o]'),track=q('[data-al-frame]'),play=q('[data-al-play]');
  const many=q('[data-al-many]'),count=q('[data-al-count]'),repeat=q('.al-repeat');
@@ -281,13 +281,13 @@ export function mountActorLab(host){
   repeat.querySelector('b').textContent=t;
   if(final&&timer)pause();
   if(t===30&&trainTimer)pause();
-  many.textContent=trainTimer?'暂停练习':t===30?'重看 30 步':'连练至 30 步';
+  many.textContent=trainTimer?'暂停更新':t===30?'重播 30 步':'更新至 30 步';
   q('.al-explain').setAttribute('aria-live',trainTimer?'off':'polite');
   q('.al-explain strong').textContent=final?(t===0?'回到更新前':t===1?title:'同一个输入，第 '+t+' 次更新后'):title;
   q('.al-formula').textContent=final?'损失 '+f(s.loss,5)+' → '+f(shown.loss,5):calc;
-  q('.al-why').textContent=final?'当前和目标都固定。动作从 '+f(s.a,4)+' 变为 '+f(shown.a,4)+'，预测离目标还有 '+f(Math.abs(shown.error),4)+'。每次都从原来的位置重新试算。橙色弧线越短，误差就越小。':note;
+  q('.al-why').textContent=final?'固定当前位置和目标。动作从 '+f(s.a,4)+' 变为 '+f(shown.a,4)+'，预测误差的绝对值为 '+f(Math.abs(shown.error),4)+'。每次更新后均从同一起点重新预测。橙色弧线越短，误差越小。':note;
   q('.al-weights').innerHTML=t>0?weightsTable(history[t-1],t):'';
-  q('.al-more div').textContent=final?'每次都用上一步的新权重重新算动作、损失和四个梯度。'+math:math;
+  q('.al-more div').textContent=final?'每一步使用更新后的参数重新计算动作、损失和四个梯度。'+math:math;
   play.textContent=timer?'暂停':final?'重播':'播放';
  }
  function pause(){
@@ -296,7 +296,7 @@ export function mountActorLab(host){
   host.classList.remove('al-running','al-training');
   q('.al-explain').setAttribute('aria-live','polite');
   play.textContent=index===+track.max?'重播':'播放';
-  many.textContent=+count.value===30?'重看 30 步':'连练至 30 步';
+  many.textContent=+count.value===30?'重播 30 步':'更新至 30 步';
  }
  function jump(i){pause();index=i;count.value=1;draw()}
  host.querySelectorAll('[data-al-tab]').forEach(b=>b.onclick=()=>jump(+b.dataset.alTab));

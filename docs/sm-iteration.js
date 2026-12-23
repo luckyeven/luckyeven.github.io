@@ -14,14 +14,14 @@ export function iteration(envs=1096){
   if(step>=0)count[step]++;
   states.push({stage,frame,title,tensor,flow,desc,file:files[file]+'.py',ln,src,ms,step,count:[...count]});
  }
- add(0,95,'读目标，给出关节指令',`actions  [${envs}, 31]`,['目标 + 观测','Actor','动作'],
-  `看 L01 第 95 帧。左膝参考角为 37.35°。每台机器人各读 710 个目标量和 103 个观测量，Actor 输出 31 个指令。这一拍只做推理。`,0,466,'actions = self.policy_learner.actor(actor_td)');
+ add(0,95,'参考目标与关节指令',`actions  [${envs}, 31]`,['目标 + 观测','Actor','动作'],
+  `L01 第 95 帧的左膝参考角为 37.35°。每个环境提供 710 维目标和 103 维观测。Actor 通过前向推理输出 31 个关节指令。`,0,466,'actions = self.policy_learner.actor(actor_td)');
  add(0,95,'仿真器前进 20 毫秒',`curr_states  [${envs}, 75]`,['动作','刚体仿真','下一状态'],
-  '先留存原始动作和上拍动作，再让仿真器推进一次。用第 95 帧目标给推进后的姿态打分，然后才换下一个目标。',0,333,'next_obs, rewards, dones, extras = self.env.step(actions)');
- add(0,96,'存好执行前的状态',`raw_actions  [${envs}, 31]`,['状态 + 动作','经验池','可抽样记录'],
-  `这次写入 ${fmt(envs)} 条记录，每个环境各添一行。行里保存执行前的状态、动作和仿真条件等。下一拍的状态会出现在下一行。随后用新样本更新归一化统计。`,0,350,'self.replay_buffer.insert(TensorDict(fields, batch_size=[self.env.num_envs]))');
- add(0,96,'这次轮到学习了吗？',`每拍平均学习 ${Number((envs/(2*B)).toFixed(4))} 次`,['重放比例','检查缓存','允许学习'],
-  `按稳定期计算，${envs} × 8 ÷ (2 × ${B} × 8) ≈ ${Number((envs/(2*B)).toFixed(4))}。次数会累积，经验池不足 8 行还得跳过。这里选一次已触发学习、能抽到连续窗口的迭代。`,0,541,'for _ in range(should_train(step)):\n  if self.replay_buffer.num_transitions < self.cfg.wm.horizon:\n    continue');
+  '推进仿真前保存本次原始动作和上一次动作。推进后，用第 95 帧目标计算姿态跟踪奖励，再切换到下一帧目标。',0,333,'next_obs, rewards, dones, extras = self.env.step(actions)');
+ add(0,96,'记录动作执行前的状态',`raw_actions  [${envs}, 31]`,['状态 + 动作','经验池','可抽样记录'],
+  `这次写入 ${fmt(envs)} 条记录，每个环境增加一行。记录包括执行前的状态、动作和仿真条件。同一回合的下一行提供动作执行后的状态。随后用新样本更新归一化统计。`,0,350,'self.replay_buffer.insert(TensorDict(fields, batch_size=[self.env.num_envs]))');
+ add(0,96,'学习调度与采样条件',`每拍平均学习 ${Number((envs/(2*B)).toFixed(4))} 次`,['重放比例','检查缓存','允许学习'],
+  `按稳定期计算，${envs} × 8 ÷ (2 × ${B} × 8) ≈ ${Number((envs/(2*B)).toFixed(4))}。调度器根据累计比例分配学习次数，经验池不足 8 行时跳过本次学习。以下演示一次已满足调度与采样条件的迭代。`,0,541,'for _ in range(should_train(step)):\n  if self.replay_buffer.num_transitions < self.cfg.wm.horizon:\n    continue');
  add(1,80,'从经验池抽两个批次',`state  [2, ${B}, 8, 75]`,['经验池','连续 8 行','两批窗口'],
   `每批抽 ${fmt(B)} 段。每段来自同一环境，前七行不能出现回合结束。举例用 L01 的 80–87 帧和 88–95 帧，实际两批各自随机抽取。`,1,105,'batches = torch.stack([td.select("state", "action", "sim_ctx") for td in data])');
  for(let n=1;n<=2;n++){
@@ -29,44 +29,44 @@ export function iteration(envs=1096){
   for(let k=1;k<=7;k++){
    add(1,start+k,`第 ${n} 批 · 第 ${k} / 7 次预测`,`actions[:, ${k-1}]  [${B}, 31]`,['日志动作','动力学','预测状态'],
    k===1?'起点来自仿真日志。72 个状态量、31 个处理过的动作量和 35 个仿真条件拼成 138 列。网络输出 37 个速度增量，再积分得到姿态。':
-   k===7?'第 8 行提供最后一个监督目标。再执行它的动作就需要第 9 行来对照，因此本窗口只预测 7 次。':
-   '把上一次的预测状态接回来，动作取自采集日志。此处没有调用 Actor 重新选动作。画面只标出窗口所在的参考帧。',1,163,'for k in range(actions.shape[1] - 1):\n  aux, rep_state = self.dynamics(rep_state, actions[:, k], aux, sim_ctx)',k===1||k===7?2700:460);
+   k===7?'第 8 行提供最后一个监督目标。执行第 8 行动作需要第 9 行作为对照，已超出窗口范围。每个窗口产生 7 次预测。':
+   '状态输入来自上一次预测，动作输入来自采集日志。此阶段不调用 Actor。画面只标出窗口所在的参考帧。',1,163,'for k in range(actions.shape[1] - 1):\n  aux, rep_state = self.dynamics(rep_state, actions[:, k], aux, sim_ctx)',k===1||k===7?2700:460);
   }
   add(1,start+7,`第 ${n} 批 · 计算状态误差`,`pred_rep_states  [${B}, 7, 72]`,['模型预测','对照仿真','状态损失'],
   '把预测和日志中后七行的仿真状态逐项比较。位置、旋转和速度按各自尺度换算后，合计 74 个误差分量。此处的监督目标是仿真结果，图上的参考动作只标示时间。',1,190,'loss_state = (group_mse * weights * widths).sum() / widths.sum()');
   add(1,start+7,`动力学权重更新 ${n} / 2`,'loss_state  标量',['状态损失','反传','动力学'],
-   n===1?'七次预测共用一张动力学网络。将整批误差一次反传，限制梯度范数，写入新参数。第二批用更新后的模型。':`两批共比较 ${fmt(2*B*7)} 次状态转移。接下来固定动力学参数，用它来计算策略应当怎样改。`,1,136,'_optimize_step(self.optimizers, loss_state, self._all_params, max_norm=1.0)',3000,0);
+   n===1?'七次预测共用同一组动力学参数。对整批损失执行一次反向传播，裁剪梯度范数后写入新参数。第二批使用更新后的模型。':`两批共比较 ${fmt(2*B*7)} 次状态转移。随后固定动力学参数，通过预测轨迹计算策略梯度。`,1,136,'_optimize_step(self.optimizers, loss_state, self._all_params, max_norm=1.0)',3000,0);
  }
  add(2,95,'重新抽取想象起点',`start["state"]  [${B}, 75]`,['经验池','独立采样','起点'],
-  `另抽 ${fmt(B)} 个起点。历史长度为 1，只取单行，不必接在上个窗口之后。选其中一条的参考时刻为第 95 帧，接下来只在模型里推演。`,3,201,'if history_length == 1:\n  return buffer.sample(1, batch_size).squeeze(1)');
+  `另抽 ${fmt(B)} 个起点。历史长度为 1，每个起点只需一行记录，与上一窗口独立采样。本例以第 95 帧为起点，在世界模型中推演。`,3,201,'if history_length == 1:\n  return buffer.sample(1, batch_size).squeeze(1)');
  for(let t=0;t<16;t++){
   const desc=t<4?'从本拍观测重新选动作。动力学网络预测下一状态，按跟踪误差和动作代价评分。图中为本次评分所用的参考姿态。':
-   t<8?'奖励随时间折扣，已经失衡的轨迹对后面各拍贡献更少。终止概率也参与求导，前面的动作能影响后续的存活权重。':
-   t<12?'把 Critic 输入、奖励和终止概率复制到另一条分支，切断副本的梯度。Actor 用的回报仍连着原来的计算图。':
-   '下一拍拿模型预测的观测继续。16 次推进相当于仿真时间 0.32 秒，此间没有往刚体仿真器再发一条动作。';
+   t<8?'每步奖励乘以时间折扣与此前累计的存活权重。终止概率参与求导，早期动作可通过该概率影响后续奖励的权重。':
+   t<12?'保存 Critic 输入、奖励和终止概率的副本，并切断副本的梯度。用于优化 Actor 的回报保留原计算图。':
+   '下一拍的观测由预测状态生成。连续 16 次推演对应 0.32 秒的运动。推演期间不调用刚体仿真器。';
   const [line,code]=t<4?[106,'with torch.autocast("cuda", torch.bfloat16, enabled=obs.is_cuda):\n  actions = self._rollout_actor(obs).float()\nnext_obs, reward, term_prob = self.wm_env.step(actions)']:t<8?[111,'ret = ret + cfg.gamma**t * survival * reward']:t<12?[110,'rollout.append(TensorDict(step, batch_size=reward.shape).detach())']:[115,'obs = next_obs'];
   add(2,95+t,`想象第 ${t+1} / 16 拍`,`reward  [${B}]  ·  γᵗ = ${(.99**t).toFixed(3)}`,['Actor','动力学','奖励 + 终止'],desc,2,line,code,t%4===0?2600:480);
  }
- add(3,111,'让 Critic 补上未走完的路',`obs["critic"]  [${B}, 817]`,['末状态','Critic','末端估值'],
-  '第 16 拍结束时，回合可能还在继续。冻结 Critic 参数，用它估计此后能得多少分，再乘折扣和存活权重，补进这段回报。',2,168,'self.critic.requires_grad_(False)\nvalue = self.critic(obs["critic"]).clamp(max=self._v_max).squeeze(-1)');
- add(3,111,'把高回报写成低损失',`ret  [${B}] → loss  标量`,['逐拍奖励','加末端估值','负回报'],
-  '优化器沿损失减小的方向走，所以给回报加负号，再对全部起点求平均。这份配置只有运动跟踪任务，辅助损失为零。',2,116,'ret = ret + self._bootstrap(obs, survival, term_prob)\nloss = (-ret + aux_loss).mean()');
+ add(3,111,'想象窗口的末端估值',`obs["critic"]  [${B}, 817]`,['末状态','Critic','末端估值'],
+  '第 16 拍结束时，回合可能仍在继续。固定 Critic 参数，用末端状态估计后续回报。该估值乘以折扣和存活权重后计入总回报。',2,168,'self.critic.requires_grad_(False)\nvalue = self.critic(obs["critic"]).clamp(max=self._v_max).squeeze(-1)');
+ add(3,111,'策略损失与平均回报',`ret  [${B}] → loss  标量`,['逐拍奖励','加末端估值','负回报'],
+  '当前配置仅包含运动跟踪任务，辅助损失为零。策略损失等于各起点想象回报的负平均值。最小化损失等价于最大化平均回报。',2,116,'ret = ret + self._bootstrap(obs, survival, term_prob)\nloss = (-ret + aux_loss).mean()');
  for(let k=16;k>0;k--){
   add(3,94+k,`反向传播 · 回到第 ${k} 拍`,'loss.backward()  ·  参数未改',['损失梯度','动力学','Actor'],
-   '顺着依赖关系往回看。动力学的参数保持固定，但动作对下一状态的影响仍可求导。所有时刻共用一套策略权重，各拍的梯度会相加。这里放慢一次 backward 展示传播方向。',4,49,'loss.backward()',k===16||k===1?2200:155);
+   '动力学参数固定时，下一状态对动作的导数仍参与反向传播。所有时刻共用一组策略权重，调用一次 backward 即可累加各时刻对策略梯度的贡献。',4,49,'loss.backward()',k===16||k===1?2200:155);
  }
  add(3,95,'写入新的策略权重','Actor  ·  梯度裁剪 1.0 / 0.1',['累积梯度','裁剪','Actor'],
-  '先把梯度总范数限制在 1.0，再把各元素限制在 ±0.1。优化器写回 Actor 参数。动力学和 Critic 均未在这一步改权重。',2,118,'grad_norm = _optimize_step(\n  self.actor_optimizers, loss, self.actor_params, 1.0, cfg.grad_clip_value\n)',3200,1);
+  '先把梯度总范数限制在 1.0，再把各元素限制在 ±0.1。优化器写回 Actor 参数。动力学和 Critic 的参数保持不变。',2,118,'grad_norm = _optimize_step(\n  self.actor_optimizers, loss, self.actor_params, 1.0, cfg.grad_clip_value\n)',3200,1);
  add(4,null,'固定想象记录，倒推价值目标',`steps["critic"]  [16, ${B}, 817]`,['想象副本','GAE','价值目标'],
-  '沿 16 拍倒序算优势，再加上原来的估值。终止概率决定下一拍还有多少贡献。每个时刻都有自己的目标，后面五轮不重新生成。',2,54,'delta = rewards[t] + not_done * gamma * next_value - values[t]\nadvantage = delta + not_done * gamma * lam * advantage\nreturns[t] = advantage + values[t]');
- add(4,null,'展平并打乱一次',`obs  [${16*B}, 817]`,['展平','随机排列','4 个小批'],
+  '按时间逆序计算 16 拍的优势，再分别加上对应时刻的旧估值。下一拍的贡献受终止概率影响。得到的价值目标在五轮拟合中保持不变。',2,54,'delta = rewards[t] + not_done * gamma * next_value - values[t]\nadvantage = delta + not_done * gamma * lam * advantage\nreturns[t] = advantage + values[t]');
+ add(4,null,'样本展平与随机排列',`obs  [${16*B}, 817]`,['展平','随机排列','4 个小批'],
   `将时间维与起点维合并，打乱 ${fmt(16*B)} 行。分成四份，每份 ${fmt(4*B)} 行。Critic 重新允许求导。此时一个批次混有多个时刻，不再对应单个姿态。`,2,188,'obs, returns = steps["critic"].flatten(0, 1), returns.flatten(0, 1)\nperm = torch.randperm(len(returns) // 4 * 4, device=returns.device)\nself.critic.requires_grad_(True)');
  for(let i=0;i<20;i++){
   add(4,null,`价值拟合 · 第 ${1+Math.floor(i/4)} 轮第 ${i%4+1} 批`,`returns[idx]  [${4*B}, 1]`,['估值误差','反传','Critic'],
   '比较本批估值与固定目标，取误差平方的平均值，每个小批更新一次 Critic。五轮都复用同一排列，Actor 和动力学参数保持不动。',2,194,'loss = (returns[idx] - self.critic(obs[idx])).pow(2).mean()\n_optimize_step(\n  self.critic_optimizers, loss, self.critic.parameters(), max_norm=1.0\n)',i===0||i===19?2350:370,2);
  }
  add(4,null,'学习计数加一，回到采集','local.updates  +1',['动力学 ×2','策略 ×1','价值 ×20'],
-  `这次学习共完成 23 次网络更新。下一次采集用新策略驱动 ${fmt(envs)} 台仿真机器人。再遇到同样的观测，动作可能已经变了。`,0,568,'local.updates += 1');
+  `这次学习共完成 23 次网络更新。下一次采集用新策略驱动 ${fmt(envs)} 台仿真机器人。对相同观测，新策略可能输出不同的动作。`,0,568,'local.updates += 1');
  return states;
 }
 
@@ -114,7 +114,7 @@ export function mount(root,{signal,go,option}){
  const el=document.createElement('section');
  el.className='it-b93';root.append(el);
  const q=s=>el.querySelector(s);
- el.innerHTML=`<div class="it-setup"><div>从第 95 帧的左膝动作，追到策略更新。</div>
+ el.innerHTML=`<div class="it-setup"><div>以第 95 帧的左膝动作为例，追踪一次完整的训练迭代。</div>
   <label>并行环境 <select data-env aria-label="并行环境数"><option value="1096">1,096 · 随附配置</option><option value="256">256 · 试跑配置</option></select></label></div>
  <div class="card it-deck">
  <div class="it-tabs" aria-label="跳到训练阶段">${stages.map((s,i)=>`<button type="button" data-stage="${i}"><small>0${i+1}</small>${s}</button>`).join('')}</div>
