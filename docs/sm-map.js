@@ -63,7 +63,7 @@ const resumeAt=()=>{
 const projects=[{name:'SuperMimic',href:'#home'}];
 const picker=()=>projects.length<2?'':`<button class="switch" data-pick>${I('layers',16)} 切换项目 ${I('down',13)}</button>`;
 const quick=`<div class="start-at" aria-label="直达课程">${[['rl','强化学习'],['actor','PPO'],['amp','AMP'],['5','世界模型'],['7','实训']].map(([id,name])=>`<a href="#sm-${id}" data-lesson="${lessonAt('#sm-'+id)}">${name}</a>`).join('')}</div>`;
-const labs=`<div class="sm-studios"><a href="sm-studio.html#graph/b93">${I('brain',18)} <strong>交互实验室</strong> ${I('chev',14)}</a><a href="sm-studio.html#projects">${I('flag',16)} 毕业项目</a></div>`;
+const labs=`<div class="sm-studios"><a href="sm-studio.html#graph/b93">${I('brain',18)} <strong>交互实验室</strong> ${I('chev',14)}</a><a href="sm-studio.html#projects">${I('edit',16)} 动手练习</a></div>`;
 const links=`<div class="shortcuts"><a href="motions.html">${I('motion',16)} 动作库</a><a href="replay.html">${I('play',15)} 策略对比</a><a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">${I('code',15)} GitHub</a></div><site-feedback compact></site-feedback>`;
 function paint(){
  let n=resumeAt(),k=count(),bar=`<div class="bar"><i style="width:${100*k/total}%"></i></div>`;
@@ -186,7 +186,7 @@ async function route(){
  window.scrollTo(0,0);
  try{
   const [{openLesson},course,picker]=await Promise.all([
-   import('./sm-reader.js?v=24'),import('./sm-course.js?v=23'),
+   import('./sm-reader.js?v=25'),import('./sm-course.js?v=23'),
    i===0?import('./sm-motion-picker.js?v=3'):null
   ]);
   if(task!==id)return;

@@ -107,18 +107,18 @@ export const chapters=[
  ]
 ];
 export const links=[
- [['iteration','看左膝动作'],['projects/4','动作复测']],
+ [['iteration','看左膝动作'],['projects/4','左膝读数']],
  [['faults/7','延迟与摩擦'],['iteration','控制周期']],
  [['faults/1','改奖励'],['graph/b93','观测进哪一层']],
  [['projects/1','四拍落脚'],['neural','选修 · 神经网络']],
  [['neural','选修 · 九个参数'],['graph/ppo','展开两张网']],
- [['graph/ppo','PPO 网络图'],['source/ppo','逐行读 PPO'],['projects/2','训练倒立摆']],
- [['graph/amp','AMP 网络图'],['source/amp','判别器源码'],['faults/2','排查步态']],
+ [['graph/ppo','PPO 网络图'],['source/ppo','逐行读 PPO'],['projects/2','倒立摆回放']],
+ [['graph/amp','AMP 网络图'],['source/amp','判别器源码'],['projects/3','混合奖励'],['faults/2','排查步态']],
  [['graph/b93','展开 B93'],['neural','手算梯度']],
  [['iteration','重放七步预测'],['source/b93','动力学源码'],['faults/6','预测漂移']],
  [['iteration','播放训练'],['graph/b93','冻结与反传'],['source/b93','逐行读源码']],
- [['iteration','核对训练顺序'],['projects/4','毕业项目'],['faults/8','诊断训练']],
- [['faults/7','迁移偏差'],['projects/4','毕业项目']]
+ [['iteration','核对训练顺序'],['projects/4','B93 回放'],['faults/8','诊断训练']],
+ [['faults/7','迁移偏差'],['projects/4','B93 回放']]
 ];
 const terms={
  rollout:'轨迹采样。让策略连续走若干步，把每一步的观测、动作和结果记下来。在世界模型里，也可以用预测来展开这段轨迹。',

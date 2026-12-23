@@ -51,3 +51,34 @@ test('reference exercises and selected source rows are complete',()=>{
   }
  }
 });
+import {streak,pendulum,blend,knee} from '../docs/sm-practice.js';
+import {traces} from '../docs/sm-pendulum-data.js';
+test('browser exercises use the four-beat probability and recorded CPU samples',()=>{
+ assert.deepEqual(streak(0),[.5,.25,.125,.0625]);
+ assert.ok(streak(3.65)[3]>.90);
+ assert.equal(blend(0).mixed,.8589);
+ assert.equal(blend(1).mixed,.7511);
+ assert.equal(blend(.3).mixed.toFixed(4),'0.8266');
+ assert.deepEqual(pendulum(0),{before:.25,after:.25,end:16});
+ assert.ok(traces.before.slice(0,-1).every(v=>Math.abs(v)<.5));
+ assert.ok(pendulum(16).before>=.5);
+ assert.equal(pendulum(200).before,pendulum(16).before);
+ assert.equal(traces.after.length,201);
+ assert.ok(traces.after.every(v=>Math.abs(v)<.5));
+ assert.equal(knee(95).error.toFixed(2),'-0.85');
+ assert.equal(knee(100).error.toFixed(2),'-2.58');
+ for(let frame=75;frame<=115;frame++){
+  const {ref,actual}=knee(frame);
+  assert.ok(Math.min(ref,actual)>32&&Math.max(ref,actual)<49);
+ }
+});
+test('practice links and commands keep training separate from CPU playback',()=>{
+ assert.ok(links[6].some(([url])=>url==='projects/3'));
+ assert.match(projects[3].cmd,/sm_b93\.py/);
+ assert.doesNotMatch(projects[3].cmd,/resume|cuda/);
+ assert.match(projects[3].train,/cuda.is_available/);
+ assert.match(projects[3].after,/exit-code/);
+ for(const f of ['sm-depth.js','sm-source.js','sm-map.js','sm-studio.js','sm-studio.html','sm-projects.js']){
+  assert.doesNotMatch(file(f),/毕业项目|验收记录|做对应项目/);
+ }
+});

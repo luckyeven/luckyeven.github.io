@@ -109,7 +109,7 @@ export function mount(root,{signal,go,option,setLesson}){
     current.click();
     box.scrollTop+=current.getBoundingClientRect().top-box.getBoundingClientRect().top-(box.clientHeight-current.offsetHeight)/2;
     q('[data-before]').disabled=!step;
-    q('[data-after]').textContent=step===stages.length-1?'做对应项目 →':'下一步 →';
+    q('[data-after]').textContent=step===stages.length-1?'动手练习 →':'下一步 →';
    }
    q('.sc-steps').innerHTML=stages.map(([title],i)=>`<button data-stage="${i}">${i+1}　${title}</button>`).join('');
    for(const el of q('.sc-steps').children)el.onclick=()=>{step=+el.dataset.stage;draw()};

@@ -1,4 +1,4 @@
-import {installDepth} from './sm-depth.js';
+import {installDepth} from './sm-depth.js?v=2';
 import {mountVisual} from './sm-visual.js?v=23';
 let math;
 function formulas(){

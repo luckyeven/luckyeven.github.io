@@ -85,19 +85,66 @@ async function check(browser,width,height){
   else await at('[data-fault]').nth(i).click();
   await at('.fl-panel .seg button').last().click();await ok('fault '+i);
  }
- await tab('projects','.cp-main');
- for(let i=0;i<4;i++){
-  await click('[data-work="'+i+'"]');
-  await page.waitForFunction(()=>document.querySelector('.cp-files pre')?.innerText.includes('TODO'));
-  await click('[data-example="1"]');assert.doesNotMatch(await at('.cp-files pre').innerText(),/TODO/);
-  await ok('work '+i);
+ // Readers coming back from the earlier exercises already have notes and checks.
+ await page.evaluate(()=>{
+  localStorage.setItem('sm-capstone-notes0','初始 1/16');
+  localStorage.setItem('sm-capstone-0-0','1');
+ });
+ await tab('projects','.cp-main [data-dial]');
+ const notes=at('.cp-side textarea'),dial=at('.cp-main [data-dial]'),out=at('.cp-main [data-out]');
+ const openCode=async()=>{
+  await click('.cp-files > summary');
+  await at('.cp-files [data-copy]:enabled').waitFor();
+ };
+ const examples=[[0,3.65,'90'],[0,16,'0.400'],[.3,0,'0.8589'],[95,100,'2.58']];
+ assert.equal(await at('.cp-tabs [data-work]').count(),examples.length);
+ assert.equal(await notes.inputValue(),'初始 1/16');
+ for(const [i,[initial,preset,value]] of examples.entries()){
+  await click('.cp-tabs [data-work="'+i+'"]');
+  assert.equal(new URL(page.url()).hash,'#projects/'+(i+1));
+  assert.equal(Number(await dial.inputValue()),initial);
+  assert.equal(await at('.cp-files').evaluate(el=>el.open),false);
+  if(i===1||i===3){
+   const play='.cp-main [data-play]';
+   await click(play);
+   assert.match(await at(play).innerText(),/暂停/);
+   await page.waitForFunction(n=>Number(document.querySelector('.cp-main [data-dial]').value)!==n,initial);
+   await click(play);
+   assert.doesNotMatch(await at(play).innerText(),/暂停/);
+   await dial.fill(String(initial));
+  }
+  const before=await out.innerText();
+  await click('.cp-main [data-preset="'+preset+'"]');
+  assert.equal(Number(await dial.inputValue()),preset);
+  assert.ok((await out.innerText()).includes(value),'preset '+i);
+  assert.notEqual(await out.innerText(),before);
+  await dial.fill(String(initial));
+  assert.equal(await out.innerText(),before);
+  await ok('exercise '+i);
+  await openCode();
+  const code=at('.cp-files pre code').first();
+  const full=await code.innerText();
+  assert.ok(full.length>600);
+  assert.doesNotMatch(full,/# TODO/);
+  await click('[data-example="0"]');assert.match(await code.innerText(),/# TODO/);
+  await click('[data-example="1"]');assert.equal(await code.innerText(),full);
+  await click('.cp-files .cp-checks > summary');
+  if(i===0)assert.ok(await at('[data-task="0"]').isChecked());
+  if(i===3){
+   assert.equal(await notes.inputValue(),'');
+   await at('[data-task="0"]').check();
+   await notes.fill('复测第 95 帧');
+  }
+  await ok('code '+i);
  }
- await click('[data-work="0"]');await at('[data-task="0"]').check();
- await at('.cp-side textarea').fill('初始 1/16');
- await page.reload();await at('.cp-side textarea').waitFor();
- assert.equal(await at('.cp-side textarea').inputValue(),'初始 1/16');
+ await page.reload();await notes.waitFor();
+ assert.equal(new URL(page.url()).hash,'#projects/4');
+ assert.equal(await notes.inputValue(),'复测第 95 帧');
+ await openCode();await click('.cp-files .cp-checks > summary');
  assert.ok(await at('[data-task="0"]').isChecked());
- await ok('saved');
+ await click('.cp-tabs [data-work="0"]');
+ assert.equal(await notes.inputValue(),'初始 1/16');
+ await ok('exercise progress restored');
  await page.close();console.log('PASS',width,height);
 }
 (async()=>{
