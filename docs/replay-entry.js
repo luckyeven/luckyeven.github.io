@@ -1,4 +1,4 @@
-import {frameworks,replayRoute,selectionURL} from './replay-frameworks.js?v=674200';
+import {frameworks,replayRoute,selectionURL} from './replay-frameworks.js?v=clips1';
 
 const $=id=>document.getElementById(id);
 const url=new URL(location.href);
@@ -47,7 +47,7 @@ async function openPlayer(){
  $('replayBoot').hidden=false;
  try{
   // The viewer measures its parent during initialization. Reveal it before starting playback.
-  const player=lab?await import('./replay.js?v=674200'):await route.framework.load();
+  const player=lab?await import('./replay.js?v=clips1'):await route.framework.load();
   $('replayBoot').hidden=true;
   $('replayApp').hidden=false;
   await player.startReplay();

@@ -62,7 +62,7 @@ async function walk(browser,width,height){
   assert.match(await page.title(),/人形机器人笔记/);
   assert.equal(await at('dialog[open]').count(),0);
   assert.equal(await at('.site-dock').isVisible(),false);
-  assert.equal(await at('.lesson-step').count(),10);
+  assert.equal(await at('.lesson-step').count(),11);
   assert.match(await at('#smTopic').innerText(),/训练与选权重/);
   if(await at('[data-toc]').isVisible()){
    await at('[data-toc]').click();await at('#smPanel [data-to="3"]').click();
@@ -227,6 +227,26 @@ async function walk(browser,width,height){
  await at('#filterToggle').click();
  await visible('#kind');
  assert.equal(await at('#reviewFilter').isVisible(),false);
+ await page.goto(host+'#maps');
+ await visible(superMimic);
+ // Check the switch row before Playwright can scroll the next link into view.
+ const primary=await at('#navLinks').isVisible()?'#navLinks':'.site-dock';
+ for(const [nav,ids] of [['#course-nav',['roadmap','training-chain','book-shelf','sim2real']],['#lab-nav',['labs','xuandun']]]){
+  for(const id of ids){
+   await at((id===ids[0]?primary:nav)+' a[href="#'+id+'"]').click();
+   await visible('#'+id);
+   assert.equal(await page.evaluate(()=>scrollY),0,page.url());
+   assert.ok(await at(nav).evaluate(row=>{
+    if(row.getBoundingClientRect().top<document.querySelector('.header').getBoundingClientRect().bottom)return false;
+    return [...row.querySelectorAll('a')].every(a=>{
+     const {x,y,width,height}=a.getBoundingClientRect();
+     return a.contains(document.elementFromPoint(x+width/2,y+height/2));
+    });
+   }),page.url());
+  }
+  await at(primary+' a[href="#maps"]').click();
+  await visible(superMimic);
+ }
  await fits();assert.deepEqual(errors,[]);
  await page.close();
  console.log('PASS · '+width+'×'+height+' · 7 maps, 12 SuperMimic lessons, map return, reader, delay and course routes');

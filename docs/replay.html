@@ -3,14 +3,14 @@
 <meta name="theme-color" content="#eef5ff"><title>教学机器人 · 策略对比｜人形机器人笔记</title>
 <meta property="og:site_name" content="人形机器人笔记">
 <meta name="apple-mobile-web-app-title" content="人形机器人笔记">
-<link rel="icon" href="shifeng.jpg"><link rel="stylesheet" href="avatar.css?v=1"><link rel="stylesheet" href="replay.css?v=674200">
+<link rel="icon" href="shifeng.jpg"><link rel="stylesheet" href="avatar.css?v=1"><link rel="stylesheet" href="replay.css?v=clips1">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="theme.js?v=guide2"></script>
 <link rel="stylesheet" href="co-create.css?v=4">
 <script defer src="co-create.js?v=4"></script>
 <link rel="stylesheet" href="site-surface.css?v=2">
 <script type="module" src="site-surface.js?v=6"></script>
-<script type="module" src="replay-entry.js?v=674200"></script><script type="module" src="proof-pages.js"></script>
+<script type="module" src="replay-entry.js?v=clips1"></script><script type="module" src="proof-pages.js"></script>
 </head><body class="sf-replay">
 <header><div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="查看 LinkedIn 主页"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./">人形机器人笔记</a></div>
 <nav><a id="studio" href="motions.html">动作库</a><button class="theme-toggle" aria-label="切换主题">◐</button></nav></header>
@@ -46,11 +46,16 @@
  <div class="play-heading"><h1 id="heading">策略对比</h1>
  <a id="frameworkSwitch" href="replay.html" aria-label="切换训练框架" title="切换训练框架"><span id="frameworkName"></span>
  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg><span>切换框架</span></a></div>
- <label class="choose"><span>参考动作</span><select id="clip" aria-label="选择动作"></select></label>
 </div>
 <p id="labIntro" hidden>左边是示范，右边是仿真。点「慢放片段」看机器人从哪里开始跟不上。</p>
 <div class="grid">
 <section id="player" aria-label="同步回放">
+<button type="button" id="clip" aria-haspopup="dialog" aria-controls="clipPicker">
+ <span class="clip-current"><span class="clip-meta">参考动作 <span id="clipInfo"></span></span>
+  <span class="clip-name"><strong id="clipTitle"></strong><span id="clipCode"></span></span>
+ </span>
+ <span class="clip-cta"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h9M3 19h9"/><path d="m16 10 7 5-7 5Z" fill="currentColor" stroke="none"/></svg>选择动作</span>
+</button>
 <div id="slots"><label><b>A</b><select id="left" aria-label="左侧来源" aria-describedby="la"></select></label><label><b>B</b><select id="right" aria-label="右侧来源" aria-describedby="lb"></select></label></div>
 <div id="stage">
 <canvas id="view" aria-label="教学机器人同步回放，左右拖动可旋转视角"></canvas><canvas id="fallback" hidden></canvas>
@@ -146,4 +151,19 @@
 </details>
 <footer><a href="./#sm-7">第 11 课 · 训练与选权重</a><a href="./#sm-8">第 12 课 · 仿真验收</a><a href="https://github.com/luckyeven/supermimic" rel="noopener noreferrer" target="_blank">GitHub · SuperMimic ↗</a></footer>
 </div>
-</main></body></html>
+</main>
+<dialog id="clipPicker" aria-labelledby="clipHeading">
+ <div class="clip-head">
+  <h2 id="clipHeading" tabindex="-1" autofocus>选择参考动作</h2>
+  <span id="clipCount" role="status"></span>
+  <button type="button" id="clipClose" aria-label="关闭动作选择"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+ </div>
+ <label class="clip-find"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+  <input id="clipSearch" type="search" aria-label="搜索动作名称、编号或类别" placeholder="搜索动作名称、编号或类别" autocomplete="off" spellcheck="false">
+ </label>
+ <div class="clip-browser">
+  <div id="clipGroups" role="group" aria-label="动作类别"></div>
+  <div id="clipResults" role="group" aria-label="参考动作列表"></div>
+ </div>
+</dialog>
+</body></html>

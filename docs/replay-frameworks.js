@@ -11,7 +11,7 @@ export const frameworks=[{
  format:'.pt',
  image:'trailbot.webp',
  clips,
- load:()=>import('./replay.js?v=674200')
+ load:()=>import('./replay.js?v=clips1')
 }];
 
 export function replayRoute(url){

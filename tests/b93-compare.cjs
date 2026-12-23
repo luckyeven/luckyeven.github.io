@@ -32,6 +32,22 @@ async function compare(browser,width){
   await framework.press('Enter');
   await ready(ids[0],'674200');
   assert.equal(new URL(page.url()).searchParams.get('framework'),'supermimic');
+  const picker=page.locator('#clipPicker'),search=page.locator('#clipSearch');
+  assert.match(await page.locator('#clip').innerText(),/俯卧撑起/);
+  await page.getByRole('button',{name:/选择动作/}).click();
+  assert.equal(await picker.locator('#clipResults [value]').count(),71);
+  assert.equal(await picker.locator('[aria-current=true]').getAttribute('value'),ids[0]);
+  assert.equal(await picker.locator('#clipResults button').first().getAttribute('value'),ids[0]);
+  assert.equal(await picker.locator('#clipResults').evaluate(el=>el.scrollTop),0);
+  await search.fill('f07');
+  assert.equal(await picker.locator('#clipResults [value]:visible').count(),1);
+  assert.match(await picker.locator('#clipResults [value]:visible').innerText(),/三连前空翻/);
+  await search.fill('no-such-motion');
+  await picker.locator('#clipReset').click();
+  assert.equal(await picker.locator('#clipResults [value]:visible').count(),71);
+  await page.keyboard.press('Escape');
+  assert.equal(await picker.isVisible(),false);
+  assert.equal(await page.getAttribute('#clip','value'),ids[0]);
   assert.equal(await page.inputValue('#right'),'default');
   assert.match(await page.textContent('#gains'),/Kp 513\.966 .*Kd 32\.720 .*±300/);
   await page.selectOption('#joint','1');
@@ -61,7 +77,19 @@ async function compare(browser,width){
   assert.ok(!new URL(page.url()).searchParams.has('compare'));
   if(checkpoint)await page.setInputFiles('#input',checkpoint);
   for(const id of ids){
-    if(id!==ids[0])await page.selectOption('#clip',id);
+    if(id!==ids[0]){
+      await page.click('#clip');
+      if(id===ids[1]){
+        await picker.locator('#clipGroups button').filter({hasText:'起身'}).click();
+        assert.equal(await picker.locator('#clipResults [value]:visible').count(),3);
+        await picker.locator('button[value="rise-right"]').click();
+      }else{
+        await search.fill('左翻起身');
+        await search.press('Enter');
+      }
+      assert.equal(await picker.isVisible(),false);
+      assert.equal(new URL(page.url()).searchParams.get('clip'),id);
+    }
     await ready(id,checkpoint?'网页':'674200');
     if(checkpoint){
       assert.match(await page.textContent('#checks'),/与默认权重文件一致/);

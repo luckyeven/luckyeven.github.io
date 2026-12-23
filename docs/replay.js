@@ -1,11 +1,11 @@
-import {selectionURL} from './replay-frameworks.js?v=674200';
+import {selectionURL} from './replay-frameworks.js?v=clips1';
 import {clips,release} from './motions/verified-index.js?v=674200';
 import {getPlayback,referenceFrames,base,iterationLabel,warningText} from './motions/policy-data.js?v=674200';
 import {getSequence} from './motions/policy-source.js?v=674200';
 import {inspectLocalB93,diagnoseB93,B93_PT_LIMIT,B93_FINGERPRINT} from './b93-weights.js?v=674200';
 import {runB93} from './b93-policy.js?v=674200';
 import {axes,robotHash} from './b93-play-control.js?v=674200';
-import {seriesNames} from './motions/series.js?v=674200';
+import {installClipPicker} from './replay-clips.js?v=1';
 import {loadModel} from './b93-model.js?v=8';
 import {viewer} from './replay-view.js?v=2';
 import {validatePolicy,runPolicy} from './replay-engine.js?v=3';
@@ -39,15 +39,9 @@ let uid=0,clip,draw,frame=0,rAF,controller,version=0,busy=0,left='ref',right='',
 const ref={label:'参考动作',kind:'动作库参考'};
 const initial=params.get('clip')?.toLowerCase();
 const opt=(label,key,where)=>where.append(new Option(label,key));
-const select=$('clip'), groups=new Map();
-for(const c of data.clips){
- if(!groups.has(c.series)){
-  const parent=document.createElement('optgroup');parent.label=seriesNames[c.series]||c.series;
-  select.append(parent);groups.set(c.series,parent);
- }
- opt(c.id+' · '+c.title,c.id,groups.get(c.series));
-}
+const select=$('clip');
 select.value=data.clips.find(c=>c.id.toLowerCase()===initial)?.id||'L01';
+installClipPicker(select,data.clips,release.fps,change);
 function enable(ok){
  for(const id of ['method','load','fit','play','seek','prev','next','joint','left','right'])$(id).disabled=!ok;
  $('weights').disabled=!ok;
@@ -522,5 +516,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 $('formats').addEventListener('toggle',()=>{if(!$('formats').open&&location.hash==='#formats')history.replaceState(null,'',location.pathname+location.search)});
 function openFormat(){if(!lab&&location.hash==='#formats'){$('formats').open=true;$('formats').scrollIntoView()}}
 addEventListener('hashchange',openFormat);
-select.onchange=change;
 export function startReplay(){return change().then(openFormat)}

@@ -15,6 +15,8 @@
 .portal #lab-nav,.portal #course-nav{width:fit-content;max-width:100%;display:flex;flex-wrap:wrap;gap:3px;margin:0 0 18px;padding:4px;border-radius:16px;background:var(--veil);border:1px solid var(--rim);box-shadow:var(--elevation)}
 .portal :is(#course-nav,#lab-nav) a{background:none;border:0;color:var(--muted);font-size:.92rem;font-weight:600;text-decoration:none;border-radius:12px;white-space:nowrap;min-height:40px;padding:9px 16px;display:flex;align-items:center;justify-content:center}
 .portal :is(#course-nav,#lab-nav) a[aria-current=true]{color:var(--blue);background:var(--chip-on);box-shadow:0 1px 6px #12365c13}
+/* Include the switch row in panel fragment jumps, leaving chapter anchors unchanged. */
+.portal :is(#course-nav,#lab-nav):not([hidden]) ~ .route{scroll-margin-top:6rem}
 .portal .route.glass{border-radius:25px;box-shadow:var(--elevation);padding:clamp(20px,3vw,36px);margin-top:0}
 .portal .route-head h2,.portal .learning-banner h2{line-height:1.24;font-size:clamp(1.44rem,2.5vw,2rem);letter-spacing:-.035em;margin:0 0 7px}
 .portal .route-head p{max-width:50em;font-size:.94rem;line-height:1.75;color:var(--muted);margin:5px 0}

@@ -2,6 +2,11 @@
 .lab-header,.lab-intro,.lab-line,.panel-title,.scrub,.about-model a{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .lab-header{padding:15px 0;border-bottom:1px solid var(--edge)}
 .lab-header a{color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
+.lab-header .back{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid var(--edge);border-radius:50%;background:#fff;color:#335075}
+[data-theme=dark] .lab-header .back{background:var(--sf-panel);color:var(--sf-text);border-color:var(--sf-stroke)}
+.lab-header .back:is(:hover,:focus-visible){background:var(--sf-blue);color:var(--sf-accent)}
+.lab-header .site-identity{margin-right:auto}
+@media(max-width:800px){.lab-header .back{width:30px;height:30px}}
 .lab-header .brand-title{font-size:1.05rem;letter-spacing:.01em;font-weight:730}
 .lab-header .head-actions{gap:18px;align-items:center}
 .lab-header nav a{font-size:.93rem;display:flex;align-items:center;min-height:40px}
