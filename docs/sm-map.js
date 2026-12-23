@@ -65,7 +65,7 @@ const picker=()=>projects.length<2?'':`<button class="switch" data-pick>${I('lay
 const paperId='2610.28480';
 const paperLinks=`<nav class="paper-links" aria-label="SuperMimic 论文">
  <a href="https://arxiv.org/abs/${paperId}" target="_blank" rel="noopener noreferrer" aria-label="SuperMimic 原论文，前往 arXiv，在新标签页打开" title="arXiv · ${paperId}">原论文${I('ext',14)}</a>
- <a href="read.html?paper=${paperId}" aria-label="SuperMimic 中文精读">${I('book',16)}中文精读</a>
+ <a href="read.html?paper=${paperId}" aria-label="SuperMimic 笔记">${I('book',16)}笔记</a>
 </nav>`;
 const heading=`<div class="hrow"><h2>SuperMimic</h2>${paperLinks}</div>`;
 const quick=`<div class="start-at" aria-label="直达课程">${[['rl','强化学习'],['actor','PPO'],['amp','AMP'],['5','世界模型'],['7','实训']].map(([id,name])=>`<a href="#sm-${id}" data-lesson="${lessonAt('#sm-'+id)}">${name}</a>`).join('')}</div>`;
