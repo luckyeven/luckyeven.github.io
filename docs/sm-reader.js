@@ -1,3 +1,4 @@
+import {installDepth} from './sm-depth.js';
 import {mountVisual} from './sm-visual.js?v=23';
 let math;
 function formulas(){
@@ -92,6 +93,8 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
     <button class="read-on" data-resume hidden></button>
    </div>
    <div class="lesson-body">
+    <nav class="sd-depth" aria-label="阅读模式"></nav>
+    <div class="sd-invite"></div>
     <section class="visual-lab" aria-label="本课交互示例"></section>
     <div class="prose">${m.html}</div>
     <section class="quiz">
@@ -155,14 +158,15 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
  if(lab){
   lab.tabIndex=-1;
   select('[data-go-update]').onclick=()=>{
+   expand(lab);
    lab.scrollIntoView({block:'start',behavior:'instant'});
    lab.focus({preventScroll:true});schedule();
   };
  }
  if(i===0){
-  select('[data-go-fields]').onclick=()=>jump(0);
+  select('[data-go-fields]').onclick=()=>{expand(chapters[0]);jump(0)};
   select('[data-core-quiz]').onclick=()=>jump(chapters.length-1);
-  select('[data-go-gmr]').onclick=()=>jump(names.findIndex(title=>title.startsWith('GMR')));
+  select('[data-go-gmr]').onclick=()=>{const j=names.findIndex(title=>title.startsWith('GMR'));expand(chapters[j]);jump(j)};
  }
  if(previous>0&&previous<chapters.length){
   resume.textContent='继续上次阅读 · '+names[previous]+' →';resume.hidden=false;
@@ -184,7 +188,7 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
   const pct=Math.min(1,Math.max(0,scrollY/Math.max(1,height)));
   meter.style.transform='scaleX('+pct+')';
   let j=-1;
-  for(const part of chapters){if(part.getBoundingClientRect().top<103)j++;else break}
+  for(const part of chapters){if(part.getBoundingClientRect().top<112)j++;else break}
   if(height-scrollY<4)j=chapters.length-1;
   if(cursor!==j){
    cursor=j;
@@ -280,6 +284,7 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
  },listen);
  window.addEventListener('scroll',schedule,{...listen,passive:true});
  window.addEventListener('resize',schedule,listen);
+ const expand=installDepth({reader,prose,i,row,signal:stop.signal,readPref,writePref,schedule,pop,dialog});
  const observer=new ResizeObserver(schedule);observer.observe(reader);
  select('h1').focus({preventScroll:true});tick();
  return {dispose(){

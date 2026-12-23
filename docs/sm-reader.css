@@ -284,7 +284,7 @@ body[data-pane=smReader] main.wrap{width:100%;max-width:none;margin:0;padding:0}
 /* Step through the same network update as the worked example. */
 #smReader button[data-go-update]{min-height:44px;font-size:14px;font-weight:650;color:var(--sm-blue)}
 #smReader button[data-core-quiz]{color:var(--sm-blue);min-height:40px;font-weight:650}
-#smReader [data-weight-lab]{scroll-margin-top:80px;padding:clamp(12px,3vw,21px);background:var(--book-bg);border:1px solid var(--rule);border-radius:18px;margin:22px 0;container-type:inline-size;line-height:1.65;overflow-wrap:anywhere}
+#smReader [data-weight-lab]{scroll-margin-top:8px;padding:clamp(12px,3vw,21px);background:var(--book-bg);border:1px solid var(--rule);border-radius:18px;margin:22px 0;container-type:inline-size;line-height:1.65;overflow-wrap:anywhere}
 #smReader .wl-title{color:var(--ink);font-weight:700;font-size:1em;line-height:1.5}
 #smReader .wl-hint{color:var(--muted);font-size:.86em;margin:5px 0 13px}
 #smReader .wl-range{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:.9em;font-weight:600}
@@ -324,3 +324,35 @@ body[data-pane=smReader] main.wrap{width:100%;max-width:none;margin:0;padding:0}
  #smReader [data-weight-lab=wm] .wl-grid [role=row]{grid-template-columns:.9fr .7fr 1.35fr 1.25fr}
  #smReader .wl-grid [role=cell]{font-size:12px}
 }
+html:has(body[data-pane=smReader]){scroll-padding-top:107px}
+#smReader .sd-depth{position:sticky;top:calc(var(--navh) - 1px);display:grid;grid-template-columns:.62fr repeat(3,1fr);padding:3px;gap:3px;border-radius:13px;background:var(--plate);z-index:6;box-shadow:0 2px 0 var(--rule)}
+#smReader .sd-depth button{border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);min-height:35px}
+#smReader .sd-depth button[aria-pressed=true]{background:var(--book-bg);color:var(--sm-blue);box-shadow:0 2px 5px #21365813}
+#smReader .sd-links{display:flex;flex-wrap:wrap;gap:0 16px;padding:5px 1px 12px}
+#smReader .sd-links a{display:flex;align-items:center;min-height:39px;font-size:14px;font-weight:600;color:var(--sm-blue);text-decoration:none}
+#smReader .sd-links a:hover{text-decoration:underline}
+#smReader .sd-hint:not(:empty){font-size:15px;margin:15px 0 2px;color:var(--copy);line-height:1.75}
+#smReader .sd-brief,#smReader .sd-compact:not(.sd-expanded)>:not(h3,.sd-brief,[data-weight-lab],[data-sm-calc],.sx,[data-knee-example]){display:none}
+#smReader .lesson-step.sd-compact>.sd-brief{display:block}
+#smReader .sd-brief button{color:var(--sm-blue);font-weight:600;font-size:.9em;min-height:40px}
+#smReader .sd-compact.sd-expanded>.sd-brief p{display:none}
+#smReader button.sd-word{display:inline;color:inherit;line-height:inherit;text-decoration:underline dotted var(--sm-blue);text-underline-offset:4px;cursor:help}
+#smReader button.sd-word:hover{color:var(--sm-blue)}
+#smReader .sd-meaning{position:fixed;z-index:20;width:min(330px,calc(100vw - 22px));padding:15px 18px 17px;border-radius:16px;box-shadow:0 12px 46px #10264026;background:var(--book-bg);border:1px solid var(--rule);font-size:15px;line-height:1.7;color:var(--copy)}
+#smReader .sd-meaning strong{color:var(--sm-blue)}
+#smReader .sd-meaning p{margin-top:5px}
+#smReader .sd-meaning button{float:right;font-size:22px;width:38px;height:36px;margin:-6px -9px 0 4px}
+@media(max-width:640px){
+ #smReader .sd-depth button{font-size:13px;min-height:39px}
+ #smReader .sd-links{gap:0 10px}
+ #smReader .sd-links a{font-size:13px}
+ html:has(body[data-pane=smReader]){scroll-padding-top:102px}
+}
+@media(max-width:365px){#smReader .sd-depth button{font-size:12px}#smReader .sd-links a{font-size:12px}}
+
+#smReader button.sd-terms{font-size:13px;color:var(--muted);min-height:36px;margin-left:auto;font-weight:600}
+#smReader .sd-meaning{max-height:calc(100dvh - 20px);overflow:auto}
+#smPanel .sd-search{font:inherit;color:var(--ink);border:1px solid var(--stroke);border-radius:12px;min-height:44px;padding:10px 12px;width:100%;background:var(--pane);position:sticky;top:0}
+#smPanel .sd-list>div{padding:12px 0;border-bottom:1px solid var(--stroke)}
+#smPanel .sd-list b{color:var(--blue)}
+#smPanel .sd-list p{font-size:15px;line-height:1.72;margin:6px 0 0;color:var(--ink)}

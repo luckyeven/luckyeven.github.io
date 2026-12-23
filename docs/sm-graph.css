@@ -1,0 +1,122 @@
+/* Network architecture and differentiable paths */
+.ng{container:net / inline-size;color:var(--copy);line-height:1.65;font-variant-numeric:tabular-nums}
+.ng [hidden]{display:none!important}
+.ng :is(.ng-modes,.ng-jobs,.ng-controls,.ng-controls>div,.ng-pick,.ng-cols [role=group],.ng-cut,.ng-key,.ng-footer,.ng-links,.ng-netname,.ng-layers){display:flex;align-items:center;gap:6px}
+.ng .ng-modes{width:fit-content;max-width:100%;gap:3px}
+.ng .ng-modes button{font-size:15px;white-space:nowrap;font-weight:650}
+.ng .ng-note{font-size:15px;line-height:1.7;margin:12px 0 17px}
+.ng .ng-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(326px,1fr);gap:16px;align-items:start}
+.ng :is(.ng-work,.ng-inspect){min-width:0}
+.ng .ng-work{--grad:var(--sm-blue)}
+.ng[data-stage="1"] .ng-work{--grad:var(--ember)}
+.ng[data-stage="2"] .ng-work{--grad:var(--positive)}
+.ng :is(.ng-jobs,.ng-pick,.ng-controls>div,.ng-cols [role=group],.ng-cut) button{flex:1 1 0;font-size:14px;padding:6px 4px;white-space:nowrap;font-weight:600;line-height:1.4;letter-spacing:0}
+.ng :is(.ng-jobs,.ng-pick,.ng-controls>div,.ng-cols [role=group],.ng-cut) button[aria-pressed=true]{color:var(--sm-blue);background:var(--plate);border-color:color-mix(in srgb,var(--sm-blue) 32%,var(--rule))}
+.ng .ng-controls>div button[aria-pressed=true]{color:var(--grad);background:color-mix(in srgb,var(--grad) 7%,var(--book-bg));border-color:color-mix(in srgb,var(--grad) 50%,var(--rule))}
+.ng .ng-controls>div button:disabled,.ng button[data-play]:disabled{opacity:.4;cursor:default}
+.ng .ng-board{position:relative;isolation:isolate;padding:19px 2.5%;background:radial-gradient(color-mix(in srgb,var(--muted) 16%,transparent) .8px,transparent 1px) 50% 50%/13px 13px,color-mix(in srgb,var(--plate) 45%,var(--book-bg));border:1px solid var(--rule);border-radius:16px;margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:9%;row-gap:clamp(26px,3cqw,38px)}
+.ng .ng-board.ng-small{padding-block:44px;row-gap:68px}
+.ng .ng-board svg{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:-1;overflow:visible;color:var(--grad)}
+.ng .ng-dot{stroke-width:5;stroke-dasharray:.01 99.99;stroke-linecap:round;animation:ng-travel 1.2s linear 2 both}
+@keyframes ng-travel{0%{opacity:0;stroke-dashoffset:0}12%,85%{opacity:1}100%{stroke-dashoffset:-99;opacity:0}}
+.ng.ng-running .ng-dot{animation-iteration-count:infinite}
+.ng.ng-paused .ng-dot{animation-play-state:paused}
+.ng [data-port]{position:relative;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;white-space:nowrap;color:var(--muted);letter-spacing:0;padding:4px 0;border-radius:13px;background:var(--book-bg);min-width:0;line-height:1.4;height:72px;font-size:15px;border:1px solid var(--rule);transition:color .25s,background .25s,border-color .25s}
+.ng [data-port] b{font-weight:620}
+.ng [data-port] small{font-size:12px;font-weight:500}
+.ng [data-port].ng-on{color:var(--ink);border-color:color-mix(in srgb,var(--grad) 50%,var(--rule))}
+.ng button[data-port]{box-shadow:0 2px 5px #425d8d12;border-bottom-width:3px}
+.ng button[data-port] b::after{content:'›';font-weight:500;padding-left:5px;opacity:.8}
+.ng button[data-port].ng-on{color:var(--grad);background:color-mix(in srgb,var(--grad) 8%,var(--book-bg))}
+.ng button[data-port][aria-pressed=true]{outline:2px solid var(--sm-blue);outline-offset:2px}
+.ng button[data-port].ng-locked small{font-size:12px;color:var(--muted)}
+.ng button[data-port].ng-locked small::before{content:'';display:inline-block;width:10px;height:11px;margin-right:3px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Cpath fill='none' stroke='black' stroke-width='2' d='M4 8V5a4 4 0 1 1 8 0v3'/%3E%3Crect y='7' x='1' width='14' height='10' rx='2'/%3E%3C/svg%3E") center/contain no-repeat}
+.ng button[data-port].ng-step{animation:ng-pulse .6s ease-out}
+@keyframes ng-pulse{from{box-shadow:0 0 0 0 var(--positive)}to{box-shadow:0 0 0 15px transparent}}
+.ng .ng-key{gap:15px;justify-content:center;margin:12px auto 18px;font-size:13px;color:var(--muted)}
+.ng .ng-key span:before{content:'';display:inline-block;width:8px;height:8px;background:var(--sm-blue);border-radius:50%;margin-right:5px;vertical-align:1px}
+.ng .ng-key span:nth-child(2):before{background:var(--ember)}
+.ng .ng-key span:last-child:before{background:var(--positive)}
+.ng .ng-controls{gap:12px}
+.ng .ng-controls>div{flex:1}
+.ng .ng-controls button[data-play]{min-width:94px;font-size:14px}
+.ng .ng-caption{margin:16px 0 0;font-size:15px;min-height:5em;border-left:3px solid var(--grad);padding:0 0 0 14px}
+.ng .ng-inspect{scroll-margin-top:100px}
+.ng .ng-pick{margin-bottom:18px}
+.ng .ng-detail,.ng .ng-freeze{font-size:14px}
+.ng :is(.ng-netname,.ng-layers,.ng-footer,.ng-links){justify-content:space-between;flex-wrap:wrap}
+.ng h3{font-size:18px;line-height:1.5;color:var(--ink)}
+.ng .ng-netname{margin-bottom:9px}
+.ng .ng-netname>b{font-size:13px;color:var(--sm-blue)}
+.ng .ng-detail p{margin:6px 0 0}
+.ng .ng-layers{margin-bottom:5px;font-size:13px;gap:1px 6px}
+.ng .ng-layers span{color:var(--muted)}
+.ng .ng-cols{background:var(--plate);padding:10px 12px 13px;border-radius:13px;margin:14px 0}
+.ng .ng-cols [role=group] button{background:transparent;border-color:transparent;min-height:34px;height:auto;font-size:13px;padding:5px 4px}
+.ng .ng-cols [role=group] button[aria-pressed=true]{background:var(--book-bg);border-color:transparent}
+.ng .ng-cols label{display:block;margin-top:10px;color:var(--muted);font-size:13px}
+.ng input[type=range]{display:block;width:100%;accent-color:var(--sm-blue);margin:0;height:34px;min-width:0;padding-inline:0}
+.ng output{color:var(--ink);font-size:14px;font-weight:600}
+.ng .ng-purpose>b{color:var(--ink)}
+.ng details{margin-top:10px}
+.ng summary{cursor:pointer;color:var(--sm-blue);font-weight:600;line-height:1.5;padding-block:9px}
+.ng table{width:100%;border-collapse:collapse;font-size:12px;text-align:right}
+.ng :is(th,td){font-weight:500;border-bottom:1px solid var(--rule);padding:7px 0}
+.ng th:first-child{text-align:left}
+.ng .ng-links{border-top:1px solid var(--rule);margin-top:7px;padding-top:12px}
+.ng .ng-links button{font-size:14px;color:var(--sm-blue);padding-inline:9px}
+.ng .ng-freeze{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;align-items:center}
+.ng .ng-freeze :is(h3,p,a,.ng-metrics){grid-column:1/-1}
+.ng .ng-freeze label strong{color:var(--sm-blue)}
+.ng .ng-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ng .ng-metrics>div{background:var(--plate);border-radius:12px;padding:12px 14px}
+.ng .ng-metrics span{color:var(--muted);font-size:13px;display:block}
+.ng .ng-metrics b{font-size:20px;font-weight:650;color:var(--ink)}
+.ng .ng-metrics>div:last-child b{color:var(--ember)}
+.ng .ng-footer{font-size:14px;color:var(--muted);margin-top:14px}
+.ng .ng-footer a{padding-block:6px}
+@container net (width < 860px){
+ .ng .ng-layout{grid-template-columns:minmax(0,1fr)}
+ .ng .ng-freeze{grid-template-columns:1fr}
+ .ng .ng-caption{min-height:3.4em}
+}
+@container net (width < 470px){
+ .ng .ng-modes{width:100%;display:flex;padding:4px}
+ .ng .ng-modes button{padding-inline:4px;font-size:13px;flex:1 1 auto}
+ .ng .ng-note,.ng .ng-caption{font-size:14px}
+ .ng .ng-caption{padding-left:10px;min-height:5em}
+ .ng .ng-board{padding:14px 2.5%;row-gap:24px;column-gap:7.5%;margin-top:12px}
+ .ng .ng-board.ng-small{padding-block:36px;row-gap:59px}
+ .ng [data-port]{height:62px;border-radius:10px;font-size:13px}
+ .ng button[data-port] b::after{padding-left:2px}
+ .ng [data-port] small,.ng button[data-port].ng-locked small{font-size:11px}
+ .ng .ng-key{font-size:12px;gap:8px;margin:8px auto 12px}
+ .ng .ng-controls{gap:6px}
+ .ng .ng-controls button[data-play]{min-width:58px;padding-inline:8px}
+ .ng :is(.ng-jobs,.ng-pick,.ng-controls>div,.ng-cut) button{font-size:13px;padding-inline:2px}
+ .ng .ng-metrics{grid-template-columns:1fr 1fr}
+ .ng .ng-metrics>div{padding:8px 12px}
+ .ng .ng-metrics b{font-size:17px}
+ .ng .ng-board svg{stroke-width:1.5px}
+}
+@container net (width < 340px){
+ .ng .ng-work{padding:11px}
+ .ng .ng-jobs,.ng .ng-controls>div{gap:4px}
+ .ng .ng-jobs button{font-size:12px}
+ .ng button[data-port] b::after{display:none}
+ .ng button[data-port].ng-locked small::before{display:none}
+ .ng .ng-cols [role=group]{gap:2px}
+}
+@media (prefers-reduced-motion:reduce){
+ .ng .ng-dot{display:none}
+ .ng [data-port],.ng button[data-port].ng-step{animation:none;transition:none}
+}
+.ng .ng-cols label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ng .ng-cols input[type=number]{width:68px;border-radius:9px;border:1px solid var(--rule);padding:4px 7px;background:var(--book-bg);color:var(--ink);font-size:16px;text-align:center}
+.ng [data-port] b{color:inherit}
+.ng .ng-steps{grid-column:1/-1;display:flex;align-items:center;justify-content:space-evenly;padding:10px 0;background:color-mix(in srgb,var(--plate) 60%,var(--book-bg));border-radius:13px}
+.ng .ng-steps div{text-align:center;min-width:21%;font-size:13px}
+.ng .ng-steps b{display:block;font-size:16px}
+.ng .ng-steps span{display:grid;font-size:20px;line-height:1;color:var(--sm-blue);text-align:center}
+.ng .ng-steps span:after{content:'←';color:var(--ember)}
+.ng .ng-steps.ng-cutoff span:first-of-type:after{content:'⊥'}

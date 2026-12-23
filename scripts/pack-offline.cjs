@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'../docs');
 const files=[],names=new Set();let bytes=0;
-const extra=new Set(['read.html','index.html','derive.html','compare.html','shifeng.jpg','trailbot.webp','islands.webp','b93.webp','notes.webmanifest','notes-192.png','notes-512.png','humanoid.svg']);
+const extra=new Set(['read.html','index.html','sm-studio.html','derive.html','compare.html','shifeng.jpg','trailbot.webp','islands.webp','b93.webp','notes.webmanifest','notes-192.png','notes-512.png','humanoid.svg']);
 function collect(dir=''){
  for(const e of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){
    const file=dir+e.name;

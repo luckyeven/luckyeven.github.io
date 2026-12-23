@@ -63,15 +63,16 @@ const resumeAt=()=>{
 const projects=[{name:'SuperMimic',href:'#home'}];
 const picker=()=>projects.length<2?'':`<button class="switch" data-pick>${I('layers',16)} 切换项目 ${I('down',13)}</button>`;
 const quick=`<div class="start-at" aria-label="直达课程">${[['rl','强化学习'],['actor','PPO'],['amp','AMP'],['5','世界模型'],['7','实训']].map(([id,name])=>`<a href="#sm-${id}" data-lesson="${lessonAt('#sm-'+id)}">${name}</a>`).join('')}</div>`;
+const labs=`<div class="sm-studios"><a href="sm-studio.html#graph/b93">${I('brain',18)} <strong>交互实验室</strong> ${I('chev',14)}</a><a href="sm-studio.html#projects">${I('flag',16)} 毕业项目</a></div>`;
 const links=`<div class="shortcuts"><a href="motions.html">${I('motion',16)} 动作库</a><a href="replay.html">${I('play',15)} 策略对比</a><a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">${I('code',15)} GitHub</a></div><site-feedback compact></site-feedback>`;
 function paint(){
  let n=resumeAt(),k=count(),bar=`<div class="bar"><i style="width:${100*k/total}%"></i></div>`;
  const intro=`<div class="pill">${I('way',16)} 人形机器人强化学习<a class="model-link" href="xuandun.html" title="查看三维模型，调节 31 个关节">${I('box',18)}整机 3D${I('chev',14)}</a></div>`,goal='<p>从左膝的第一条指令开始，算一遍网络权重怎样变，再用 SuperMimic 训练玄盾。</p>';
- root.innerHTML=`<aside class="rail"><div class="railInner">${intro}<h2 class="pcpick">SuperMimic</h2>${goal}${quick}
+ root.innerHTML=`<aside class="rail"><div class="railInner">${intro}<h2 class="pcpick">SuperMimic</h2>${goal}${quick}${labs}
  <div class="metarow">${picker()||`<span>${stages.length} 阶段 · ${total} 课</span>`}<b>自测 ${k} / ${total}</b></div>${bar}
  <div class="rlist">${stages.map((s,i)=>`<button data-jump="${i}" class="${i===phase(n)?'here':''}"><span>${completed(i)?I('check',15):num(i)}</span><b>${s}<small>${objectives[i]}</small></b>${I('chev',15)}</button>`).join('')}</div>
  <button class="smGo" data-lesson="${n<0?0:n}">${n<0?'从第 01 课复习':(k||state.last!=null)?'继续第 '+num(n)+' 课':'从第 01 课开始'}${I('right',18)}</button>${links}</div></aside>
- <div class="map"><div class="mapbody"><div class="mapintro">${intro}<div class="hrow"><h2>SuperMimic</h2>${picker()}</div>${goal}${quick}
+ <div class="map"><div class="mapbody"><div class="mapintro">${intro}<div class="hrow"><h2>SuperMimic</h2>${picker()}</div>${goal}${quick}${labs}
  <div class="progress"><span>${stages.length} 阶段 · ${total} 课</span>${bar}<b>自测 ${k} / ${total}</b></div>
  ${state.last!=null?`<button class="continue" data-lesson="${n<0?0:n}">${I('play',14)} ${n<0?'从第 01 课复习':'继续第 '+num(n)+' 课　'+titles[n]}${I('chev',14)}</button>`:''}${links}</div>
  <div class="skyarea">${clouds()}${airWay()}${balloon()}
@@ -185,7 +186,7 @@ async function route(){
  window.scrollTo(0,0);
  try{
   const [{openLesson},course,picker]=await Promise.all([
-   import('./sm-reader.js?v=23'),import('./sm-course.js?v=23'),
+   import('./sm-reader.js?v=24'),import('./sm-course.js?v=23'),
    i===0?import('./sm-motion-picker.js?v=3'):null
   ]);
   if(task!==id)return;

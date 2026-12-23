@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {lessons} from '../docs/sm-course.js';
+import {chapters,links} from '../docs/sm-depth.js';
+import {pass,update} from '../docs/sm-neural.js';
+import {tour} from '../docs/sm-source.js';
+import {projects,starter} from '../docs/sm-projects.js';
+const file=name=>readFileSync(new URL('../docs/'+name,import.meta.url),'utf8');
+test('91 concise explanations and routes cover all 12 lessons',()=>{
+ assert.equal(lessons.length,12);
+ assert.equal(chapters.flat().length,91);
+ for(const [i,m] of lessons.entries()){
+  assert.equal(chapters[i].length,m.html.match(/<h3>/g).length);
+  for(const [url,label] of links[i]){
+   assert.match(url,/^(graph|source|neural|iteration|faults|projects)(\/(ppo|amp|b93|[1-8]))?$/);
+   assert.ok(label.length);
+  }
+ }
+});
+test('nine derivatives, central differences, disconnected branch and both optimizers',()=>{
+ const p=[.6,-.4,.1,-.7,.5,-.1,.8,-.6,.05],h=1e-6,zeros=p.map(()=>0);
+ for(const nl of [false,true])for(const x of [[.5,-.25],[1,-1],[-.1,.25]]){
+  const calc=w=>pass(w,x,.2,nl),{g,loss}=calc(p);
+  for(const [i,d] of g.entries()){
+   const evalAt=step=>calc(p.map((val,j)=>val+(i===j?step:0))).loss;
+   assert.ok(Math.abs((evalAt(h)-evalAt(-h))/(2*h)-d)<1e-8);
+  }
+  for(const adam of [true,false]){
+   const updated=update(p,g,zeros,zeros,1,.01,adam);
+   assert.ok(calc(updated.p).loss<loss);
+   g.forEach((d,i)=>assert.ok(Math.abs(updated.p[i]-p[i]+.01*(adam?d/(Math.abs(d)+1e-8):d))<1e-10));
+  }
+  const stopped=calc(p.map((v,i)=>i===6?0:v));
+  assert.ok(stopped.g.slice(0,3).every(d=>d===0));
+ }
+});
+test('reference exercises and selected source rows are complete',()=>{
+ const refs=JSON.parse(file('sm-snippets.json'));
+ for(const p of projects){
+  const src=file('examples/'+p.file),work=starter(p,src);
+  assert.equal(work.match(/# TODO/g).length,p.holes.length);
+  assert.ok(src.length>600);
+ }
+ for(const [k,items] of Object.entries(tour)){
+  const code=k==='b93'?null:file('examples/'+projects[k==='amp'?2:1].file).split('\n');
+  for(const [title,a,b,n,tex,info,grad,id] of items){
+   assert.ok(title&&tex&&info&&grad);
+   assert.ok(a<=n&&n<=b);
+   assert.ok((id?refs[id][n]:code[n-1]).trim().length);
+  }
+ }
+});
