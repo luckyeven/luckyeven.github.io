@@ -19,7 +19,7 @@ const shared={
 async function library(key){
  if(key==='derive')return import('./proof-basics.js');
  if(key==='course=book-math')return import('./proof-math.js');
- if(key.startsWith('sm-')||key==='repo=SuperVisualMimic%2FSuperVisualMimic')return import('./proof-project.js');
+ if(key.startsWith('sm-')||key==='repo=SuperVisualMimic%2FSuperVisualMimic')return import('./proof-project.js?v=sm12');
  if(/^course=(beyondmimic-pd|motor-sizing|dynamics|balance|wbc|parallel-ankle|first-order|bode|actuator-sysid)$/.test(key))return import('./proof-control.js');
  if(/^course=(twin|estimation|retarget|realtime|identification|training-debug|world-model|policy-io|train-gait|microduck-bam|humanoid-imu|rsl-rl|ppo-amp)$/.test(key))return import('./proof-applied.js');
  if(key.startsWith('repo='))return {};

@@ -1,3 +1,4 @@
+import {lessonAt} from './sm-route.js?v=1';
 import {pathsB93,lessonsB93} from './b93-path.js?v=edit1';
 import {courses,topics,tools,experiments,courseURL} from './engineering.js?v=atlas1';
 import {attachSearch} from './search-ui.js?v=guide3';
@@ -202,7 +203,7 @@ function route(event){
  routedURL=location.href;
  const target=location.hash.slice(1);
  if(target==='roadmap')document.dispatchEvent(new Event('study-roadmap'));
- const lesson=/^sm-[1-8]$/.test(target);
+ const lesson=lessonAt('#'+target)>=0;
  const tab=lesson?'smReader':Object.hasOwn(aliases,target)?aliases[target]:target!=='smReader'&&panes.includes(target)?target:'home';
  document.body.dataset.pane=tab;
  for(const id of panes)$(id).hidden=id!==tab;

@@ -95,7 +95,7 @@ function reader(){
   xuandun:'按部位选课',labs:'交互实验',tools:'工具箱',
   search:'全站搜索',papers:'论文库',repos:'开源库',index:'资料库','book-shelf':'教材笔记','sim2real':'Sim2Real'};
  const id=back.hash.slice(1);
- const name=Object.hasOwn(locations,id)?locations[id]:(/^sm-[1-8]$/.test(id)?'项目课程':'上一页');
+ const name=Object.hasOwn(locations,id)?locations[id]:(/^sm-(?:[1-8]|rl|actor|ppo|amp)$/.test(id)?'项目课程':'上一页');
  back.textContent=name;
  back.setAttribute('aria-label','返回'+name);
 }

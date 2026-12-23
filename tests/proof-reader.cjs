@@ -62,11 +62,11 @@ async function run(){
    await check(key,byId('article'));
   }finally{w.close()}
  }
- const sm=await load('sm-course.js');
+ const sm=await load('sm-course.js'),{route}=await load('sm-route.js');
  const w=install('index.html');
  for(const [i,{html}] of sm.lessons.entries()){
   const a=document.createElement('article');a.innerHTML=html;document.body.append(a);
-  await check('sm-'+(i+1),a);a.remove();
+  await check('sm-'+route[i].id,a);a.remove();
  }
  w.close();
  const d=install('derive.html');

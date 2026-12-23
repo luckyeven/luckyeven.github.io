@@ -17,10 +17,10 @@ async function walk(browser,width,height){
  await visible('#smLand3');
  assert.equal(await at('#delay-lab').isVisible(),false);
  assert.equal(await at('#smTrail .plaque').count(),4);
- assert.equal(await at('#smTrail .plaque button').count(),8);
+ assert.equal(await at('#smTrail .plaque button').count(),12);
  assert.equal(await at('#smTrail [data-pick]').count(),0);
- assert.equal(await at('#site-co-create').isVisible(),false);
- const coCreate=at('#smTrail site-feedback a:visible');
+ assert.equal(await at('#site-co-create').isVisible(),true);
+ const coCreate=at('#site-co-create a:visible');
  const issue='https://github.com/luckyeven/luckyeven.github.io/issues/new';
  assert.equal(await coCreate.count(),1);
  assert.equal(await coCreate.getAttribute('href'),issue);
@@ -28,16 +28,16 @@ async function walk(browser,width,height){
  assert.match(await page.title(),/人形机器人笔记/);
  assert.equal(await at('#smTrail [data-award],#smTrail [data-lesson="-1"]').count(),0);
  assert.equal(await at('#smTrail .end').getAttribute('href'),'replay.html');
- const seventh=at('.entry[data-lesson="6"]');
+ const training=at('.entry[data-lesson="10"]');
  for(const back of ['history','button']){
-  await seventh.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
+  await training.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
   const y=await page.evaluate(()=>scrollY);
-  if(phone)await seventh.tap();else await seventh.click();
+  if(phone)await training.tap();else await training.click();
   await visible('#smReader .quiz');
   assert.match(await page.title(),/人形机器人笔记/);
   assert.equal(await at('dialog[open]').count(),0);
   assert.equal(await at('.site-dock').isVisible(),false);
-  assert.equal(await at('.lesson-step').count(),9);
+  assert.equal(await at('.lesson-step').count(),10);
   assert.match(await at('#smTopic').innerText(),/训练与选权重/);
   if(await at('[data-toc]').isVisible()){
    await at('[data-toc]').click();await at('#smPanel [data-to="3"]').click();
@@ -55,12 +55,26 @@ async function walk(browser,width,height){
  await visible('[data-resume]');
  await at('button[data-font]').click();
  await at('.lesson-sheet button').last().click();
- for(let i=1;i<=8;i++){
+ for(const i of [1,2,3,'rl','actor','ppo','amp',4,5,6,7,8]){
   await page.goto(host+'#sm-'+i);
   await visible('#smReader[data-font="20"] .quiz');
   await page.evaluate(()=>document.querySelectorAll('.prose details').forEach(d=>d.open=true));
   assert.ok(await at('.lesson-step').count()>=5);
-  assert.equal(await at('.prose [data-sm-calc]').count(),1);
+  if(typeof i==='number')assert.equal(await at('.prose [data-sm-calc]').count(),1);
+  if(['rl','actor','ppo',4,5,6].includes(i)){
+    const demo=at('.sx');
+    await demo.locator('[data-step]').click();
+    if(await demo.locator('[data-choice="1"]').count())await demo.locator('[data-choice="1"]').click();
+    await demo.locator('[data-play]').click();
+    await page.waitForTimeout(140);
+    await demo.locator('[data-reset]').click();
+    assert.doesNotMatch(await demo.innerText(),/NaN|undefined|Infinity/);
+  }
+  if(i==='amp'){
+    await at('.amp-demo [data-once]').click();
+    assert.match(await at('.amp-demo [data-sd]').innerText(),/0\.18/);
+  }
+  await page.waitForFunction(()=>[...document.querySelectorAll('.prose [data-tex]')].every(el=>el.querySelector('.katex')&&el.classList.contains('proof-ready')));
   assert.equal(await at('.katex-error').count(),0);
   assert.equal(await at('.command pre').evaluateAll(els=>els.filter(el=>el.scrollWidth>el.clientWidth+1).length),0);
   await fits();
@@ -89,6 +103,13 @@ async function walk(browser,width,height){
  await at('#smReader .smnav [data-next]').click();
  await visible('#smTrail');
  assert.equal(await at('#smTrail .entry.done').count(),8);
+ assert.equal(await at('#smTrail .entry.now').getAttribute('data-lesson'),'3');
+ await at('.entry.now').click();
+ await visible('.sx[data-demo="rl"]');
+ await at('.lesson-page [data-next]').click();
+ await visible('.sx[data-demo="actor"]');
+ await at('[data-back]').click();
+ await visible('#smTrail');
  assert.equal(await at('#smTrail [data-lesson="-1"]').count(),0);
  assert.equal(await at('dialog[open]').count(),0);
  await page.goto(host+'#delay-lab');
@@ -115,6 +136,8 @@ async function walk(browser,width,height){
  await at('.desk-menu').click();
  const pin=at('.desk-drawer site-feedback input');
  assert.equal(await at('.desk-drawer site-feedback a').getAttribute('href'),issue);
+ await pin.uncheck();
+ assert.equal(await at('#smTrail site-feedback a:visible').count(),0); // roadmap is visible
  await pin.check();
  await at('.desk-close').click();
  await visible('#site-co-create');
@@ -143,7 +166,7 @@ async function walk(browser,width,height){
  assert.equal(await at('#reviewFilter').isVisible(),false);
  await fits();assert.deepEqual(errors,[]);
  await page.close();
- console.log('PASS · '+width+'×'+height+' · 8 lessons, map return, reader, delay and course routes');
+ console.log('PASS · '+width+'×'+height+' · 12 lessons, map return, reader, delay and course routes');
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--disable-dev-shm-usage']});

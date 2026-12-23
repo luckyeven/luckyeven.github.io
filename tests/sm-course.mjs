@@ -7,7 +7,7 @@ import {readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {lessons,mountLesson,motionExample} from '../docs/sm-course.js';
+import {lessons as course,mountLesson,motionExample} from '../docs/sm-course.js';
 import {samples, fps, fpsType, jointNames} from '../docs/sm-motion-data.js';
 import {seriesNames} from '../docs/motions/series.js';
 import {trainingCommand} from '../docs/sm-evaluation.js';
@@ -16,23 +16,28 @@ import {study} from '../docs/sm-lab-data.js';
 import {clips,release} from '../docs/motions/verified-index.js';
 import {decodePlay} from '../docs/motions/policy-data.js';
 
+import {route,groups,lessonAt} from '../docs/sm-route.js';
+import {advantages,density,surrogate,feedback,networks,sizes} from '../docs/sm-experiments.js';
+import {ampPoint} from '../docs/sm-amp.js';
+// Existing measurements reference immutable lesson IDs, not positions in the syllabus.
+const lessons=Array.from({length:8},(_,i)=>course[lessonAt('#sm-'+(i+1))]);
 const project=process.env.B93_PROJECT_DIR;
 const git='https://github.com/luckyeven/supermimic';
 const rev='d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0';
-const html=lessons.map(l=>l.html).join('\n');
+const html=course.map(l=>l.html).join('\n');
 const links=[...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&'));
 const sourceLinks=links.filter(x=>x.startsWith(git+'/'));
 const text=path=>readFileSync(new URL('../docs/'+path,import.meta.url),'utf8');
 const examples=lesson=>[...lesson.html.matchAll(/<pre data-lang="([^"]+)"><code>([\s\S]*?)<\/code><\/pre>/g)]
  .map(([,language,code])=>({language,code:code.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')}));
 
-test('eight map lessons each have one answer and a worked explanation',()=>{
- const map=text('sm-map.js');
- assert.equal(lessons.length,8);
- assert.equal(new Set(lessons.map(l=>l.title)).size,8);
- const titles=map.match(/const titles=\[([^\]]+)\]/)[1];
- assert.deepEqual(lessons.map(l=>l.title),[...titles.matchAll(/'([^']+)'/g)].map(m=>m[1]));
- for(const l of lessons){
+test('twelve map lessons each have one answer and a worked explanation',()=>{
+ assert.equal(course.length,12);
+ assert.equal(new Set(course.map(l=>l.title)).size,12);
+ assert.equal(new Set(route.map(r=>r.key)).size,12);
+ assert.deepEqual(groups.flat(),route.map(r=>r.position));
+ assert.deepEqual(course.map(l=>l.title),route.map(r=>r.title));
+ for(const l of course){
   for(const k of ['title','summary','html','question','why'])assert.ok(l[k].trim());
   assert.equal(l.options.length,3);
   assert.equal(new Set(l.options).size,l.options.length);
@@ -41,7 +46,7 @@ test('eight map lessons each have one answer and a worked explanation',()=>{
   const headings=[...l.html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m=>m[1]);
   assert.ok(headings.length>=5&&new Set(headings).size===headings.length,l.title);
   assert.equal(examples(l).length,l.html.match(/<pre\b/g).length,l.title);
-  assert.equal(l.html.match(/data-sm-calc=/g).length,1,l.title);
+  assert.equal((l.html.match(/data-sm-calc=/g)||[]).length,lessons.includes(l)?1:0,l.title);
   assert.match(l.html,/<details><summary>.+?<\/summary>/);
   assert.doesNotMatch(l.html,/<\/p>\s*<\/p>/);
   assert.doesNotMatch(l.html,/\$\{|undefined|NaN rad|<script/i);
@@ -56,7 +61,7 @@ test('course routes use the V5 folder, project code and two distinct playback mo
  }
  for(const link of sourceLinks)assert.ok(['blob','tree'].some(k=>link.startsWith([git,k,rev,''].join('/'))),link);
  for(const link of links.filter(x=>!x.startsWith('https://'))){
-  if(link.startsWith('#')){assert.match(link,/^#sm-[1-8]$/);continue}
+  if(link.startsWith('#')){assert.ok(lessonAt(link)>=0,link);continue}
   assert.ok(existsSync(new URL('../docs/'+link.split(/[?#]/)[0],import.meta.url)),link);
   assert.doesNotMatch(link,/\.(csv|npz|mp4|pt)(?:[?#]|$)/);
  }
@@ -96,8 +101,8 @@ test('the picker uses three real sample rows for every reference and the selecte
 test('web lessons use the measured L01 knee trajectory and one playback label',async()=>{
  const web=[lessons[0],lessons[7]].map(l=>l.html).join('\n');
  assert.doesNotMatch(web,/Windows|482,?900|复算作者|复算公开|与公开权重完全相同/);
- const prose=html.replace(/<pre[\s\S]*?<\/pre>|<[^>]+>/g,'');
- assert.doesNotMatch(prose,/实验机|玄盾|B93|作者|d7666ed|V5|4[89]2,?900/);
+ const prose=web.replace(/<pre[\s\S]*?<\/pre>|<[^>]+>/g,'');
+ assert.doesNotMatch(prose,/实验机|作者|d7666ed|4[89]2,?900/);
  assert.ok(prose.includes('教学机器人'));
  assert.ok(prose.includes('策略回放'));
  assert.ok(!prose.includes(release.checkpoint));
@@ -199,11 +204,36 @@ test('eight live experiments match the examples, clip limits and boundary cases'
  assert.match(rmse(.02259),/0\.01602 rad/);
 });
 
+test('B93 network animation includes the affine LayerNorm parameters only in the hidden layers',()=>{
+ assert.deepEqual(networks.map(n=>sizes(n.widths).reduce((a,b)=>a+b,0)),[534176,239647,243201,477221]);
+});
+
+test('source excerpts match the labeled lines of the B93 checkout',{skip:!project},()=>{
+ let n=0;
+ for(const {language,code} of course.flatMap(examples)){
+  const label=language.match(/^Python · (\w+\.py) L(\d+)–(\d+)$/);
+  if(!label)continue;
+  const [,file,first,last]=label;
+  const dir=file.endsWith('_runner.py')?'runners':file.endsWith('_learner.py')?'learners':'';
+  const lines=readFileSync(join(project,'src/supermimic',dir,file),'utf8').split(/\r?\n/).slice(first-1,+last);
+  const indent=lines[0].match(/^ */)[0];
+  assert.equal(lines.map(l=>l.slice(indent.length)).join('\n'),code,language);
+  n++;
+ }
+ assert.equal(n,5);
+});
+
+test('bundled checkpoint digest matches the training profile',{skip:!project},()=>{
+ const cfg=JSON.parse(readFileSync(join(project,'checkpoints/latest/config.json')));
+ const bytes=readFileSync(join(project,'checkpoints/latest/latest.pt'));
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),cfg.checkpoint_sha256);
+});
+
 test('pinned repository links, all 64 original motions and bundled training profile',{skip:!project},()=>{
  const read=path=>readFileSync(join(project,path));
  const hash=path=>createHash('sha256').update(read(path)).digest('hex');
  for(const link of sourceLinks){
-  const rel=link.split('/'+rev+'/')[1];
+  const rel=link.split('/'+rev+'/')[1].split('#')[0];
   assert.ok(existsSync(join(project,rel)),rel);
  }
  const cfg=JSON.parse(read('checkpoints/latest/config.json'));
@@ -215,7 +245,6 @@ test('pinned repository links, all 64 original motions and bundled training prof
  assert.equal(cfg.source.control.version,'peak-bm10-z2-free-hip-match-v2');
  assert.equal(cfg.runner_cfg.wm.horizon,8);
  assert.equal(cfg.runner_cfg.policy.horizon,16);
- assert.equal(hash('checkpoints/latest/latest.pt'),cfg.checkpoint_sha256);
  assert.equal(m.fps,50);
  assert.equal(m.joint_names[3],'left_knee_pitch');
  assert.deepEqual(m.joint_names,cfg.joints);
@@ -297,5 +326,28 @@ test('the copied review code reproduces every row with the bundled CPU policy',{
  assert.equal(rows.length,5);
  for(const [,key,cm,deg,first] of rows){
   assert.ok(output.split(/\r?\n/).includes([key,cm,deg,first==='—'?'-':first].join(' ')),key);
+ }
+});
+
+
+test('reinforcement learning demos reproduce the examples and corner cases',()=>{
+ const eq=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' vs '+b);
+ const {a,d}=advantages(.9,.8);
+ [0.38416,.228,.4].forEach((x,i)=>eq(a[i],x));
+ eq(advantages(.9,0).a[1],d[1]);
+ eq(advantages(.9,1).a[0],1.49-1);
+ eq(density(.3,.2,.1),2.419707245);
+ eq(density(.3,.3,.1)/density(.3,.2,.1),Math.exp(.5));
+ for(const [r,x,y] of [[1.3,.48,-.52],[.7,.28,-.32],[1,.4,-.4]]){
+  eq(surrogate(r,.4,.2),x);eq(surrogate(r,-.4,.2),y);
+ }
+ const sample=ampPoint(-.5,10);
+ eq(sample.next,-.18);eq(sample.best,.5);eq(sample.style,.4375);eq(sample.total,.61875);
+ eq(ampPoint(0,30).best,0);
+ eq(feedback(.4).grad,-.512);eq(feedback(.4,true).grad,-.256);
+ eq(feedback(.4,true).loss,feedback(.4).loss);
+ for(const k of [.1,.4,.5,.8,1.2,1.5]){
+  const h=.00001;
+  eq((feedback(k+h).loss-feedback(k-h).loss)/(2*h),feedback(k).grad);
  }
 });

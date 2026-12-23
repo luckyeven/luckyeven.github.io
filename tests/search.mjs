@@ -109,5 +109,8 @@ test('从搜索进入 SuperMimic 地图、课程与策略比较',()=>{
   assert.equal(match('机器人基础课程').href,'./#roadmap');
   assert.ok(findGroups(index,'指纹不符').some(g=>g.match.href==='replay.html'));
   assert.ok(findGroups(index,'续训').some(g=>g.match.href==='./#sm-7'));
+  for(const [title,id] of [['回报、价值与 GAE','rl'],['PPO 的两张网络','actor'],['策略梯度与裁剪','ppo'],['AMP 判别器','amp'],['世界模型的输入输出','5']]){
+    assert.equal(match(title).href,'./#sm-'+id);
+  }
   assert.equal(match('想象轨迹与 BPTT').href,'./#sm-6');
 });

@@ -222,3 +222,61 @@ body[data-pane=smReader] main.wrap{width:100%;max-width:none;margin:0;padding:0}
  #smReader .sm-run pre{padding:13px}
  #smReader .run-params label{display:grid}
 }
+
+/* The timeline and readouts are separate so changing frames never moves focus. */
+#smReader .sx{display:grid;gap:12px;font-size:14px;line-height:1.65;color:var(--copy);grid-template-columns:minmax(0,1fr)}
+#smReader .sx .sx-hint{color:var(--muted)}
+#smReader .sx .sx-explain{min-height:3.3em}
+#smReader .sx-params{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+#smReader .sx-slider{display:grid;grid-template-columns:1fr auto;align-items:center;flex:1;min-width:120px;font-weight:580}
+#smReader .sx-slider output{color:var(--sm-blue);font-weight:650}
+#smReader .sx input[type=range]{grid-column:1/-1;display:block;accent-color:var(--sm-blue);margin:0;width:100%;height:30px;min-width:0;cursor:ew-resize}
+#smReader .sx-plot svg{width:100%;max-width:485px;height:auto;margin:auto;display:block;font-family:inherit}
+#smReader .sx-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#smReader .sx-facts span{text-align:center;border-radius:12px;background:var(--plate);font-size:13px;padding:7px 1px;color:var(--muted)}
+#smReader .sx-facts strong{display:block;font-size:16px;line-height:1.6;color:var(--ink);letter-spacing:-.25px}
+#smReader .sx-facts span:last-child strong{color:var(--sm-blue)}
+#smReader .sx-nav,#smReader .sx-options{display:flex;align-items:center;gap:7px}
+#smReader .sx-options{width:100%;padding:4px;gap:3px;border-radius:14px;background:var(--plate)}
+#smReader .sx-options button{flex:1;min-height:37px;color:var(--muted);font-weight:600;border-radius:11px}
+#smReader .sx-options [aria-pressed=true]{background:var(--surface);color:var(--sm-blue);box-shadow:0 2px 5px #0b22571a}
+#smReader .sx-nav button{flex:none;min-width:60px;min-height:39px;font-weight:620;color:var(--sm-blue);background:var(--plate);border-radius:11px}
+#smReader .sx-nav [data-play]{color:white;background:#2059d8}
+#smReader .sx-nav input{flex:1}
+#smReader .sx button:hover{box-shadow:inset 0 0 0 1.5px var(--sm-blue)}
+#smReader .prose .command pre{white-space:pre-wrap;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
+#smReader .command-head{gap:8px}
+#smReader .command-head span{padding-block:5px;line-height:1.45}
+#smReader .prose [data-shapes]{margin:14px 0;padding:15px}
+#smReader .prose [data-shapes] .viz-content strong{color:var(--sm-blue)}
+@media(max-width:560px){
+ #smReader .sx{font-size:13px;gap:9px}
+ #smReader .sx-nav button{min-width:47px}
+ #smReader .sx-slider{min-width:95px}
+ #smReader .sx-facts span{font-size:12px}
+ #smReader .sx-facts strong{font-size:14px}
+ #smReader .sx .sx-explain{min-height:5em}
+ #smReader .prose [data-shapes]{padding:11px 6px}
+ #smReader .command-head{padding-inline:12px}
+}
+#smReader .sx[data-demo=network] .sx-options button{font-size:13px;padding-inline:1px}
+#smReader .reading-bottom site-feedback{display:none}
+@media(max-width:900px){
+ /* Keep the pinned feedback link on the toolbar, away from the experiment controls. */
+ html.co-pinned body[data-pane=smReader] #site-co-create{visibility:hidden}
+ html.co-pinned #smReader .reading-bottom{grid-template-columns:1fr 1fr 1.52fr auto}
+ html.co-pinned #smReader .reading-bottom site-feedback{margin:0;display:flex}
+ #smReader .reading-bottom site-feedback a.co-action{padding:0;min-width:41px;min-height:41px;box-shadow:none;border-radius:13px}
+ #smReader .reading-bottom site-feedback a span{display:none}
+ #smReader .reading-bottom site-feedback svg{width:31px}
+}
+@media(max-width:650px){
+ #smReader .lesson-isle{width:min(29%,108px);top:12px}
+ #smReader .lesson-heading{min-height:88px}
+ #smReader .lead{text-wrap:pretty}
+}
+@media(max-width:366px){
+ #smReader .sx[data-demo=network] .sx-options button{font-size:12px}
+ #smReader .reading-bottom{gap:3px}
+ #smReader .reading-bottom button{font-size:13px;gap:3px}
+}

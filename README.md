@@ -12,10 +12,10 @@
 
 ## SuperMimic 学习地图与策略对比
 
-- [浮岛地图](https://luckyeven.github.io/#home) 的四个阶段共八课。课程对照 [B93 项目 d7666ed](https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0)，涵盖参考动作、关节与 PD、奖励、PPO、Actor 与 Critic、世界模型、训练和 Sim2Sim。自测进度和四份实验笔记按项目保存在本机。每课有独立地址，手机端可从目录跳节、调整字号和继续阅读。地图、阅读器、正文与交互实验分别见 `docs/sm-map.js`、`docs/sm-reader.js`、`docs/sm-course.js` 和 `docs/sm-visual.js`。
+- [浮岛地图](https://luckyeven.github.io/#home) 的四个阶段共十二课。课程对照 [B93 项目 d7666ed](https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0)，依次学习参考动作、关节与 PD、观测和奖励、[回报与 GAE](https://luckyeven.github.io/#sm-rl)、[PPO 双网络](https://luckyeven.github.io/#sm-actor)、[策略梯度与裁剪](https://luckyeven.github.io/#sm-ppo)、[AMP 判别器](https://luckyeven.github.io/#sm-amp)、B93 策略、可微世界模型、想象轨迹与反传、玄盾训练和 Sim2Sim。PPO 与 AMP 供对照学习，玄盾按训练库里的世界模型路径更新策略。自测进度和四份实验笔记按项目保存在本机。每课有独立地址，手机端可从目录跳节、调整字号和继续阅读。地图顺序和旧地址的映射见 `docs/sm-route.js`，调整课序时保留原有路由与存储键。正文由 `docs/sm-course.js` 组装，新增章节见 `docs/sm-foundations.js`、`docs/sm-amp.js` 和 `docs/sm-internals.js`。交互实验见 `docs/sm-visual.js`、`docs/sm-experiments.js` 和 AMP 章节。
 - [策略对比](https://luckyeven.github.io/replay.html?clip=L01) 默认展示参考动作与第 492,900 步的原始回放。导入完整的 B93 V5 `.pt` 后，左侧保留回放，右侧用导入的权重在浏览器中运行 MuJoCo 4.2.0。原始回放由 MuJoCo 3.3.3 生成。两边采用相同的碰撞体、31 轴 Kp、Kd 和限矩，求解器版本与浮点精度仍可能影响多点接触动作。参考动作按需从固定提交读取并校验 SHA-256，网络受限时可手选同版本 NPZ。
 - [文件说明](https://luckyeven.github.io/replay.html#formats) 仅支持该任务的 PyTorch ZIP 检查点，最多 48 MiB。按数据解析，不执行 Python。作者基线固定文件摘要和训练指纹。本机检查任务、归一化和 Actor 参数后，分别比较文件摘要、推理张量和训练来源。来源差异单独提示，可选配套 `config.json` 定位配置差异。仅凭指纹无法判断两份权重是否相同。个人模型只在本页内存中处理。通过兼容性检查后仍需观察跟踪误差、首次偏离和限矩比例。复杂接触状态容易受积分器版本和浮点误差影响。
-- [小策略实验](https://luckyeven.github.io/replay.html?clip=L01&mode=lab) 用简化的教学模型练习监督拟合、PD 和 8 步想象。这里的练习权重只在本实验中使用。完整 SuperMimic 训练请按 [第七课](https://luckyeven.github.io/#sm-7) 在本地训练环境执行。
+- [小策略实验](https://luckyeven.github.io/replay.html?clip=L01&mode=lab) 用简化的教学模型练习监督拟合、PD 和 8 步想象。这里的练习权重只在本实验中使用。完整 SuperMimic 训练请按 [第十一课](https://luckyeven.github.io/#sm-7) 在本地训练环境执行。
 
 ## 训练到真机与公共推导
 

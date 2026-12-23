@@ -1,13 +1,15 @@
+import {mountExperiment} from './sm-experiments.js?v=1';
+import {mountAmp} from './sm-amp.js?v=1';
 import {mountTraining} from './sm-evaluation.js?v=4';
 // The small diagrams work locally, including inside the reading pack.
 import {study} from './sm-lab-data.js?v=492900';
 import {release,clips} from './motions/verified-index.js?v=492900';
 const labTitle=['左膝角度与跟踪误差','从动作到力矩','拆开一帧观测','沿着网络读形状','世界模型的预测量','梯度的回传路径','本地命令速查','逐段核对动作误差'];
 const trace=[
- ['基座','10 维','高度 1、重力投影 3、机身线速度 3、机身角速度 3。占观测的第 0–9 列。'],
- ['关节角','31 维','第 10–40 列按教学机器人关节表排列。第 95 帧的左膝在第 13 列，约 0.615794 rad。'],
- ['角速度','31 维','第 41–71 列给出 31 轴的当前速度。左膝在第 44 列，单位 rad/s。'],
- ['上次动作','31 维','第 72–102 列是上一次策略的原始输出。初始帧用零，后续帧沿用上一拍的值。']
+ ['基座','10 维','高度 1、重力投影 3、机身线速度 3、机身角速度 3。列索引为 0–9，从 0 开始编号。'],
+ ['关节角','31 维','列索引 10–40 按玄盾关节表排列。第 95 帧的左膝角在索引 13 处，约 0.615794 rad。'],
+ ['角速度','31 维','索引 41–71 给出 31 轴的当前速度。左膝在索引 44 处，单位 rad/s。'],
+ ['上次动作','31 维','索引 72–102 记录上一次策略的原始输出。初始帧用零，后续帧沿用上一拍的值。']
 ];
 const nets=[
  ['目标','710','10 个目标时刻。每个时刻有 62 个关节量、3 个相对位置分量和 6 个旋转分量。'],
@@ -101,7 +103,12 @@ function score(host){
  sel.onchange=()=>set(sel.selectedIndex);
  set(Math.max(0,clips.findIndex(c=>c.id==='L01')));
 }
-export function mountVisual(el,i){
+export function mountVisual(el,i,signal){
+ if(i==='amp')return mountAmp(el,signal);
+ if(typeof i==='string')return mountExperiment(el,i,signal);
+ if(i===3&&signal)return mountExperiment(el,'network',signal);
+ if(i===4&&signal)return mountExperiment(el,'wm',signal);
+ if(i===5&&signal)return mountExperiment(el,'bptt',signal);
  el.innerHTML='<div class="viz-head"><h2>'+labTitle[i]+'</h2></div><div class="viz-content"></div>';
  const body=el.lastElementChild;
  if(i===0)knee(body);else if(i===1)motor(body);

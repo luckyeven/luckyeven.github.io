@@ -1,3 +1,4 @@
+import {route as smRoute,stages as smStages} from './sm-route.js?v=1';
 // The small, always-available index includes the learning map and 31 joint
 // identifiers. The generated chapter table is only requested on the search page.
 import {normalize,courseURL} from './engineering.js?v=atlas1';
@@ -101,14 +102,14 @@ export function catalogIndex(entries,chapters={},names=jointNames){
       heading:kind==='章节'?title:'',parts:key(headings),expression:key(formula),alias:key(tag),term:key(row.joint)});
   }
   entries.forEach(add);
-  add({href:'./#home',kind:'课程',title:'SuperMimic 学习地图',desc:'教学机器人动作跟踪 · 4 阶段 8 课',tags:'浮岛 训练项目 参考动作 强化学习 世界模型'});
+  add({href:'./#home',kind:'课程',title:'SuperMimic 学习地图',desc:`玄盾动作跟踪 · ${smStages.length} 阶段 ${smRoute.length} 课`,tags:'浮岛 训练项目 参考动作 强化学习 世界模型'});
   add({href:'./#delay-lab',kind:'实验',title:'控制延迟与跟踪误差',desc:'拖动滑块，比较左膝目标与延后 0–5 拍的轨迹',tags:'40 ms 40毫秒 两拍 相位滞后 左膝延迟 50Hz'});
   add({href:'./#roadmap',kind:'课程',title:'机器人基础课程',desc:'按知识点选择课程、练习和阶段自测',tags:'学习路线 通用课程 数学 控制 强化学习'});
   add({href:'replay.html?clip=L01&mode=lab',kind:'实验',title:'动作跟踪实验',desc:'同一动作训练 20 轮和 80 轮，比较指令拟合与仿真误差',tags:'小策略实验 MuJoCo 监督拟合 世界模型 PD 训练轮数 动作回放 闭环'});
   add({href:'replay.html',kind:'实验',title:'教学机器人策略对比',desc:'选择训练框架 · 对照参考动作与策略回放',tags:'B93 策略对比 SuperMimic 训练框架 选择框架 切换框架 策略回放 权重对比 .pt MuJoCo 闭环验证 跟踪误差 双机 策略 权重 对比 同步回放 来源指纹不符 权重检查 config.json latest.pt 训练来源指纹'});
-  ['选动作与重定向','关节映射与 PD','观测与奖励','Actor、Critic 与 PPO','学习动力学','想象轨迹与 BPTT','训练与选权重','Sim2Sim 验收'].forEach((title,i)=>{
-    add({href:'./#sm-'+(i+1),kind:'课程',title,desc:i===0?'SuperMimic · 第 1 课 · NPZ 字段与 GMR 实作':i===6?'SuperMimic · 第 7 课 · 本地训练、指定存档与同动作复测':'SuperMimic · 第 '+(i+1)+' 课',tags:['选动作 动作库 GitHub NPZ 参考动作 关节数据 帧率 训练数据 GMR BVH 重定向 逆运动学 IK Xsens 采样率 关节速度 四元数','关节映射','奖励','价值网络 MLP','可微世界模型','梯度 GAE','GitHub 训练诊断 训练脚本 续训 start resume iterations envs 训练环境 日志 Play 回放 checkpoint latest.pt 32 步 显存 起身 权重选择 CPU 复测 CUDA WSL TensorBoard','跨仿真验证 检查点 推理参数 指纹不符 跟踪误差 config.json'][i]});
-  });
+  for(const {hash,stage,title,tags,position} of smRoute){
+    add({href:'./'+hash,kind:'课程',title,desc:'SuperMimic · 第 '+(position+1)+' 课 · '+smStages[stage],tags});
+  }
   add({href:'compare.html?fault=swap&frame=7',kind:'实验',title:'训练与部署逐帧对照',
     desc:'定位第一处差异 · 23 关节 / 380 维 / 64 帧',tags:'输入错位 历史倒序 左右膝对调 动作缩放 默认角 IMU 关节顺序 PyTorch ONNX Runtime 逐帧找偏差'});
   add({href:'derive.html?sim=1&kp=80&kd=4#experiment',kind:'实验',title:'离散控制与传动误差',

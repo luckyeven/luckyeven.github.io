@@ -1,4 +1,4 @@
-import {mountVisual} from './sm-visual.js?v=13';
+import {mountVisual} from './sm-visual.js?v=22';
 let math;
 function formulas(){
  if(window.katex)return Promise.resolve();
@@ -52,9 +52,9 @@ function writePref(name,value){
  try{localStorage.setItem('sm-reading-'+name,String(value))}catch{}
 }
 
-export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,titles,I,num,lesson,pop,close,map,passed,openNotes,pass}){
- const m=course.lessons[i],stage=i>>1,select=s=>reader.querySelector(s);
- const key=(i===6?'at-v4-':i===0?'at-v3-':'at-v2-')+i,previous=Number(readPref(key));
+export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stages,titles,I,num,lesson,pop,close,map,passed,openNotes,pass}){
+ const m=course.lessons[i],stage=row.stage,legacy=row.key,last=i===titles.length-1,select=s=>reader.querySelector(s);
+ const key=(legacy===6?'at-v4-':legacy===0?'at-v3-':[3,4,5].includes(legacy)?'at-v5-':'at-v2-')+legacy,previous=Number(readPref(key));
  const icon=(n,size=18)=>I(n,size),theme=document.querySelector('.header .theme-toggle');
  const stop=new AbortController(),listen={signal:stop.signal};
  const lessonTitle='第 '+num(i)+' 课';
@@ -62,7 +62,7 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
  <div class="lesson-top">
   <div class="lesson-bar">
    <button class="lesson-back" data-back aria-label="返回项目地图">${icon('back')}<span>项目地图</span></button>
-   <button class="lesson-pick" data-select aria-label="切换课程，当前${lessonTitle}"><span>SuperMimic</span> ${lessonTitle} <i>/ 08</i> ${icon('down',15)}</button>
+   <button class="lesson-pick" data-select aria-label="切换课程，当前${lessonTitle}"><span>SuperMimic</span> ${lessonTitle} <i>/ ${titles.length}</i> ${icon('down',15)}</button>
    <div class="lesson-actions">
     <button data-font aria-label="调整正文字号" title="调整正文字号">文<span>字</span></button>
     <button data-theme-switch aria-label="切换主题">${theme.innerHTML}</button>
@@ -78,14 +78,14 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
    <nav class="chapter-list" aria-label="本课目录"></nav>
    <div class="lesson-arrows">
     <button data-previous ${i===0?'disabled':''}>${icon('back',16)}上一课</button>
-    <button data-next>${i===7?'返回地图':'下一课'}${icon('right',16)}</button>
+    <button data-next>${last?'返回地图':'下一课'}${icon('right',16)}</button>
    </div>
   </aside>
-  <article class="lesson-page${i===6?' sm-training':''}">
+  <article class="lesson-page${legacy===6?' sm-training':''}">
    <div class="lesson-hero stage${stage}">
     <div class="lesson-heading"><span class="lesson-phase">${icon('way',16)} 阶段 ${num(stage)}　${stages[stage]}</span>
     <h1 id="smTopic" tabindex="-1">${m.title}</h1></div>
-    ${i===6?'':'<div aria-hidden="true" class="lesson-isle"></div>'}
+    ${legacy===6?'':'<div aria-hidden="true" class="lesson-isle"></div>'}
     <p class="lead">${m.summary}</p>
     ${i===0?'<div class="motion-shortcuts"><button data-go-fields>读动作数据 ↓</button><button data-go-gmr>动作重定向 ↓</button></div>':''}
     <button class="read-on" data-resume hidden></button>
@@ -101,7 +101,7 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
     </section>
     <div class="smnav">
      <button data-note-open>${icon('edit')} 实验笔记</button>
-     <button class="smGo" data-next>${i===7?'返回地图':'下一课 · '+titles[i+1]} ${icon('right',17)}</button>
+     <button class="smGo" data-next>${last?'返回地图':'下一课 · '+titles[i+1]} ${icon('right',17)}</button>
     </div>
    </div>
   </article>
@@ -110,6 +110,7 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
   <button data-toc>${icon('menu')}目录</button>
   <button data-note-open>${icon('edit')}笔记</button>
   <button data-forward>下一节 ${icon('down',16)}</button>
+  <site-feedback compact></site-feedback>
  </nav>`;
  const prose=select('.prose'),toc=select('.chapter-list'),resume=select('[data-resume]');
  if(i===0){
@@ -125,7 +126,8 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
   },listen);
   motionPicker.mountMotionPicker(pickerHost);
   mountVisual(select('[data-knee-example]'),0);
- }else mountVisual(select('.visual-lab'),i);
+ }else mountVisual(select('.visual-lab'),legacy,stop.signal);
+ for(const slot of prose.querySelectorAll('[data-shapes]'))mountVisual(slot,Number(slot.dataset.shapes));
  // Group only top-level lesson sections. Nested troubleshooting and examples remain in place.
  const chapters=[],names=[];
  let current;
@@ -155,11 +157,11 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
  if(previous>0&&previous<chapters.length){
   resume.textContent='继续上次阅读 · '+names[previous]+' →';resume.hidden=false;
  }
- if(i===6)codeTools(select('.visual-lab'),I);
+ if(legacy===6)codeTools(select('.visual-lab'),I);
  codeTools(prose,I);
  course.mountLesson(prose,i);typeset(prose);
  let disconnect;
- import('./proof.js').then(m=>m.install(prose,'sm-'+(i+1))).then(cleanup=>{disconnect=cleanup});
+ import('./proof.js?v=sm12').then(m=>m.install(prose,'sm-'+row.id)).then(cleanup=>{disconnect=cleanup});
  const fontSizes=[16,18,20];
  function font(value){reader.style.setProperty('--read-size',value+'px');reader.dataset.font=value}
  font(fontSizes.includes(+readPref('size'))?+readPref('size'):16);
@@ -185,7 +187,7 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
    if(init&&j>=0){
     clearTimeout(timer);timer=setTimeout(()=>writePref(key,j),220);
    }
-   next.innerHTML=j===names.length-1?(i===7?'返回地图':'下一课')+icon('right',16):
+   next.innerHTML=j===names.length-1?(last?'返回地图':'下一课')+icon('right',16):
     (j===names.length-2?'随堂自测':j<0?'开始阅读':'下一节')+icon('down',16);
   }
   init=true;
@@ -244,6 +246,11 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
   select('#smFeedback').textContent=(yes?'回答正确。':'答案有误。')+m.why+(ok?'':' 当前进度仅在本页有效。');
  }
  reader.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#sm-"]');
+  if(link&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+   const to=course.lessonAt(link.hash);
+   if(to>=0){e.preventDefault();lesson(to);return}
+  }
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if('back'in d)map();
@@ -258,7 +265,7 @@ export function openLesson({reader,dialog,i,course,picker:motionPicker,stages,ti
   else if('answer'in d)answer(+d.answer,b);
   else if('forward'in d&&cursor<names.length-1)jump(cursor+1);
   else if('next'in d||'forward'in d){
-   if(i===7)map();else lesson(i+1);
+   if(last)map();else lesson(i+1);
   }
  },listen);
  window.addEventListener('scroll',schedule,{...listen,passive:true});

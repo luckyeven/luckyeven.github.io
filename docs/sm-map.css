@@ -176,3 +176,57 @@ html[data-theme=dark] #smTrail .bar{background:#edf8ff35}
  #smTrail .skyarea{--unit:212px}
  #smTrail .shortcuts a{gap:4px;font-size:11px}
 }
+
+/* Direct entries keep the comparison lessons within reach on small screens. */
+#smTrail .start-at{display:flex;align-items:center;gap:4px;margin-top:10px;flex-wrap:wrap}
+#smTrail .start-at a{flex:auto;min-height:36px;font-size:13px;font-weight:650;border-radius:11px;color:var(--acc);background:var(--low);padding-inline:5px}
+#smTrail .start-at a:hover{box-shadow:inset 0 0 0 1px currentColor}
+#smTrail .rlist b{font-weight:650}
+#smTrail .rlist small{display:block;font-size:12px;font-weight:450;color:var(--mut);margin-top:3px}
+#smTrail .rlist button{padding-block:8px}
+#smTrail .plaque h2{margin:5px 0}
+#smTrail .plaque .port-aim{font-size:clamp(13px,2.1cqw,15px);line-height:1.55;color:var(--mut);margin-bottom:14px}
+#smTrail .entry b{white-space:normal;text-wrap:balance}
+#smTrail .skyarea{--unit:394px;height:calc(4 * var(--unit))}
+#smTrail .port{padding-bottom:3%}
+#smTrail .plaque{padding:18px}
+#smTrail .s1 .plaque{box-shadow:0 8px 27px #34857820,inset 0 1px 1px #fffc}
+@media(max-width:1120px){
+ #smTrail .skyarea{--unit:358px}
+ #smTrail .plaque{padding:14px}
+ #smTrail .plaque .port-aim{font-size:13px;margin-bottom:10px}
+ #smTrail .start-at a{font-size:12px}
+}
+@media(min-width:821px) and (max-width:980px){
+ #smTrail .start-at{gap:2px}
+ #smTrail .start-at a{font-size:11px;padding-inline:3px}
+ #smTrail .rlist small{display:none}
+}
+@media(max-width:820px){
+ #smTrail .skyarea{--unit:clamp(300px,58vw,358px)}
+ #smTrail .start-at a{background:var(--pane);font-size:13px;min-height:39px}
+ #smTrail .plaque .port-aim{display:none}
+ #smTrail .plaque h2{margin-bottom:10px}
+ #smTrail .plaque{padding:12px}
+ #smTrail .progress{margin-top:12px}
+ #smTrail .port{padding-bottom:2%}
+ #smTrail .port.s0{margin-top:-15px}
+ #smTrail .s1 .plaque{transform:translateY(-8px)}
+}
+@media(max-width:540px){
+ #smTrail .plaque{padding:12px 9px;width:54%}
+ #smTrail .islandShell{width:45%}
+ #smTrail .entry{font-size:clamp(12px,3.24vw,15px);letter-spacing:-.25px}
+ #smTrail .entry b{white-space:normal}
+ #smTrail .smallrows{gap:5px}
+ #smTrail .skyarea{--unit:284px}
+ #smTrail .s3 .plaque{padding-block:15px}
+ #smTrail .balloon{top:22%}
+ #smTrail .end{margin-top:-24px;position:relative}
+}
+@media(max-width:365px){
+ #smTrail .entry{font-size:11.5px;padding-inline:4px}
+ #smTrail .plaque{padding:10px 7px}
+ #smTrail .start-at a{font-size:12px}
+}
+@media(min-width:821px){#smTrail .balloon{top:22%}}
