@@ -42,7 +42,7 @@ function remember(c,l,pass=false){
  catch{memory.set(c.id,data)}
 }
 function tile(c,i,mini=false){
- return `<span class="lm-art lm-art-${i}" aria-hidden="true"><img src="maps/${c.id}${mini?'-mini':''}.webp" alt="" decoding="async" ${mini&&learningMaps.indexOf(c)>1?'loading="lazy"':''} style="left:${-100*(i%2)}%;top:${-100*Math.floor(i/2)}%"></span>`;
+ return `<span class="lm-art lm-art-${i}" aria-hidden="true"><img src="maps/${c.id}${mini?'-mini':''}.webp?v=2" alt="" decoding="async" ${mini&&learningMaps.indexOf(c)>1?'loading="lazy"':''} style="left:${-100*(i%2)}%;top:${-100*Math.floor(i/2)}%"></span>`;
 }
 function trail(path,viewBox,marks){
  return `<svg class="lm-path" viewBox="${viewBox}" preserveAspectRatio="none" aria-hidden="true">
