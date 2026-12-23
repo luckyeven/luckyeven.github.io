@@ -19,7 +19,7 @@ function styles(name){
 }
 async function renderEngineering(){
  const meta=$('readingMeta');
- document.title=special.titleZh+' · 人形机器人开源社区';
+ document.title=special.titleZh+' · 人形机器人笔记';
  $('readerTitle').textContent=special.titleZh;
  $('originalTitle').textContent=special.question;
  $('eyebrow').textContent=special.category;
@@ -210,7 +210,7 @@ function readProgress(){
 }
 async function main(){if(!key)throw Error('请从课程或资料库选择要阅读的内容。');if(special)return renderEngineering();
 if(type==='course'&&key==='rsl-rl'){
-  const {renderRslGuide}=await import('./rsl-guide.js?v=humanoid2');
+  const {renderRslGuide}=await import('./rsl-guide.js?v=humanoid3');
   await renderRslGuide({section, link});
   gaitLab(section('b93-window','教学机器人 · 采样窗口与膝角变化'),'rsl');
   $('readingMeta').append(link('从观测到关节动作','read.html?course=policy-io#flow'));
@@ -239,7 +239,7 @@ if(type==='course'&&key==='ppo-amp'){
   row=catalog.find(x=>(x.id||x.repo)===key);
   if(lesson?.visualMimic==='paper')repoLesson=all.find(x=>x.repo===row?.repo);
 }
-if(!lesson||!row)throw Error('未找到这条内容，请返回目录重试。');document.title=lesson.titleZh+' · 人形机器人开源社区';$('back').href='./#'+(type==='course'?(key.startsWith('book-')?'book-shelf':key==='ppo-amp'?'roadmap':'training-chain'):type==='paper'?'papers':'repos');$('readerTitle').textContent=lesson.titleZh;$('originalTitle').textContent=row.title||row.repo||'';$('eyebrow').textContent=[row.category,row.date].filter(Boolean).join(' · ');$('lead').textContent=lesson.intro;
+if(!lesson||!row)throw Error('未找到这条内容，请返回目录重试。');document.title=lesson.titleZh+' · 人形机器人笔记';$('back').href='./#'+(type==='course'?(key.startsWith('book-')?'book-shelf':key==='ppo-amp'?'roadmap':'training-chain'):type==='paper'?'papers':'repos');$('readerTitle').textContent=lesson.titleZh;$('originalTitle').textContent=row.title||row.repo||'';$('eyebrow').textContent=[row.category,row.date].filter(Boolean).join(' · ');$('lead').textContent=lesson.intro;
 if(type==='course'&&['actuator-sysid','microduck-bam','humanoid-imu','mujoco'].includes(key)){
   const imu=key==='humanoid-imu';
   $('readingMeta').append(link(imu?'低通滤波实验':'关节阶跃分析','read.html?course=first-order#'+(imu?'filter':'identify')),

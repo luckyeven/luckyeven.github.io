@@ -59,7 +59,7 @@ const picker=()=>projects.length<2?'':`<button class="switch" data-pick>${I('lay
 const links=`<div class="shortcuts"><a href="motions.html">${I('motion',16)} 动作库</a><a href="replay.html">${I('play',15)} 策略对比</a><a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">${I('code',15)} GitHub</a></div>`;
 function paint(){
  let n=resumeAt(),k=count(),bar=`<div class="bar"><i style="width:${k*12.5}%"></i></div>`;
- const intro=`<div class="pill">${I('way',16)} 项目实战</div>`,goal='<p>选一段动作，训练跟踪策略，再到另一个仿真器里验证。</p>';
+ const intro=`<div class="pill">${I('way',16)} 项目实战<site-feedback compact></site-feedback></div>`,goal='<p>选一段动作，训练跟踪策略，再到另一个仿真器里验证。</p>';
  root.innerHTML=`<aside class="rail"><div class="railInner">${intro}<h2 class="pcpick">SuperMimic</h2>${goal}
  <div class="metarow">${picker()||'<span>4 阶段 · 8 课</span>'}<b>自测 ${k} / 8</b></div>${bar}
  <div class="rlist">${stages.map((s,i)=>`<button data-jump="${i}" class="${i===n>>1?'here':''}"><span>${win(i*2)&&win(i*2+1)?I('check',15):num(i)}</span>${s}${I('chev',15)}</button>`).join('')}</div>
@@ -170,7 +170,7 @@ async function route(){
   }
   return;
  }
- document.title=titles[i]+' · SuperMimic 第 '+num(i)+' 课';
+ document.title=titles[i]+' · SuperMimic 第 '+num(i)+' 课 · 人形机器人笔记';
  state.last=i;write();
  reader.innerHTML='<div class="lesson-pending" role="status">正在载入第 '+num(i)+' 课…</div>';
  window.scrollTo(0,0);

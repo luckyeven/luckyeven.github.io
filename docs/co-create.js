@@ -1,46 +1,55 @@
-// Shared by all standalone pages. Keep the feedback link independent of the 3D viewer.
+// Shared by all pages. The inline action and optional pin open the same GitHub issue form.
 (() => {
   const storageKey = 'notes-co-create-position-v1';
+  const visibilityKey = 'notes-feedback-float-v1';
   const layer = document.createElement('div');
   layer.id = 'site-co-create';
-  layer.innerHTML = `
-    <a href="https://github.com/luckyeven/luckyeven.github.io/issues/new"
+  const template = document.createElement('template');
+  template.innerHTML = `
+    <a class="co-action" href="https://github.com/luckyeven/luckyeven.github.io/issues/new"
        target="_blank" rel="noopener noreferrer" draggable="false"
-       aria-label="反馈与纠错，在 GitHub 新建 Issue（新标签页）"
-       aria-description="可拖动或用方向键移动，按 Home 键恢复默认位置。"
-       title="去 GitHub 提建议 · 拖动调整位置，Home 键复位">
-      <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true">
-        <path fill="#78f5e4" d="M16 8c5.4 0 9 2.9 9 7 0 2.1-.9 3.8-2.5 5.1l.3 3.5-4.1-1.9c-.9.2-1.8.3-2.7.3-4.9 0-9-3-9-7s4.1-7 9-7Z"/>
-        <path fill="white" stroke="#205ae0" stroke-width="1.2" stroke-linejoin="round" d="M10.9 2.5C5.2 2.5 1 6.1 1 10.6c0 2.3 1 4.3 3 5.9l-.6 4.2 5-2.3c.8.2 1.6.3 2.5.3 5.6 0 10-3.5 10-8.1s-4.4-8.1-10-8.1Z"/>
-        <path stroke="#205ae0" stroke-width="2.8" stroke-linecap="round" d="M8 10.7h.1m5.4 0h.1"/>
+       aria-label="参与共创，在 GitHub 提建议或纠错（新标签页）"
+       title="在 GitHub 提建议或纠错">
+      <svg class="co-note" width="22" height="22" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 4H6.7A3.7 3.7 0 0 0 3 7.7v9.6A3.7 3.7 0 0 0 6.7 21h9.6a3.7 3.7 0 0 0 3.7-3.7V12M7 16.8h6"/>
+        <path class="co-pen" d="m9 13 .85-3.6 6.9-6.9a2.03 2.03 0 1 1 2.87 2.87l-6.9 6.9L9 13Z"/>
       </svg>
-      <span>反馈</span>
-      <svg width="8" height="16" viewBox="0 0 8 16" aria-hidden="true">
-        <path stroke="currentColor" stroke-opacity=".68" stroke-width="2.3" stroke-linecap="round" d="M1.5 3h0m5 0h0m-5 5h0m5 0h0m-5 5h0m5 0h0"/>
+      <span>共创</span>
+      <svg class="co-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none"
+           stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 12 12 4M4.5 4H12v7.5"/>
       </svg>
     </a>`;
-  const link = layer.firstElementChild;
-  // Feedback is available from each menu without covering the current lesson or canvas.
-  const visibilityKey='notes-feedback-float-v1';
+  const action = () => template.content.firstElementChild.cloneNode(true);
+  const link = action();
+  link.setAttribute('aria-description','可拖动或用方向键移动，按 Home 键恢复默认位置。');
+  link.title += ' · 拖动调整位置，Home 键复位';
+  layer.append(link);
   function enabled(){
     try{return localStorage.getItem(visibilityKey)==='show'}catch{return false}
   }
   function show(visible){
     layer.hidden=!visible;
+    document.documentElement.classList.toggle('co-pinned',visible);
     document.querySelectorAll('site-feedback input').forEach(box=>{box.checked=visible});
     if(visible)layout();
   }
   class Feedback extends HTMLElement {
     connectedCallback(){
       if(this.firstChild)return;
-      const a=document.createElement('a');
-      a.href=link.href;a.rel=link.rel;a.target=link.target;
-      a.textContent='反馈与纠错 · GitHub ↗';
+      const a=action();
       this.append(a);
       if(this.hasAttribute('compact'))return;
+      a.querySelector('span').textContent='参与共创';
+      const note=document.createElement('small');
+      note.textContent='GitHub 纠错与建议';
+      a.append(note);
       const label=document.createElement('label'),box=document.createElement('input');
       box.type='checkbox';box.checked=!layer.hidden;
-      label.append(box,'悬浮显示');
+      box.setAttribute('role','switch');
+      box.setAttribute('aria-label','悬浮显示共创按钮');
+      label.append('悬浮',box);
       box.addEventListener('change',()=>{
         try{localStorage.setItem(visibilityKey,box.checked?'show':'hide')}catch{}
         show(box.checked);
@@ -49,6 +58,7 @@
     }
   }
   layer.hidden=!enabled();
+  document.documentElement.classList.toggle('co-pinned',!layer.hidden);
   document.body.append(layer);
   customElements.define('site-feedback',Feedback);
   addEventListener('storage',e=>{if(!e.key||e.key===visibilityKey)show(enabled())});

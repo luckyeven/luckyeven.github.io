@@ -12,8 +12,8 @@ test('所有独立页面和物理实验模板共用同一个 GitHub 共创入口
   }
   assert.ok(source('co-create.js').includes('href="https://github.com/luckyeven/luckyeven.github.io/issues/new"'));
 });
-test('桌面、手机和分享预览共用社区名称',()=>{
-  const name='人形机器人开源社区';
+test('桌面、手机和分享预览共用笔记站名',()=>{
+  const name='人形机器人笔记';
   const manifest=JSON.parse(source('notes.webmanifest'));
   assert.equal(manifest.name,name);
   assert.equal(manifest.short_name,name);
@@ -30,7 +30,7 @@ test('九个独立页面共用作者头像和主页链接，返回站点的入�
   for(const name of ['index.html','read.html','derive.html','compare.html','motions.html','replay.html','physics.html','engineering.html','xuandun.html']){
     const header=source(name).match(/<header\b[\s\S]*?<\/header>/)[0];
     assert.equal(header.split(portrait).length,2,name);
-    assert.match(header,/<a [^>]*href="\.\/"[^>]*>人形机器人开源社区<\/a>|<a class="back" href="\.\/" aria-label="回到人形机器人开源社区首页"/);
+    assert.match(header,/<a [^>]*href="\.\/"[^>]*>人形机器人笔记<\/a>|<a class="back" href="\.\/" aria-label="回到人形机器人笔记首页"/);
     if(!['index.html','read.html','derive.html','compare.html'].includes(name))assert.match(source(name),/<title>教学机器人/);
   }
 });

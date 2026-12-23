@@ -20,6 +20,12 @@ async function walk(browser,width,height){
  assert.equal(await at('#smTrail .plaque button').count(),8);
  assert.equal(await at('#smTrail [data-pick]').count(),0);
  assert.equal(await at('#site-co-create').isVisible(),false);
+ const coCreate=at('#smTrail site-feedback a:visible');
+ const issue='https://github.com/luckyeven/luckyeven.github.io/issues/new';
+ assert.equal(await coCreate.count(),1);
+ assert.equal(await coCreate.getAttribute('href'),issue);
+ assert.ok((await coCreate.boundingBox()).height>=44);
+ assert.match(await page.title(),/人形机器人笔记/);
  assert.equal(await at('#smTrail [data-award],#smTrail [data-lesson="-1"]').count(),0);
  assert.equal(await at('#smTrail .end').getAttribute('href'),'replay.html');
  const seventh=at('.entry[data-lesson="6"]');
@@ -28,6 +34,7 @@ async function walk(browser,width,height){
   const y=await page.evaluate(()=>scrollY);
   if(phone)await seventh.tap();else await seventh.click();
   await visible('#smReader .quiz');
+  assert.match(await page.title(),/人形机器人笔记/);
   assert.equal(await at('dialog[open]').count(),0);
   assert.equal(await at('.site-dock').isVisible(),false);
   assert.equal(await at('.lesson-step').count(),9);
@@ -107,11 +114,13 @@ async function walk(browser,width,height){
  assert.ok(await records.first().isChecked());
  await at('.desk-menu').click();
  const pin=at('.desk-drawer site-feedback input');
+ assert.equal(await at('.desk-drawer site-feedback a').getAttribute('href'),issue);
  await pin.check();
  await at('.desk-close').click();
  await visible('#site-co-create');
  await page.reload();
  await visible('#site-co-create');
+ assert.equal(await at('#site-co-create a').getAttribute('href'),issue);
  await at('.desk-menu').click();
  await pin.uncheck();
  await at('.desk-close').click();

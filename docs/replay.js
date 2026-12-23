@@ -1,4 +1,4 @@
-import {selectionURL} from './replay-frameworks.js?v=3';
+import {selectionURL} from './replay-frameworks.js?v=4';
 import {clips,release} from './motions/verified-index.js?v=492900';
 import {getPlayback,referenceFrames,base,iterationLabel} from './motions/policy-data.js?v=3';
 import {getSequence} from './motions/policy-source.js?v=5';
@@ -20,7 +20,7 @@ $('tutorial').hidden=$('labAdvanced').hidden=$('labIntro').hidden=!lab;
 $('real').hidden=$('formats').hidden=$('guide').hidden=lab;
 if(lab){
  document.body.classList.add('tracking');
- document.title='教学机器人 · 动作跟踪实验｜人形机器人开源社区';
+ document.title='教学机器人 · 动作跟踪实验｜人形机器人笔记';
  $('heading').textContent='动作跟踪实验';
  $('mode').textContent='策略对比 · 选择训练框架 →';
  $('privacy').hidden=$('toolTitle').hidden=true;
