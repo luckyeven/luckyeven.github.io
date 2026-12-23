@@ -1,9 +1,11 @@
 import {axes} from './b93-play-control.js';
 import {jointLabel} from './b93-names.js';
-import {mountRobot} from './sm-flow-robot.js';
+import {mountRobot,knee} from './sm-flow-robot.js?v=2';
+import {cycle} from './sm-cycle.js';
+import {repo} from './sm-flow-steps.js?v=3';
 
-// Small, reproducible examples. No weights or measurements are read from a
-// checkpoint. Values in the value-network exercises share the same target.
+// Play provides the two acquisition steps. Network fitting uses independent
+// scalar examples. The last comparison changes only the knee output bias.
 const fmt=(n,p=2)=>n.toFixed(p).replace('-','−');
 const heading=(title,note)=>`<div class="fl-head"><strong>${title}</strong><span>${note}</span></div>`;
 const row=(k,v,attr='')=>`<div class="fl-row"><span>${k}</span><b ${attr}>${v}</b></div>`;
@@ -37,19 +39,51 @@ export function targets(){
 const target=targets()[1].y;
 export const squared=value=>({loss:(value-target)**2,grad:2*(value-target)});
 
-// Use the actuator order from the Play configuration. Hold the scalar input
-// constant to isolate the effect of each joint's home position and scale.
-function channelInspector(host){
+const action=cycle.play.action;
+const targetAngle=i=>axes[i][1]+axes[i][2]*action[i];
+function channelInspector(host,signal){
  host.innerHTML=`<summary>31 维动作与关节目标角</summary>
    <select aria-label="动作向量分量">${axes.map(([name],i)=>`<option value="${i}">a[${i}]　${jointLabel(name)}</option>`).join('')}</select>
    <div aria-hidden="true" class="fl-strip">${axes.map(()=>'<i></i>').join('')}</div>
-   <p></p><small>各轴均以 0.80 为示例输入。切换关节仅对照映射，动画仍展示左膝。</small>`;
+   <p></p><small>L01 第 0 帧 · <a href="${repo}checkpoints/latest/latest.pt" target="_blank" rel="noopener">latest.pt</a> · 第 482,900 步。每个分量取自同一次 CPU Play 推理。模型标记左膝。</small>
+   <div class="fl-local">
+    <button type="button" data-import>用本机 .pt 复算</button>
+    <input type="file" accept=".pt" hidden>
+    <small role="status">文件只在本机读取。复算使用相同的 L01 首帧输入。</small>
+    <p hidden></p>
+   </div>`;
  const select=host.querySelector('select');
- select.value='3';
+ const button=host.querySelector('[data-import]'),file=host.querySelector('input');
+ const note=host.querySelector('[role=status]'),comparison=host.querySelector('.fl-local p');
+ let result;
+ button.onclick=()=>file.click();
+ file.onchange=async()=>{
+  const selected=file.files[0];
+  if(!selected)return;
+  file.value='';button.disabled=true;result=null;comparison.hidden=true;
+  note.textContent='正在核对来源、文件摘要和动作分支张量…';
+  try{
+   const {compareL01}=await import('./sm-compare-pt.js');
+   if(signal.aborted)return;
+   const data=await compareL01(selected);
+   if(signal.aborted)return;
+   result=data;
+   const id=data.course?'与课程权重相同':data.recording?'与策略对比页默认权重相同':'与课程权重的文件摘要不同';
+   note.textContent='第 '+data.step.toLocaleString('en-US')+' 步，'+id+'。31 维动作的最大绝对差为 '+data.maxDiff.toExponential(2)+'。动画保留课程数据。';
+   select.onchange();
+  }catch(error){
+   if(!signal.aborted)note.textContent=error.message;
+  }finally{button.disabled=false}
+ };
+ select.value=String(knee);
  select.onchange=()=>{
   const i=Number(select.value),[,home,scale]=axes[i];
+  if(result){
+   comparison.hidden=false;
+   comparison.textContent='本机 a['+i+'] = '+fmt(result.out[i],6)+'，目标角 '+fmt(home+scale*result.out[i],5)+' rad。';
+  }
   host.querySelectorAll('i').forEach((cell,j)=>cell.classList.toggle('fl-chosen',i===j));
-  host.querySelector('p').textContent='目标角 ≈ '+fmt(home,3)+' + '+fmt(scale,4)+' × 0.80 ≈ '+fmt(home+scale*.8,3)+' rad';
+  host.querySelector('p').textContent='目标角 ≈ '+fmt(home,3)+' + '+fmt(scale,4)+' × ('+fmt(action[i],5)+') ≈ '+fmt(targetAngle(i),5)+' rad';
  };
  select.onchange();
 }
@@ -63,32 +97,32 @@ function capture({step,el,find,report,signal,state,scene}){
     <i>+</i><button data-input="1" aria-pressed="false"><span>身体观测</span><b>103 维</b></button>
     <i>→</i><button data-action disabled><span>Actor</span><b>计算动作</b></button>
   </div>` :last?
-  `<div class="fl-compare">${row('原记录 a[3]','0.8000')}${row('新策略 a[3]','—','data-new')}</div>
+  `<div class="fl-compare">${row('原记录 a[3]',fmt(action[knee],6))}${row('偏置调整后 a[3]','—','data-new')}</div>
   <div class="fl-control">${control('compare','用相同输入重新计算')}</div>` :
-  `<div class="fl-clock"><button data-slow aria-label="慢放一个控制周期">慢放</button><span>0</span><input aria-label="仿真时间，毫秒" type="range" min="0" max="20" step="1" value="0"><span>20 ms</span><output>0 ms</output></div>`);
- const pose=mountRobot(find('.fl-robot'),signal);
+  `<div class="fl-clock"><button data-slow aria-label="慢放一个控制周期">慢放</button><span>0</span><input aria-label="仿真时间，毫秒" type="range" min="0" max="20" step="2.5" value="0"><span>20 ms</span><output>0 ms</output></div>`);
+ const pose=mountRobot(find('.fl-robot'),signal,step);
  const channels=document.createElement('details');
  if(!last){
   channels.className='fl-channels';
   channels.hidden=first;
   el.append(channels);
-  channelInspector(channels);
+  channelInspector(channels,signal);
  }
  if(first){
-  const inputs=[...el.querySelectorAll('[data-input]')],action=find('[data-action]');
+  const inputs=[...el.querySelectorAll('[data-input]')],run=find('[data-action]');
   for(const [i,input] of inputs.entries())input.onclick=()=>{
    const active=input.getAttribute('aria-pressed')!=='true';
    input.setAttribute('aria-pressed',String(active));
    channels.hidden=true;channels.open=false;
    input.lastElementChild.textContent=i?(active?'103 维已接入':'103 维'):(active?'710 → 32 维':'710 维');
-   action.disabled=inputs.some(b=>b.getAttribute('aria-pressed')!=='true');
-   action.lastElementChild.textContent='计算动作';
-   report(!action.disabled?'32 维目标编码与 103 维观测合并为 135 维解码器输入。':active?(i?'身体观测包含 72 维状态表示和 31 维上一拍动作。':'编码器将参考运动压缩为 32 维特征。'):'策略计算需要两路输入。',false);
+   run.disabled=inputs.some(b=>b.getAttribute('aria-pressed')!=='true');
+   run.lastElementChild.textContent='计算动作';
+   report(!run.disabled?'32 维目标编码与 103 维观测合并为 135 维解码器输入。':active?(i?'身体观测包含 72 维状态表示和 31 维上一拍动作。':'编码器将参考运动压缩为 32 维特征。'):'策略计算需要两路输入。',false);
   };
-  action.onclick=()=>{
-   action.lastElementChild.textContent='31 维动作';
+  run.onclick=()=>{
+   run.lastElementChild.textContent='31 维动作';
    channels.hidden=false;channels.open=true;
-   report('输出向量的第 4 个分量 a[3] 控制左膝。示例中 a[3] = 0.80，目标角为 0.80 × π/4 ≈ 0.628 rad。');
+   report('第 4 个分量 a[3] = '+fmt(action[knee],6)+' 控制左膝。乘以 π/4 得到目标角 '+fmt(targetAngle(knee),5)+' rad。此时左膝仍处于初始角度。');
   };
  }else if(last){
   const compare=find('[data-fl="compare"]');
@@ -96,31 +130,28 @@ function capture({step,el,find,report,signal,state,scene}){
   compare.onclick=()=>{
    if(!stage){
     stage=1;
-    // Scalar decoder with a fixed hidden activation and an updated bias.
-    const {updated,initial}=actorUpdate();
-    const next=.8+updated[1]-initial[1];
-    find('[data-new]').textContent=fmt(next,4);
-    report('固定解码器末层输入，仅代入第 18 步的偏置变化。原记录仍为 0.8000，新动作是 '+fmt(next,4)+'。',false);
+    const next=cycle.exercise.action[knee];
+    find('[data-new]').textContent=fmt(next,6);
+    report('固定 L01 首帧输入，仅给左膝输出加上第 18 步示例中的偏置增量 0.0002。其余 30 个分量保持不变。',false);
     compare.textContent='推进仿真并追加记录';
    }else{
     pose(20);compare.disabled=true;compare.textContent='已追加至经验池';
-    report('经验池保留原动作并追加新记录。一次仿真推进 20 ms，本轮学习分别更新动力学、策略、价值网络 2、1、20 次。');
+    report('仿真推进 20 ms，左膝角为 '+fmt(cycle.exercise.states.at(-1)[7+knee],6)+' rad。经验池保留原动作并追加新记录。此处只比较单个偏置的作用。');
    }
   };
  }else{
-  const slider=find('input'),slow=find('[data-slow]'),output=find('output');
+  const slider=find('.fl-clock input'),slow=find('[data-slow]'),output=find('output');
   let time=0,frame=0;
   function stop(){
    cancelAnimationFrame(frame);frame=0;
    slow.textContent=time===20?'重放':time?'继续':'慢放';
   }
   function seek(t){
-   time=t;slider.value=t;output.textContent=t+' ms';pose(t);
+   time=t;slider.value=t;output.textContent=t+' ms';const angle=pose(t);
    state.clock=t;
    if(t===20){
-    stop();report('左膝角由 0.500 rad 增至 0.520 rad。姿态已经改变，三个网络的参数更新次数均为 0。');
-   }else if(!frame)report('仿真时间 '+t+' ms，左膝角 '+fmt(.5+.001*t,3)+' rad。区间内的姿态由线性插值示意。',false);
-   else if(t===1)report('慢放一个控制周期。左膝角在两个示例值间线性插值，角差图单独放大 40 倍。',false);
+    stop();report('8 个子步后，左膝角由 '+fmt(cycle.play.states[0][7+knee],6)+' 降至 '+fmt(angle,6)+' rad，仍高于目标角 '+fmt(targetAngle(knee),5)+' rad。仿真改变了姿态，网络参数保持不变。');
+   }else report((t?'完成 '+(t/cycle.dtMs)+' / 8 个子步':'初始姿态')+'，左膝角 '+fmt(angle,6)+' rad。控制器在每个子步使用同一目标角。',false);
   }
   slider.oninput=()=>{seek(+slider.value);stop()};
   slow.onclick=()=>{
@@ -129,7 +160,7 @@ function capture({step,el,find,report,signal,state,scene}){
    if(reduced())return seek(20);
    const start=performance.now()-time*110;
    function tick(now){
-    const n=Math.min(20,Math.max(0,Math.floor((now-start)/110)));
+    const n=Math.min(20,Math.max(0,cycle.dtMs*Math.floor((now-start)/(110*cycle.dtMs))));
     if(n!==time)seek(n);
     if(n<20)frame=requestAnimationFrame(tick);
    }

@@ -57,7 +57,14 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
   const context=canvas.getContext('webgl2',flags);
   if(!context)throw Error('当前浏览器不支持 WebGL 2');
   const gl=new T.WebGLRenderer({canvas,context,...flags});
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(quality)quality.hidden=true;onLost?.();});
+  let disposed=false;
+  function lost(e){
+    e.preventDefault();
+    if(disposed)return;
+    if(quality)quality.hidden=true;
+    onLost?.();
+  }
+  canvas.addEventListener('webglcontextlost',lost);
   const count=model.links.reduce((n,l)=>n+l.visuals.length,0);
   const preview=model.preview??(await import('./b93-data.js?v=7')).preview;
   const lightweight=buildGeometry(await decodePreview(preview),count);
@@ -114,6 +121,7 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
   function prepareOverlay(){
     if(overlay||loading||!needsOverlay())return;
     loading=import('./anatomy-overlay.js?v=atlas1').then(m=>{
+      if(disposed)return;
       overlay=m.makeOverlay(container,model,joints,links);draw();
     }).catch(e=>{
       loading=null;
@@ -141,7 +149,7 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
     canvas.dispatchEvent(updated);
   }
   function draw(){
-    if(queued || playing)return;
+    if(disposed || queued || playing)return;
     queued=requestAnimationFrame(()=>{queued=0;render();});
   }
   const debug=context.getExtension('WEBGL_debug_renderer_info');
@@ -174,6 +182,7 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
       for(let i=0;i<count;i+=8){
         if(playing && slow)await new Promise(r=>setTimeout(r,40));
         else await new Promise(r=>requestAnimationFrame(r));
+        if(disposed){high.forEach(g=>g.dispose());return;}
         const batch=records.slice(i,i+8);
         high.push(...buildGeometry(batch,batch.length));
       }
@@ -194,6 +203,7 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
         quality.textContent='…';
         quality.setAttribute('aria-busy','true');
         await refine();
+        if(disposed)return;
         quality.removeAttribute('aria-busy');
         quality.disabled=false;
         if(!meshes){
@@ -307,10 +317,27 @@ export async function mount(container,model,{small=false,onPick,onLost,lesson=fa
   }
   const observer=new ResizeObserver(resize);
   resize();view();focus();observer.observe(container);
-  if(quality&&(navigator.connection?.saveData||matchMedia('(max-width:825px), (pointer:coarse)').matches)){
+  if(quality&&(lesson||navigator.connection?.saveData||matchMedia('(max-width:825px), (pointer:coarse)').matches)){
     enableQualityChoice();
   }else if(!lesson)refine();
-  return {pose,focus,view,canvas,setPlaying,project,layers,explode,zoom(factor){
+  // Lessons replace their viewport as the reader advances. Release the WebGL
+  // context immediately, including the unused resolution of each mesh.
+  function dispose(){
+    if(disposed)return;
+    disposed=true;
+    observer.disconnect();cancelAnimationFrame(queued);
+    if(quality)quality.onclick=null;
+    canvas.removeEventListener('webglcontextlost',lost);
+    orbit.removeEventListener('change',draw);orbit.dispose();
+    const geometry=new Set([...lightweight,...(meshes||[])]);
+    scene.traverse(obj=>{
+      if(obj.geometry)geometry.add(obj.geometry);
+      obj.material?.map?.dispose();obj.material?.dispose();
+    });
+    geometry.forEach(g=>g.dispose());
+    gl.dispose();gl.forceContextLoss();canvas.remove();
+  }
+  return {pose,focus,view,canvas,setPlaying,project,layers,explode,dispose,zoom(factor){
     const offset=camera.position.clone().sub(orbit.target);
     camera.position.copy(offset.multiplyScalar(factor)).add(orbit.target); orbit.update();
   }};

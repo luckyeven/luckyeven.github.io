@@ -599,6 +599,16 @@ PY</code></pre></details>
  <tr><th scope="row">rise-left</th><td>45.63</td><td>23.63</td><td>5.30</td></tr>
  <tr><th scope="row">show-spin</th><td>34.61</td><td>14.42</td><td>—</td></tr>
  </tbody></table>
+ <details><summary>同一份 latest.pt 在不同 CPU 上的复测结果</summary>
+ <p>本次复测使用开源第 482,900 步的权重，SHA-256 前 12 位为 <code>d800d2f4654c</code>。在 Linux x86-64 上使用 PyTorch 2.5.1 CPU、MuJoCo 3.3.3 和 NumPy 1.26.4。启动 Python 前设置 <code>export MKL_CBWR=COMPATIBLE</code>，得到下表。</p>
+ <table class="run-results" data-cpu="compatible"><thead><tr><th>动作</th><th>根部<br>cm</th><th>关节<br>°</th><th>首警<br>s</th></tr></thead><tbody>
+ <tr><th scope="row">L01</th><td>2.63</td><td>4.31</td><td>—</td></tr>
+ <tr><th scope="row">rise-front</th><td>80.70</td><td>22.60</td><td>4.32</td></tr>
+ <tr><th scope="row">rise-right</th><td>10.85</td><td>12.78</td><td>—</td></tr>
+ <tr><th scope="row">rise-left</th><td>45.75</td><td>23.62</td><td>5.30</td></tr>
+ <tr><th scope="row">show-spin</th><td>34.61</td><td>14.42</td><td>—</td></tr>
+ </tbody></table>
+ <p>在同一台机器上恢复默认数学库设置后，正面起身首次报警从第 216 帧提前到第 213 帧，即 4.26 秒。两次计算的首帧动作最大绝对差约为 0.000003。动作差异逐步累积，到第 166 帧时，仿真器检测到的接触点数量开始不同。比较两份权重时，应固定求解器、计算环境和动作初态。</p></details>
  <p>正面起身从 4.28 秒附近回看，检查双脚落点和手离地的先后。回旋踢没有报警，根部却偏离了 34.61 cm。<a href="${blob}scripts/b93_play.py">Play 的警报</a>只看高度差是否超过 0.25 m 或躯干竖直投影差是否超过 0.8，水平漂移也要单独看。窗口的单帧关节平均绝对误差与上表全段指标口径不同。</p>
  <h3>按任务选权重</h3>
  <ol><li><b>先定必须完成的动作。</b>例如要求走完全程、三种起身都能站稳、回旋踢落地不倒。任一项失败就记录原因。若两份都失败，保留原基线继续改进。</li>

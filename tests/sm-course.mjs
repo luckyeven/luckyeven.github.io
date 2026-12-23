@@ -264,6 +264,10 @@ test('pinned repository links, all 64 original motions and bundled training prof
  }
 });
 
+// Contact-rich motions are sensitive to the numerical kernel. Use the
+// reproducible Linux profile for both the threshold and the full table.
+const playEnv={...process.env,PYTHONDONTWRITEBYTECODE:'1'};
+if(process.platform==='linux')playEnv.MKL_CBWR='COMPATIBLE';
 test('original CPU player reproduces the L01 lesson, spin drift and first rise threshold',{skip:!process.env.B93_VERIFY_CPU},()=>{
  assert.ok(project,'B93_PROJECT_DIR is required');
  const example=examples(lessons[0])[0].code;
@@ -303,7 +307,7 @@ for key in ("L01","show-spin","rise-front"):
     if key=="L01":
         assert np.allclose(err[94:97,10],[-.02733,-.03602,-.04504],atol=5e-6)
         assert round(float(np.rad2deg(np.sqrt(np.mean(err[:,7:]**2)))),2)==4.31
-`],{cwd:project,env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},timeout:120000});
+`],{cwd:project,env:playEnv,timeout:120000});
 });
 
 test('the lesson builds public CLI commands and compares local checkpoint directories without uploads',()=>{
@@ -328,8 +332,11 @@ test('the lesson builds public CLI commands and compares local checkpoint direct
 
 test('the copied review code reproduces every row with the bundled CPU policy',{skip:!process.env.B93_VERIFY_CPU},()=>{
  const python=examples(lessons[6]).find(x=>x.code.startsWith("@'")).code.split('\n').slice(1,-1).join('\n');
- const output=execFileSync(process.env.PYTHON||'python',['-B','-c',python.replace('default_run()]',"Path('checkpoints/latest')]")],{cwd:project,timeout:120000,encoding:'utf8'});
- const rows=[...lessons[6].html.matchAll(/<tr><th scope="row">([\w-]+)<\/th><td>([\d.]+)<\/td><td>([\d.]+)<\/td><td>([\d.]+|—)<\/td><\/tr>/g)];
+ const output=execFileSync(process.env.PYTHON||'python',['-B','-c',python.replace('default_run()]',"Path('checkpoints/latest')]")],{cwd:project,env:playEnv,timeout:120000,encoding:'utf8'});
+ const tables=[...lessons[6].html.matchAll(/<table class="run-results"[^>]*>[\s\S]*?<\/table>/g)];
+ assert.equal(tables.length,2);
+ const table=tables.find(([markup])=>markup.includes('data-cpu="compatible"')===(process.platform==='linux'));
+ const rows=[...table[0].matchAll(/<tr><th scope="row">([\w-]+)<\/th><td>([\d.]+)<\/td><td>([\d.]+)<\/td><td>([\d.]+|—)<\/td><\/tr>/g)];
  assert.equal(rows.length,5);
  for(const [,key,cm,deg,first] of rows){
   assert.ok(output.split(/\r?\n/).includes([key,cm,deg,first==='—'?'-':first].join(' ')),key);

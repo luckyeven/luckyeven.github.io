@@ -298,3 +298,15 @@ body:has(.sf-shell) #st-nav{margin-top:12px}
  .fl-channels{margin:0 10px 8px}
  .fl-channels summary{padding-top:6px;font-size:12px}
 }
+.fl-knee{position:absolute;pointer-events:none;bottom:14px;left:14px;padding:8px 10px;width:112px;border:1px solid var(--rule);border-radius:11px;background:var(--book-bg);font-size:12px;font-variant-numeric:tabular-nums;color:var(--copy)}
+.fl-knee svg{display:block;margin:6px 0;width:100%;color:var(--sm-blue)}
+.fl-knee b{color:var(--sm-blue)}
+.fl-channels a{color:var(--sm-blue)}
+@container (max-width:400px){
+ .fl-knee{bottom:7px;left:7px;padding:6px;width:82px;font-size:10px}
+}
+.fl-local{margin-top:10px;border-top:1px solid var(--rule);padding:10px 0 1px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px}
+.fl-local button{font-size:13px;padding:6px 10px}
+.fl-local small{margin:0;overflow-wrap:anywhere}
+.fl-local p{grid-column:1/-1}
+@container (max-width:385px){.fl-local{grid-template-columns:1fr}}

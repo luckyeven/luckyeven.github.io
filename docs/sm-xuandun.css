@@ -1,0 +1,24 @@
+.xd-stage{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;color:#15365b;background:radial-gradient(ellipse at 50% 51%,#fff,#d9eaff 73%,#cbdef7)}
+.xd-stage::before{content:"";position:absolute;inset:74% -24% -22%;background:linear-gradient(transparent,#b2d1f580),repeating-linear-gradient(0deg,#649ad327 0 1px,transparent 1px 18px),repeating-linear-gradient(90deg,#649ad327 0 1px,transparent 1px 45px);transform:perspective(125px) rotateX(53deg);mask-image:linear-gradient(transparent,#000)}
+.xd-surface{position:absolute;inset:0}
+.xd-surface canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.xd-surface canvas:active{cursor:grabbing}
+.xd-stage [hidden]{display:none!important}
+.xd-name,.xd-controls,.xd-pin,.xd-status{position:absolute;font-size:12px;line-height:1.45}
+.xd-name{top:15px;left:15px;pointer-events:none;font-weight:680;letter-spacing:.015em}
+.xd-name small{display:block;font:550 10px/1.6 ui-monospace,monospace;letter-spacing:.11em;opacity:.78}
+.xd-controls{right:10px;top:9px;display:flex;gap:6px}
+.xd-stage .xd-controls button,.xd-pin b{border:1px solid #b9d1ed;color:inherit;border-radius:9px;background:#fffffff2;box-shadow:0 2px 5px #274d7710;padding:5px 9px;min-height:30px;font-size:12px;line-height:1.35;font-weight:600}
+.xd-stage .xd-controls button:is(:hover,[aria-pressed=true]){color:white;background:#185dc3;border-color:#185dc3}
+.xd-status{inset:45% 0 auto;text-align:center}
+.xd-pin{top:0;left:0;pointer-events:none;white-space:nowrap}
+.xd-pin b{font-variant-numeric:tabular-nums;display:block;position:relative}
+.xd-pin i{height:1.5px;position:absolute;top:50%;background:#e9751c;transform-origin:0 50%}
+.xd-pin i::after{content:"";width:7px;height:7px;border:1.5px solid white;box-shadow:0 0 0 3px #f47e3340;background:#f47e33;border-radius:50%;position:absolute;right:-4px;top:-3px}
+:root[data-theme=dark] .xd-stage{background:radial-gradient(ellipse at 50% 45%,#8aa4bf,#354f70 68%,#172f4b);color:#fff}
+:root[data-theme=dark] .xd-controls button,:root[data-theme=dark] .xd-pin b{background:#0e233ce8;color:#f4f8ff;border-color:#ffffff38}
+@container (max-width:380px){
+ .xd-stage .xd-controls button,.xd-pin b{padding:5px 6px;font-size:11px;min-height:27px}
+ .xd-controls{gap:4px;right:6px;top:7px;flex-direction:column-reverse;align-items:flex-end}
+ .xd-name{left:9px;top:10px;font-size:11px}
+}

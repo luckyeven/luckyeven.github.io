@@ -1,6 +1,6 @@
-import {sequence,phases,repo} from './sm-flow-steps.js?v=2';
+import {sequence,phases,repo} from './sm-flow-steps.js?v=3';
 import {mountCredit} from './sm-credit.js?v=2';
-import {mountLab} from './sm-flow-lab.js';
+import {mountLab} from './sm-flow-lab.js?v=2';
 import {mountWorld} from './sm-flow-world.js';
 import {mountRollout} from './sm-flow-rollout.js';
 import {guide,predictions} from './sm-flow-guide.js';
@@ -198,7 +198,7 @@ export function mount(root,{signal,option,setLesson}){
    <dialog class="sf-index" aria-label="训练步骤目录"><header><h2>训练步骤</h2><button aria-label="关闭目录">${icon('close')}</button></header><div>${list}</div></dialog>
   </section>
   <section id="flow-credit" class="card" tabindex="-1" hidden></section>
-  <div class="sf-foot st-note"><span>关节运动与数值采用简化算例。网络维度及更新次数依据<a href="${repo}checkpoints/latest/config.json">开源配置</a>。</span><span><a href="#iteration">逐帧回放</a><a href="#graph/b93">网络结构</a><a href="#source/b93">源码与公式</a></span></div>
+  <div class="sf-foot st-note"><span>前两步回放玄盾 B93 的 L01 首个控制周期，采用<a href="${repo}checkpoints/latest/config.json">第 482,900 步权重</a>。<a href="replay.html?clip=L01">策略对比</a>的默认回放为第 492,900 步。</span><span><a href="#iteration">逐帧回放</a><a href="#graph/b93">网络结构</a><a href="#source/b93">源码与公式</a></span></div>
   <p class="sf-license st-note">源码节选仅移除公共缩进。© 2026 The SuperMimic Authors · <a href="${repo}LICENSE">Apache 2.0</a></p>`;
  const shell=q('.sf-shell'),scene=q('.sf-scene'),plate=q('.sf-plate'),svg=q('.sf-diagram'),inspect=q('.sf-inspect'),ref=q('.sf-ref'),index=q('.sf-index');
  const speed=q('.sf-keys select'),slider=q('.sf-track input'),play=q('[data-fplay]'),rerun=q('[data-frerun]');
@@ -335,6 +335,7 @@ export function mount(root,{signal,option,setLesson}){
   q('.sf-heading h2').textContent=row.title;
   q('[data-menu] span').textContent=pad(number)+' / '+(last+1);
   q('.sf-type strong').textContent=phase[1]+'　/　'+names[row.kind];
+  q('.sf-type span').textContent=number<=2?'L01 · 482,900 步':number===23?'偏置对照实验':'教学算例';
   slider.value=number;
   slider.setAttribute('aria-valuetext',phase[1]+'，'+row.title);
   q('.sf-track span').textContent='第 '+number+' 步';

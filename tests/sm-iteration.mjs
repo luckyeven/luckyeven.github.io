@@ -2,7 +2,24 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {iteration,modes} from '../docs/sm-iteration.js';
+import {gunzipSync} from 'node:zlib';
+import {iteration,modes,referencePose} from '../docs/sm-iteration.js';
+
+test('The 32 iteration poses and interpolated knee follow the L01 reference in SI units',()=>{
+ const source=new URL('../docs/motions/data/L01.bin',import.meta.url);
+ const {frames}=JSON.parse(gunzipSync(readFileSync(source))).clips.find(c=>c.id==='L01');
+ const rad=Math.PI/180;
+ for(let i=80;i<=111;i++){
+  const {q,move,rot}=referencePose(i);
+  assert.deepEqual(q,frames[i].slice(0,31).map(v=>v*rad));
+  assert.deepEqual(move,frames[i].slice(31,34).map(v=>v*.001));
+  assert.deepEqual(rot,frames[i].slice(34,37).map(v=>v*rad));
+ }
+ assert.equal((referencePose(95).q[3]/rad).toFixed(2),'37.35');
+ const half=referencePose(95.5).q[3];
+ assert.ok(Math.abs(half-(frames[95][3]+frames[96][3])*rad/2)<1e-10);
+ assert.throws(()=>referencePose(112),RangeError);
+});
 for(const n of [1096,256])test('B93 playback tracks one successful learning event for '+n+' environments',()=>{
  const rows=iteration(n);
  const totals=[0,0,0];

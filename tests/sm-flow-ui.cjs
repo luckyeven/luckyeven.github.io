@@ -4,6 +4,10 @@ const base=process.argv[2]||'http://127.0.0.1:8947/';
 async function inspect(browser,width,height){
  const page=await browser.newPage({viewport:{width,height},isMobile:width<760,hasTouch:width<760,reducedMotion:width===320?'reduce':'no-preference'});
  const errors=[];
+ if(width===320)await page.addInitScript(()=>{
+  const get=HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind==='webgl2'?null:get.call(this,kind,...args)};
+ });
  page.on('pageerror',err=>errors.push(err.message));
  page.on('response',res=>{if(res.status()>=400)errors.push(res.url())});
  page.setDefaultTimeout(6500);
@@ -14,7 +18,11 @@ async function inspect(browser,width,height){
  }
  await page.goto(base+'#home');
  await click('.sm-studios:visible a[href$="#flow"]');
- await at('.fl-robot canvas').waitFor();
+ await at('.fl-robot .xd-pin:visible').waitFor();
+ assert.match(await at('.fl-robot canvas').getAttribute('aria-label'),/玄盾 B93.*0.4994/);
+ if(width===320)assert.equal(await at('.fl-robot').getAttribute('data-renderer'),'cpu');
+ await click('[data-close]');assert.equal(await at('[data-close]').innerText(),'全身视角');
+ await click('[data-close]');
  await assert.equal(await at('.sf-plate').isVisible(),false);
  await click('[data-view="1"]');
  await at('.sf-diagram').waitFor();
@@ -53,14 +61,26 @@ async function inspect(browser,width,height){
  await click('[data-input="1"]');
  assert.ok(await at('[data-action]').isDisabled());
  await click('[data-input="0"]');await click('[data-action]');
- await note(/0.628/);
+ await note(/0.515524.*0.40489/);
+ if(process.env.B93_V5_PT && width===1280){
+  const buffer=require('node:fs').readFileSync(process.env.B93_V5_PT);
+  const network=[];page.on('request',r=>{if(r.method()!=='GET'||r.url().includes('latest'))network.push(r.url())});
+  const input=at('.fl-local input');
+  await input.setInputFiles({name:'latest 2.pt',mimeType:'application/octet-stream',buffer});
+  await page.waitForFunction(()=>document.querySelector('.fl-local [role=status]').textContent.includes('课程权重相同'));
+  assert.match(await at('.fl-local p').innerText(),/0.515524/);
+  await input.setInputFiles({name:'latest.pt',mimeType:'application/octet-stream',buffer:Buffer.from('wrong')});
+  await page.waitForFunction(()=>!document.querySelector('[data-import]').disabled);
+  assert.equal(await at('.fl-local p').isVisible(),false);
+  assert.deepEqual(network,[]);
+ }
  assert.equal(await at('.fl-channels select').inputValue(),'3');
- await at('.fl-channels select').selectOption('4');assert.match(await at('.fl-channels p').innerText(),/0.236/);
+ await at('.fl-channels select').selectOption('4');assert.match(await at('.fl-channels p').innerText(),/0.13711/);
  await step(2);await click('[data-answer="1"]');
  await fill('.fl-clock input',10);
- assert.match(await at('.fl-robot canvas').getAttribute('aria-label'),/0.510/);
+ assert.match(await at('.fl-robot canvas').getAttribute('aria-label'),/0.4947/);
  assert.equal(await seek.inputValue(),'2');
- await fill('.fl-clock input',20);await note(/0.520/);await counts(0,0,0);
+ await fill('.fl-clock input',20);await note(/0.490753/);await counts(0,0,0);
  await click('[data-view="2"]');await click('[data-view="0"]');
  assert.equal(await at('.fl-clock input').inputValue(),'20');
  await step(3);await wm('reset');await note(/切断/);await wm('continue');
@@ -90,7 +110,7 @@ async function inspect(browser,width,height){
  await fill('.fl-slider input',2.8);assert.ok(await at('[data-fl="descend"]').isDisabled());
  await step(22);await counts(2,1,0);await lab('one');await counts(2,1,1);
  await lab('run');await page.waitForFunction(()=>document.querySelector('[data-steps]').textContent==='20 / 20',null,{timeout:12000});
- await counts(2,1,20);await step(23);await lab('compare');await lab('compare');await note(/新记录/);
+ await counts(2,1,20);await step(23);await lab('compare');assert.equal(await at('[data-new]').innerText(),'0.515724');await lab('compare');await note(/新记录/);
  await click('[data-fnext]');await click('[data-test="1"]');
  assert.match(await at('.sf-summary [role=status]').innerText(),/反向传播/);
  await click('[data-start]');await counts(0,0,0);
