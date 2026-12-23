@@ -1,4 +1,4 @@
-import {mountXuandun} from './sm-xuandun.js?v=1';
+import {mountXuandun} from './sm-xuandun.js?v=2';
 import {euler} from './b93-lesson.js';
 import {basePosition,sub} from './b93-fk.js';
 import {cycle} from './sm-cycle.js';
@@ -39,6 +39,7 @@ export function mountRobot(container,signal,step){
   }
   return pose.q[knee];
  }
+ update.focus=show.focus;
  update(0);
  return update;
 }

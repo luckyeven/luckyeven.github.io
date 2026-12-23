@@ -1,3 +1,4 @@
+import {mountLayers} from './sm-layers.js?v=1';
 // Two scalar observations, two hidden neurons, one unconstrained scalar output.
 const start=[.6,-.4,.1,-.7,.5,-.1,.8,-.6,.05];
 const names=['w₁₁','w₁₂','b₁','w₂₁','w₂₂','b₂','v₁','v₂','c'];
@@ -123,7 +124,8 @@ export function mount(root,{signal,go}){
  root.innerHTML=`<div class="nn-area">
  <div class="card nn-left"><div class="st-actions"><div class="seg nn-seg">${buttons.map((s,i)=>`<button data-nphase="${i}">${i+1} · ${s}</button>`).join('')}</div>
  <button class="primary" data-auto>播放一次</button></div>
- <div class="nn-canvas"></div>
+ <div class="nn-switch" role="group" aria-label="网络规模"><button data-small aria-pressed="true">九个参数</button><button data-expand aria-pressed="false">展开为多层网络</button></div>
+ <div class="nn-canvas"></div><div class="nn-large" hidden></div>
  <div class="nn-meter" role="img" aria-label="刻度尺表示指令与目标的距离，圆点是网络输出，竖线是目标">
   <div class="nn-meter-label"></div>
   <div class="nn-scale"><i class="nn-gap"></i><i class="nn-now"></i><i class="nn-before"></i><i class="nn-target"></i></div>
@@ -154,6 +156,20 @@ export function mount(root,{signal,go}){
  const fields=[...root.querySelectorAll('[data-input]')];
  const range=q('.nn-label input'),mobile=q('.nn-mobile input');
  const auto=q('[data-auto]');
+ let large;
+ function scale(expanded){
+  stop();
+  q('.nn-canvas').hidden=expanded;q('.nn-large').hidden=!expanded;
+  q('[data-small]').setAttribute('aria-pressed',String(!expanded));
+  q('[data-expand]').setAttribute('aria-pressed',String(expanded));
+  if(expanded){
+   if(!large)large=mountLayers(q('.nn-large'),signal,{model:'tiny',example:{x,p,y,nl},
+    onDirection(back){stop();phase=back?2:0;render(false,true)}});
+   large.example({x,p,y,nl},phase);
+  }else large?.stop();
+ }
+ q('[data-expand]').onclick=()=>scale(true);
+ q('[data-small]').onclick=()=>scale(false);
  const math=(sel,tex)=>{if(window.katex)window.katex.render(tex,q(sel),{throwOnError:false,displayMode:true});else q(sel).textContent=tex};
  function formula(){
  const activation=nl?String.raw`\tanh(z_j)`:'z_j';
@@ -170,7 +186,7 @@ export function mount(root,{signal,go}){
  function resetState(){
   m=p.map(()=>0);v=p.map(()=>0);t=0;phase=0;prev=null;
  }
- function render(dragging=false){
+ function render(dragging=false,animate=false){
   q('.nn-area').classList.toggle('nn-dragging',dragging);
   q('.nn-area').classList.remove('nn-paused');
   const r=pass(p,x,y,nl),s=prev&&phase===3?prev.r:r,before=prev&&phase===3?prev.p:p;
@@ -179,6 +195,7 @@ export function mount(root,{signal,go}){
   const line=factors.map(([,n])=>signed(n)).join(' × ')+' ≈ '+number(s.g[idx],6);
   const u=phase===3?prev.u:update(p,r.g,m,v,t+1,lr,adam);
   q('.nn-area').dataset.phase=phase;
+  if(large&&!q('.nn-large').hidden)large.example({x,p,y,nl},phase,animate);
   q('.nn-canvas').innerHTML=drawPath(p,x,r,idx,phase,nl);
   q('.nn-tokens').innerHTML=tokens(idx,phase,r,s,trace,y);
   const limit=Math.max(1,Math.abs(r.a),Math.abs(s.a));
@@ -248,21 +265,21 @@ export function mount(root,{signal,go}){
  function choose(i){stop();idx=i;render()}
  q('.nn-canvas').onclick=e=>{let w=e.target.closest('[data-wire]');if(w)choose(+w.dataset.wire)};
  root.querySelectorAll('[data-param]').forEach(b=>b.onclick=()=>choose(+b.dataset.param));
- root.querySelectorAll('[data-nphase]').forEach((b,i)=>b.onclick=()=>{stop();if(i===3){if(phase!==3)step()}else{phase=i;render()}});
+ root.querySelectorAll('[data-nphase]').forEach((b,i)=>b.onclick=()=>{stop();if(i===3){if(phase!==3)step()}else{phase=i;render(false,i!==1)}});
  auto.onclick=()=>{
   if(timer){stop();auto.textContent='继续';return}
   if(phase===3)phase=0;
-  auto.textContent='暂停';render();
+  auto.textContent='暂停';render(false,phase!==1);
   timer=setInterval(()=>{
    if(document.hidden||!root.isConnected||!root.getClientRects().length){stop();return}
-   if(phase===2){stop();step()}else{phase++;render()}
+   if(phase===2){stop();step()}else{phase++;render(false,phase===2)}
   },4200);
  };
  document.addEventListener('visibilitychange',stop);
  signal.addEventListener('abort',()=>{stop();document.removeEventListener('visibilitychange',stop)});
  q('[data-zero]').onclick=()=>{
   stop();p[6]=0;idx=0;resetState();phase=2;render();
-  q('.nn-canvas').scrollIntoView({block:'center'});
+  q(q('.nn-canvas').hidden?'.nn-large':'.nn-canvas').scrollIntoView({block:'center'});
  };
  q('[data-again]').onclick=()=>{stop();step()};
  q('[data-open]').onclick=()=>go('graph','b93');
@@ -273,6 +290,7 @@ export function mount(root,{signal,go}){
  selections[1].onchange=e=>{adam=!!e.target.selectedIndex;change()};
  selections[2].onchange=e=>{lr=+e.target.value;stop();phase=0;render()};
  q('[data-reset]').onclick=()=>{
+  if(large)scale(false);
   p=[...start];idx=0;x=[.5,-.25];y=.2;nl=true;adam=false;lr=.1;
   selections[0].selectedIndex=selections[1].selectedIndex=0;selections[2].value=lr;formula();change();
  };

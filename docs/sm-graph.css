@@ -124,3 +124,25 @@
 .ng .ng-steps span{display:grid;font-size:20px;line-height:1;color:var(--sm-blue);text-align:center}
 .ng .ng-steps span:after{content:'←';color:var(--ember)}
 .ng .ng-steps.ng-cutoff span:first-of-type:after{content:'⊥'}
+.ng .ng-line{display:flex;justify-content:space-between;gap:10px;align-items:center;scroll-margin-top:12px}
+.ng .ng-pick{margin-bottom:0;min-width:32%}
+.ng .ng-pick button{padding:7px 16px}
+.ng .ng-section{margin:25px 2px 14px}
+.ng .ng-stack{min-width:0}
+.ng-tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.ng-tasks:has(.ng-freeze[hidden]){grid-template-columns:minmax(0,760px);justify-content:center}
+.ng .ng-tasks .ng-freeze{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+.ng-tasks .ng-freeze .ng-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ng .ng-stack details{margin-top:0}
+.ng .ng-stack h3{font-size:16px}
+@container net (width < 860px){
+ .ng .ng-line{flex-wrap:wrap}
+ .ng .ng-tasks{grid-template-columns:minmax(0,1fr)}
+ .ng .ng-line .ng-pick{min-width:240px}
+}
+@container net (width < 670px){
+ .ng .ng-line .ng-pick{width:100%}
+ .ng .ng-line .ng-modes{width:100%;display:flex}
+ .ng .ng-note{font-size:13px;line-height:1.6;margin-block:8px 12px}
+ .ng .ng-line button{padding-inline:5px;font-size:13px}
+}

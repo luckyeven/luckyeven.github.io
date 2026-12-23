@@ -85,7 +85,7 @@ async function inspect(browser,width,height){
  assert.equal(await at('.fl-clock input').inputValue(),'20');
  await step(3);await wm('reset');await note(/切断/);await wm('continue');
  await step(4);await wm('eight');await wm('on');await note(/8 行/);
- await step(5);for(let i=0;i<7;i++)await wm('once');await note(/0.63/);
+ await step(5);await click('[data-lab-single]');for(let i=0;i<7;i++)await wm('once');await note(/0.63/);
  await step(6);await click('.swm-col[data-index="6"]');await note(/第 7 行/);
  await click('.swm-col[data-index="7"]');await note(/0.01/);
  await step(7);await wm('back');await counts(0,0,0);

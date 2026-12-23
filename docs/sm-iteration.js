@@ -1,4 +1,4 @@
-import {mountXuandun} from './sm-xuandun.js?v=1';
+import {mountXuandun} from './sm-xuandun.js?v=2';
 import {poseFromFrame,RAD} from './b93-model.js?v=8';
 
 // One successful learning event, after replay warm-up. Code excerpts from

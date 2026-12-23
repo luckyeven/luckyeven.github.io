@@ -1,6 +1,7 @@
+import {mountLayers} from './sm-layers.js?v=1';
 import {axes} from './b93-play-control.js';
 import {jointLabel} from './b93-names.js';
-import {mountRobot,knee} from './sm-flow-robot.js?v=2';
+import {mountRobot,knee} from './sm-flow-robot.js?v=3';
 import {cycle} from './sm-cycle.js';
 import {repo} from './sm-flow-steps.js?v=3';
 
@@ -41,11 +42,11 @@ export const squared=value=>({loss:(value-target)**2,grad:2*(value-target)});
 
 const action=cycle.play.action;
 const targetAngle=i=>axes[i][1]+axes[i][2]*action[i];
-function channelInspector(host,signal){
+function channelInspector(host,signal,first){
  host.innerHTML=`<summary>31 维动作与关节目标角</summary>
    <select aria-label="动作向量分量">${axes.map(([name],i)=>`<option value="${i}">a[${i}]　${jointLabel(name)}</option>`).join('')}</select>
    <div aria-hidden="true" class="fl-strip">${axes.map(()=>'<i></i>').join('')}</div>
-   <p></p><small>L01 第 0 帧 · <a href="${repo}checkpoints/latest/latest.pt" target="_blank" rel="noopener">latest.pt</a> · 第 482,900 步。每个分量取自同一次 CPU Play 推理。模型标记左膝。</small>
+   <p></p><small>L01 第 0 帧 · <a href="${repo}checkpoints/latest/latest.pt" target="_blank" rel="noopener">latest.pt</a> · 第 482,900 步。每个分量取自同一次 CPU Play 推理。${first?'模型按通道顺序标记关节，31 个分量由同一次前向计算产生。':'模型标记左膝。'}</small>
    <div class="fl-local">
     <button type="button" data-import>用本机 .pt 复算</button>
     <input type="file" accept=".pt" hidden>
@@ -106,11 +107,51 @@ function capture({step,el,find,report,signal,state,scene}){
   channels.className='fl-channels';
   channels.hidden=first;
   el.append(channels);
-  channelInspector(channels,signal);
+  channelInspector(channels,signal,first);
  }
  if(first){
   const inputs=[...el.querySelectorAll('[data-input]')],run=find('[data-action]');
+  const robot=find('.fl-robot'),switcher=document.createElement('div'),net=document.createElement('div');
+  switcher.className='fl-switch';
+  switcher.innerHTML='<button data-ml-robot aria-pressed="true">玄盾模型</button><button data-ml-actor aria-pressed="false">多层网络</button>';
+  net.className='fl-stack';net.hidden=true;
+  el.prepend(switcher);robot.after(net);
+  const [body,network]=switcher.children,select=channels.querySelector('select');
+  let job=0,viewer;
+  function stop(){clearInterval(job);job=0}
+  function screen(showNet){
+   stop();robot.hidden=showNet;net.hidden=!showNet;
+   body.setAttribute('aria-pressed',String(!showNet));network.setAttribute('aria-pressed',String(showNet));
+   if(!showNet)viewer?.stop();
+  }
+  function channel(i){
+   select.value=String(i);select.onchange();pose.focus(i);
+  }
+  function scan(){
+   screen(false);
+   if(reduced())return channel(knee);
+   let i=0;
+   channel(0);
+   job=setInterval(()=>{
+    if(++i===31){stop();channel(knee)}else channel(i);
+   },108);
+  }
+  function openNet(){
+   screen(true);
+   viewer??=mountLayers(net,signal,{model:'actor',compact:true,onEnd:scan,
+    onJoint(i){channels.hidden=false;channels.open=true;channel(i)}});
+  }
+  body.onclick=()=>screen(false);
+  network.onclick=openNet;
+  select.addEventListener('change',()=>{screen(false);pose.focus(+select.value)},{signal});
+  robot.addEventListener('pointerdown',stop,{signal});
+  robot.querySelector('[data-close]').addEventListener('click',()=>{stop();channel(knee)},{signal});
+  channels.addEventListener('pointerdown',stop,{signal});
+  scene.addEventListener('suspend',stop,{signal});
+  signal.addEventListener('abort',stop,{once:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
   for(const [i,input] of inputs.entries())input.onclick=()=>{
+   screen(false);channel(knee);
    const active=input.getAttribute('aria-pressed')!=='true';
    input.setAttribute('aria-pressed',String(active));
    channels.hidden=true;channels.open=false;
@@ -121,6 +162,7 @@ function capture({step,el,find,report,signal,state,scene}){
   };
   run.onclick=()=>{
    run.lastElementChild.textContent='31 维动作';
+   channel(knee);openNet();viewer.playActor();
    channels.hidden=false;channels.open=true;
    report('第 4 个分量 a[3] = '+fmt(action[knee],6)+' 控制左膝。乘以 π/4 得到目标角 '+fmt(targetAngle(knee),5)+' rad。此时左膝仍处于初始角度。');
   };
@@ -173,16 +215,19 @@ function capture({step,el,find,report,signal,state,scene}){
  }
 }
 
-function updateActor({el,find,report,count}){
+function updateActor({el,find,report,count,signal}){
  const {raw,norm,unit,clipped,initial,updated}=actorUpdate();
  const arr=[raw,unit,clipped,updated];
  el.innerHTML=heading('策略参数的更新','两个偏置的首步 Adam 示例')+
-  `<div class="fl-grad"><span>运算</span><span>编码器</span><span>解码器</span>
+  `<div class="fl-update-net"></div><div class="fl-grad"><span>运算</span><span>编码器</span><span>解码器</span>
    ${['原始梯度','范数裁剪','分量裁剪','更新后偏置'].map((k,i)=>`<div data-cut="${i}"><span>${k}</span><b></b><b></b></div>`).join('')}</div>
    <p data-work></p><div class="fl-control">${control('cut','范数裁剪')}</div>`;
+ const net=mountLayers(find('.fl-update-net'),signal,{model:'actor',mini:true,
+  title:'策略更新 · 结构示意',dims:[710,32,135,31],labels:['运动目标','编码器','拼接','解码器']});
  const btn=find('[data-fl="cut"]');
  let stage=0;
  function paint(){
+  net.phase(stage===3?'update':'back',true,stage===3?[[0],[1],[0],[1]]:null);
   const cells=find('[data-cut="'+stage+'"]');
   cells.classList.add('fl-filled');
   cells.querySelectorAll('b').forEach((b,i)=>b.textContent=fmt(arr[stage][i],4));

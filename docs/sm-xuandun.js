@@ -1,5 +1,6 @@
 // The viewer used by the flow and iteration lessons shares the movement
 // library's URDF, visual meshes, joint frames and rendering code.
+import {jointLabel} from './b93-names.js';
 import {lessonModel} from './b93-lesson.js';
 import {basePosition,forward} from './b93-fk.js';
 
@@ -14,7 +15,7 @@ export function mountXuandun(host,signal){
  const find=s=>host.querySelector(s);
  const surface=find('.xd-surface'),zoom=find('[data-close]'),quality=find('[data-hd]');
  const pin=find('.xd-pin'),label=pin.querySelector('b'),line=pin.querySelector('i'),status=find('.xd-status');
- let model,knee,stage,pose,anchor,close=false,epoch=0;
+ let model,knee=3,selected=3,stage,pose,anchor,close=false,epoch=0;
  function camera(){
   if(!stage||!pose)return;
   if(!close)stage.view('angle',anchor,4.08);
@@ -24,13 +25,15 @@ export function mountXuandun(host,signal){
    stage.view('left',target,1.3);
   }
  }
- zoom.addEventListener('click',()=>{
-  close=!close;
+ function setClose(enabled){
+  close=enabled;
+  if(close&&selected!==knee)update.focus(knee);
   zoom.setAttribute('aria-pressed',String(close));zoom.textContent=close?'全身视角':'左膝特写';
   camera();
- },{signal});
+ }
+ zoom.addEventListener('click',()=>setClose(!close),{signal});
  function place(){
-  const p=stage?.project(knee);
+  const p=stage?.project(selected);
   pin.hidden=!p?.visible;
   if(pin.hidden)return;
   const w=surface.clientWidth,h=surface.clientHeight;
@@ -47,9 +50,10 @@ export function mountXuandun(host,signal){
   if(!anchor){
    anchor=[basePosition[0]+pose.move[0],pose.move[1],.87];camera();
   }
-  const angle=pose.q[knee].toFixed(4)+' rad';
-  label.textContent='左膝 '+angle;
-  stage.canvas.setAttribute('aria-label','玄盾 B93，31 轴，左膝屈曲角 '+angle+'。拖动可旋转视角。');
+  const angle=pose.q[selected].toFixed(4)+' rad';
+  const joint=selected===knee?'左膝':jointLabel(model.joints[selected].name);
+  label.textContent=joint+' '+angle;
+  stage.canvas.setAttribute('aria-label','玄盾 B93，31 轴，'+joint+'角 '+angle+'。拖动可旋转视角。');
   stage.pose(pose);
  }
  function release(){
@@ -73,7 +77,7 @@ export function mountXuandun(host,signal){
    stage=view;status.hidden=true;
    host.dataset.renderer=cpu?'cpu':'webgl';
    stage.canvas.addEventListener('b93-draw',place);
-   stage.focus(knee);
+   stage.focus(selected);
    if(pose){update(pose);camera()}
   }catch(e){
    if(id!==epoch)return;
@@ -82,6 +86,14 @@ export function mountXuandun(host,signal){
    console.warn('玄盾 URDF',e);
   }
  }
+ update.focus=index=>{
+  if(signal.aborted||!Number.isInteger(index)||index<0||index>=31)return;
+  selected=index;
+  if(close&&index!==knee)setClose(false);
+  if(!stage)return;
+  stage.focus(index);
+  if(pose)update(pose);
+ };
  start();
  return update;
 }

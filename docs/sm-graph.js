@@ -1,3 +1,4 @@
+import {mountLayers} from './sm-layers.js?v=1';
 // Three computation graphs. Paths name their endpoints in data-flow order.
 // Treat derivatives separately: records used as targets must not acquire edges.
 const repo='https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/src/supermimic/';
@@ -260,9 +261,15 @@ export function mount(root,{signal,go,option,setLesson}){
  let mode=Object.hasOwn(networks,option)?option:'b93';
  let cursor=0,phase=0,position=0,timer=0,paths=[];
  root.innerHTML=`<section class="ng" aria-label="算法网络对照">
- <div class="ng-modes seg" role="group" aria-label="切换算法">${Object.entries(labels).map(([id,name])=>button('mode',id,name,mode===id)).join('')}</div>
+ <div class="ng-line"><div class="ng-modes seg" role="group" aria-label="切换算法">${Object.entries(labels).map(([id,name])=>button('mode',id,name,mode===id)).join('')}</div>
+ <div role="group" class="ng-pick" aria-label="展开网络"></div></div>
  <p class="ng-note"></p>
  <div class="ng-layout">
+  <div class="ng-stack"></div>
+  <div class="card ng-inspect"><div class="ng-detail"></div></div>
+ </div>
+ <h2 class="ng-section">训练任务与梯度路径</h2>
+ <div class="ng-tasks">
   <div class="card ng-work">
    <div class="ng-jobs" role="group" aria-label="选择训练任务"></div>
    <div class="ng-board"><svg aria-hidden="true"></svg></div>
@@ -277,16 +284,13 @@ export function mount(root,{signal,go,option,setLesson}){
    </div>
    <p class="ng-caption" role="status"></p>
   </div>
-  <div class="card ng-inspect">
-   <div role="group" class="ng-pick" aria-label="展开网络"></div>
-   <div class="ng-detail"></div>
-  </div>
+  <div class="card ng-freeze"></div>
  </div>
- <div class="card ng-freeze"></div>
  <div class="ng-footer"><span></span><a></a></div>
  </section>`;
  const app=root.querySelector('.ng'),get=q=>app.querySelector(q),all=q=>[...app.querySelectorAll(q)];
  const board=get('.ng-board'),play=get('[data-play]'),detail=get('.ng-detail'),jobsBar=get('.ng-jobs');
+ let viewer;
  const active=()=>jobs[mode][cursor];
  const finished=()=>phase===2||!active().backward.length&&position===paths.length-1;
  const paint=()=>drawLines(board,paths,position,mode,active());
@@ -298,9 +302,10 @@ export function mount(root,{signal,go,option,setLesson}){
  function select(key,scroll){
   all('[data-net]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.net===key));
   inspect(detail,mode,key);
-  if(scroll&&get('.ng-inspect').getBoundingClientRect().top>innerHeight*.5){
-   get('.ng-inspect').scrollIntoView({block:'start'});
-  }
+  const model=mode==='b93'?{a:'actor',v:'value',w:'world'}[key]:{a:'ppo',v:'critic',d:'amp'}[key];
+  if(viewer)viewer.reset(model);
+  else viewer=mountLayers(get('.ng-stack'),signal,{model});
+  if(scroll)get('.ng-line').scrollIntoView({block:'start'});
  }
  function draw(){
   const job=active(),isTrain=job.backward.length>0;
@@ -353,7 +358,7 @@ export function mount(root,{signal,go,option,setLesson}){
   get('.ng-footer span').textContent=mode==='b93'?'B93 运动跟踪配置 · 只画当前任务的主要路径':'教学网络 · 维度按课程示例选取';
   const a=get('.ng-footer a');a.href='index.html#sm-'+lesson[mode];
   a.textContent='回到第 '+({ppo:6,amp:7,b93:10})[mode]+' 课 →';
-  choose(jobs[mode].findIndex(j=>j.focus==='a'&&j.backward.length));
+  choose(jobs[mode].findIndex(j=>j.focus===(mode==='amp'?'d':'a')&&j.backward.length));
  }
  function move(delta){
   const job=active();
@@ -382,6 +387,7 @@ export function mount(root,{signal,go,option,setLesson}){
  }
  app.addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
+  if(btn.closest('.ng-stack'))return;
   const d=btn.dataset;
   if(d.net){stop();select(d.net,!!d.port);return}
   app.classList.remove('ng-paused');

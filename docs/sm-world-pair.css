@@ -1,0 +1,34 @@
+.wp-pair{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr);font-size:14px;line-height:1.55;container-type:inline-size;font-variant-numeric:tabular-nums}
+.wp-top,.wp-inspect,.wp-timing,.wp-buttons{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.wp-top{flex-wrap:wrap;gap:4px 10px}
+.wp-top span,.wp-pair summary{color:var(--muted);font-size:13px}
+.wp-twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border:1px solid var(--rule);overflow:hidden;border-radius:14px;background:var(--rule)}
+.wp-cell{background:radial-gradient(ellipse,#fff,#dcecff 89%);color:#183a65;text-align:center;padding:6px 0 7px}
+:root[data-theme=dark] .wp-cell{background:radial-gradient(ellipse,#91adcc,#263f5a 86%);color:#fff}
+.wp-cell>output,.wp-cell>b{font-size:13px;font-weight:640;display:block}
+.wp-cell>output{font-family:ui-monospace,monospace}
+.wp-model{height:clamp(146px,42cqw,231px);position:relative;isolation:isolate}
+.wp-model:before{content:'';position:absolute;inset:auto 25% 3% 25%;height:9%;background:radial-gradient(ellipse,#153b703d,transparent 70%);z-index:-1}
+.wp-model canvas{display:block;pointer-events:none}
+.wp-model span{position:absolute;top:44%;inset-inline:0;font-size:12px}
+.wp-model i{position:absolute;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;color:#0a82f8;border:2px solid currentColor;box-shadow:0 0 0 1px #fffe,inset 0 0 0 1px #fffe,0 0 0 5px #368fff24}
+.wp-model[data-wp=wm] i{color:color-mix(in srgb,#238af9,#f04426 var(--wp-hot,0%));box-shadow:0 0 0 1px #fffe,inset 0 0 0 1px #fffe,0 0 0 5px color-mix(in srgb,currentColor 23%,transparent)}
+.wp-pair .wp-inspect select{max-width:44%;width:145px;min-width:0;padding:6px 3px;min-height:36px;font-size:13px}
+.wp-pair .wp-inspect strong{text-align:center;flex:1;font-size:13px}
+.wp-pair :is(.wp-inspect,.wp-timing,.wp-buttons) button{font-size:13px;padding:6px 11px;min-height:36px}
+.wp-pair .wp-timing input{flex:1;min-width:0;width:80px;height:32px}
+.wp-timing output{font-size:13px;white-space:nowrap}
+.wp-pair .wp-training{padding:10px 12px;border-radius:12px;background:var(--book-bg)}
+.wp-pair .wp-training p,.wp-pair details p{margin:0;color:var(--copy);font-size:13px;line-height:1.7}
+.wp-pair .wp-buttons{margin-top:8px}
+.wp-pair .wp-buttons .primary{flex:1}
+.wp-pair details p{margin-top:7px}
+@container(max-width:350px){
+ .wp-pair :is(.wp-inspect,.wp-timing,.wp-buttons) button{font-size:12px;padding:5px 8px}
+ .wp-pair .wp-inspect select{font-size:12px;max-width:42%}
+ .wp-pair .wp-inspect strong,.wp-timing output,.wp-cell>output,.wp-cell>b{font-size:12px}
+ .wp-pair .wp-inspect strong{min-width:65px}
+ .wp-top span{font-size:12px}
+ .wp-pair .wp-inspect{gap:5px}
+ .wp-pair .wp-training{padding:9px}
+}

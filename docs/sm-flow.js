@@ -1,8 +1,8 @@
 import {sequence,phases,repo} from './sm-flow-steps.js?v=3';
 import {mountCredit} from './sm-credit.js?v=2';
-import {mountLab} from './sm-flow-lab.js?v=2';
-import {mountWorld} from './sm-flow-world.js';
-import {mountRollout} from './sm-flow-rollout.js';
+import {mountLab} from './sm-flow-lab.js?v=3';
+import {mountWorld} from './sm-flow-world.js?v=2';
+import {mountRollout} from './sm-flow-rollout.js?v=2';
 import {guide,predictions} from './sm-flow-guide.js';
 
 // A fixed layout lets readers follow the same actor across both environments.
@@ -251,7 +251,10 @@ export function mount(root,{signal,option,setLesson}){
   q('[data-story]').textContent=pending&&idx!==1?quiz[0]:row.body;
   const prompt=view===1?describeStep(row).cue:view===2?'高亮行对应当前运算。选择文件名可查看完整函数。':guide[idx][0];
   instruction.querySelector('b').textContent=view===1?'当前路径':view===2?'源码定位':'实验操作';
-  q('[data-guide]').textContent=prompt;
+  const pair=idx===4&&!view&&scene.querySelector('[data-lab-pair][aria-pressed=true]');
+  if(idx===4)q('.sf-type span').textContent=pair?'L01 · 482,900 步':'教学算例';
+  if(pair)q('[data-story]').textContent='从第 80 帧的相同姿态出发，两台玄盾执行同一串动作。左侧由 MuJoCo 积分，右侧由世界模型逐拍预测。两侧的角差反映预测误差的累积。';
+  q('[data-guide]').textContent=pair?'播放 7 拍并观察标记关节。再对模型副本反传、调整输出偏置并重算。这次独立实验不计入主流程。切换到单关节推演可接续下一步的算例。':prompt;
   instruction.hidden=!!(!view&&(!evidence.hidden||pending));
   prediction.hidden=!quiz||!!view;
   shell.classList.toggle('sf-await',!!pending);

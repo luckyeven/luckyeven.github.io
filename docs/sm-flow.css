@@ -310,3 +310,21 @@ body:has(.sf-shell) #st-nav{margin-top:12px}
 .fl-local small{margin:0;overflow-wrap:anywhere}
 .fl-local p{grid-column:1/-1}
 @container (max-width:385px){.fl-local{grid-template-columns:1fr}}
+.swm-mode,.nn-switch{display:flex;gap:5px;padding:10px 12px 0}
+.swm-mode button,.nn-switch button{flex:1;min-width:0;font-size:13px;padding:6px 3px}
+.swm-mode button[aria-pressed=true],.nn-switch button[aria-pressed=true]{background:var(--plate);color:var(--sm-blue);border-color:color-mix(in srgb,var(--sm-blue) 42%,var(--rule))}
+.swm-pair{padding:10px 13px 14px}
+.nn-switch{margin:12px 0 9px;padding:0}
+.nn-area .nn-large{min-width:0;margin-bottom:14px}
+.nn-area .nn-large .ml-heading{display:grid;grid-template-columns:1fr}
+.nn-area .nn-large .ml-heading>div:first-child{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.nn-area .nn-large .ml-frame{border-radius:14px}
+@container (max-width:350px){.swm-pair{padding:9px}.swm-mode{padding:8px 8px 0}}
+.fl-switch{display:flex;gap:5px;padding:9px 10px;background:var(--wash);border-radius:14px 14px 0 0}
+.fl-switch button{flex:1;font-size:13px;line-height:1.4;padding:5px 4px;min-height:36px}
+.fl-switch button[aria-pressed=true]{background:var(--plate);color:var(--sm-blue);border-color:color-mix(in srgb,var(--sm-blue) 40%,var(--rule))}
+.fl-stack .ml-frame{border-radius:12px}
+.fl-stack .ml-hint{font-size:12px}
+.fl-switch+.fl-robot{border-radius:12px}
+.fl-lab .ml-over span{color:#b9d1ee}
+.nn-area .nn-large .ml-toolbar button.primary{width:auto}

@@ -1,3 +1,4 @@
+import {mountWorldPair} from './sm-world-pair.js?v=1';
 // All angles below are illustrative. The seven differences are the inputs
 // to a one-coordinate calculation, not outputs of the published checkpoint.
 const log = [.50,.52,.55,.58,.61,.63,.64,.65];
@@ -300,5 +301,26 @@ export function mountWorld(container,step,api){
  el.className='swm-view';
  container.replaceChildren(el);
  const find=k=>el.querySelector(/^[a-z]+$/.test(k)?'[data-swm="'+k+'"]':k);
+ if(step!==5)return scenes[step]({el,find,...api});
+ const switcher=document.createElement('div');
+ switcher.className='swm-mode';
+ switcher.innerHTML='<button data-lab-pair>玄盾双机对照</button><button data-lab-single>单关节推演</button>';
+ const pair=document.createElement('div');
+ pair.className='swm-pair';
+ container.prepend(switcher,pair);
+ const [both,single]=switcher.children;
+ const controller=new AbortController();
+ let mounted=false;
+ const suspend=()=>controller.abort();
+ api.signal.addEventListener('abort',suspend,{once:true});
+ function show(dual){
+  container.dispatchEvent(new Event('suspend'));
+  pair.hidden=!dual;el.hidden=dual;
+  both.setAttribute('aria-pressed',String(dual));single.setAttribute('aria-pressed',String(!dual));
+  if(dual&&!mounted){mountWorldPair(pair,controller.signal,api.report);mounted=true}
+  api.report('',false);
+ }
  scenes[step]({el,find,...api});
+ both.onclick=()=>show(true);single.onclick=()=>show(false);
+ show(true);
 }
