@@ -87,6 +87,7 @@
  .portal .route.glass{padding:17px 14px;border-radius:21px}
  .portal :is(#course-nav,#lab-nav){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:100%;margin:0 0 13px}
  .portal :is(#course-nav,#lab-nav) a{font-size:clamp(11px,3.25vw,14px);padding:6px 0;min-height:40px}
+ .portal #lab-nav{grid-template-columns:1fr 1fr 1.2fr .8fr 1fr}
  .portal #roadmap .route-head,.portal #roadmap #suggestions{display:block}
  .portal #roadmap .route-head output{font-size:.8rem}
  .portal .route-head p{font-size:.88rem;line-height:1.7}

@@ -1,36 +1,38 @@
-/* 共创 · one paper-and-pen mark across the map, menus and draggable shortcut. */
+/* Blue and mint interlocking links on frosted glass. */
 site-feedback, #site-co-create {
-  --co-ink: #164caa;
-  --co-pen: #047f79;
-  --co-glass: linear-gradient(110deg, #fffefeef, #f2f9fff2 68%, #e7f8f7e8);
-  --co-edge: #497bc333;
-  --co-shadow: inset 0 1px 0 #fff, 0 2px 5px #1749830b, 0 5px 16px #244d8f0e;
-  --co-sub: #526681;
+  --co-ink: #00494f;
+  --co-accent: #28cbb8;
+  --co-glass: radial-gradient(ellipse at 15% 85%,#9ddaff88,transparent 60%),
+    linear-gradient(165deg,#f4fffff7,#cef5fcf0 54%,#c1f6f2ef);
+  --co-edge: #67e3d5c9;
+  --co-shadow: inset 0 2px 3px #fff,inset 0 -1px 3px #ffffffed,0 2px 4px #155e7b10,0 7px 20px #039eab2b;
+  --co-sub: #43667a;
 }
 html[data-theme="dark"] :is(site-feedback,#site-co-create) {
-  --co-ink: #b4d3ff;
-  --co-pen: #61e2ca;
-  --co-glass: linear-gradient(110deg, #223c5ceb, #152c4ef5 68%, #153b47f2);
-  --co-edge: #a9d8ff47;
-  --co-shadow: inset 0 1px 0 #ecfaff1f, 0 4px 12px #020e243d;
-  --co-sub: #afc3db;
+  --co-ink: #d6fffa;
+  --co-accent: #65f4dc;
+  --co-glass: radial-gradient(ellipse at 18% 78%,#195eaa70,transparent 56%),
+    linear-gradient(160deg,#21465bf7,#0b3145f5 52%,#09494af5);
+  --co-edge: #64e9d493;
+  --co-shadow: inset 0 1px 2px #b6fff54d,inset 0 -1px 3px #42ffe218,0 4px 14px #020e2452;
+  --co-sub: #b1ccd9;
 }
-#site-co-create a.co-action, site-feedback a.co-action, :is(#smTrail .pill,#smPanel) site-feedback a.co-action {
+#site-co-create a.co-action, site-feedback a.co-action, :is(#smTrail,#smPanel) site-feedback a.co-action {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0 12px;
-  gap: 6px;
-  border-radius: 17px;
+  padding: 0 16px 0 11px;
+  gap: 7px;
+  border-radius: 99px;
   border: 1px solid var(--co-edge);
   color: var(--co-ink);
   background: var(--co-glass);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
   box-shadow: var(--co-shadow);
-  font: 650 14px/1.35 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font: 700 16px/1.35 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
   letter-spacing: .025em;
   white-space: nowrap;
   text-decoration: none;
@@ -38,26 +40,26 @@ html[data-theme="dark"] :is(site-feedback,#site-co-create) {
   -webkit-tap-highlight-color: transparent;
   transition: border-color .18s ease, box-shadow .18s ease;
 }
-.co-action .co-pen {color: var(--co-pen); fill: currentColor; fill-opacity: .17}
-.co-action .co-arrow {opacity: .76; transition: transform .18s ease}
+.co-action .co-links {flex:none;overflow:visible;filter:drop-shadow(0 2px 2px #04729f30)}
+.co-action .co-head,.co-action .co-eyes {transform-origin:50% 50%;transform-box:view-box}
+.co-action .co-head {transform:rotate(-34deg)}
+.co-action .co-eyes {opacity:0}
+html[data-theme="dark"] .co-action .co-eyes path:first-child {stroke:#b7fbff}
 :is(#site-co-create,site-feedback) :is(a,input):focus-visible {
   outline: 3px solid var(--co-ink);
   outline-offset: 3px;
 }
 @media (hover:hover) {
   :is(#site-co-create,site-feedback) a.co-action:hover {
-    border-color: var(--co-pen);
+    border-color: var(--co-accent);
     color: var(--co-ink);
     box-shadow: var(--co-shadow), 0 4px 12px #18648c14;
     text-decoration: none;
   }
-  .co-action:hover .co-arrow {transform: translate(1px,-1px)}
 }
 :is(#site-co-create,site-feedback) a.co-action:active {box-shadow: inset 0 2px 5px #093c7929}
 site-feedback[compact] {display: flex; justify-content: center; margin-top: 12px}
-#smTrail .pill site-feedback[compact] {margin: -12px 0 -12px auto}
-html.co-pinned #smTrail .pill site-feedback {display:none}
-#smTrail .pill site-feedback a.co-action {padding: 0 11px; font-size: 14px; gap: 5px}
+html.co-pinned #smTrail site-feedback[compact] {display:none}
 
 /* The switch is separate from the link so pinning never opens another tab. */
 site-feedback:not([compact]) {
@@ -74,7 +76,10 @@ site-feedback:not([compact]) {
 site-feedback:not([compact]) a.co-action {
   display: grid;
   flex: 1 1 auto;
-  grid-template-columns: 28px max-content 13px 1fr;
+  grid-template-columns: 36px auto;
+  border-radius: 20px;
+  font-size: 15px;
+  text-align: left;
   justify-content: start;
   gap: 2px 6px;
   padding: 10px 12px;
@@ -86,7 +91,7 @@ site-feedback .co-action small {
   letter-spacing: normal;
   text-align: left;
 }
-site-feedback:not([compact]) .co-note {grid-row: 1/3; width: 25px; height: 25px; margin-right: 3px}
+site-feedback:not([compact]) .co-links {grid-row: 1/3; width: 33px}
 body site-feedback label {
   display: inline-flex;
   min-height: 44px;
@@ -128,7 +133,7 @@ body site-feedback input[type=checkbox]:checked {background:#1963cf; border-colo
 body site-feedback input[type=checkbox]:checked::before {transform:translateX(14px)}
 @media (max-width:360px) {
   .sf-dialog site-feedback:not([compact]) {gap:4px 6px}
-  .sf-dialog site-feedback a.co-action {padding-inline:7px; gap:2px 4px; grid-template-columns:25px max-content 13px 1fr}
+  .sf-dialog site-feedback a.co-action {padding-inline:7px; gap:2px 4px; grid-template-columns:33px auto}
 }
 
 #site-co-create {
@@ -143,7 +148,7 @@ body site-feedback input[type=checkbox]:checked::before {transform:translateX(14
   position: absolute;
   top:0;
   left:0;
-  border-radius: 22px;
+  min-height: 46px;
   pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
@@ -151,13 +156,22 @@ body site-feedback input[type=checkbox]:checked::before {transform:translateX(14
   touch-action: none;
 }
 #site-co-create > a > * {pointer-events:none}
-#site-co-create a.co-action.dragging {cursor:grabbing; border-color:var(--co-pen); box-shadow:var(--co-shadow),0 9px 27px #12366633}
+#site-co-create a.co-action.dragging {cursor:grabbing; border-color:var(--co-accent); box-shadow:var(--co-shadow),0 9px 27px #12366633}
+@media (max-width: 600px) {
+  #site-co-create a.co-action {min-height:44px;font-size:15px;gap:5px;padding:0 12px 0 9px}
+  #site-co-create .co-links {width:33px}
+}
+@media (max-width: 900px) {
+  .lab-page #site-co-create a.co-action {width:90px;min-height:44px;font-size:15px;gap:5px;padding:0 10px 0 7px}
+  .lab-page #site-co-create .co-links {width:33px}
+}
 @media (prefers-reduced-motion:reduce) {
-  :is(#site-co-create,site-feedback) a.co-action, .co-action .co-arrow,
+  :is(#site-co-create,site-feedback) a.co-action,
   body site-feedback input[type=checkbox]::before {transition:none}
 }
 @media (forced-colors:active) {
-  #site-co-create a.co-action, site-feedback a.co-action, #smTrail .pill site-feedback a.co-action {border-color:LinkText}
+  .co-action .co-links {forced-color-adjust:none;filter:none}
+  #site-co-create a.co-action, site-feedback a.co-action, #smTrail site-feedback a.co-action {border-color:LinkText}
   body site-feedback input[type=checkbox] {appearance:auto}
   body site-feedback input[type=checkbox]::before {display:none}
 }

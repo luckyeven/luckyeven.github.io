@@ -25,6 +25,12 @@ test('搜索索引排除已删除的文件工具，保留教学练习',()=>{
 const match=q=>findGroups(index,q)[0]?.match;
 const hits=g=>[g.match,...g.others].map(r=>r.href);
 
+test('模型名称、整机 3D 和原实验名都直接命中关节实验',()=>{
+  for(const q of ['整机 3D','玄盾','xuandun','三维关节实验','整机关节实验']){
+    assert.equal(match(q)?.href,'xuandun.html',q);
+  }
+});
+
 test('动作室按片段名直达，格斗系列合并到一个入口，章节索引未到时也可搜',()=>{
   const fight=clips.filter(c=>c.series==='fight');
   assert.equal(fight.length,12);

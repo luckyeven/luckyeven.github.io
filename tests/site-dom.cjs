@@ -59,8 +59,12 @@ async function main(){
   };
   await import('../docs/roadmap.js');
   await import('../docs/portal.js');
+  await import('../docs/sm-map.js');
   await import('../docs/catalog-ui.js');
   await until(()=>byId('sketch').querySelector('svg'));
+  for(const host of ['#smTrail .railInner','#smTrail .mapintro','#lab-nav']){
+    assert.equal(all(host+' a[href="xuandun.html"]').length,1,host);
+  }
   unique();
   const stored={href:'read.html?course=motor-sizing#inertia',id:'course:motor-sizing',title:'选型',section:'惯量'};
   localStorage.setItem('notes-recent-v2',JSON.stringify(stored));
@@ -117,6 +121,9 @@ async function main(){
     }
     if(href==='xuandun.html'){
       const lab=install(href);
+      for(const page of ['engineering','physics']){
+        assert.ok(document.querySelector('.lab-header nav a[href="'+page+'.html"]'));
+      }
       for(const id of ['stage','regions','reset','sliders','time','play'])assert.ok(byId(id));
       assert.ok(document.querySelector('a[download][href="model/xuandun_b93.zip"]'));
       lab.close();continue;

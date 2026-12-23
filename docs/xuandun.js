@@ -22,8 +22,8 @@ function make(tag,label){
 function updateGuide(joint){
   const guide=regionGuide(joint.name);
   $('part-label').textContent=guide.label+'的相关课程';
-  $('part-spec').href=guide.engineering;
-  $('part-sim').href=guide.physics;
+  $('labEngineering').href=$('part-spec').href=guide.engineering;
+  $('labPhysics').href=$('part-sim').href=guide.physics;
   const cards=guide.lessons.map(({title,href,desc})=>{
     const a=make('a',title);a.title=desc;a.href=href;return a;
   });

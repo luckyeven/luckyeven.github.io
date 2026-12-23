@@ -1,11 +1,15 @@
 .lab-page .wrap{max-width:1360px}
 .lab-header,.lab-intro,.lab-line,.panel-title,.scrub,.about-model a{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .lab-header{padding:15px 0;border-bottom:1px solid var(--edge)}
-.lab-header .primary{padding:8px 14px;font-size:.86rem}
-.lab-header .head-actions{gap:10px}
-.lab-intro{margin:10px 0 18px;justify-content:start;gap:20px;flex-wrap:wrap}
-.lab-intro h1{font-size:1.7rem;letter-spacing:0}
-.lab-intro h1 span{font:600 1.45rem ui-monospace,monospace;color:var(--blue)}
+.lab-header a{color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
+.lab-header .brand-title{font-size:1.05rem;letter-spacing:.01em;font-weight:730}
+.lab-header .head-actions{gap:18px;align-items:center}
+.lab-header nav a{font-size:.93rem;display:flex;align-items:center;min-height:40px}
+.lab-header a:hover{color:var(--blue)}
+.lab-intro{margin:10px 0 18px;gap:10px;flex-wrap:wrap}
+.lab-intro h1{font-size:clamp(1.6rem,3.2vw,2.25rem);letter-spacing:-.025em}
+.lab-intro .primary{padding:8px 14px;font-size:.86rem;gap:8px}
+.lab-intro :is(.primary,.motion-link){min-height:40px;border-radius:12px}
 #meta{color:var(--muted);font-size:.87rem}
 .workstation,.about-model{display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,398px);gap:16px}
 .workstation>*,.about-model section{min-width:0;background:var(--surface);border:1px solid var(--edge);border-radius:21px;overflow:hidden}
@@ -57,10 +61,11 @@ dd{margin:1px 0;font-size:.84rem;font-variant-numeric:tabular-nums;overflow-wrap
 .about-model a:hover{text-decoration:underline}
 @media(min-width:901px) and (max-width:1160px){
  #hint{bottom:69px;max-width:150px;text-align:right}
- .stage-box .b-stage{inset:34px 0}
+ .lab-page .lab-machine:not(.focused) .stage-box .b-stage{inset:44px 0}
  .pose-tabs button{padding-inline:11px}
 }
 @media(max-width:900px){
+ html.co-docked .lab-page .sf-jumps{margin-inline-end:98px;top:max(8px,env(safe-area-inset-top))}
  .workstation,.about-model{grid-template-columns:1fr}
  .stage-box{min-height:0;height:clamp(360px,52svh,640px)}
  .stage-box .b-stage{inset:19px 0}
@@ -69,10 +74,14 @@ dd{margin:1px 0;font-size:.84rem;font-variant-numeric:tabular-nums;overflow-wrap
 }
 @media(max-width:665px){
  .lab-header{padding:10px 1px}
- .lab-header .primary,.lab-header .secondary{font-size:.81rem}
- .lab-header .primary{padding:8px 11px}
- .lab-intro{gap:4px 12px;margin:4px 0 12px}
- .lab-intro h1,.lab-intro h1 span{font-size:1.21rem}
+ .lab-page .lab-header nav.head-actions{gap:10px}
+ .lab-header nav a{font-size:.8rem}
+ .lab-page .lab-header .brand-title{font-size:0}
+ .lab-page .lab-header .brand-title::after{content:'首页';font-size:.9rem;font-weight:650}
+ .lab-intro{gap:7px;margin:4px 0 12px}
+ .lab-intro h1{font-size:1.34rem}
+ .lab-intro .motion-link,.lab-intro .primary{padding:6px 10px;font-size:.8rem;gap:5px}
+ .lab-intro .primary svg{display:none}
  #meta{font-size:.74rem}
  .lab-machine:not(.focused) .stage-box .b-stage{inset:42px 12px}
  .pose-tabs button{padding:5px 9px;font-size:.78rem;min-height:38px;min-width:40px}
@@ -100,13 +109,15 @@ dd{margin:1px 0;font-size:.84rem;font-variant-numeric:tabular-nums;overflow-wrap
  .about-model a{min-height:40px;margin-top:2px}
 }
 @media(max-width:369px){
+ .lab-page .lab-header nav.head-actions{gap:7px}
+ .lab-header nav a{font-size:.74rem}
+ .lab-intro .motion-link,.lab-intro .primary{padding-inline:8px}
  .pose-tabs button{padding-inline:6px}
  .regions button{font-size:.73rem}
  #hint{max-width:30%}
  .channel{grid-template-columns:64px minmax(0,1fr) 52px;gap:5px}
 }
 
-.lab-page .lab-intro{justify-content:space-between}
 .lab-page .transport:not(.has-motion) :is(#play,#rate,.scrub),.lab-page .transport.has-motion #poseHint{display:none}
 .lab-page #poseHint{font-size:.82rem;color:var(--muted);text-wrap:balance;text-align:right}
 .lab-page .part-links{display:flex;gap:20px;margin-top:12px}

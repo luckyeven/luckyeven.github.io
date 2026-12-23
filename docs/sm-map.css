@@ -25,6 +25,8 @@
 #smTrail .rlist button>svg{margin-left:auto}
 #smTrail button.smGo,#smPanel .smGo{border-radius:15px;background:#1959df;color:white;font-weight:650;font-size:15px;padding:13px 18px;box-shadow:0 6px 12px #27455f15}
 #smTrail .smGo{width:100%}
+#smTrail .pill .model-link{margin:-10px 0 -10px auto;min-height:40px;gap:6px;padding:0 10px 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--pane);color:var(--acc);font-size:14px;letter-spacing:0;box-shadow:0 2px 6px #143d6408}
+#smTrail .model-link:is(:focus-visible,:hover){border-color:currentColor;background:var(--low)}
 #smTrail .shortcuts{gap:9px;margin-top:11px}
 #smTrail .shortcuts a{flex:auto;background:var(--low);padding:11px 4px;border-radius:13px;font-weight:650;font-size:13px;color:var(--acc)}
 #smTrail .map{min-width:0}

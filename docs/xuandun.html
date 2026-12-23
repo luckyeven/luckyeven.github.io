@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#eaf0ff">
 <meta name="description" content="逐个调节教学机器人的 31 个关节，查看运动链、碰撞体与仿真限位。支持下载 URDF 和网格文件。">
-<title>教学机器人 · 三维关节实验｜人形机器人笔记</title>
+<title>教学机器人 · 整机 3D 关节实验｜人形机器人笔记</title>
 <meta property="og:site_name" content="人形机器人笔记">
 <meta name="apple-mobile-web-app-title" content="人形机器人笔记">
 <link rel="icon" href="shifeng.jpg" type="image/jpeg">
 <link rel="stylesheet" href="glass.css?v=inline1">
 <link rel="stylesheet" href="experience.css?v=eng1">
 <link rel="stylesheet" href="studio.css?v=motions1">
-<link rel="stylesheet" href="xuandun.css?v=lean1">
+<link rel="stylesheet" href="xuandun.css?v=lab2">
 <link rel="stylesheet" href="anatomy-view.css?v=atlas1">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="theme.js?v=guide2"></script>
-<link rel="stylesheet" href="co-create.css?v=3">
-<script defer src="co-create.js?v=3"></script>
+<link rel="stylesheet" href="co-create.css?v=4">
+<script defer src="co-create.js?v=4"></script>
 <link rel="modulepreload" href="b93-data.js?v=7">
 <link rel="modulepreload" href="vendor/three/core.js">
-<script type="module" src="xuandun.js?v=10"></script>
+<script type="module" src="xuandun.js?v=11"></script>
 <link rel="stylesheet" href="surface.min.css?v=8c2bc6429f">
 <link rel="stylesheet" href="site-surface.css?v=2">
 <script type="module" src="site-surface.js?v=5"></script>
@@ -28,12 +28,18 @@
 </head>
 <body class="lab-page">
 <header class="wrap lab-header">
-<div class="site-identity"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="查看 LinkedIn 主页"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./" class="secondary">人形机器人笔记</a></div>
-<div class="head-actions"><a class="primary" href="model/xuandun_b93.zip" download>下载 URDF <svg width="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 1v12m-5-5 5 5 5-5M3 13v4h14v-4"/></svg></a><button type="button" class="theme-toggle" aria-label="切换深色模式">◐</button></div>
+<div class="site-identity"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="查看 LinkedIn 主页"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./" class="brand-title">人形机器人笔记</a></div>
+<nav class="head-actions" aria-label="主要导航">
+  <a id="labEngineering" href="engineering.html">工程中心</a>
+  <a id="labPhysics" href="physics.html">物理实验</a>
+  <button type="button" class="theme-toggle" aria-label="切换深色模式">◐</button>
+</nav>
 </header>
 <main class="wrap">
-<div class="lab-intro"><h1>整机关节实验</h1>
-<a class="motion-link" href="motions.html" aria-label="进入动作室"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1 11 6 2 11Z"/></svg>动作室</a></div>
+<div class="lab-intro"><h1>整机 3D</h1>
+<a class="motion-link" href="motions.html" aria-label="进入动作库"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1 11 6 2 11Z"/></svg>动作库</a>
+<a class="primary" href="model/xuandun_b93.zip" download>下载 URDF<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg></a>
+</div>
 <div class="workstation">
 <section class="lab-machine" id="machine" aria-label="三维预览与步态控制">
 <div class="stage-box">
