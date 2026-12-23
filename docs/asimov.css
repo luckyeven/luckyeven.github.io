@@ -131,3 +131,60 @@ html:has(body[data-pane=sim2real]){scroll-padding-top:90px}
 @media(prefers-reduced-motion:reduce){
  .asi-compare em,.asi-bars em{transition:none}
 }
+
+/* Follow one simulated transition from the actor to the TD residual. */
+.asi-gate{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:24px}
+.asi-gate .asi-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+.asi-gate-values{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.asi-gate-values>div{grid-template-columns:minmax(0,1fr);gap:1px;font-size:.88rem}
+.asi-gate-values span{font-size:.82rem}
+.asi-assume{margin-top:14px;padding-top:10px;border-top:1px solid var(--edge)}
+.asi-demo{container-type:inline-size}
+.asi-demo .asi-phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.asi-demo .asi-phases button{padding-inline:0}
+.asi-flow{display:grid;grid-template-columns:1fr 8% 1fr 8% 1fr;grid-template-rows:auto 32px auto 32px auto;align-items:center;text-align:center;font-size:clamp(.78rem,3.7cqw,1rem)}
+.asi-flow div{background:var(--soft);border:1.5px solid var(--edge);border-radius:11px;padding-block:6px;display:grid;align-items:center}
+.asi-flow b{font-size:clamp(.75rem,3.6cqw,1rem)}
+.asi-flow span{line-height:1.55}
+.asi-flow .ap-on{color:var(--blue);border-color:currentColor}
+.asi-flow .ap-on:is([data-ap-node="3"],[data-ap-node="6"],[data-ap-node="7"]){color:var(--asi-green)}
+.asi-flow .ap-off,.asi-flow.ap-write .ap-on,.asi-flow .ap-block{color:var(--asi-warm)}
+.asi-flow .ap-off{border-style:dashed}
+.asi-flow i{display:grid;place-items:center;position:relative;align-self:stretch;font:normal 1.14rem/1 system-ui;color:var(--muted)}
+.asi-flow i.ap-on,.asi-flow i.ap-block{font-weight:800}
+.asi-demo .asi-run{justify-content:center}
+.asi-run [data-ap-play]{background:var(--key);color:white;border-color:var(--key)}
+.asi-run button:disabled{opacity:.45}
+.asi-reason{border-left:3px solid var(--blue);padding:6px 10px;background:var(--soft);border-radius:0 9px 9px 0}
+.asi-reason p{margin:6px 0}
+.asi-reason b{color:var(--blue)}
+@media(prefers-reduced-motion:no-preference){
+ .asi-flow i.ap-on::before{position:absolute;content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:asi-data 2s var(--delay) ease-in-out 2 both}
+ .asi-flow i[data-way="→"]{--tx:1;--ty:0}
+ .asi-flow i[data-way="←"]{--tx:-1;--ty:0}
+ .asi-flow i[data-way="↓"]{--tx:0;--ty:1}
+ .asi-flow.ap-paused i.ap-on::before{animation-play-state:paused}
+ .asi-flow.ap-write div.ap-on{animation:asi-learn .65s ease 2 alternate}
+ @keyframes asi-data{
+  0%,57%,100%{opacity:0}
+  0%{transform:translate(calc(-10px * var(--tx)),calc(-13px * var(--ty)))}
+  12%,43%{opacity:1}
+  55%,100%{transform:translate(calc(10px * var(--tx)),calc(13px * var(--ty)))}
+ }
+ @keyframes asi-learn{to{box-shadow:inset 0 0 0 2px currentColor}}
+}
+@media(max-width:900px){
+ .asi-gate{grid-template-columns:minmax(0,1fr);gap:10px}
+ .asi-demo{width:100%;max-width:525px;margin:auto}
+ .asi-gate-values span{font-size:.76rem}
+}
+@media(max-width:390px){
+ .asi-gate-values>div{padding:6px;font-size:.78rem}
+ .asi-gate-values span{font-size:.68rem}
+ .asi-demo .asi-phases button{font-size:.77rem}
+}
+.asi-gate .asi-probes,.asi-assume span{display:none}
+@media(max-width:900px){
+ .asi-gate .asi-probes{display:flex;justify-content:center}
+ .asi-assume span{display:block;grid-column:1/-1;font-size:.86rem;color:var(--asi-green)}
+}

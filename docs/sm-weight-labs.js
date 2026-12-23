@@ -55,21 +55,97 @@ const cases={
  wm:{title:'把左膝误差传回一个权重',name:'末步误差（rad）',min:-.02,max:.02,step:.001,value:.01,compute:wmStep,
    names:['预测','反传','更新','复算'],hint:'只保留末步这一条误差路径，按 Adam 首次更新计算。'}
 };
-function mountUpdate(box,id){
+// Keep the old sample in place. Only the parameters whose optimizer has
+// stepped are used to draw the new distribution, scores and prediction.
+const metric=(label,initial,now,span,unit='')=>({label,initial,now,span,unit});
+export function weightPicture(id,number,index){
+ const {rows}=cases[id].compute(number);
+ const values=rows.map(r=>index>=r.step?r.after:r.before);
+ const active=rows.filter(r=>index===r.step||index===r.back);
+ const status=index===0?'参数保持原值':!active.length?'用新权重再预测一次':
+  index===active[0].back?'算出梯度，尚未写入':active.every(r=>Math.abs(r.after-r.before)<1e-12)?'梯度为零，参数不动':
+  '本步更新了'+active.map(r=>r.name).join('、');
+ if(id==='ppo'){
+  const [w,ell,u]=values,mu=w*.5,sigma=Math.exp(ell);
+  const density=(m,s)=>Math.exp(-.5*((.4-m)/s)**2)/s;
+  const ratio=density(mu,sigma)/density(.2,.1);
+  return {status,mu,sigma,metrics:[metric('估值 V',.6,u*.5,.016)],
+   caption:'均值 '+fmt(mu)+' · 动作 0.4 的密度比 '+fmt(ratio,3)};
+ }
+ if(id==='amp'){
+  const [w,b,v,mu]=values;
+  return {status,metrics:[metric('示范分 D',.1,w*.5+b,.085),metric('策略分 D',0,-w*.5+b,.085),metric('策略均值 μ',.2,mu,.035)],
+   caption:'已存奖励 '+fmt((number+.75)/2)+' 保持不变 · 估值 '+fmt(v)};
+ }
+ const [w]=values;
+ const displacement=(w-.4)*.5*.01125;
+ return {status,metrics:[metric('权重变化',0,(w-.4)*1e6,210,'×10⁻⁶'),metric('角度修正',0,index===3?displacement*1e6:0,1.2,'μrad')],
+  caption:index<3?'原始误差 '+fmt(number*1e6)+' μrad · 复算时才改变预测':'复算误差 '+fmt((number+displacement)*1e6,3)+' μrad · 1 μrad = 10⁻⁶ rad'};
+}
+function pictureView(id,el){
+ const curve=Array.from({length:101},(_,j)=>{
+  const x=(j-50)/15;
+  return (j?'L':'M')+(x*50).toFixed(2)+' '+(-48*Math.exp(-x*x/2)).toFixed(3);
+ }).join('');
+ el.innerHTML=`<div class="wl-motion-head"><b></b><button type="button" data-wl-play>播放</button></div>
+ ${id==='ppo'?`<svg role="img" viewBox="0 0 320 95" aria-label="灰虚线是采样时的分布，实线是当前策略，竖线是已采样的动作">
+ <path d="M8 71H312" stroke="var(--rule)"/><path d="M260 24V71" stroke="var(--ember)" stroke-dasharray="4 2"/>
+ <g transform="translate(160 71)"><path class="wl-curve" d="${curve}" stroke="var(--sm-blue)" stroke-width="3" fill="none"/>
+ <path d="${curve}" stroke="var(--muted)" stroke-width="1.7" stroke-dasharray="4 4" fill="none"/></g>
+ <g font-size="12" fill="var(--muted)"><text x="8" y="16">虚线 · 旧策略</text><text x="8" y="34" fill="var(--sm-blue)">实线 · 当前</text><text x="260" y="16" fill="var(--ember)" text-anchor="middle">旧动作 0.4</text>
+ ${[0,.2,.4].map(a=>`<text x="${60+a*500}" y="89" text-anchor="middle">${a}</text>`).join('')}</g></svg>`:''}
+ <div class="wl-meters"></div><div class="wl-intro">中线是初值，左减右增。每行刻度不同。</div><div class="wl-caption"></div>`;
+ return (value,index)=>{
+  const {status,mu,sigma,metrics,caption}=weightPicture(id,value,index);
+  el.querySelector('b').textContent=status;
+  el.querySelector('.wl-caption').textContent=caption;
+  if(id==='ppo')el.querySelector('.wl-curve').style.transform=`translateX(${(mu-.2)*500}px) scale(${sigma/.1},${.1/sigma})`;
+  const meters=el.querySelector('.wl-meters');
+  if(!meters.children.length)meters.innerHTML=metrics.map(m=>`<div><span>${m.label}</span><i><em></em></i><span></span></div>`).join('');
+  metrics.forEach(({initial,now,span,unit},j)=>{
+   const row=meters.children[j];
+   row.querySelector('em').style.left=(50+47*(now-initial)/span)+'%';
+   row.lastElementChild.textContent=fmt(now,unit?3:5)+(unit?' '+unit:'');
+  });
+ };
+}
+
+function mountUpdate(box,id,signal){
  const spec=cases[id],{name,min,max,step,value,names}=spec;
  box.innerHTML=`<div class="wl-title">${spec.title}</div>
  <div class="wl-hint">${spec.hint}</div>
  <label class="wl-range"><span>${name}</span><output></output>
  <input type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>
  <div class="wl-track" role="group" aria-label="选择计算步骤">${names.map((n,i)=>`<button type="button" data-phase="${i}">${n}</button>`).join('')}</div>
+ <div class="wl-motion"></div>
  <div class="wl-grid" role="table" aria-label="单样本参数更新"></div>
  <div class="wl-explain" aria-live="polite"></div>
  <div class="wl-nav"><button type="button" data-restart>恢复示例</button><button type="button" data-prev>上一步</button><button type="button" data-advance></button></div>`;
  const get=q=>box.querySelector(q),input=get('input'),next=get('[data-advance]'),prev=get('[data-prev]');
  const stages=[...box.querySelectorAll('[data-phase]')];
- let index=0;
+ const render=pictureView(id,get('.wl-motion')),play=get('[data-wl-play]');
+ let index=0,timer=null;
+ function stop(){
+  clearInterval(timer);timer=null;
+  play.textContent=index===names.length-1?'重播':'播放';
+ }
+ function select(i){stop();draw(i)}
+ play.onclick=()=>{
+  if(timer){stop();return}
+  if(index===names.length-1)draw(0);
+  timer=setInterval(()=>draw(index+1),2900);
+  play.textContent='暂停';
+ };
+ if(signal){
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
+  const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)stop()});
+  observer.observe(get('.wl-motion'));
+  signal.addEventListener('abort',()=>{stop();observer.disconnect()},{once:true});
+ }
  function draw(i){
   index=i;
+  if(!timer||i===names.length-1)stop();
+  render(+input.value,i);
   const {rows,text}=spec.compute(+input.value);
   get('output').textContent=fmt(+input.value);
   stages.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
@@ -82,10 +158,10 @@ function mountUpdate(box,id){
   prev.disabled=!i;
   next.textContent=i===names.length-1?'再走一遍':'下一步 · '+names[i+1];
  }
- stages.forEach((b,i)=>b.onclick=()=>draw(i));
- prev.onclick=()=>draw(Math.max(0,index-1)); next.onclick=()=>draw((index+1)%names.length);
- input.oninput=()=>draw(index);
- get('[data-restart]').onclick=()=>{input.value=value;draw(0)};
+ stages.forEach((b,i)=>b.onclick=()=>select(i));
+ prev.onclick=()=>select(Math.max(0,index-1)); next.onclick=()=>select((index+1)%names.length);
+ input.oninput=()=>select(index);
+ get('[data-restart]').onclick=()=>{input.value=value;select(0)};
  draw(0);
 }
 
@@ -120,10 +196,10 @@ function mountSchedule(box){
  input.oninput=()=>draw(+input.value);prev.onclick=()=>draw(Math.max(0,+input.value-1));
  next.onclick=()=>draw((+input.value+1)%24);q('[data-restart]').onclick=()=>draw(0);draw(0);
 }
-export function mountWeightLabs(root){
+export function mountWeightLabs(root,signal){
  for(const box of root.querySelectorAll('[data-weight-lab]')){
   const id=box.dataset.weightLab;
   if(id==='cycle')mountSchedule(box);
-  else mountUpdate(box,id);
+  else mountUpdate(box,id,signal);
  }
 }

@@ -5,7 +5,7 @@ const labels={ppo:'PPO',amp:'PPO + AMP',b93:'SuperMimic'};
 const names={a:'Actor',v:'Critic',w:'动力学',d:'判别器 D'};
 const lesson={ppo:'ppo',amp:'amp',b93:'6'};
 const notes={
- ppo:'用第 5 课的两张网络跟踪参考动作。选中一张网，查它的输入、参数和梯度。',
+ ppo:'第 6 课用 PPO 训练第 5 课的 Actor 和 Critic。点箭头逐条看数据和梯度，也可以点网络查参数。',
  amp:'这里给同一套 PPO 加上第 7 课的判别器，方便单独比较风格奖励的作用。',
  b93:'玄盾 B93 使用可微动力学模型。选「训练策略」，看梯度怎样穿过两张冻结的网络。'
 };
@@ -105,7 +105,41 @@ function nodeLayout(mode,job){
  const nodes=[...top,v,f,r];
  return mode==='ppo'?nodes:[...nodes,['m','动作库','示范帧对'],['d','判别器 D','1 分数'],['p','策略帧对','160 维']];
 }
-const pathLabels={oa:'观测输入',ae:'动作执行',er:'保存结果',ov:'估值输入',vf:'当前估值',rf:'固定数据',af:'当前策略',md:'示范帧对',pd:'策略帧对',df:'判别分数',rp:'提取帧对',rw:'记录动作',ws:'状态积分',sf:'状态与奖励',sv:'估值输入',aw:'动作',so:'下一拍',tf:'参考'};
+// Each entry describes one edge, not necessarily the next computation in
+// time. For example, predicted states receive gradients from two branches.
+function edgeLabel(mode,job,edge){
+ const b=mode==='b93',collect=!job.backward.length;
+ const labels={
+  oa:b?'103 列身体观测与 710 列目标':'身体和目标拼成 813 列',
+  ae:b?'把 31 个指令交给仿真器':'执行从策略中抽到的动作',
+  er:b?'记下状态、动作和仿真条件':'存下奖励和新一拍的观测',
+  ov:'用同一行观测估计回报',
+  vf:b&&job.focus==='a'?'用末端估值补上未来的回报':collect?'用旧估值计算优势':'拿当前估值与固定目标比较',
+  rf:b?'取后七行真实状态作对照':collect?'取出任务奖励和终止标记':job.focus==='v'?'取出固定的价值目标':'读出旧动作、旧密度和优势',
+  af:'算旧动作在新策略下的密度',
+  md:'取动作库里相邻的两帧',
+  pd:'策略的两帧也让同一个 D 打分',
+  df:collect?'把分数换算成风格奖励':'比较示范和策略的分数与标签',
+  rp:'从记录中选相邻的两帧',
+  rw:'用记录的动作和条件推进预测',
+  ws:'把 37 个速度增量积分成状态',
+  sf:job.focus==='w'?'比较七步预测和仿真记录':job.focus==='v'?'用已分离的轨迹算价值目标':'每拍都用预测状态算跟踪奖励',
+  sv:job.focus==='a'?'将最后一拍交给价值网络':'取已分离的状态估计价值',
+  aw:'把策略指令转换为电机目标角',
+  so:'把预测结果放进下一拍观测',
+  tf:'从参考姿态得到跟踪目标',
+  fa:'通过新旧密度比对策略求导',
+  fd:'拟合损失和惩罚项一起求导',
+  fv:job.focus==='a'?'对末端估值求导，权重锁定':'估值和目标之差决定梯度方向',
+  vs:'末端估值的梯度传回状态',
+  fs:job.focus==='w'?'每拍的预测误差传回状态':'另一路梯度来自每拍跟踪奖励',
+  sw:job.focus==='w'?'通过积分对速度增量求导':'两路梯度汇合，穿过积分运算',
+  wa:'动力学参数不动，对动作求导',
+  os:'沿观测回到上一拍预测状态',
+  ao:'对输入求导，继续回到更早一拍'
+ };
+ return labels[edge];
+}
 const formats={a:'策略网络',d:'风格判别器',v:'价值网络',w:'动力学网络'};
 const fmt=n=>n.toLocaleString('en-US');
 const num=n=>String(Number(n.toFixed(5))).replace('-','−');
@@ -168,7 +202,7 @@ function inspect(box,mode,key){
 }
 
 // Edge geometry follows the actual button boxes, including compact layouts and zoom.
-function drawLines(board,paths) {
+function drawLines(board,paths,position,mode,job) {
  const svg=board.querySelector('svg');
  const outer=board.getBoundingClientRect();
  if(!outer.width)return;
@@ -185,9 +219,9 @@ function drawLines(board,paths) {
   const offset=p=>Math.min(p.w/Math.abs(u),p.h/Math.abs(v))+1;
   const x=b.x-u*offset(b),y=b.y-v*offset(b);
   const line='M'+(a.x+u*offset(a))+' '+(a.y+v*offset(a))+' L'+(x-u*4)+' '+(y-v*4);
-  const label=pathLabels[edge]||'梯度';
-  return `<g><title>${label}</title><path d="${line}" stroke="currentColor" stroke-width="1.8" opacity=".7"/>
-  <path class="ng-dot" d="${line}" stroke="currentColor" fill="none" pathLength="100" style="animation-delay:${i*.105}s"/>
+  const label=edgeLabel(mode,job,edge);
+  return `<g data-edge="${edge}" class="${i===position?'ng-current':''}"><title>${label}</title><path d="${line}" stroke="currentColor" stroke-width="${i===position?3:1.8}"/>
+  ${i===position?`<path class="ng-dot" d="${line}" stroke="currentColor" fill="none" pathLength="100"/>`: ''}
   <path transform="translate(${x} ${y}) rotate(${Math.atan2(dy,dx)*180/Math.PI})" d="M0 0 -7 -4 -7 4Z" fill="currentColor"/></g>`;
  }).join('');
 }
@@ -224,7 +258,7 @@ function mountFreeze(box) {
 const phases=['前向','反传','更新'];
 export function mount(root,{signal,go,option,setLesson}){
  let mode=Object.hasOwn(networks,option)?option:'b93';
- let cursor=0,phase=0,timer=0,paths=[];
+ let cursor=0,phase=0,position=0,timer=0,paths=[];
  root.innerHTML=`<section class="ng" aria-label="算法网络对照">
  <div class="ng-modes seg" role="group" aria-label="切换算法">${Object.entries(labels).map(([id,name])=>button('mode',id,name,mode===id)).join('')}</div>
  <p class="ng-note"></p>
@@ -232,7 +266,11 @@ export function mount(root,{signal,go,option,setLesson}){
   <div class="card ng-work">
    <div class="ng-jobs" role="group" aria-label="选择训练任务"></div>
    <div class="ng-board"><svg aria-hidden="true"></svg></div>
-   <div class="ng-key"><span>前向计算</span><span>反向求导</span><span>更新参数</span></div>
+   <div class="ng-signal" role="group" aria-label="逐条查看计算路径">
+    <button type="button" data-walk="-1" aria-label="上一步">‹</button>
+    <div role="status"><b></b><span></span></div>
+    <button type="button" data-walk="1" aria-label="下一步">›</button>
+   </div>
    <div class="ng-controls">
     <div role="group" aria-label="选择计算方向">${phases.map((name,i)=>button('phase',i,name,!i)).join('')}</div>
     <button class="primary" type="button" data-play>播放</button>
@@ -250,9 +288,11 @@ export function mount(root,{signal,go,option,setLesson}){
  const app=root.querySelector('.ng'),get=q=>app.querySelector(q),all=q=>[...app.querySelectorAll(q)];
  const board=get('.ng-board'),play=get('[data-play]'),detail=get('.ng-detail'),jobsBar=get('.ng-jobs');
  const active=()=>jobs[mode][cursor];
+ const finished=()=>phase===2||!active().backward.length&&position===paths.length-1;
+ const paint=()=>drawLines(board,paths,position,mode,active());
  function stop(){
   clearInterval(timer);timer=0;
-  play.textContent=!active().backward.length||phase===2?'重播':'播放';
+  play.textContent=finished()?'重播':'播放';
   app.classList.remove('ng-running');
  }
  function select(key,scroll){
@@ -270,23 +310,29 @@ export function mount(root,{signal,go,option,setLesson}){
    el.disabled=!isTrain&&i>0;
    el.setAttribute('aria-pressed',phase===i);
   });
-  play.textContent=!isTrain?'重播':timer?'暂停':phase===2?'重播':'播放';
+  play.textContent=timer?'暂停':finished()?'重播':'播放';
+  const edge=paths[position];
+  const title=id=>get('[data-port="'+id+'"] b').textContent;
+  get('.ng-signal b').textContent=edge?`${position+1}/${paths.length}　${title(edge[0])} → ${title(edge[1])}`:title(job.focus)+' · 更新参数';
+  get('.ng-signal span').textContent=edge?edgeLabel(mode,job,edge):'优化器只改这一张网的参数';
+  get('[data-walk="-1"]').disabled=phase===0&&position===0;
+  get('[data-walk="1"]').disabled=finished();
   get('.ng-caption').textContent=[job.read,job.back,job.step][phase];
   all('[data-port]').forEach(el=>{
    const id=el.dataset.port;
    const changing=phase===2&&job.focus===id;
-   const touched=paths.some(edge=>edge.includes(id));
+   const touched=edge?.includes(id);
    const frozen=mode==='b93'&&job.focus==='a'&&isTrain&&(id==='w'||id==='v');
-   el.classList.toggle('ng-on',touched||changing);
+   el.classList.toggle('ng-on',Boolean(touched||changing));
    el.classList.toggle('ng-step',changing);
    el.classList.toggle('ng-locked',frozen);
    const subtitle=changing?'参数更新':frozen?'参数冻结':el.dataset.sub;
    el.querySelector('small').textContent=subtitle;
   });
-  drawLines(board,paths);
+  paint();
  }
  function choose(i){
-  stop();cursor=i;phase=0;
+  cursor=i;phase=0;position=0;stop();
   const job=active(),rows=nodeLayout(mode,job);
   all('[data-job]').forEach((el,n)=>el.setAttribute('aria-pressed',n===i));
   board.classList.toggle('ng-small',rows.length===6);
@@ -309,30 +355,44 @@ export function mount(root,{signal,go,option,setLesson}){
   a.textContent='回到第 '+({ppo:6,amp:7,b93:10})[mode]+' 课 →';
   choose(jobs[mode].findIndex(j=>j.focus==='a'&&j.backward.length));
  }
+ function move(delta){
+  const job=active();
+  if(delta<0&&position===0){
+   if(phase===0)return;
+   phase--;
+   position=(phase===0?job.forward:job.backward).length-1;
+  }else if(delta>0&&position+1>=paths.length){
+   if(!job.backward.length||phase===2){stop();return}
+   phase++;position=0;
+  }else position+=delta;
+  draw();
+  if(finished())stop();
+ }
  function animate(){
-  if(!active().backward.length){draw();return}
   if(timer){stop();app.classList.add('ng-paused');return}
-  if(phase===2)phase=0;
+  if(finished()){
+   phase=0;position=0;
+  }
   app.classList.add('ng-running');
   timer=setInterval(()=>{
-   if(!app.isConnected||signal.aborted){stop();return}
-   phase++;
-   if(phase===2)stop();
-   draw();
-  },3200);draw();
+   if(!app.isConnected||signal.aborted||document.hidden){stop();return}
+   move(1);
+  },2350);
+  draw();
  }
  app.addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
   const d=btn.dataset;
-  if(d.net){select(d.net,!!d.port);return}
+  if(d.net){stop();select(d.net,!!d.port);return}
   app.classList.remove('ng-paused');
   if(d.mode)change(d.mode);
   if(d.job)choose(+d.job);
-  if(d.phase){stop();phase=+d.phase;draw()}
+  if(d.phase){stop();phase=+d.phase;position=0;draw()}
+  if(d.walk){stop();move(+d.walk)}
   if(btn===play)animate();
   if('source' in d){stop();go('source',mode)}
  },{signal});
- const observer=new ResizeObserver(()=>drawLines(board,paths));
+ const observer=new ResizeObserver(paint);
  observer.observe(board);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
  signal.addEventListener('abort',()=>{stop();observer.disconnect()},{once:true});

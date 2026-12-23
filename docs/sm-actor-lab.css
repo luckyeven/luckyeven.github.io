@@ -53,3 +53,66 @@
  #smReader .al-lab .units button{font-size:12px}
  #smReader .al-weights table{font-size:11px}
 }
+/* Keep the prediction and the math side by side on a wide article.
+   Below 610px the same dial moves above the computation. */
+#smReader .prose .al-lab{container:al / inline-size}
+#smReader .al-lab .al-stage{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);align-items:center;background:var(--plate);border-radius:14px;padding:10px;gap:12px}
+#smReader .al-chart{padding:0;margin:0}
+#smReader .al-joint{min-width:0;align-self:stretch;background:var(--surface);border-radius:11px;padding:8px;display:grid;align-content:center}
+#smReader .al-joint svg{width:100%;display:block;height:auto;margin:auto;max-width:240px}
+#smReader .al-joint [data-needle]{transform-origin:110px 24px;transition:transform .24s ease-out}
+#smReader .al-joint .al-gap{transition:d .24s ease-out;stroke-linecap:round}
+#smReader .al-positions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;color:var(--muted);text-align:center;font-size:12px;line-height:1.5}
+#smReader .al-positions span{display:grid}
+#smReader .al-positions b{font-size:13px;color:var(--muted)}
+#smReader .al-positions b[data-pos=q]{color:var(--sm-blue)}
+#smReader .al-positions b[data-pos=g]{color:var(--positive)}
+#smReader .al-positions b[data-pos=gap]{color:var(--ember)}
+#smReader .al-strip{display:grid;align-items:center;min-height:48px}
+#smReader .al-trace{font-size:14px;text-align:center;color:var(--al-accent);line-height:1.45;font-weight:600}
+#smReader .al-vector{display:grid;grid-template-columns:max-content repeat(3,minmax(0,1fr));align-items:center;gap:12px;text-align:center;font-size:13px;color:var(--muted)}
+#smReader .al-vector>span,#smReader .al-vector>div:first-of-type{color:var(--al-accent);font-weight:630}
+#smReader .al-vector i{display:block;height:7px;position:relative;background:color-mix(in srgb,var(--muted) 12%,transparent);border-radius:3px}
+#smReader .al-vector i:before{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted)}
+#smReader .al-vector b{position:absolute;height:100%;border-radius:2px;background:currentColor}
+#smReader .al-repeat:not([hidden]){display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:15px;margin-bottom:9px;border-block:1px solid var(--rule);padding-block:8px}
+#smReader .al-repeat label{font-size:13px;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:12px}
+#smReader .al-repeat input[type=range]{grid-column:2;accent-color:var(--positive)}
+#smReader .al-repeat button{border:1px solid var(--positive);border-radius:10px;padding:9px 12px;min-height:42px;color:var(--positive);font-size:14px;font-weight:620}
+#smReader .al-weights caption{text-align:left;font-size:13px;color:var(--muted);padding:4px 0}
+#smReader .al-weights td{font-variant-numeric:tabular-nums;white-space:nowrap}
+#smReader .al-training .al-edge.on path:first-child,#smReader .al-training .al-node.on rect{animation:none;stroke-dasharray:none}
+#smReader .al-training .al-joint [data-needle]{transition:transform .205s linear}
+#smReader .al-training .al-joint .al-gap{transition:d .205s linear}
+@media(prefers-reduced-motion:no-preference){
+ #smReader .al-vector b{animation:al-grow .52s ease-out}
+ #smReader .al-edge.on path:first-child{animation-delay:var(--al-delay)}
+ #smReader .al-lab[data-al-step="7"] [data-needle=q]{animation:al-move 1.05s ease-in-out}
+ #smReader .al-lab[data-al-step="7"] .al-gap{animation:al-show 1.15s ease-in}
+ @keyframes al-grow{from{width:0}}
+ @keyframes al-move{from{transform:rotate(var(--al-pose))}}
+ @keyframes al-show{0%,65%{opacity:0}100%{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+ #smReader .al-joint [data-needle],#smReader .al-joint .al-gap{transition:none!important}
+}
+@container al (max-width:610px){
+ #smReader .al-lab .al-stage{grid-template-columns:minmax(0,1fr);padding:7px;gap:7px}
+ #smReader .al-joint{grid-template-columns:minmax(0,1fr) minmax(96px,33%);align-items:center;padding:4px}
+ #smReader .al-joint svg{max-width:205px}
+ #smReader .al-positions{grid-template-columns:1fr;font-size:13px;text-align:left}
+ #smReader .al-positions span{grid-template-columns:1fr max-content;padding:0 4px}
+ #smReader .al-chart svg{max-width:340px}
+ #smReader .al-repeat{gap:10px}
+ #smReader .al-repeat label{grid-template-columns:minmax(0,1fr);gap:0}
+ #smReader .al-repeat input[type=range]{grid-column:1}
+ #smReader .al-vector{gap:6px;font-size:12px}
+}
+@container al (max-width:340px){
+ #smReader .al-lab .al-stage{padding:6px 4px}
+ #smReader .al-positions{font-size:12px}
+ #smReader .al-vector{font-size:11px;letter-spacing:-.12px;gap:3px}
+ #smReader .al-vector>span{max-width:3.5em;line-height:1.35}
+ #smReader .al-repeat button{padding-inline:8px;font-size:13px}
+ #smReader .al-trace{font-size:13px}
+}

@@ -200,10 +200,10 @@ function showSimGuide(target){
   if(!simReady){
     const styles=['asimov','asimov-ankle','asimov-time'].map(name=>new Promise(resolve=>{
       const css=document.createElement('link');
-      css.rel='stylesheet';css.href=name+'.css';
+      css.rel='stylesheet';css.href=name+'.css'+(name==='asimov'?'?v=2':'');
       css.onload=css.onerror=resolve;document.head.append(css);
     }));
-    simReady=Promise.all([import('./asimov.js'),...styles]).then(([lesson])=>{
+    simReady=Promise.all([import('./asimov.js?v=2'),...styles]).then(([lesson])=>{
       lesson.mountGuide($('asi-case'));
       $('asi-status').hidden=true;
     });

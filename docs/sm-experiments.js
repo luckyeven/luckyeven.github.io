@@ -1,3 +1,4 @@
+import {signalFrame} from './sm-signal.js';
 // Small deterministic exercises. There is no downloaded model or inferred training data.
 const fixed=(x,n=3)=>x.toFixed(n).replace(/^-0\.0+$/,'0.'+'0'.repeat(n));
 const range=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
@@ -209,33 +210,13 @@ export function layerReadout(c,frame){
   '线性层 y = Wx + b。连接 i 到 j 的权重梯度是 gⱼ xᵢ，偏置梯度是 gⱼ。对同一输入求导时，要把所有使用它的输出贡献相加。');
 }
 const network={
- title:'神经网络怎样算出动作、价值和下一步？',hint:'点一列看计算。每个圆点代表一组特征，列下的数字是特征总数。这里用 B93 的网络演示，每批取 64 条样本。',
- controls:toggles(networks.map(n=>n.name)),frames:c=>walks[c].length,initial:0,interval:3600,
+ title:'神经网络怎样算出动作、价值和下一步？',hint:'点一层，向前看数值，向后看梯度。按钮上的数字是 B93 模型的实际层宽。',
+ controls:toggles(networks.map(n=>n.name)),frames:c=>walks[c].length,initial:0,interval:3000,
  draw(p,f,c){
-  const {widths:w}=networks[c],layers=sizes(w),last=w.length-1;
-  const info=layerReadout(c,f),{i:active,op,back}=info,ink=back?amber:blue;
-  const points=w.map(n=>n===1?1:Math.min(7,Math.round(Math.log2(n))));
-  const coord=(i,k)=>[(i+.5)*340/w.length,72+(k-(points[i]-1)/2)*13];
-  let wires='',nodes='';
-  for(let i=0;i<w.length;i++){
-   const hot=i===active,col=hot?ink:(back?i>active:i<active)?green:'var(--muted)',cx=coord(i,0)[0];
-   if(hot)nodes+=`<rect x="${cx-26}" y="2" width="52" height="139" rx="11" fill="${ink}" opacity=".095"/>`;
-   nodes+=label(cx,18,nameOf(i,last),col,'middle',13)+label(cx,134,w[i],col,'middle',14);
-   if(hot&&op==='norm')nodes+=`<rect x="${cx-12}" y="23" width="24" height="98" rx="11" stroke="${ink}" stroke-dasharray="3 3"/>`;
-   for(let k=0;k<points[i];k++){
-    const [x,y]=coord(i,k);
-    if(i>0)for(let j=0;j<points[i-1];j++){
-     const [a,b]=coord(i-1,j);
-     const flow=hot&&(op==='linear'||op==='out')&&k===Math.floor(points[i]/2);
-     wires+=line(a,b,x,y,col,flow ? .45 : .095);
-     if(flow)wires+=`<path class="sx-travel" d="${back?'M'+x+' '+y+'L'+a+' '+b:'M'+a+' '+b+'L'+x+' '+y}" pathLength="100" stroke="${ink}" stroke-width="2.3" stroke-dasharray="8 92"/>`;
-    }
-    if(hot&&(op==='gelu'||op==='tanh'))nodes+=`<circle class="sx-spark" cx="${x}" cy="${y}" r="6" fill="${ink}" opacity=".28" style="animation-delay:${k*.08}s"/>`;
-    nodes+=`<circle cx="${x}" cy="${y}" r="4.1" stroke="${col}" fill="${hot?ink:'var(--surface)'}" stroke-width="1.4"/>`;
-   }
-  }
-  const svg=plot(networks[c].name+'，层宽 '+w.join('、')+'。'+nameOf(active,last)+'，'+info.title,wires+nodes,143);
-  return [svg,[[back?'对应张量':'当前张量','64 × '+w[active]],['本层参数',formatCount(layers[active])],['模块参数',formatCount(layers.reduce((a,b)=>a+b,0))]],info.body,info];
+  const {widths:w}=networks[c],layers=sizes(w);
+  const info=layerReadout(c,f),{i,back}=info;
+  const sample=signalFrame(c,info,p.drive);
+  return [sample.svg,[[back?'对应张量':'当前张量','64 × '+w[i]],['本层参数',formatCount(layers[i])],['模块参数',formatCount(layers.reduce((a,b)=>a+b,0))]],info.body,{...info,sample}];
  }
 };
 
@@ -243,11 +224,22 @@ function attachNetwork(host,go){
  const q=s=>host.querySelector(s),plot=q('.sx-plot');
  plot.insertAdjacentHTML('beforebegin',`<div class="sx-path"><button type="button" data-dir="0">前向计算 →</button>
  <button type="button" data-dir="1">← 反向传播</button><span></span></div>`);
- plot.insertAdjacentHTML('afterend','<div class="sx-layerpick" role="group" aria-label="选一层"></div>');
- const chart=document.createElement('div');chart.className='sx-chart';plot.before(chart);chart.append(plot,q('.sx-layerpick'));
+ plot.insertAdjacentHTML('beforebegin',`<div class="sx-layerpick" role="group" aria-label="选一层"></div>
+ <div class="sx-zoom">
+ <div class="sx-cap">缩小算例 · 隐藏层各 3 个神经元，权重为示例</div>
+ <label class="sx-probe"><span></span><output></output><strong></strong>
+ <input aria-label="调整第一个归一化输入" type="range" min="-0.5" step="0.05" max="1" value="0.5" data-param="drive"></label>
+ <div class="sx-current"><span></span><b></b></div></div>`);
+ const zoom=q('.sx-zoom');
+ zoom.append(plot);
+ zoom.insertAdjacentHTML('beforeend','<div class="sx-insight"></div>');
+ q('.sx-nav [data-step]').insertAdjacentHTML('beforebegin','<button type="button" data-sx-prev>上步</button>');
+ q('.sx-nav [data-step]').textContent='下步';
+ q('[data-sx-prev]').onclick=()=>go(Math.max(0,+q('[data-seek]').value-1));
  q('.sx-explain').insertAdjacentHTML('beforebegin','<div class="sx-readout"><b></b><span></span></div>');
- q('.sx-explain').insertAdjacentHTML('afterend',`<details class="sx-breakdown"><summary>参数怎么算？查看原理和源码</summary>
+ q('.sx-explain').insertAdjacentHTML('afterend',`<details class="sx-breakdown"><summary>真实网络的参数量、原理和源码</summary>
  <p></p><p></p><a target="_blank" rel="noopener"></a></details>`);
+ q('.sx-breakdown summary').after(q('.sx-facts'));
  const walkStart=(c,back,i)=>walks[c].findIndex(o=>!!o.back===back&&(i==null||i===o.i));
  const layerpick=q('.sx-layerpick'),breakdown=q('.sx-breakdown'),directions=[...host.querySelectorAll('[data-dir]')];
  let choice=-1,reverse=false;
@@ -258,9 +250,17 @@ function attachNetwork(host,go){
   if(choice!==c){
    choice=c;
    layerpick.style.setProperty('--layers',widths.length);
-   layerpick.innerHTML=widths.map((n,j)=>`<button type="button" aria-label="${nameOf(j,widths.length-1)}，${n} 列" data-layer="${j}"></button>`).join('');
+   layerpick.innerHTML=widths.map((n,j)=>`<button type="button" aria-label="${nameOf(j,widths.length-1)}，${n} 列" data-layer="${j}"><span>${nameOf(j,widths.length-1)}</span><b>${n}</b></button>`).join('');
    [...layerpick.children].forEach((b,k)=>b.onclick=()=>go(walkStart(choice,reverse,k)));
   }
+  const {sample}=read;
+  q('[data-sx-prev]').disabled=frame===0;
+  q('.sx-probe span').textContent=sample.input;
+  q('.sx-probe output').textContent=sample.drive;
+  q('.sx-probe strong').textContent='最终'+sample.output+' '+sample.result;
+  q('.sx-current span').textContent=sample.phase;
+  q('.sx-current b').textContent=sample.title;
+  q('.sx-insight').textContent=sample.body;
   reverse=back;
   directions.forEach((b,k)=>b.setAttribute('aria-pressed',+back===k));
   [...layerpick.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
@@ -284,14 +284,15 @@ export function mountExperiment(host,id,signal){
  <div class="sx-nav"><button type="button" data-play></button><button type="button" data-step>单步</button>
  <input type="range" min="0" step="1" aria-label="动画进度" data-seek><button type="button" data-reset>重置</button></div>
  <p class="sx-explain"></p></div>`;
- const get=s=>host.querySelector(s),inputs=[...host.querySelectorAll('[data-param]')],choices=[...host.querySelectorAll('[data-choice]')];
+ const get=s=>host.querySelector(s),choices=[...host.querySelectorAll('[data-choice]')];
  const play=get('[data-play]'),seek=get('[data-seek]'),params={};
  let choice=0,frame=d.initial,timer=null;
  const explain=id==='network'?attachNetwork(host,n=>{stop();move(n)}):null;
+ const inputs=[...host.querySelectorAll('[data-param]')];
  function paint(){
   for(const el of inputs){
    el.value=params[el.dataset.param];
-   el.previousElementSibling.textContent=fixed(+el.value,2);
+   if(id!=='network')el.previousElementSibling.textContent=fixed(+el.value,2);
   }
   choices.forEach((el,i)=>el.setAttribute('aria-pressed',i===choice));
   play.textContent=timer?'暂停':frame===d.frames(choice)-1?'重播':'播放';
@@ -326,6 +327,11 @@ export function mountExperiment(host,id,signal){
  get('[data-step]').onclick=()=>{stop();move((frame+1)%d.frames(choice))};
  get('[data-reset]').onclick=reset;
  seek.oninput=()=>{stop();move(+seek.value)};
+ if(id==='network'&&typeof IntersectionObserver!=='undefined'){
+  const observer=new IntersectionObserver(([entry])=>{if(timer&&!entry.isIntersecting){stop();paint()}});
+  observer.observe(get('.sx-zoom'));
+  signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+ }
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();paint()}},{signal});
  signal.addEventListener('abort',stop,{once:true});
  reset();

@@ -1,5 +1,5 @@
-import {mountExperiment} from './sm-experiments.js?v=2';
-import {mountActorLab} from './sm-actor-lab.js';
+import {mountExperiment} from './sm-experiments.js?v=3';
+import {mountActorLab} from './sm-actor-lab.js?v=2';
 import {mountAmp} from './sm-amp.js?v=2';
 import {mountTraining} from './sm-evaluation.js?v=4';
 // The small diagrams work locally, including inside the reading pack.

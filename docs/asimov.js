@@ -194,17 +194,128 @@ export function commandGate(vx,vy,wz){
   const paper=linear+Math.abs(wz),code=Math.hypot(linear,wz);
   return {paper,code,stylePaper:paper>.1,styleCode:code>.1};
 }
+// Hold the other terms fixed to isolate the gate. These are teaching values,
+// not predictions from a checkpoint or rewards logged on the robot.
+export function policySample(gate,action,D,value){
+  const style=Math.max(0,1-(D-1)**2/4),bonus=gate ? .09*style : 0;
+  const reward=.7*.45+bonus;
+  const target=reward+.99*.4;
+  return {angle:.08*action,style,bonus,reward,target,delta:target-value};
+}
+const stages=['出动作','看两帧','算奖励','算残差','改权重'];
+function trainingPanel(){
+  return `<div class="asi-demo">
+    <div class="asi-caption"><b>跟着左踝走一拍</b><span>按公开代码的门限计算</span></div>
+    <p>先点“播放”，再切到“后退”。看风格分能不能进入总奖励。为了单独看每个量的作用，三个网络的输出用滑块给定，互相独立，数值仅供试算。</p>
+    <div class="asi-actions asi-phases" role="group" aria-label="训练步骤">
+      ${stages.map((label,i)=>`<button type="button" data-ap-step="${i}">${label}</button>`).join('')}
+    </div>
+    <div class="asi-flow">
+      ${['观测','策略','左踝目标','风格门','判别器','前后两帧','奖励 r','残差 δ','Critic'].map((name,i)=>
+        `<div data-ap-node="${i}" style="grid-area:${Math.floor(i/3)*2+1}/${(i%3)*2+1}"><span>${name}</span><b></b></div>`).join('')}
+      ${[[0,'→',2,1],[0,'→',4,1],[1,'↓',5,2],[1,'←',4,3],[2,'←',2,3],[2,'↓',1,4],[3,'→',2,5],[3,'←',4,5]].map(([phase,arrow,col,row],k)=>
+        `<i aria-hidden="true" data-ap-edge="${phase}" data-way="${arrow}" style="grid-area:${row}/${col};--delay:${k%2*.55}s">${arrow}</i>`).join('')}
+    </div>
+    <div class="asi-actions asi-run">
+      <button type="button" data-ap-play>播放</button><button type="button" data-ap-prev>上一步</button><button type="button" data-ap-next>下一步</button>
+    </div>
+    <div class="asi-actions asi-probes" aria-label="切换指令" role="group">
+      <button type="button" data-demo="still">站立</button><button type="button" data-demo="slow">慢走转弯</button><button type="button" data-demo="back">后退</button>
+    </div>
+    <div class="asi-reason" aria-live="polite"><b></b><p></p></div>
+  </div>`;
+}
+function bindSample(host){
+  const q=s=>host.querySelector(s);
+  const play=q('[data-ap-play]'),prev=q('[data-ap-prev]'),next=q('[data-ap-next]');
+  const nodes=[...host.querySelectorAll('[data-ap-node]')];
+  const controls=[...host.querySelectorAll('[data-ap]')];
+  const tabs=[...host.querySelectorAll('[data-ap-step]')];
+  let index=0,timer=null,gate;
+  function draw(){
+    const [a,d,v]=controls.map(el=>+el.value);
+    const {angle,style,bonus,reward,target,delta}=policySample(gate,a,d,v);
+    const n=x=>x.toFixed(4).replace('-','−');
+    const data=['78 维','a₆ '+a.toFixed(2),angle.toFixed(3)+' rad',(gate?'开 ':'关 ')+n(bonus),
+      'D '+d.toFixed(2),'46 × 2',n(reward),n(delta),'V '+v.toFixed(2)];
+    if(index===4){
+      data[1]='PPO 损失';
+      data[4]='分数误差';
+      data[8]='回报误差';
+    }
+    const active=[[0,1,2],[2,5,4],[4,3,6],[6,7,8],[1,4,8]][index];
+    nodes.forEach((node,k)=>{
+      node.classList.toggle('ap-on',active.includes(k));
+      node.classList.toggle('ap-off',k===3&&!gate);
+      node.querySelector('b').textContent=data[k];
+    });
+    q('.asi-flow').classList.toggle('ap-write',index===4);
+    host.querySelectorAll('[data-ap-edge]').forEach(e=>{
+      const blocked=+e.dataset.apEdge===2&&e.dataset.way==='↓'&&!gate;
+      e.textContent=blocked?'×':e.dataset.way;
+      e.classList.toggle('ap-block',blocked);
+      e.classList.toggle('ap-on',!blocked&&+e.dataset.apEdge===index);
+    });
+    tabs.forEach((el,k)=>el.setAttribute('aria-pressed',String(index===k)));
+    const outcome=['目标角 '+angle.toFixed(3)+' rad','风格奖励贡献 '+n(bonus),'单步残差 '+n(delta)];
+    controls.forEach((el,k)=>{
+      el.previousElementSibling.textContent=(+el.value).toFixed(2);
+      el.nextElementSibling.textContent=outcome[k];
+    });
+    const [title,note]=[
+      [`左踝目标 = ${a.toFixed(2)} × 0.08 = ${angle.toFixed(3)} rad`,
+       '策略把速度指令和身体状态一起读进来，给出 23 个动作。第 6 个管左踝侧倾。拖动动作滑块，目标角会变。目标先排队，到期后才交给电机控制器。'],
+      [`风格分 = max(0, 1 − (D − 1)² / 4) = ${n(style)}`,
+       '仿真走一拍，取前后两帧，每帧各有 23 个关节角偏差和 23 个关节速度。判别器读这 92 个数，判断动作过渡像不像参考。把 D 往 1 拖，风格分会变高。'],
+      [`奖励 = 0.7 × 0.45 + ${n(bonus)} = ${n(reward)}`,
+       '假设任务奖励固定为 0.45。'+(gate?`指令过门限，风格分乘 0.09，多得 ${n(bonus)}。点“站立”看变化。`:'指令没过门限。再高的风格分也加不进来，点“后退”试试。')],
+      [`δ = ${n(reward)} + 0.99 × 0.40 − ${v.toFixed(2)} = ${n(delta)}`,
+       `假设这一拍没有终止，折扣取 0.99，下一拍估值取 0.40。奖励加上折扣后的下一拍估值是 ${n(target)}，再减去 Critic 现在的估值。${Math.abs(delta)<.00005?'两者持平。':delta>0?'残差为正，这一拍好于预期。':'残差为负，这一拍低于预期。'}`],
+      ['采样结束后，三组参数各自收到什么梯度？',
+       'PPO 用多拍残差算优势，结合新旧动作概率更新策略。Critic 拟合回报。判别器用参考样本学 +1，用策略样本学 −1。三项损失一起反传，梯度不穿过仿真器。关掉风格门也能训练判别器。']
+    ][index];
+    q('.asi-reason b').textContent=title;
+    q('.asi-reason p').textContent=note;
+    prev.disabled=index===0;next.disabled=index===4;
+    if(index===4)stop();
+    play.textContent=timer?'暂停':index===4?'重播':'播放';
+  }
+  function stop(){
+    clearInterval(timer);timer=null;
+    play.textContent=index===4?'重播':'播放';
+    q('.asi-flow').classList.add('ap-paused');
+  }
+  function move(i){
+    index=i;
+    q('.asi-flow').classList.remove('ap-paused');
+    draw();
+  }
+  function jump(i){stop();move(i)}
+  tabs.forEach((el,k)=>el.onclick=()=>jump(k));
+  controls.forEach((el,k)=>el.oninput=()=>jump([0,1,3][k]));
+  prev.onclick=()=>jump(index-1);
+  next.onclick=()=>jump(index+1);
+  play.onclick=()=>{
+    if(timer)return stop();
+    timer=setInterval(()=>move(index+1),5500);
+    move(index===4?0:index);
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{if(!e.isIntersecting)stop()}).observe(q('.asi-demo'));
+  return value=>{
+    const first=gate===undefined;
+    gate=value;
+    jump(first?0:2);
+  };
+}
+
 function trainingExperiment(section){
   const host=pane(section,`<p>参考动作由 Kimodo 生成，再用 GMR 适配机器人的骨架。约 49 秒的片段包含前进、站立、切换和缓转，作者还加入了左右镜像。参考里没有专门的后退示范。假如指令是向后走，机器人继续向前，哪怕步态很自然，速度跟踪这一项也会丢分。</p>
-  <div class="asi-path">
-    <div><b>策略看什么</b><strong>78 → 23</strong><p>角速度、重力投影、速度指令各 3 维。相对默认姿势的关节角、关节速度、上一次动作各 23 维。25 个关节里，颈部两个保持默认姿态。</p></div>
-    <div><b>价值网络看什么</b><strong>预期回报 V</strong><p>训练时还能读仿真里的机身线速度、脚高、腾空时间和接触信息。策略只知道要走多快，不能直接读取这份真实线速度。</p></div>
-    <div><b>判别器看什么</b><strong>46 × 2 → 1</strong><p>公开版把相邻两帧的 23 个关节角偏差和 23 个速度拼起来，经过两层各 256 个单元得到分数 D。它判断动作过渡像不像参考。</p></div>
-  </div>
-  <p>论文的策略网络和价值网络各有三层隐藏层，宽度为 512、256、128。动作先缩放成目标角。以公开版左踝横滚为例，网络输出 0.5，默认角为 0，缩放系数为 0.08，目标就是 0.04 rad。这个数进入上一节的延迟队列，到期后才和当前关节角比较。</p>
   <h4>慢走带一点转向时，风格奖励还在吗？</h4>
   <p>任务奖励 r<sub>G</sub> 鼓励跟上速度、保持直立，并惩罚脚滑等行为。公开代码把判别分数换成风格奖励 r<sub>S</sub> = max(0, 1 − (D − 1)² / 4)。静止时希望机器人站好，因此还要用指令决定这一项是否生效。</p>
   <div class="asi-box asi-gate">
+    ${trainingPanel()}
+    <div class="asi-settings">
     <div class="asi-caption"><b>同一条指令，两种门限</b><span>横向速度固定为 0</span></div>
     <div class="asi-grid">
       <div class="asi-knobs">
@@ -216,9 +327,23 @@ function trainingExperiment(section){
         ${['论文 §III-C.2','源码 8872e0a'].map((name,i)=>`<div><b>${name}</b><strong></strong><span>${i?'√(vₓ² + vᵧ² + ω<sub>z</sub>²)':'√(vₓ² + vᵧ²) + |ω<sub>z</sub>|'}</span></div>`).join('')}
       </div>
     </div>
+    <div class="asi-knobs asi-assume">
+      <label>左踝动作 a₆<b></b><input type="range" min="-1" max="1" step=".05" value=".5" data-ap="action"><span></span></label>
+      <label>判别器分数 D<b></b><input type="range" min="-1" max="1" step=".05" value="0" data-ap="score"><span></span></label>
+      <label>当前估值 V<b></b><input type="range" min="0" max="1" step=".05" value=".75" data-ap="critic"><span></span></label>
+    </div>
     <p class="asi-note" data-explain></p>
+    </div>
   </div>
   <p>两种写法都用严格大于 0.1 作条件。这是对指令数值的经验判断，线速度和角速度的单位不同。公开版的站立偏差惩罚仍按论文写法判断。出现分歧时，可能既没有风格奖励，也没有站立偏差惩罚，速度任务仍在起作用。</p>
+  <details><summary>三个网络各读哪些数？</summary>
+  <div class="asi-path">
+    <div><b>策略看什么</b><strong>78 → 23</strong><p>角速度、重力投影、速度指令各 3 维。相对默认姿势的关节角、关节速度、上一次动作各 23 维。25 个关节里，颈部两个保持默认姿态。</p></div>
+    <div><b>价值网络看什么</b><strong>预期回报 V</strong><p>训练时还能读仿真里的机身线速度、脚高、腾空时间和接触信息。策略只知道要走多快，不能直接读取这份真实线速度。</p></div>
+    <div><b>判别器看什么</b><strong>46 × 2 → 1</strong><p>公开版把相邻两帧的 23 个关节角偏差和 23 个速度拼起来，经过两层各 256 个单元得到分数 D。它判断动作过渡像不像参考。</p></div>
+  </div>
+  <p>论文的策略网络和价值网络各有三层隐藏层，宽度为 512、256、128。动作先缩放成目标角。以公开版左踝横滚为例，网络输出 0.5，默认角为 0，缩放系数为 0.08，目标就是 0.04 rad。这个数进入上一节的延迟队列，到期后才和当前关节角比较。</p>
+  </details>
   <details><summary>奖励里的 0.09 从哪里来？哪些参数经过反向传播？</summary>
     <p>采样时先把风格奖励乘 0.3，再把任务奖励权重设为 0.7。留给风格项的混合权重是 1 − 0.7。合起来就是 0.3 × 0.3 = 0.09。令 g 表示门限结果，打开为 1，关闭为 0。下面是等价写法。</p>
     <pre><code>style = (1 - (D - 1)**2 / 4).clamp_min(0)
@@ -228,10 +353,17 @@ reward = 0.7 * task + 0.09 * g * style</code></pre>
     <div class="asi-links"><a href="${src}algorithms/amp_ppo.py#L139-L145">奖励混合</a><a href="${src}algorithms/amp_ppo.py#L249-L278">损失与反传</a><a href="${src}algorithms/discriminator.py#L87-L97">判别器打分</a><a href="${guide}#code">训练与回放命令</a></div>
   </details>
   <div class="asi-links"><a href="${src}algorithms/amp_ppo.py#L336-L349">风格门限 ↗</a><a href="${loc}mdp/rewards.py#L42-L47">站立判据 ↗</a><a href="${loc}velocity_env_cfg.py#L203-L238">动作缩放与观测 ↗</a></div>`);
+  const sample=bindSample(host);
+  const commands={still:[0,0],slow:[.06,.06],back:[-.2,0]};
   const [v,w]=host.querySelectorAll('input');
   const values=host.querySelectorAll('label b');
   function update(){
     const {paper,code,stylePaper,styleCode}=commandGate(+v.value,0,+w.value);
+    sample(styleCode);
+    host.querySelectorAll('[data-demo]').forEach(el=>{
+      const match=commands[el.dataset.demo];
+      el.setAttribute('aria-pressed',String(+v.value===match[0]&&+w.value===match[1]));
+    });
     values[0].textContent=(+v.value).toFixed(2)+' m/s';
     values[1].textContent=(+w.value).toFixed(2)+' rad/s';
     host.querySelectorAll('.asi-gate-values strong').forEach((el,i)=>{
@@ -244,8 +376,10 @@ reward = 0.7 * task + 0.09 * g * style</code></pre>
       stylePaper?'两种写法都超过 0.1。假如判别器给出满分，这一步的风格项贡献 0.09。':'两种写法都没有超过 0.1。风格项关闭，站立偏差惩罚生效。';
   }
   v.oninput=w.oninput=update;
-  for(const [name,x,z] of [['still',0,0],['slow',.06,.06],['back',-.2,0]]){
-    host.querySelector('[data-'+name+']').onclick=()=>{v.value=x;w.value=z;update()};
+  for(const [name,[x,z]] of Object.entries(commands)){
+    const switchCommand=()=>{v.value=x;w.value=z;update()};
+    host.querySelector('[data-'+name+']').onclick=switchCommand;
+    host.querySelector('[data-demo='+name+']').onclick=switchCommand;
   }
   update();
 }

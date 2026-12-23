@@ -1,4 +1,4 @@
-import {mountWeightLabs} from './sm-weight-labs.js?v=1';
+import {mountWeightLabs} from './sm-weight-labs.js?v=2';
 import {foundations} from './sm-foundations.js?v=2';
 import {amp} from './sm-amp.js?v=2';
 import {internals} from './sm-internals.js?v=2';
@@ -728,8 +728,8 @@ const calculators={
  }
 };
 
-export function mountLesson(root){
- mountWeightLabs(root);
+export function mountLesson(root,i,signal){
+ mountWeightLabs(root,signal);
  for(const box of root.querySelectorAll('[data-sm-calc]')){
   const input=box.querySelector('input'), output=box.querySelector('output');
   input.oninput=()=>{output.textContent=calculators[box.dataset.smCalc](+input.value)};

@@ -9,17 +9,25 @@
 .sf-board{display:grid;grid-template-columns:minmax(0,1.29fr) minmax(0,1fr);gap:12px clamp(16px,2.4vw,34px);align-items:start}
 .sf-plate{border-radius:15px;background:var(--wash);padding:14px 18px;position:relative;min-width:0}
 .sf-key,.sf-counts,.sf-keys,.sf-track,.sf-foot,.sf-foot span+span{display:flex;align-items:center}
-.sf-key{justify-content:center;gap:clamp(8px,2vw,30px);font-size:13px;color:var(--muted);margin-bottom:6px}
-.sf-key span{display:flex;align-items:center;gap:6px}
-.sf-key span:before{content:"";width:17px;border-top:3px solid var(--sm-blue)}
-.sf-key span:nth-child(2):before{border-color:var(--ember);border-top-style:dashed}
-.sf-key span:last-child:before{width:9px;height:9px;border:none;border-radius:3px;background:var(--positive)}
+.sf-key{justify-content:space-between;gap:6px;font-size:15px;line-height:1.4}
+.sf-key strong{color:var(--sf-color)}
+.sf-key button{flex:none;padding:4px 9px;min-height:36px;color:var(--sf-color);font-size:13px}
+.sf-key button:before{content:'▶';font-size:.78em;margin-right:4px}
+.sf-key button[aria-pressed=true]:before{content:'Ⅱ'}
 .sf-diagram{display:block;width:100%;max-width:510px;overflow:visible;margin:8px auto 13px;touch-action:manipulation}
 .sf-node{cursor:pointer;outline:none}
 .sf-box{fill:var(--book-bg);stroke:var(--rule);stroke-width:1.5}
 .sf-node text{fill:var(--ink);font-size:16.5px;font-weight:660;text-anchor:middle}
 .sf-node .sf-small{fill:var(--muted);font-size:13px;font-weight:490}
-.sf-net .sf-box{fill:var(--plate)}
+.sf-node:not(.sf-on) text{fill:var(--muted)}
+.sf-node:not(.sf-on) .sf-box{fill:var(--wash)}
+.sf-on .sf-box{fill:color-mix(in srgb,var(--sf-color) 7%,var(--book-bg))}
+.sf-net.sf-on .sf-box{fill:color-mix(in srgb,var(--sf-color) 13%,var(--book-bg))}
+.sf-lock circle{fill:var(--copy);stroke:var(--book-bg);stroke-width:1.8}
+.sf-lock path{fill:none;stroke:var(--book-bg);stroke-width:2.3}
+.sf-lock rect{fill:var(--book-bg)}
+.sf-node.sf-write .sf-box{fill:var(--positive)}
+.sf-node.sf-write text{fill:var(--book-bg)}
 .sf-on .sf-box{stroke:var(--sf-color);stroke-width:2}
 .sf-on text{fill:var(--sf-color)}
 .sf-on .sf-small{fill:var(--copy)}
@@ -29,11 +37,13 @@
 .sf-shell[data-kind=grad] .sf-lit{stroke-dasharray:6 3}
 .sf-dot,#sf-head path{fill:var(--sf-color)}
 .sf-dot{stroke:var(--book-bg);stroke-width:.85}
-.sf-ripple{fill:none;stroke:var(--positive);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:sf-highlight 1.25s ease-out 2 both}
-@keyframes sf-highlight{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.12)}}
+.sf-ripple{fill:var(--sf-color);fill-opacity:.09;stroke:var(--sf-color);stroke-width:4;pointer-events:none}
+.sf-write .sf-ripple{fill:var(--book-bg);fill-opacity:.15}
 .sf-counts{gap:12px}
 .sf-counts>div{display:grid;min-width:0;flex:1;grid-template-columns:1fr auto;font-size:14px;color:var(--copy);font-weight:580;align-items:baseline}
 .sf-counts b{font-size:13px;color:var(--muted)}
+.sf-counts small{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.4;margin-top:5px;font-weight:500}
+.sf-counts .sf-in-use small{color:var(--sf-color);font-weight:650}
 .sf-written b,.sf-counts .sf-written{color:var(--positive)}
 .sf-counts progress{width:100%;border:none;border-radius:8px;overflow:hidden;display:block;grid-column:1/-1;margin-top:6px;height:5px;background:var(--rule);appearance:none}
 .sf-counts progress::-webkit-progress-bar{background:var(--rule)}
@@ -91,7 +101,9 @@
  .sf-tabs small{display:inline;font-size:11px;margin-right:5px}
  .sf-board{padding:10px}
  .sf-plate{padding:10px 9px}
- .sf-key{font-size:12px}
+ .sf-key{font-size:13px}
+ .sf-key button{font-size:12px;padding-inline:5px}
+ .sf-counts small{font-size:11px}
  .sf-node text{font-size:18px}
  .sf-node .sf-small{font-size:15px}
  .sf-counts{gap:14px}
@@ -107,4 +119,4 @@
  .sf-keys select{flex:.9}
  .sf-tabs small{display:none}
 }
-@media(prefers-reduced-motion:reduce){.sf-dot,.sf-ripple{display:none}}
+@media(prefers-reduced-motion:reduce){.sf-dot,.sf-ripple,[data-frerun]{display:none}}
