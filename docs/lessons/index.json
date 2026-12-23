@@ -1307,7 +1307,7 @@
     },
     "2612.03747": {
       "file": "papers-4.json",
-      "titleZh": "Asimov 1 行走策略从仿真到实机的接口建模",
+      "titleZh": "自研人形机器人怎么走稳？Asimov 1 的并联踝、延迟与域随机化",
       "level": "fulltext"
     },
     "2612.02168": {
@@ -2215,6 +2215,11 @@
     "SuperVisualMimic/SuperVisualMimic": {
       "file": "supervisualmimic.json",
       "titleZh": "SuperVisualMimic 源码 · 视觉编码、世界模型与 ONNX 回放",
+      "level": "source"
+    },
+    "asimovinc/cyclotron": {
+      "file": "cyclotron.json",
+      "titleZh": "Cyclotron 源码 · 并联踝、动作延迟与 AMP 训练",
       "level": "source"
     }
   }

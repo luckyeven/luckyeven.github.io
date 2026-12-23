@@ -1138,5 +1138,23 @@
       "full_name": "pollen-robotics/microduck"
     },
     "captured": "2026-12-13T17:49:44.517927+00:00"
+  },
+  {
+    "repo": "asimovinc/cyclotron",
+    "category": "仿真训练",
+    "description": "Asimov 1 的 Sim2Real 行走训练。对照论文读 Isaac Lab 的并联踝执行器、动作延迟、PPO 和 AMP 奖励。",
+    "snapshot": {
+      "stargazers_count": 142,
+      "forks_count": 26,
+      "open_issues_count": 5,
+      "pushed_at": "2026-12-15T23:58:56Z",
+      "archived": false,
+      "license": {
+        "spdx_id": "BSD-3-Clause"
+      },
+      "html_url": "https://github.com/asimovinc/cyclotron",
+      "full_name": "asimovinc/cyclotron"
+    },
+    "captured": "2026-12-23T08:13:27.505Z"
   }
 ]

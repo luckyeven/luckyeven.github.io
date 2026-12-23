@@ -24,7 +24,7 @@ if(location.hash&&location.hash!=='#home'){
 <script defer src="theme.js?v=guide2"></script>
 <link rel="stylesheet" href="co-create.css?v=4">
 <script defer src="co-create.js?v=4"></script>
-<script type="module" src="notebook.min.js?v=e99eee6b41"></script>
+<script type="module" src="notebook.min.js?v=b4c70e5c19"></script>
 <script type="module" src="desk.js?v=4"></script>
 <link rel="stylesheet" href="sm-map.css?v=25">
 <script type="module" src="sm-map.js?v=26"></script>
@@ -174,7 +174,25 @@ if(location.hash&&location.hash!=='#home'){
 <tr><th scope="row"><a href="https://control.ros.org/humble/doc/ros2_control/controller_manager/doc/userdoc.html">ROS 2 Control</a></th><td>硬件读写与控制器生命周期，适合自研运行时集成</td><td>自接策略、CAN 或 EtherCAT 硬件接口和超时策略</td></tr>
 </tbody></table></div></section></section>
 <section id="sim2real" hidden class="route glass sim-guide" aria-labelledby="simTitle">
-<div class="route-head"><div><h2 id="simTitle">Sim2Real</h2><p>用同一份策略权重对照训练环境、MuJoCo 和真机。先逐帧核对输入输出，再比较闭环响应。</p></div></div>
+<div class="route-head"><div><h2 id="simTitle">Sim2Real · 自研机器人的行走</h2>
+<p>同一个策略，仿真里走得稳，换到实机上却一抬脚尖就向侧面翻。我们从踝关节的两台电机查起。</p></div></div>
+<article id="asi-case" aria-label="Asimov 1 论文解读与交互实验">
+<div class="asi-head">
+<div><strong>Asimov 1</strong> <span>Menlo Research · 2026</span></div>
+<p lang="en">What Matters for Sim-to-Real Locomotion on Your Newly Built Humanoid</p>
+<div class="asi-links"><a href="read.html?paper=2612.03747">论文笔记</a><a href="read.html?repo=asimovinc%2Fcyclotron">Cyclotron 源码导读</a><a href="https://arxiv.org/pdf/2612.03747">原文 PDF ↗</a><a href="https://github.com/asimovinc/cyclotron">GitHub ↗</a></div>
+</div>
+<nav class="asi-nav" aria-label="Asimov 1 教程">
+<a href="#asimov-ankle">并联踝</a><a href="#asimov-imu">IMU</a><a href="#asimov-time">时延</a><a href="#asimov-policy">训练</a><a href="#asimov-results">实验</a>
+</nav>
+<p id="asi-status" role="status">正在载入交互教程…</p>
+<section class="asi-part" id="asimov-ankle"><h3><span>01</span>从两台电机算出脚掌的力矩</h3></section>
+<section class="asi-part" id="asimov-imu"><h3><span>02</span>骨盆没动，陀螺仪为什么有读数？</h3></section>
+<section class="asi-part" id="asimov-time"><h3><span>03</span>指令发出多久，关节才动？</h3></section>
+<section class="asi-part" id="asimov-policy"><h3><span>04</span>没示范后退，机器人怎么学会倒着走？</h3></section>
+<section class="asi-part" id="asimov-results"><h3><span>05</span>随机化范围放宽，走得会更稳吗？</h3></section>
+</article>
+<h3>换到自己的机器人上</h3>
 <div class="route-stages">
 <article class="route-card"><h3>对齐策略接口</h3><p>保存同一帧原始状态、最终观测张量和网络输出。逐项比较关节顺序、角度单位、重力投影、历史帧及归一化。假设物理步长为 5 ms、decimation 为 4，策略周期就是 20 ms。</p><a href="read.html?repo=unitreerobotics%2Funitree_rl_gym">MuJoCo 部署源码</a></article>
 <article class="route-card"><h3>测量执行器差异</h3><p>用关节阶跃日志对比目标角、反馈角、速度和力矩，估计有效延迟和响应曲线。实测差异用于修正执行器模型，或确定域随机化的范围。</p><a href="read.html?course=actuator-sysid">参数辨识与日志拟合</a> · <a href="read.html?course=bode#sweep">关节扫频</a> · <a href="read.html?course=microduck-bam#transfer">BAM 迁移到人形关节</a></article>
@@ -190,7 +208,7 @@ if(location.hash&&location.hash!=='#home'){
 <section class="workspace glass" aria-label="资料库">
 <div class="tabs" role="group" aria-label="切换目录">
 <button data-view="papers" aria-pressed="true">研究资料<span class="library-count" id="paperCount">387</span></button>
-<button data-view="repos" aria-pressed="false">开源代码<span class="library-count" id="repoCount">56</span></button>
+<button data-view="repos" aria-pressed="false">开源代码<span class="library-count" id="repoCount">57</span></button>
 <button data-view="communities" aria-pressed="false">社区<span class="library-count" id="communityCount">16</span></button>
 <button data-view="discover" aria-pressed="false">站外搜索</button>
 </div>

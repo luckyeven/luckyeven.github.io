@@ -79,7 +79,7 @@ export const stages = [
     ['real-runtime','控制周期与状态机',35,'回放超时案例，检查命令交接和安全状态。','列出导致状态切换的触发条件。'],
     ['acceptance','仿真与实机的跟踪误差',25,'从同一组速度样本计算平均偏差和均方根误差。','解释为什么平均偏差接近零时，跟踪误差仍可能很大。'],
   ],[
-    ['ROS 2 通信','read.html?repo=unitreerobotics%2Funitree_ros2'],['部署步骤','#training-chain'],['Sim2Real 调试','#sim2real']
+    ['ROS 2 通信','read.html?repo=unitreerobotics%2Funitree_ros2'],['部署步骤','#training-chain'],['Sim2Real · Asimov 1 交互教程','#sim2real']
   ]],
   ['frontier','全身控制与前沿方法','通过支撑约束、全身任务和模型预测分析控制方案。',[
     ['wbc','全身控制与任务优先级',40,'调整手部目标和载荷，对照压力中心与可行域。','指出约束冲突时保留的任务及牺牲的误差。'],

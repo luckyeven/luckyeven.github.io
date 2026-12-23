@@ -1,0 +1,220 @@
+[
+  {
+    "repo": "asimovinc/cyclotron",
+    "titleZh": "Cyclotron 源码 · 并联踝、动作延迟与 AMP 训练",
+    "sha": "8872e0a3364b26b560c81d2fcf94a748124dcf73",
+    "intro": "Asimov 1 的策略给左踝侧倾输出了 0.5。沿着 Cyclotron 的并联踝任务，算出这一帧的目标角和力矩，再看落脚后的动作怎样影响下一轮策略更新。",
+    "method": [
+      {
+        "title": "左踝在动作里排第 6，角度在观测里排第 28",
+        "text": "策略网络读入 78 个数。角速度、重力方向和速度指令各占 3 个，关节角偏差、关节速度和上次动作各占 23 个。关节角按配置中的槽位分组，左踝侧倾排在这组的第 19 位，即整条观测的第 28 位。动作按关节名单排列，左踝侧倾在第 6 位。写部署代码时，两张顺序表要分开核对。"
+      },
+      {
+        "title": "从 0.5 到 0.04 rad",
+        "text": "先忽略零位随机偏移。左踝侧倾的默认角为 0，动作缩放系数为 0.08，所以目标角为 0.5 × 0.08 = 0.04 rad，落在 ±0.09 rad 的限幅内。多数其他关节用 0.25。若把这个系数套到侧倾轴，目标会变成 0.125 rad，随即被截到 0.09 rad。"
+      },
+      {
+        "title": "目标晚三步，误差用此刻的角度算",
+        "text": "策略每 20 ms 给一次目标，仿真每 5 ms 更新一次。执行器在重置时抽取 0 至 5 个物理步的延迟。假设抽到 3，旧目标再用 15 ms。轮到 0.04 rad 生效时，若关节已到 0.01 rad，比例项用的误差就是 0.03 rad。角速度和重力方向另有观测缓冲，分别延迟 0 至 1 拍和 0 至 2 拍，每拍 20 ms。"
+      },
+      {
+        "title": "这一步怎样影响下轮动作",
+        "text": "AMP 判别器把前后两帧的关节角偏差和速度拼起来，输入共 92 维。采样时，predict_amp_reward 关闭梯度，给这次状态变化打分。任务奖励和风格奖励合并后，参与计算回报和优势。价值网络用 93 维观测拟合回报，多出的 15 维包括基座线速度、双脚高度、腾空时间、接触状态和接触力。"
+      },
+      {
+        "title": "一次反向传播，三组训练目标",
+        "text": "PPO 根据优势和新旧策略的动作概率密度比更新策略，裁剪阈值为 0.2。价值网络回归回报。判别器另外抽取专家与策略的相邻帧，分别向 +1 和 −1 回归，并对专家输入的梯度加惩罚。update 把损失相加，一次 backward 后由 Adam 更新参数。策略从优势得到学习信号，梯度不会沿风格分数穿过仿真器。"
+      }
+    ],
+    "equations": [
+      {
+        "label": "两台电机的刚度如何折算到踝关节",
+        "origin": "论文 III-A.1 与 ParallelAnkleActuator.compute",
+        "tex": "K_j=J^\\top K_m J,\\qquad D_j=J^\\top D_m J",
+        "symbols": [
+          [
+            "J",
+            "关节角微量变化到电机角微量变化的雅可比矩阵"
+          ],
+          [
+            "K_m, K_j",
+            "电机侧和关节侧刚度矩阵，单位 N·m/rad"
+          ],
+          [
+            "D_m, D_j",
+            "两侧的阻尼矩阵，单位 N·m·s/rad"
+          ]
+        ],
+        "steps": [
+          "在当前姿态附近，关节误差 e 对应的电机误差近似为 J e。乘上电机刚度，得到电机侧的比例力矩。",
+          "两侧做功相等，电机力矩左乘 J 的转置就回到关节侧。把两步合起来得到关节刚度。速度误差也经过同样的映射。"
+        ],
+        "example": "直立零位附近，两台电机的刚度都取 27.5。用论文式（1）的传动比，俯仰刚度约为 2 × 27.5 × 2.02² ≈ 224.42，侧倾刚度约为 2 × 27.5 × 0.80² = 35.20，单位均为 N·m/rad。若只考虑侧倾方向，忽略速度误差和前馈，前面 0.03 rad 的误差对应约 1.06 N·m 的比例力矩。",
+        "caution": "这里的零位和机器人屈膝站立的姿态不同。仿真每步用当前角度重算 J，俯仰和侧倾之间可能出现耦合。"
+      },
+      {
+        "label": "源码里的 0.3 为什么变成 0.09",
+        "origin": "论文式（5）与 AMPPPO.process_env_step",
+        "tex": "\\begin{aligned}r_S &= \\max(0,1-(D-1)^2/4)\\\\r &= 0.7r_G+0.09\\,g\\,r_S\\end{aligned}",
+        "symbols": [
+          [
+            "D",
+            "判别器输出的实数分数"
+          ],
+          [
+            "r_G, r_S",
+            "任务奖励与缩放前的风格奖励"
+          ],
+          [
+            "g",
+            "运动指令超过阈值时为 1，否则为 0"
+          ]
+        ],
+        "steps": [
+          "判别器得分越接近专家目标 +1，风格奖励越高。源码先用 amp_reward_coef 把它乘以 0.3。",
+          "混合时任务项占 0.7，余下的 0.3 再乘已缩放的风格项。因此风格项的最终系数是 0.3 × 0.3。"
+        ],
+        "example": "任务奖励为 0.6、D 为 0 时，风格奖励为 0.75。门打开时总奖励是 0.4875，关闭时是 0.42。"
+      }
+    ],
+    "demo": "amp",
+    "demoNote": "拖动 D，读蓝线上的风格奖励。橙线演示两项权重之和为 1 的通用混合方式。按 Cyclotron 复算时，要把蓝线读数代回上式。",
+    "code": {
+      "heading": "运行并联踝任务",
+      "language": "Bash",
+      "context": "在已装好依赖的 Cyclotron 仓库根目录运行。第一条命令显示当前版本，本页对照 8872e0a3364b。训练保存检查点后，再单独执行回放命令。",
+      "sample": "git rev-parse --short=12 HEAD\n\n./cyclotron.sh --train \\\n    --task Asimov1-Velocity-AMP-ParallelAnkle-v0 --num_envs 4096 --headless\n\n./cyclotron.sh --play \\\n    --task Asimov1-Velocity-AMP-ParallelAnkle-Play-v0 --num_envs 32",
+      "explanation": [
+        {
+          "line": "先核对任务名",
+          "text": "普通 AMP 任务采用固定的踝关节增益。名称带 ParallelAnkle 的任务替换了执行器，两者还在侧倾力矩上限和摩擦等设置上有差别。论文训练用了 16,384 个并行环境，这里的 4,096 来自仓库示例。"
+        }
+      ]
+    },
+    "files": [
+      {
+        "path": "source/cyclotron/cyclotron/tasks/locomotion/amp_env_cfg.py",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/source/cyclotron/cyclotron/tasks/locomotion/amp_env_cfg.py#L19-L85",
+        "description": "查看判别器的关节顺序、参考动作文件和并联踝任务替换执行器的位置。",
+        "functions": [
+          "AmpObsCfg",
+          "Asimov1AmpParallelAnkleEnvCfg"
+        ],
+        "sha": "8872e0a3364b26b560c81d2fcf94a748124dcf73"
+      },
+      {
+        "path": "source/cyclotron/cyclotron/assets/robots/asimov_1.py",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/source/cyclotron/cyclotron/assets/robots/asimov_1.py#L24-L58",
+        "description": "按动作顺序找左踝。第 185 至 206 行另列两台电机的增益和关节力矩上限。",
+        "functions": [
+          "ASIMOV_1_JOINT_NAMES"
+        ],
+        "sha": "8872e0a3364b26b560c81d2fcf94a748124dcf73"
+      },
+      {
+        "path": "source/cyclotron/cyclotron/tasks/locomotion/velocity_env_cfg.py",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/source/cyclotron/cyclotron/tasks/locomotion/velocity_env_cfg.py#L203-L278",
+        "description": "核对动作缩放、侧倾限幅及策略观测。第 58 至 75 行列出各组关节。",
+        "functions": [
+          "ActionsCfg",
+          "PolicyCfg"
+        ],
+        "sha": "8872e0a3364b26b560c81d2fcf94a748124dcf73"
+      },
+      {
+        "path": "source/cyclotron/cyclotron/assets/robots/asimov_1_ankle_actuator.py",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/source/cyclotron/cyclotron/assets/robots/asimov_1_ankle_actuator.py#L55-L86",
+        "description": "第 77 行的 km.unsqueeze(-1) * jac 按行缩放 J，再左乘转置。第 86 行限制每个关节的输出力矩。",
+        "functions": [
+          "ParallelAnkleActuator.compute"
+        ],
+        "sha": "8872e0a3364b26b560c81d2fcf94a748124dcf73"
+      },
+      {
+        "path": "source/cyclotron/cyclotron/tasks/locomotion/agents/rsl_rl_ppo_cfg.py",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/source/cyclotron/cyclotron/tasks/locomotion/agents/rsl_rl_ppo_cfg.py#L99-L133",
+        "description": "核对 PPO 裁剪阈值、判别器两层各 256 个单元，以及奖励系数和指令阈值。",
+        "functions": [
+          "Asimov1AMPRunnerCfg"
+        ],
+        "sha": "8872e0a3364b26b560c81d2fcf94a748124dcf73"
+      },
+      {
+        "path": "source/cyclotron/cyclotron/algorithms/discriminator.py",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/source/cyclotron/cyclotron/algorithms/discriminator.py#L87-L112",
+        "description": "对比采样时关闭梯度和训练时计算输入梯度的两处代码。",
+        "functions": [
+          "predict_amp_reward",
+          "compute_grad_pen"
+        ],
+        "sha": "8872e0a3364b26b560c81d2fcf94a748124dcf73"
+      },
+      {
+        "path": "source/cyclotron/cyclotron/algorithms/amp_ppo.py",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/source/cyclotron/cyclotron/algorithms/amp_ppo.py#L139-L153",
+        "description": "先缩放风格分数，再与任务奖励合并。日志中的 mean_amp_reward 已做第一次缩放。",
+        "functions": [
+          "process_env_step"
+        ],
+        "sha": "8872e0a3364b26b560c81d2fcf94a748124dcf73"
+      },
+      {
+        "path": "source/cyclotron/cyclotron/algorithms/amp_ppo.py",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/source/cyclotron/cyclotron/algorithms/amp_ppo.py#L225-L278",
+        "description": "对照策略、价值与判别器的损失，找到反向传播和参数更新。",
+        "functions": [
+          "AMPPPO.update"
+        ],
+        "sha": "8872e0a3364b26b560c81d2fcf94a748124dcf73"
+      }
+    ],
+    "evidence": "论文图 4 比较同一策略在两种电机增益下的表现。以 0.8 m/s 前进时，踝侧倾每个步态周期的摆幅相对仿真的误差从 0.0995 rad 降到 0.0200 rad。这个实验改变了实机电机增益，直接比较仓库里的两个任务无法复现这项对照。",
+    "limitations": "论文 III-A.3 从腰关节上方的躯干读取 IMU。本页版本把角速度和重力方向交给 Isaac Lab 的根坐标系函数，模型根在骨盆。腰部转动时，两个位置测得的角速度会不同。",
+    "practical": [
+      "在一帧日志中核对左踝侧倾。取出单个环境的数据，按 Python 从零计数，动作是 action[5]，相对角度在策略观测 obs[27]，上次动作在 obs[60]。",
+      "给定前进 0.06 m/s、侧移 0、偏航 0.06 rad/s。论文 III-C.2 将平面速度模长与偏航速度绝对值相加，结果 0.12。公开版 AMP 用三维向量的模长，约 0.085。阈值同为 0.1，前者打开风格奖励，后者关闭。"
+    ],
+    "sources": [
+      {
+        "label": "论文全文 · 第 III 节与图 4",
+        "url": "https://arxiv.org/pdf/2612.03747"
+      },
+      {
+        "label": "Cyclotron · 安装要求与环境配置",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/README.md#L18-L39"
+      },
+      {
+        "label": "并联踝任务 · 训练与回放命令",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/README.md#L117-L134"
+      },
+      {
+        "label": "并联机构 · 非线性几何与雅可比矩阵",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/source/cyclotron/cyclotron/assets/robots/asimov_1_ankle_kinematics.py#L72-L129"
+      },
+      {
+        "label": "单元测试 · 有限差分与零位刚度",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/tests/test_parallel_ankle.py#L36-L75"
+      },
+      {
+        "label": "仿真步长与策略推理周期",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/source/cyclotron/cyclotron/tasks/locomotion/velocity_env_cfg.py#L585-L604"
+      },
+      {
+        "label": "观测延迟 · 重置时采样和历史缓存",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/source/cyclotron/cyclotron/tasks/locomotion/mdp/observations.py#L74-L113"
+      },
+      {
+        "label": "AMP · 速度指令阈值的判定",
+        "url": "https://github.com/asimovinc/cyclotron/blob/8872e0a3364b26b560c81d2fcf94a748124dcf73/source/cyclotron/cyclotron/algorithms/amp_ppo.py#L336-L349"
+      },
+      {
+        "label": "配套 Isaac Lab · 根坐标系观测",
+        "url": "https://github.com/isaac-sim/IsaacLab/blob/e3f7d9ff1f5d7f8280de3ece9000b7117f66bcf4/source/isaaclab/isaaclab/envs/mdp/observations.py#L73-L88"
+      },
+      {
+        "label": "配套 Isaac Lab · 以物理步为单位延迟目标",
+        "url": "https://github.com/isaac-sim/IsaacLab/blob/e3f7d9ff1f5d7f8280de3ece9000b7117f66bcf4/source/isaaclab/isaaclab/actuators/actuator_pd.py#L436-L485"
+      }
+    ]
+  }
+]

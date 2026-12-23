@@ -326,7 +326,9 @@
     "id": "2612.03747",
     "category": "行走与控制",
     "url": "https://arxiv.org/abs/2612.03747",
-    "source": "arXiv"
+    "source": "arXiv",
+    "repo": "asimovinc/cyclotron",
+    "summary": "同一份策略换两组踝电机增益，实机横滚误差能差多少？结合 Cyclotron 源码，分开看并联踝、腰上 IMU 和 13 ms 动作延迟对 Sim2Real 的影响。"
   },
   {
     "title": "Learning Cross-Semantic Force Residuals for Whole-Body Humanoid Manipulation",

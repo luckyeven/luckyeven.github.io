@@ -62,6 +62,11 @@ function lessonAction(row, type) {
   a.href='read.html?'+type+'='+encodeURIComponent(key);
   let read=false;try{read=isRead(JSON.parse(localStorage.getItem('humanoid-radar-read-v1') || '{}'),type,key);}catch{}
   box.append(a);
+  if(key==='2612.03747'||key==='asimovinc/cyclotron'){
+    const tutorial=node('a','Sim2Real 动画','lesson-link');
+    tutorial.href='#sim2real';
+    box.append(tutorial);
+  }
   if(key==='2508.08241'||key==='HybridRobotics/whole_body_tracking'){
     const pd=node('a','Kp、Kd 推导与动画','lesson-link');
     pd.href='read.html?course=beyondmimic-pd';

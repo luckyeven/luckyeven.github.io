@@ -219,7 +219,7 @@ if(type==='course'&&key==='rsl-rl'){
   showReader();
   return;
 }
-const index=type==='course'?null:await json('lessons/index.json?v=review3');let lesson,row,repoLesson;
+const index=type==='course'?null:await json('lessons/index.json?v=asi1');let lesson,row,repoLesson;
 if(type==='course'&&key==='ppo-amp'){
   lesson=await json('amp-course.json?v=rl2');
   row={title:'PPO + Adversarial Motion Priors',category:'强化学习实战'};
@@ -233,7 +233,7 @@ if(type==='course'&&key==='ppo-amp'){
 }else{
   const entry=index[type==='paper'?'papers':'repos'][key];
   if(!entry)throw Error('这条内容尚未收录，请返回目录重新选择。');
-  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=review3'),json(type==='paper'?'papers.json?v=review3':'repos.json?v=svm1')]);
+  const [all,catalog]=await Promise.all([json('lessons/'+entry.file+'?v=asi1'),json(type==='paper'?'papers.json?v=asi1':'repos.json?v=asi1')]);
   lesson=all.find(x=>(x.id||x.repo)===key);
   $('article').dataset.scope=entry.level;
   row=catalog.find(x=>(x.id||x.repo)===key);
@@ -260,6 +260,15 @@ if(type==='course')for(const id of also[key]||[]){
 }
 if(lesson.bookUrl)$('readingMeta').append(link('在线原书',lesson.bookUrl));
 if(type==='paper')$('readingMeta').append(link(row.source==='技术文章'?'作者原文':'论文原文',row.url));else if(type==='repo') $('readingMeta').append(link('GitHub 仓库','https://github.com/'+key));
+if(type==='course'&&['parallel-ankle','humanoid-imu','real-runtime','acceptance'].includes(key)){
+  const [topic,label]={
+    'parallel-ankle':['ankle','并联踝增益映射'],
+    'humanoid-imu':['imu','腰关节两侧的 IMU'],
+    'real-runtime':['time','通信与执行延迟'],
+    acceptance:['results','实机与仿真误差']
+  }[key];
+  $('readingMeta').append(link('Asimov 1 · '+label,'./#asimov-'+topic));
+}
 if(type==='paper'&&row.title){
  const info=el('details',undefined,'study-citation');
  info.setAttribute('name','study-actions');
@@ -288,7 +297,7 @@ if(isAmpCourse){
 }
 const isGaitCourse=type==='course'&&key==='train-gait';
 const needsGait=type==='course'&&!key.startsWith('book-')||type==='paper'||(type==='repo'&&['unitreerobotics/unitree_rl_lab','LeCAR-Lab/HumanoidVerse','leggedrobotics/rsl_rl','isaac-sim/IsaacLab','unitreerobotics/unitree_mujoco'].includes(key));
-const readings=isGaitCourse?await json('gait-papers.json?v=review3'):type==='paper'?await json('gait-papers.json?v=review3').catch(()=>null):null;
+const readings=isGaitCourse?await json('gait-papers.json?v=asi1'):type==='paper'?await json('gait-papers.json?v=asi1').catch(()=>null):null;
 const reading=type==='paper'?readings?.[key]:null;
 const gait=needsGait&&(type!=='paper'||reading)?await import('./gait.js?v=edit1'):null;
 if((type==='course'&&key==='parallel-ankle')||(type==='paper'&&key==='closing-the-loop')){
@@ -361,6 +370,9 @@ if(!isAmpCourse&&(lesson.equations?.length||reading)&&(reading||studyReader||isU
  const simulation=section('simulation',isWm?'单轴实验 · 激励与可辨识性':reading?.useTopicEquation?'公式与交互实验':'交互实验');
  if(reading?.useTopicEquation)simulation.querySelector('h2').id='equations';
  if(reading&&!studyReader){
+   if(key==='2612.03747'){
+     simulation.append(link('打开 Sim2Real 教程，逐拍比较通信、动作延迟和关节起动','./#asimov-time'));
+   }
    gait.lab(simulation,reading.topic);
    const {exercises}=await import('./gait-exercises.js?v=edit1');
    gait.addExercise(simulation,reading.topic,exercises);
@@ -417,7 +429,7 @@ if(isAmpCourse){
 }
 renderEvidence(lesson);const practical=section('practical','工程实践');list(practical,lesson.practical,true);
 if(studyReader)studyReader.renderPractice(lesson.study,{section,link});
-if(type==='repo'){const papers=await json('papers.json?v=review3');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
+if(type==='repo'){const papers=await json('papers.json?v=asi1');const related=papers.filter(p=>p.repo===key&&index.papers[p.id]);if(related.length){practical.append(el('h3','配套论文'));const cards=el('div',undefined,'related-cards');for(const p of related)cards.append(link(index.papers[p.id].titleZh,'read.html?paper='+p.id));practical.append(cards);}}
 if(type!=='paper')gait?.addPractice(key,{section,link});
 if(type==='course'&&['mujoco','actuator-sysid'].includes(key)){
   const links=el('div',undefined,'related-cards');
@@ -515,6 +527,10 @@ function showReader(prereqs){
   }
   $('loading').hidden=true;$('reader').hidden=false;markState();mathRender();if(!window.katex)window.addEventListener('load',mathRender,{once:true});
   attachStudy(type,key,$('article'),$('formulaRail'));
+  if(key==='2612.03747'||key==='asimovinc/cyclotron'){
+    $('readingMeta').prepend(link('Sim2Real 动画','./#sim2real'),
+      type==='paper'?link('Cyclotron 源码导读','read.html?repo=asimovinc%2Fcyclotron'):link('Asimov 1 论文笔记','read.html?paper=2612.03747'));
+  }
   window.dispatchEvent(new Event('lesson-ready'));
   readProgress();
   window.addEventListener('scroll',readProgress,{passive:true});

@@ -104,6 +104,7 @@ export function catalogIndex(entries,chapters={},names=jointNames){
   entries.forEach(add);
   add({href:'./#home',kind:'课程',title:'SuperMimic 学习地图',desc:`玄盾动作跟踪 · ${smStages.length} 阶段 ${smRoute.length} 课`,tags:'浮岛 训练项目 参考动作 强化学习 世界模型'});
   add({href:'./#delay-lab',kind:'实验',title:'控制延迟与跟踪误差',desc:'拖动滑块，比较左膝目标与延后 0–5 拍的轨迹',tags:'40 ms 40毫秒 两拍 相位滞后 左膝延迟 50Hz'});
+  add({href:'./#sim2real',kind:'课程',title:'Sim2Real · 自研机器人的行走',desc:'Asimov 1 并联踝、IMU、时延动画与域随机化实验',tags:'What Matters for Sim-to-Real Locomotion on Your Newly Built Humanoid Asimov 1 Cyclotron 并联踝 运动控制 硬件 13ms PPO AMP 增益'});
   add({href:'./#roadmap',kind:'课程',title:'机器人基础课程',desc:'按知识点选择课程、练习和阶段自测',tags:'学习路线 通用课程 数学 控制 强化学习'});
   add({href:'replay.html?clip=L01&mode=lab',kind:'实验',title:'动作跟踪实验',desc:'同一动作训练 20 轮和 80 轮，比较指令拟合与仿真误差',tags:'小策略实验 MuJoCo 监督拟合 世界模型 PD 训练轮数 动作回放 闭环'});
   add({href:'replay.html',kind:'实验',title:'教学机器人策略对比',desc:'选择训练框架 · 对照参考动作与策略回放',tags:'B93 策略对比 SuperMimic 训练框架 选择框架 切换框架 策略回放 权重对比 .pt MuJoCo 闭环验证 跟踪误差 双机 策略 权重 对比 同步回放 来源指纹不符 权重检查 config.json latest.pt 训练来源指纹'});

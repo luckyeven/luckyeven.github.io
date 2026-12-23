@@ -193,7 +193,29 @@ function trackChapter(){
 }
 addEventListener('scroll',trackChapter,{passive:true});
 addEventListener('resize',trackChapter);
-const aliases={...sectionRoutes,smMore:'home','delay-lab':'labs','gait-stage':'roadmap','walking-papers':'book-shelf',index:'library',repos:'library',papers:'library',communities:'library',sources:'library'};
+const simSections=Array.from(document.querySelectorAll('#asi-case > section'),s=>s.id);
+let simReady;
+function showSimGuide(target){
+  // Only load the three interactive experiments when this tutorial is visited.
+  if(!simReady){
+    const styles=['asimov','asimov-ankle','asimov-time'].map(name=>new Promise(resolve=>{
+      const css=document.createElement('link');
+      css.rel='stylesheet';css.href=name+'.css';
+      css.onload=css.onerror=resolve;document.head.append(css);
+    }));
+    simReady=Promise.all([import('./asimov.js'),...styles]).then(([lesson])=>{
+      lesson.mountGuide($('asi-case'));
+      $('asi-status').hidden=true;
+    });
+  }
+  simReady.then(()=>{
+    if(location.hash==='#'+target && simSections.includes(target))$(target).scrollIntoView();
+  }).catch(error=>{
+    $('asi-status').textContent='动画未能加载。请刷新重试，或先打开上方的论文笔记和代码导读。';
+    console.error(error);
+  });
+}
+const aliases={...sectionRoutes,...Object.fromEntries(simSections.map(id=>[id,'sim2real'])),smMore:'home','delay-lab':'labs','gait-stage':'roadmap','walking-papers':'book-shelf',index:'library',repos:'library',papers:'library',communities:'library',sources:'library'};
 let routedURL;
 function route(event){
  // Traversal between fragments can send popstate and then hashchange.
@@ -237,7 +259,11 @@ function route(event){
  }
  if(target==='sources')$('sources').open=true;
  if(tab==='library')document.dispatchEvent(new Event('notes-library'));
- if(target&&target!==tab&&$(target)&&!['index','repos','papers','communities'].includes(target))$(target).scrollIntoView();
+ if(tab==='sim2real'){
+   if(target===tab)window.scrollTo(0,0);
+   showSimGuide(target);
+ }
+ else if(target&&target!==tab&&$(target)&&!['index','repos','papers','communities'].includes(target))$(target).scrollIntoView();
  else window.scrollTo(0,0);
  document.dispatchEvent(new Event('study-project'));
 }
