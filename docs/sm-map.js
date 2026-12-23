@@ -62,17 +62,23 @@ const resumeAt=()=>{
 // Enable project selection when there is another published route.
 const projects=[{name:'SuperMimic',href:'#home'}];
 const picker=()=>projects.length<2?'':`<button class="switch" data-pick>${I('layers',16)} 切换项目 ${I('down',13)}</button>`;
+const paperId='2610.28480';
+const paperLinks=`<nav class="paper-links" aria-label="SuperMimic 论文">
+ <a href="https://arxiv.org/abs/${paperId}" target="_blank" rel="noopener noreferrer" aria-label="SuperMimic 原论文，前往 arXiv，在新标签页打开" title="arXiv · ${paperId}">原论文${I('ext',14)}</a>
+ <a href="read.html?paper=${paperId}" aria-label="SuperMimic 中文精读">${I('book',16)}中文精读</a>
+</nav>`;
+const heading=`<div class="hrow"><h2>SuperMimic</h2>${paperLinks}</div>`;
 const quick=`<div class="start-at" aria-label="直达课程">${[['rl','强化学习'],['actor','PPO'],['amp','AMP'],['5','世界模型'],['7','实训']].map(([id,name])=>`<a href="#sm-${id}" data-lesson="${lessonAt('#sm-'+id)}">${name}</a>`).join('')}</div>`;
 const labs=`<div class="sm-studios"><a href="sm-studio.html#flow">${I('play',16)} <strong>训练全景</strong></a><a href="sm-studio.html#graph/b93">${I('brain',16)} 网络图</a><a href="sm-studio.html#projects">${I('edit',16)} 动手练习</a></div>`;
 const links=`<div class="shortcuts"><a href="motions.html">${I('motion',16)} 动作库</a><a href="replay.html">${I('play',15)} 策略对比</a><a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">${I('code',15)} GitHub</a></div><site-feedback compact></site-feedback>`;
 function paint(){
  let n=resumeAt(),k=count(),bar=`<div class="bar"><i style="width:${100*k/total}%"></i></div>`;
  const intro=`<div class="pill">${I('way',16)} 人形机器人强化学习<a class="model-link" href="xuandun.html" title="查看三维模型，调节 31 个关节">${I('box',18)}整机 3D${I('chev',14)}</a></div>`,goal='<p>以左膝控制为例，逐步计算动作、回报与参数梯度，再用 SuperMimic 训练玄盾。</p>';
- root.innerHTML=`<aside class="rail"><div class="railInner">${intro}<h2 class="pcpick">SuperMimic</h2>${goal}${quick}${labs}
+ root.innerHTML=`<aside class="rail"><div class="railInner">${intro}${heading}${goal}${quick}${labs}
  <div class="metarow">${picker()||`<span>${stages.length} 阶段 · ${total} 课</span>`}<b>自测 ${k} / ${total}</b></div>${bar}
  <div class="rlist">${stages.map((s,i)=>`<button data-jump="${i}" class="${i===phase(n)?'here':''}"><span>${completed(i)?I('check',15):num(i)}</span><b>${s}<small>${objectives[i]}</small></b>${I('chev',15)}</button>`).join('')}</div>
  <button class="smGo" data-lesson="${n<0?0:n}">${n<0?'从第 01 课复习':(k||state.last!=null)?'继续第 '+num(n)+' 课':'从第 01 课开始'}${I('right',18)}</button>${links}</div></aside>
- <div class="map"><div class="mapbody"><div class="mapintro">${intro}<div class="hrow"><h2>SuperMimic</h2>${picker()}</div>${goal}${quick}${labs}
+ <div class="map"><div class="mapbody"><div class="mapintro">${intro}${heading}${picker()}${goal}${quick}${labs}
  <div class="progress"><span>${stages.length} 阶段 · ${total} 课</span>${bar}<b>自测 ${k} / ${total}</b></div>
  ${state.last!=null?`<button class="continue" data-lesson="${n<0?0:n}">${I('play',14)} ${n<0?'从第 01 课复习':'继续第 '+num(n)+' 课　'+titles[n]}${I('chev',14)}</button>`:''}${links}</div>
  <div class="skyarea">${clouds()}${airWay()}${balloon()}

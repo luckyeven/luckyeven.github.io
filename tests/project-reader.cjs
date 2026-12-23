@@ -28,6 +28,14 @@ async function walk(browser,width,height){
  assert.match(await page.title(),/人形机器人笔记/);
  assert.equal(await at('#smTrail [data-award],#smTrail [data-lesson="-1"]').count(),0);
  assert.equal(await at('#smTrail .end').getAttribute('href'),'replay.html');
+ const paper=at('#smTrail .paper-links:visible a');
+ assert.equal(await paper.count(),2);
+ const source=require('../docs/papers.json').find(p=>p.id==='2610.28480');
+ assert.equal(await paper.first().getAttribute('href'),source.url);
+ assert.equal(await paper.first().getAttribute('target'),'_blank');
+ assert.equal(await paper.last().getAttribute('href'),'read.html?paper='+source.id);
+ const modelBox=await at('#smTrail .model-link:visible').boundingBox();
+ assert.ok((await paper.first().boundingBox()).y>=modelBox.y+modelBox.height+4);
  const training=at('.entry[data-lesson="10"]');
  for(const back of ['history','button']){
   await training.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));

@@ -10,7 +10,28 @@
 #smTrail .railInner{position:sticky;top:90px;border-radius:27px;padding:27px 24px 20px;background:var(--pane);box-shadow:0 14px 42px #143d6410;backdrop-filter:blur(20px);border:1px solid #fff9}
 #smTrail :is(.pill,.label,.over,.hrow,.metarow,.progress,.end,.foot,.shortcuts){display:flex;align-items:center;gap:8px}
 #smTrail :is(.pill,.label,.over){font-size:13px;color:var(--acc);font-weight:700;letter-spacing:.6px}
-#smTrail .pcpick,#smTrail .hrow h2{margin:12px 0 8px;justify-content:space-between;font-size:clamp(26px,2.6vw,35px);letter-spacing:-1.5px;font-weight:750;line-height:1.25}
+#smTrail .hrow{container:sm-title / inline-size;flex-wrap:wrap;margin:10px 0 8px}
+#smTrail .hrow h2{font-size:clamp(26px,9cqi,35px);letter-spacing:-1.5px;font-weight:750;line-height:1.25}
+#smTrail .paper-links{
+ display:flex;position:relative;align-items:center;border:1px solid var(--line);border-radius:14px;
+ background:var(--pane);box-shadow:0 2px 6px #143d6408,inset 0 1px 0 #ffffff26;
+}
+#smTrail .paper-links a{position:relative;min-height:36px;gap:3px;padding:0 8px;font-size:13px;font-weight:650;letter-spacing:0;white-space:nowrap;border-radius:13px;color:var(--mut)}
+#smTrail .paper-links a::before{content:"";position:absolute;inset:-4px 0}
+#smTrail .paper-links a+a{color:var(--acc);gap:5px}
+#smTrail .paper-links a+a::after{content:"";position:absolute;left:0;height:15px;border-left:1px solid var(--line)}
+#smTrail .paper-links a:is(:hover,:focus-visible){background:var(--low);color:var(--acc)}
+@container sm-title (max-width:351px){
+ #smTrail .paper-links a{font-size:12px;padding-inline:7px}
+ #smTrail .paper-links a+a{gap:4px}
+}
+@container sm-title (min-width:286px) and (max-width:329px){
+ #smTrail .paper-links a+a svg{display:none}
+}
+@container sm-title (max-width:285px){
+ #smTrail .paper-links{width:100%}
+ #smTrail .paper-links a{flex:1;min-height:40px;font-size:13px}
+}
 #smTrail .railInner p,#smTrail .mapintro p{line-height:1.65;color:var(--mut);font-size:14px}
 #smTrail :is(.hrow,.metarow){justify-content:space-between}
 #smTrail .metarow{margin-top:18px;font-size:14px}
@@ -25,7 +46,7 @@
 #smTrail .rlist button>svg{margin-left:auto}
 #smTrail button.smGo,#smPanel .smGo{border-radius:15px;background:#1959df;color:white;font-weight:650;font-size:15px;padding:13px 18px;box-shadow:0 6px 12px #27455f15}
 #smTrail .smGo{width:100%}
-#smTrail .pill .model-link{margin:-10px 0 -10px auto;min-height:40px;gap:6px;padding:0 10px 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--pane);color:var(--acc);font-size:14px;letter-spacing:0;box-shadow:0 2px 6px #143d6408}
+#smTrail .pill .model-link{margin:-10px 0 0 auto;white-space:nowrap;min-height:40px;gap:6px;padding:0 10px 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--pane);color:var(--acc);font-size:14px;letter-spacing:0;box-shadow:0 2px 6px #143d6408}
 #smTrail .model-link:is(:focus-visible,:hover){border-color:currentColor;background:var(--low)}
 #smTrail .shortcuts{gap:9px;margin-top:11px}
 #smTrail .shortcuts a{flex:auto;background:var(--low);padding:11px 4px;border-radius:13px;font-weight:650;font-size:13px;color:var(--acc)}
@@ -115,6 +136,11 @@ html[data-theme=dark] #smTrail .bar{background:#edf8ff35}
  #smTrail .skyarea{height:1336px;--unit:334px}
  #smTrail .shortcuts a{font-size:12px;gap:3px}
 }
+@media(max-width:1020px) and (min-width:821px){
+ #smTrail .pill{font-size:12px;gap:4px;letter-spacing:0}
+ #smTrail .pill .model-link{font-size:12px;gap:3px;padding-inline:6px}
+ #smTrail .pill .model-link svg:last-child{display:none}
+}
 @media(max-width:965px) and (min-width:821px){
  #smTrail .shortcuts svg{display:none}
  #smTrail .metarow{font-size:12px}
@@ -126,8 +152,8 @@ html[data-theme=dark] #smTrail .bar{background:#edf8ff35}
  #smTrail .mapintro{display:block;padding:22px 22px 16px;background:linear-gradient(#edf7ff99,transparent)}
  #smTrail .mapbody{background:linear-gradient(#c9e6ff,#d8f1ff 13%,#c9f0ee 34%,#d1e2ff 54%,#e5e3ff 69%,#fff0d9 100%);border-radius:22px}
  #smTrail .pill{font-size:12px}
- #smTrail .hrow{margin:6px 0;gap:5px}
- #smTrail .hrow h2{font-size:clamp(29px,8vw,37px);line-height:1.27;margin:0}
+ #smTrail .hrow{margin:9px 0 6px;gap:5px}
+ #smTrail .hrow h2{line-height:1.27}
  #smTrail .switch{font-size:12px;padding:10px;gap:5px}
  #smTrail .progress{font-size:12px;color:var(--mut);gap:13px;margin-top:13px}
  #smTrail .progress b{color:var(--acc)}
@@ -167,7 +193,6 @@ html[data-theme=dark] #smTrail .bar{background:#edf8ff35}
  #smTrail .mapintro{padding-inline:14px}
  #smTrail .switch{padding:9px;font-size:11px}
  #smTrail .switch svg:first-child,#smTrail .entry>svg{display:none}
- #smTrail .hrow h2{font-size:27px}
  #smTrail .mapintro p{font-size:12px}
  #smTrail .plaque{padding:10px 8px}
  #smTrail .entry{padding:5px;gap:4px;font-size:11px}
