@@ -15,7 +15,7 @@ function siteNavigation(){
  menu.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
  head.append(menu);
  const routes=[
-  ['学习',[['./#home','项目地图'],['./#roadmap','基础课程'],['./#training-chain','训练到真机'],['./#xuandun','按部位选课']]],
+  ['学习',[['./#maps','学习地图'],['./#roadmap','基础课程'],['./#training-chain','训练到真机'],['./#xuandun','按部位选课']]],
   ['教学机器人',[['xuandun.html','整机 3D'],['engineering.html','工程中心'],['physics.html','物理实验'],['motions.html','动作库'],['replay.html','策略对比'],['./#sm-8','Sim2Sim 验收']]],
   ['资料与工具',[['./#index','资料库'],['./#search','全站搜索'],['./#labs','交互实验'],['./#tools','工具箱'],['compare.html','部署逐帧对照']]]
  ];
@@ -91,11 +91,14 @@ function reader(){
  const back=$('#back');
  if(!back)return;
  // readerState restores the originating location when arriving from a search or lesson.
- const locations={home:'项目地图',roadmap:'基础课程','training-chain':'训练到真机',
+ const locations={'':'学习地图',maps:'学习地图',home:'项目地图',roadmap:'基础课程','training-chain':'训练到真机',
   xuandun:'按部位选课',labs:'交互实验',tools:'工具箱',
   search:'全站搜索',papers:'论文库',repos:'开源库',index:'资料库','book-shelf':'教材笔记','sim2real':'Sim2Real'};
  const id=back.hash.slice(1);
- const name=Object.hasOwn(locations,id)?locations[id]:(/^sm-(?:[1-8]|rl|actor|ppo|amp)$/.test(id)?'项目课程':'上一页');
+ const name=Object.hasOwn(locations,id)?locations[id]:
+  /^map-[a-z0-9]+$/.test(id)?'专题地图':
+  /^map-[a-z0-9]+\/[1-9]\d*$/.test(id)?'专题课程':
+  /^sm-(?:[1-8]|rl|actor|ppo|amp)$/.test(id)?'项目课程':'上一页';
  back.textContent=name;
  back.setAttribute('aria-label','返回'+name);
 }

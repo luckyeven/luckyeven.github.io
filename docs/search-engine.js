@@ -1,3 +1,4 @@
+import {learningMaps} from './map-courses.js';
 import {route as smRoute,stages as smStages} from './sm-route.js?v=1';
 // The small, always-available index includes the learning map and 31 joint
 // identifiers. The generated chapter table is only requested on the search page.
@@ -102,6 +103,13 @@ export function catalogIndex(entries,chapters={},names=jointNames){
       heading:kind==='章节'?title:'',parts:key(headings),expression:key(formula),alias:key(tag),term:key(row.joint)});
   }
   entries.forEach(add);
+  add({href:'./#maps',kind:'课程',title:'全部学习地图',desc:'算法基础、全身控制与世界模型',tags:'地图 首页'});
+  for(const c of learningMaps){
+    if(c.sm)continue;
+    add({href:'./'+c.hash,kind:'课程',title:c.name+' 学习地图',desc:c.subtitle,tags:c.type+' '+c.tag});
+    for(const l of c.lessons)add({href:'./'+l.hash,kind:'课程',title:c.name+' · '+l.title,
+      desc:'第 '+(l.index+1)+' 课 · '+c.units[l.stage].title,tags:l.task});
+  }
   add({href:'./#home',kind:'课程',title:'SuperMimic 学习地图',desc:`玄盾动作跟踪 · ${smStages.length} 阶段 ${smRoute.length} 课`,tags:'浮岛 训练项目 参考动作 强化学习 世界模型'});
   add({href:'./#delay-lab',kind:'实验',title:'控制延迟与跟踪误差',desc:'拖动滑块，比较左膝目标与延后 0–5 拍的轨迹',tags:'40 ms 40毫秒 两拍 相位滞后 左膝延迟 50Hz'});
   add({href:'./#sim2real',kind:'课程',title:'Sim2Real · 自研机器人的行走',desc:'Asimov 1 并联踝、IMU、时延动画与域随机化实验',tags:'What Matters for Sim-to-Real Locomotion on Your Newly Built Humanoid Asimov 1 Cyclotron 并联踝 运动控制 硬件 13ms PPO AMP 增益'});

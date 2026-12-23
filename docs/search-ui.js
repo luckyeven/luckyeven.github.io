@@ -243,7 +243,7 @@ export function attachSearch(entries,go){
   };
   document.addEventListener('keydown',e=>{
     if(e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented)return;
-    if(e.key==='Escape'&&!root.hidden){e.preventDefault();go('#home');$('showSearch').focus();return;}
+    if(e.key==='Escape'&&!root.hidden){e.preventDefault();go('#maps');$('showSearch').focus();return;}
     if(e.key==='/'&&!e.target.closest('input,textarea,select,[contenteditable]')){
       e.preventDefault();quick();return;
     }

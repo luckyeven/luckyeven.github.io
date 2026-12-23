@@ -34,6 +34,11 @@ test('在线优先读取新内容，断网时带锚点、查询参数的课程�
  }
  assert.equal(await visit('read.html?paper=2404.05695'),'network');
  online=false;
+ assert.equal(await visit('#map-ppo/2'),root+'index.html');
+ assert.equal(await visit('maps/ppo.js?v=1'),root+'maps/ppo.js');
+ assert.equal(await visit('maps/amp-mini.webp'),root+'maps/amp-mini.webp');
+ assert.equal(await visit('maps/sonic.webp'),root+'maps/sonic.webp');
+ assert.equal(await visit('sm-studio.html?from=map-ppo%2F12#projects/2'),root+'sm-studio.html');
  assert.equal(await visit('#training-chain'),root+'index.html');
  assert.equal(await visit('derive.html#roots'),root+'derive.html');
  assert.equal(await visit('compare.html?fault=swap&frame=7'),root+'compare.html');

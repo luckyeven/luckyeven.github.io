@@ -59,9 +59,6 @@ const resumeAt=()=>{
  const i=syllabus.findIndex(r=>r.key===state.last);
  return i>=0&&!win(i)?i:next();
 };
-// Enable project selection when there is another published route.
-const projects=[{name:'SuperMimic',href:'#home'}];
-const picker=()=>projects.length<2?'':`<button class="switch" data-pick>${I('layers',16)} 切换项目 ${I('down',13)}</button>`;
 const paperId='2610.28480';
 const paperLinks=`<nav class="paper-links" aria-label="SuperMimic 论文">
  <a href="https://arxiv.org/abs/${paperId}" target="_blank" rel="noopener noreferrer" aria-label="SuperMimic 原论文，前往 arXiv，在新标签页打开" title="arXiv · ${paperId}">原论文${I('ext',14)}</a>
@@ -75,10 +72,10 @@ function paint(){
  let n=resumeAt(),k=count(),bar=`<div class="bar"><i style="width:${100*k/total}%"></i></div>`;
  const intro=`<div class="pill">${I('way',16)} 人形机器人强化学习<a class="model-link" href="xuandun.html" title="查看三维模型，调节 31 个关节">${I('box',18)}整机 3D${I('chev',14)}</a></div>`,goal='<p>以左膝控制为例，逐步计算动作、回报与参数梯度，再用 SuperMimic 训练玄盾。</p>';
  root.innerHTML=`<aside class="rail"><div class="railInner">${intro}${heading}${goal}${quick}${labs}
- <div class="metarow">${picker()||`<span>${stages.length} 阶段 · ${total} 课</span>`}<b>自测 ${k} / ${total}</b></div>${bar}
+ <div class="metarow"><span>${stages.length} 阶段 · ${total} 课</span><b>自测 ${k} / ${total}</b></div>${bar}
  <div class="rlist">${stages.map((s,i)=>`<button data-jump="${i}" class="${i===phase(n)?'here':''}"><span>${completed(i)?I('check',15):num(i)}</span><b>${s}<small>${objectives[i]}</small></b>${I('chev',15)}</button>`).join('')}</div>
  <button class="smGo" data-lesson="${n<0?0:n}">${n<0?'从第 01 课复习':(k||state.last!=null)?'继续第 '+num(n)+' 课':'从第 01 课开始'}${I('right',18)}</button>${links}</div></aside>
- <div class="map"><div class="mapbody"><div class="mapintro">${intro}${heading}${picker()}${goal}${quick}${labs}
+ <div class="map"><div class="mapbody"><div class="mapintro">${intro}${heading}${goal}${quick}${labs}
  <div class="progress"><span>${stages.length} 阶段 · ${total} 课</span>${bar}<b>自测 ${k} / ${total}</b></div>
  ${state.last!=null?`<button class="continue" data-lesson="${n<0?0:n}">${I('play',14)} ${n<0?'从第 01 课复习':'继续第 '+num(n)+' 课　'+titles[n]}${I('chev',14)}</button>`:''}${links}</div>
  <div class="skyarea">${clouds()}${airWay()}${balloon()}
@@ -154,7 +151,6 @@ function handle(e){
  const t=e.target.closest('[data-lesson],button');if(!t)return;
  const d=t.dataset;
  if('close'in d)close();
- else if('pick'in d)pop('切换项目',`<div class="smrows">${projects.map(({name,href})=>href==='#home'?`<button data-close aria-current="page">${name}${I('check')}</button>`:`<a href="${href}">${name}</a>`).join('')}</div>`);
  else if('jump'in d)jump(+d.jump);
  else if('lesson'in d){
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -166,18 +162,21 @@ function handle(e){
 }
 root.addEventListener('click',handle);
 dialog.addEventListener('click',handle);
-let docTitle=document.title;
 async function route(){
  const i=lessonAt(location.hash);
- if(i===active)return;
+ if(i===active){
+   if(i<0&&!$('#home').hidden&&!root.querySelector('.rail'))paint();
+   updateLocate();return;
+ }
  if(dialog.open)close();
  const old=active,id=++task;
  view?.dispose();view=null;active=i;
  if(i<0){
-  document.title=docTitle;reader.replaceChildren();paint();
-  if(location.hash==='#home'||!location.hash){
+  reader.replaceChildren();
+  if(!$('#home').hidden)paint();else root.replaceChildren();
+  if(location.hash==='#home'){
    requestAnimationFrame(()=>{
-    if(active>=0)return;
+    if(active>=0||$('#home').hidden)return;
     if(homeScroll!=null&&visited===old)window.scrollTo(0,homeScroll);
     else $('#smLand'+phase(old))?.scrollIntoView({block:'center'});
     root.querySelector('.entry[data-lesson="'+old+'"]')?.focus({preventScroll:true});
@@ -209,6 +208,6 @@ async function route(){
   }
  }
 }
-paint();route();
+route();
 document.addEventListener('study-project',route);
-addEventListener('storage',e=>{if((e.key===key||e.key===null)&&!dialog.open){read();if(active===-1)paint()}});
+addEventListener('storage',e=>{if((e.key===key||e.key===null)&&!dialog.open){read();if(active===-1&&!$('#home').hidden)paint();else if(active===-1)root.replaceChildren()}});

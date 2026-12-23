@@ -1,4 +1,5 @@
 import {route} from './sm-route.js?v=2';
+import {mapAt} from './map-courses.js';
 const modules={
  flow:['训练全景','SuperMimic 训练全景',8,'M6 4l11 8-11 8zM21 5v14',()=>import('./sm-flow.js?v=6')],
  graph:['网络图','网络与梯度',6,'M5 6l14 6-14 6M5 6v12 M2 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0m0 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0m14-6a3 3 0 1 0 6 0 3 3 0 1 0-6 0',()=>import('./sm-graph.js?v=6')],
@@ -9,10 +10,18 @@ const modules={
  projects:['动手练习','动手练习',4,'M4 16 16 4l4 4L8 20H4zM13 7l4 4',()=>import('./sm-projects.js?v=3')]
 };
 const keys=Object.keys(modules),q=s=>document.querySelector(s);
-const back=route.find(r=>r.id===new URLSearchParams(location.search).get('from'));
+const from=new URLSearchParams(location.search).get('from');
+const source=from?.startsWith('map-')?mapAt('#'+from):null;
+const back=source?.lesson||route.find(r=>r.id===from);
 if(back){
+ const number=(back.index??back.position)+1;
  q('#st-back').href='index.html'+back.hash;
- q('#st-back span').textContent='返回第 '+(back.position+1)+' 课';
+ q('#st-back span').textContent='返回第 '+number+' 课';
+ if(source?.lesson){
+  q('#st-back').setAttribute('aria-label','返回 '+source.course.name+' 第 '+number+' 课');
+  q('footer a').href='index.html'+source.course.hash;
+  q('footer a').textContent='返回 '+source.course.name+' 地图';
+ }
 }
 q('#st-nav').innerHTML=keys.map(k=>`<a href="#${k}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${modules[k][3]}"/></svg>${modules[k][0]}</a>`).join('');
 let active;

@@ -1,3 +1,5 @@
+import {installMaps} from './learning-maps.js';
+import {mapAt} from './map-courses.js';
 import {lessonAt} from './sm-route.js?v=1';
 import {pathsB93,lessonsB93} from './b93-path.js?v=edit1';
 import {courses,topics,tools,experiments,courseURL} from './engineering.js?v=atlas1';
@@ -148,9 +150,9 @@ const entries=[...lessonsB93,...groups.flatMap(([kind,rows])=>rows.map(r=>({...r
   ...courses.map(c=>({title:c.titleZh,desc:c.intro,tags:c.keywords,href:courseURL(c.id),kind:'课程'})),
   ...[...topics,...guides].map(x=>({...x,kind:'课程'}))];
 const showSearch=attachSearch(entries,go);
-function go(hash,params=''){
+function go(hash,params='',{replace=false,state=null}={}){
  const url=location.pathname+(params?'?'+params:'')+hash;
- if(url!==location.pathname+location.search+location.hash)history.pushState(null,'',url);
+ if(url!==location.pathname+location.search+location.hash)history[replace?'replaceState':'pushState'](state,'',url);
  route();
 }
 // Primary navigation shares the same URLs on touch and desktop layouts.
@@ -163,14 +165,15 @@ const icons=[
  'M4 3v18M9 3v18M13 5l5-1 3 16-5 1ZM4 7h5M4 17h5'
 ];
 for(const [i,a] of [...$('navLinks').children].entries()){
- const b=link(a.hash,['项目','课程','实验','工具','资料'][i]);
+ const b=link(a.hash,['地图','课程','实验','工具','资料'][i]);
  b.setAttribute('aria-label',a.textContent);
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
  path.setAttribute('d',icons[i]);svg.append(path);b.prepend(svg);dock.append(b);
 }
 const routeIds=['roadmap','training-chain','book-shelf','sim2real'];
-const panes=['smReader','home','xuandun','labs','tools','search','library',...routeIds];
+const renderMaps=installMaps(go);
+const panes=['maps','mapRoute','smReader','home','xuandun','labs','tools','search','library',...routeIds];
 const chapterLinks=[...document.querySelectorAll('.chain-nav a')];
 const chapters=chapterLinks.map(a=>$(a.hash.slice(1)));
 const sectionRoutes=Object.fromEntries(chapters.map(s=>[s.id,'training-chain']));
@@ -226,14 +229,16 @@ function route(event){
  const target=location.hash.slice(1);
  if(target==='roadmap')document.dispatchEvent(new Event('study-roadmap'));
  const lesson=lessonAt('#'+target)>=0;
- const tab=lesson?'smReader':Object.hasOwn(aliases,target)?aliases[target]:target!=='smReader'&&panes.includes(target)?target:'home';
+ const map=mapAt(location.hash);
+ const tab=lesson?'smReader':map&&!map.course.sm?'mapRoute':Object.hasOwn(aliases,target)?aliases[target]:
+   !['smReader','mapRoute'].includes(target)&&panes.includes(target)?target:'maps';
  document.body.dataset.pane=tab;
  for(const id of panes)$(id).hidden=id!==tab;
  document.documentElement.classList.remove('route-pending');
  $('quickForm').hidden=tab==='search';
  $('course-nav').hidden=!routeIds.includes(tab);
  $('lab-nav').hidden=!['labs','xuandun'].includes(tab);
- const nav=tab==='xuandun'?'labs':routeIds.includes(tab)?'roadmap':tab==='library'?'index':tab;
+ const nav=['home','mapRoute','smReader'].includes(tab)?'maps':tab==='xuandun'?'labs':routeIds.includes(tab)?'roadmap':tab==='library'?'index':tab;
  for(const a of document.querySelectorAll('.head nav a,#course-nav a,#lab-nav a,.site-dock a')){
    a.setAttribute('aria-current',String(a.hash==='#'+(a.closest('nav')?nav:tab)));
  }
@@ -244,6 +249,7 @@ function route(event){
      .then(({drawResponse})=>drawResponse($('chainPlot'),.2,2,true))
      .catch(()=>{$('chainPlot').textContent='惯量加倍后，超调从 16.3% 增至 30.5%。';});
  }
+ const keepMapPosition=renderMaps(tab,map);
  if(tab==='home')resume();
  if(tab==='smReader'){document.dispatchEvent(new Event('study-project'));return;}
  if(target==='delay-lab')$('delay-lab').open=true;
@@ -264,7 +270,7 @@ function route(event){
    showSimGuide(target);
  }
  else if(target&&target!==tab&&$(target)&&!['index','repos','papers','communities'].includes(target))$(target).scrollIntoView();
- else window.scrollTo(0,0);
+ else if(!keepMapPosition)window.scrollTo(0,0);
  document.dispatchEvent(new Event('study-project'));
 }
 addEventListener('hashchange',route);

@@ -84,6 +84,6 @@ self.addEventListener('fetch',event=>{
     return;
   }
   // No other project on this github.io origin is within the reading library.
-  if(!/^(?:motions\/verified-index\.js|(?:vendor\/katex\/(?:fonts\/)?|examples\/(?:sim_basics\/|sim_workshop\/)?|lessons\/)?[a-z0-9_.-]+\.(?:js|css|json|woff2|jpg|webp|png|svg|py|md|urdf|webmanifest)|(?:index|read|derive|compare)\.html|)$/i.test(key.split('?')[0]))return;
+  if(!/^(?:maps\/[a-z0-9-]+\.(?:js|webp)|motions\/(?:verified-index|series)\.js|(?:vendor\/katex\/(?:fonts\/)?|examples\/(?:sim_basics\/|sim_workshop\/)?|lessons\/)?[a-z0-9_.-]+\.(?:js|css|json|woff2|jpg|webp|png|svg|py|md|urdf|webmanifest)|(?:index|read|derive|compare|sm-studio)\.html|)$/i.test(key.split('?')[0]))return;
   event.respondWith(fetch(req).catch(e=>offlineOrFail(req.url,e)));
 });

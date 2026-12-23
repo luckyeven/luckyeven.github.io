@@ -89,8 +89,20 @@ async function audit(){
   await import('../docs/roadmap.js');await import('../docs/portal.js');await import('../docs/catalog-ui.js');
   await until(()=>Number(byId('paperCount').textContent)>0);
   const results=[scan()];w.close();
-  // The catalog's tabs are hash routes with dynamic contents, not DOM IDs.
+  // The catalog's tabs and map lessons are hash routes with dynamic contents.
   results[0].ids.push('papers','repos','communities');
+  const {learningMaps}=await import('../docs/map-courses.js');
+  for(const course of learningMaps){
+    if(!course.sm)results[0].ids.push(course.hash.slice(1));
+    for(const lesson of course.lessons){
+      results[0].ids.push(lesson.hash.slice(1));
+      // Supporting notes appear only after opening a lesson.
+      if(lesson.resource.startsWith('read.html?')){
+        const u=new URL(lesson.resource,'https://luckyeven.github.io/');
+        results[0].links.push([pageKey(u),u.hash.slice(1)]);
+      }
+    }
+  }
   for(const page of ['xuandun.html','engineering.html','physics.html','derive.html','compare.html']){
     const view=install(page);results.push(scan());view.close();
   }

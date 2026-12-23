@@ -14,7 +14,24 @@ async function walk(browser,width,height){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,page.url());
  }
  await page.goto(host);
+ const cards=at('#maps .lm-card a.lm-primary');
+ const superMimic='#maps .lm-card a.lm-primary[href="#home"]';
+ await visible(superMimic);
+ assert.equal(await cards.count(),7);
+ assert.equal(await at('#smTrail').isVisible(),false);
+ await fits();
+ await at(superMimic).click();
+ await visible('#smMapsBar select');
+ assert.equal(await at('#smMapsBar select').inputValue(),'#home');
+ assert.equal(await at('#smMapsBar option').count(),7);
+ await at('#smMapsBar select').selectOption('#map-ppo');
+ await visible('#mapRoute #lm-stage-0');
+ assert.equal(await at('#mapRoute .lm-stage').count(),4);
+ assert.equal(await at('#mapRoute [data-step]').count(),12);
+ await fits();
+ await at('#mapRoute select').selectOption('#home');
  await visible('#smLand3');
+ assert.equal(await page.evaluate(()=>location.hash),'#home');
  assert.equal(await at('#delay-lab').isVisible(),false);
  assert.equal(await at('#smTrail .plaque').count(),4);
  assert.equal(await at('#smTrail .plaque button').count(),12);
@@ -212,7 +229,7 @@ async function walk(browser,width,height){
  assert.equal(await at('#reviewFilter').isVisible(),false);
  await fits();assert.deepEqual(errors,[]);
  await page.close();
- console.log('PASS · '+width+'×'+height+' · 12 lessons, map return, reader, delay and course routes');
+ console.log('PASS · '+width+'×'+height+' · 7 maps, 12 SuperMimic lessons, map return, reader, delay and course routes');
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--disable-dev-shm-usage']});
