@@ -1,6 +1,7 @@
-import {foundations} from './sm-foundations.js?v=1';
-import {amp} from './sm-amp.js?v=1';
-import {internals} from './sm-internals.js?v=1';
+import {mountWeightLabs} from './sm-weight-labs.js?v=1';
+import {foundations} from './sm-foundations.js?v=2';
+import {amp} from './sm-amp.js?v=2';
+import {internals} from './sm-internals.js?v=2';
 export {lessonAt} from './sm-route.js?v=1';
 // Web replay measurements and the local training exercise use the same reference motion.
 import {clips} from './motions/verified-index.js?v=492900';
@@ -45,7 +46,7 @@ const slider=(label,min,max,value,step,kind)=>`<aside data-sm-calc="${kind}"><la
 
 const gmr='https://github.com/YanjieZe/GMR';
 const upstream=gmr+'/blob/25f56db79ac411258b377b6d4ccba0c8ff3372ac/';
-export function motionExample({id='L01',frame=216,joint='left_knee_pitch'}={}){
+export function motionExample({id='L01',frame=95,joint='left_knee_pitch'}={}){
  return `import numpy as np
 
 with np.load("data/b93_all_v5/${id}.npz", allow_pickle=False) as m:
@@ -63,13 +64,15 @@ with np.load("data/b93_all_v5/${id}.npz", allow_pickle=False) as m:
 
 export const lessons=[
 {
- title:'选动作与重定向',summary:'从动作库选一段，读出某一帧的关节角和速度。再用 GMR 把人体动捕转成教学机器人的 31 轴参考动作。',
+ title:'选动作与重定向',summary:'看玄盾迈一步。左膝应该弯多少，电机就要收到多少吗？先在下方读出 L01 第 95 帧的左膝角。',
  html:String.raw`
- <h3>读懂 NPZ 的 8 个字段</h3>
- <p>我们要让 31 轴的玄盾 B93 学会走路。先看一段人走路的动作，把它转成机器人的参考轨迹。训练时，策略网络（Actor）根据参考轨迹和身体状态，每隔 20 毫秒给一次关节指令。脚落地后，机器人究竟走成什么样，要看它和地面的相互作用。</p>
- <p>第一次学强化学习，直接用库里的 <code>L01</code> 就能跟完整套课。看懂下面的左膝读数后，可以先去<a href="#sm-2">算关节力矩</a>，等要换自己的动作时再回来做重定向。熟悉机器人控制的读者可以从<a href="#sm-rl">三步回报</a>开始。</p>
- <p>上方的读数取自<a href="${tree}data/b93_all_v5/">GitHub 动作库</a>。用「对比回放」看整段动作，展开数据表看同一帧的左右腿、双臂和躯干。回放里另一个机器人的实际状态由策略产生，文件里只存参考轨迹。</p>
- <p>NPZ 把几组有名字的数组存进一个压缩包。设全段有 T 帧，取第 i 帧时，所有时序数组都取第 i 行。后缀 <code>_w</code> 表示世界坐标系。</p>
+ <h3>第 95 帧，左膝应该弯多少？</h3>
+ <p>上方的 <code>left_knee_pitch</code> 是左膝屈伸角。选「算例 95」时，读数约为 <b>0.651812 rad，合 37.35°</b>。把人走路的动作换算到玄盾的关节上，就得到这份参考轨迹。它规定这一刻左膝该弯多少。</p>
+ <p>假如脚下打滑了，照抄这个角度还能站稳吗？机器人每隔 20 毫秒看一次自己的姿势和接下来的参考动作，再给 31 个关节各发一条指令。<b>根据眼前情况选指令的规则叫策略</b>，用神经网络实现时，我们常把这张网叫 Actor。它先在仿真里试，走得怎样由奖励打分，再据此调整网络里的一组数。这些数叫参数，调整它们的过程就是训练。</p>
+ <p>点「策略对比」看两台机器人。参考一侧按文件摆姿势，策略一侧要在仿真里承受重力、踩地、保持平衡。后面几课就用同一个左膝，看看从发指令到落脚隔了哪些计算。</p>
+ <p>第一次读，展开「查看 NPZ 的 8 个字段和当前帧数据」，先找关节名、角度、角速度三列。表里的 <code>[3]</code> 表示从 0 开始数的第四个关节。<a href="${tree}data/b93_all_v5/">动作库</a>用 NPZ 文件把几组有名字的数组存进一个压缩包。设全段有 T 帧，取第 i 帧时，所有时序数组都取第 i 行。后缀 <code>_w</code> 表示世界坐标系。</p>
+ <details><summary>对照文件读懂 8 个字段</summary>
+ <p>基座在这里指骨盆附近、跟着机器人一起移动的坐标系。世界坐标系固定在场地上。角度用弧度（rad）表示，π rad 是半圈。</p>
  <dl class="motion-keys">
  <div><dt>fps <small>标量</small></dt><dd>每秒采样次数。库中均为 50 Hz，帧号从 0 开始，第 i 帧的时间是 i ÷ 50 秒。</dd></div>
  <div><dt>root_pos_w <small>T × 3</small></dt><dd>基座在世界中的 x、y、z 位置，单位 m。看起身时的高度变化，读第 3 列 z。</dd></div>
@@ -79,21 +82,25 @@ export const lessons=[
  <div><dt>joint_names <small>31</small></dt><dd>关节列名，全段共用。先定位列号 j，后面两张表都按这个顺序读。</dd></div>
  <div><dt>joint_pos <small>T × 31</small></dt><dd>各轴转角，单位 rad。把第 i 行第 j 列乘 180/π，就能和回放的角度值对比。</dd></div>
  <div><dt>joint_vel <small>T × 31</small></dt><dd>同一关节沿模型正方向的角速度，单位 rad/s。角度为正时，关节也可能正在回收，速度为负。</dd></div>
- </dl>
- <h3>用 Python 核对选中的帧</h3>
+ </dl></details>
+ <h3>同一个左膝，参考和回放差多少？</h3>
+ <details><summary>用 Python 读取上方选中的帧</summary>
  <p>从<a href="${repo}">课程仓库</a>根目录运行下方代码，需要 NumPy。选择器切换动作、采样帧或关节后，代码中的路径、行号和关节名会一起更新。只下载了单个 NPZ 时，把路径换成它在本机的位置。</p>
- <div data-motion-example><h4 data-motion-current>L01.npz · 第 216 帧</h4>
+ <div data-motion-example><h4 data-motion-current>L01.npz · 第 95 帧</h4>
  <pre data-lang="Python"><code>${motionExample()}</code></pre></div>
- <p>选择起身动作，比较首帧和末帧的基座高度，再看中间帧两侧膝盖各弯了多少。要判断哪条腿先发力，打开整段回放观察支撑切换。</p>
- <details><summary>算例 · 在 L01 前行里验算一次角速度</summary>
+ <p>选择起身动作，比较首帧和末帧的基座高度，再看中间帧两侧膝盖各弯了多少。打开回放观察哪只脚先离地。只凭关节角看不出两腿分别承受多大的力。</p>
+ </details>
  <p>以下固定使用<a href="replay.html?clip=L01">前行动作</a>，方便接着做第 2 课。50 Hz 下，${walk.count} 帧之间有 ${walk.count-1} 个间隔，全程 ${sampleSeconds.toFixed(2)} s。第 95 帧在 1.90 s，左膝参考角度约 ${toDeg(knee[0]).toFixed(2)}°，策略回放约 ${toDeg(knee[1]).toFixed(2)}°。</p>
  <div data-knee-example class="visual-lab"></div>
+ <p>蓝线是动作文件里的参考角，橙线是网页默认策略在仿真中走出的角度。第 95 帧两者差约 0.85°。下一课换用训练库随附的策略来读电机指令。两份策略训练的步数不同，<b>同一帧的参考角不变，实际走出的膝角会变</b>。</p>
+ <details><summary>用前后两帧验算角速度</summary>
  <p>左膝在第 94 和 96 帧的角度分别为 0.6421027 和 0.6595812 rad。这两帧相隔 0.04 秒，用角度之差除以这段时间，得到中间第 95 帧的角速度约 0.43696 rad/s。它与文件里的数值一致。<a href="derive.html#velocity">中心差分的推导</a></p>
  ${slider('改变读取频率，保持原来的帧序列（Hz）',25,100,50,5,'clock')}
  <p>把 50 改成 60，播放时长缩短，速度放大 20%。要保持原动作节奏，需按时间插值并重算速度。</p></details>
- <h3>GMR 实作 · 准备人体动作</h3>
- <p>已有的 NPZ 可以直接回放。想把自己采集的人体动作交给教学机器人，先从这里开始。两者骨段长度、关节数量和旋转方向不同。GMR 通过逆运动学寻找一组机器人关节角，使手、脚和躯干尽可能接近人体动作的目标位姿。</p>
- <p>下面用<a href="${upstream}assets/xsens_bvh_test/251021_04_boxing_120Hz_cm_3DsMax.bvh">GMR 自带的 Xsens 拳击样例</a>。片段里右脚支撑，左脚向前迈，双臂抬起。人体来源和机器人目标分别对应这两份文件。</p>
+ <aside>用现成的 L01 就能学完后面的课。<button type="button" data-core-quiz>做本课自测 →</button>　<a href="#sm-2">去算左膝力矩 →</a></aside>
+ <h3>GMR 实作 · 准备人体动作（选修）</h3>
+ <p>想换成自己录的动作时，就要做重定向。人的腿长和关节结构与机器人不同。给定手、脚和躯干要去的位置和方向，反过来求一组关节角，这就是逆运动学。这里用 GMR（General Motion Retargeting）来求解。</p>
+ <p>下面用 <a href="${upstream}assets/xsens_bvh_test/251021_04_boxing_120Hz_cm_3DsMax.bvh">GMR 自带的 Xsens 拳击样例</a>。片段里右脚支撑，左脚向前迈，双臂抬起。人体来源和机器人目标分别对应这两份文件。</p>
  <ol>
  <li><b>人体动作</b>　BVH 记录骨骼层级、骨段偏移和每帧的旋转。示例以厘米记录位移，约 120 Hz。<a href="read.html?course=retarget#theory">看骨骼如何逐级计算世界坐标</a></li>
  <li><b>目标机型</b>　使用<a href="${assets}xuandun_b93.xml">教学机器人 MJCF</a>及同目录网格。关节地址、旋转轴和角度范围都从模型读取。用<a href="${assets}joint_parameters.csv">关节表</a>核对名字和速度限制。</li>
@@ -161,14 +168,14 @@ with np.load("demo.npz", allow_pickle=False) as m:
     print(m.files)</code></pre>
  <p>例子里的 41 只对应这段截取范围。换成自己的动作后，按首末采样点重新算行数。检查手脚是否反向、支撑脚是否打滑、脚底高度和关节速度是否合理。预览只显示参考姿态，能否在重力和接触作用下跟住动作，仍需用策略回放验证。</p>
  <p>先把新文件留在独立目录。<a href="${src}scripts/train_b93.py">现有训练入口</a>会校验动作数、文件摘要和采样清单。新增动作时须同步更新清单与读取校验，再核对关节顺序和采样权重。<a href="#sm-2">下一课学习关节映射</a>，<a href="#sm-7">第 11 课说明训练与评测</a>。</p>`,
- question:'右脚支撑，左脚向前迈。检查这段动作的脚底滑移时，应该比较哪一项？',
- options:['左脚从起点到终点的总位移','右脚前掌和后跟在支撑期间的水平位移','骨盆在世界坐标系中的前进距离'],correct:1,why:'支撑期间，右脚接触点应接近静止。左脚移动和骨盆前进都是这段动作的预期变化。'
+ question:'动作文件里左膝参考角是 37.35°，策略回放却只有 36.50°。哪种解释合理？',
+ options:['NPZ 还存了每个电机应该输出的力矩','参考给出期望姿势，仿真角度取决于指令和运动过程','训练好以后，每一帧的两个角度都必然相等'],correct:1,why:'两者相差约 0.85°。要判断策略是否合适，还要看它踩稳了没有、后续几步能否继续跟上。'
 },
 {
- title:'关节映射与 PD',summary:'从策略输出算到目标角和力矩，再从惯量推导仿真增益。',
+ title:'关节映射与 PD',summary:'把左膝指令从 0.81 调到 0.70，力矩会换方向吗？试一次，再用当前角度和速度解释结果。',
  html:String.raw`
  <h3>左膝在四张表里的地址</h3>
- <p>动作文件、位置、速度和电机指令各有一套索引。把左膝指令写到踝关节时，增大控制增益只会放大错误。先按名称核对四个位置，再调增益。</p>
+ <p>本课开始用<a href="${config}">训练库自带的第 482,900 步策略</a>。仍然看 L01 的第 95 帧，参考角是 37.35°，这份策略走出了 35.28°。仿真器用不同的表存位置、速度和控制量。按关节名找左膝，四张表里它的编号会不同。</p>
  <ol><li>动作文件中索引 3 对应的关节是 <code>left_knee_pitch</code>。在<a href="${assets}xuandun_b93.xml">仿真模型</a>中搜索这个名字，确认它同时出现在关节和驱动器定义里。</li>
  <li>自由基座的位置有 3 个分量，四元数有 4 个分量，所以左膝位置地址是 <code>qpos[7+3]</code>。基座的线速度和角速度各 3 维，左膝速度地址是 <code>qvel[6+3]</code>。四元数有单位长度约束，描述其转动只需要 3 个角速度分量。</li>
  <li>自由基座没有独立驱动。教学机器人的 31 个执行器恰好按关节顺序排列，左膝指令写入 <code>ctrl[3]</code>。其他机器人可能使用耦合传动，需要重新查执行器与关节的对应表。</li></ol>
@@ -184,12 +191,16 @@ print(j.qposadr[0], j.dofadr[0], a.id)
 assert sim.m.actuator_trnid[a.id, 0] == j.id</code></pre>
  <p>应得到 <code>10 9 3</code>。如果第一处不同，检查模型有没有额外关节。如果最后一项不同，核对驱动器顺序。</p></details>
  <h3>从单位和正方向开始</h3>
- <p>若零位相差 b，两个轴方向用 s = ±1 表示，换算式为 <span data-tex="q_m=sq_r+b"></span>。对时间求导，常量 b 消失，所以 <span data-tex="\dot q_m=s\dot q_r"></span>。例如源角 0.30 rad、s = −1、b = 0.10 rad，模型应填 −0.20 rad。源角继续增大时，模型角度应减小。</p>
+ <p>先看一个换机器人时会遇到的问题。用 qᵣ 表示动作文件里的角度，qₘ 表示仿真模型里的角度。若两边的零位相差 b，正方向相同取 s = +1，相反取 s = −1，换算式为 <span data-tex="q_m=sq_r+b"></span>。对时间求导，常量 b 消失，所以 <span data-tex="\dot q_m=s\dot q_r"></span>。例如源角 0.30 rad、s = −1、b = 0.10 rad，模型应填 −0.20 rad。源角继续增大时，模型角度应减小。</p>
  <p>在<a href="xuandun.html">教学机器人模型</a>中分别转动左右膝，观察屈曲方向，再对照<a href="${assets}joint_parameters.csv">关节表</a>检查上下限。镜像动作时，轴方向和零位决定是否需要变号。课程参考动作已使用模型坐标，无需再次翻转。</p>
  <h3>把策略输出换成目标角</h3>
  <p>控制器逐轴计算 <span data-tex="q^*=q_{home}+s_a a"></span>。这里 <span data-tex="s_a"></span> 是每单位输出对应的弧度，和前面的方向符号不同。在<a href="${assets}config/training.json">控制参数表</a>中查看 <code>policy_radians_per_unit</code>。左膝零位为 0，缩放为 π/4。</p>
- <ol><li>示例权重在第 95 帧给左膝的输出为 0.809743，乘以 π/4 得到目标角 0.635971 rad。</li><li>当前角度为 0.615794 rad，控制器要消除的角度差是 0.020177 rad。</li><li>此时参考角为 0.651812 rad。策略还要协调支撑和下一步运动，发给电机的目标角可以和参考角不同。</li></ol>
- <h3>用惯量求出一组 PD 增益</h3>
+ <ol><li>策略输出 a 没有单位。第 95 帧它给左膝的值是 0.809743，乘以 π/4 得到目标角 0.635971 rad。</li><li>当前角度为 0.615794 rad，控制器要消除的角度差是 0.020177 rad。</li><li>此时参考角为 0.651812 rad。策略还要协调支撑和下一步运动，发给电机的目标角可以和参考角不同。</li></ol>
+ <h3>左膝还差 0.020177 rad，要用多大力矩？</h3>
+ <p>比例项 P 看还差多少角度，差得越多，推得越用力。微分项 D 看转速，关节已经朝目标转动时，它会抵消一部分推力。这就是 PD 控制。这里的伺服器把期望转速设为零。</p>
+ <p>仿真器里，左膝的两个系数分别是 513.97 和 32.72。第一个乘角度差，第二个乘当前角速度。代进去算，<b>513.97 × 0.020177 − 32.72 × 0.008654 ≈ 10.09 N·m</b>。正号表示沿模型规定的正方向施力。</p>
+ <details><summary>513.97 和 32.72 从哪来？用惯量推导 PD 增益</summary>
+ <p>角度记作 q，头顶一个点表示角速度，两个点表示角加速度。自然角频率 ωₙ 决定理想系统响应的时间尺度，阻尼比 ζ 影响它会不会振荡。</p>
  <p>先把身体简化成一个转动惯量为 J 的关节。相同力矩下，惯量越大，角加速度越小。暂忽略重力、接触和其他轴的运动，固定目标角，并给转速加一个反向阻尼。</p>
  <p><span data-tex="J\ddot q=K_p(q^*-q)-K_d\dot q"></span></p>
  <p>令 <span data-tex="e=q-q^*"></span>。目标固定时 <span data-tex="\dot e=\dot q"></span>，<span data-tex="\ddot e=\ddot q"></span>。把右边两项移到左边再除以 J。</p>
@@ -198,9 +209,9 @@ assert sim.m.actuator_trnid[a.id, 0] == j.id</code></pre>
  <p><a href="${src}b93_control.py">仿真配置</a>取 10 Hz、阻尼比 2。左膝自由轴等效惯量约 0.130189 kg·m²，代入得到 513.97 N·m/rad 和 32.72 N·m·s/rad。双侧髋外展轴有例外，各自复用同侧髋俯仰增益。设计频率与实际闭环带宽要分开测量。</p>
  <details><summary>自由轴等效惯量的计算条件</summary>
  <p>零位时先忽略速度和重力项，写成 <span data-tex="M\ddot q=\tau"></span>。只对第 j 轴施加单位力矩，其余轴自由，解得该轴加速度为 <span data-tex="(M^{-1})_{jj}"></span>。由力矩除以角加速度得到 <span data-tex="J_j=1/(M^{-1})_{jj}"></span>。其他轴锁住时边界条件已改变。这里把它用作调参近似，重复加到模型的转子惯量上会改变被控对象。</p>
- <p><a href="derive.html#inertia">从动能推导惯量</a> · <a href="derive.html#pd">闭环方程</a> · <a href="derive.html#roots">二次方程的根</a></p></details>
+ <p><a href="derive.html#inertia">从动能推导惯量</a> · <a href="derive.html#pd">闭环方程</a> · <a href="derive.html#roots">二次方程的根</a></p></details></details>
  <h3>看力矩何时达到上限</h3>
- <p>第 95 帧的角速度为 0.008654 rad/s。比例项约 +10.37 N·m，阻尼项约 −0.28 N·m，合力矩约 +10.09 N·m。拖动滑块，观察目标角与力矩如何一起变化。</p>
+ <p>试着把 a 调到 0.70。目标角降到约 0.550 rad，比当前的 0.616 rad 小，力矩也变成负值。这个滑块只改变这一拍的指令，策略网络里的权重始终没变。</p>
  ${slider('改变左膝策略输出 a',0,2,.80974,.00001,'pd')}
  <p>当 a = 2 时，计算出的力矩超过 +300 N·m，仿真执行器把输出限制在上限。这个数是仿真限值，实际电机可持续输出的力矩还受转速和散热条件限制。</p>
  <p><a href="${play}">播放脚本</a>把电机设为隐式位置伺服，写进 ctrl 的是目标角。指令每 20 ms 更新一次，期间保持 8 个 2.5 ms 物理步。状态每个子步都在变，滑块算的是当前瞬间。下一帧左膝实际变为 0.614540 rad，尽管控制器要求正力矩。整机还受重力、接触和多关节耦合影响。</p>
@@ -209,7 +220,7 @@ assert sim.m.actuator_trnid[a.id, 0] == j.id</code></pre>
  options:['−0.4 rad/s','−0.3 rad/s','+0.4 rad/s'],correct:0,why:'对时间求导时，固定偏置的导数为零，方向的负号保留。'
 },
 {
- title:'观测与奖励',summary:'用一个控制周期串起 103 维观测、710 维目标、策略输出和奖励。',
+ title:'观测与奖励',summary:'0.809743 这条左膝指令从哪来？先看策略读到了什么，再看 20 毫秒之后怎么给它打分。',
  html:String.raw`
  <h3>分清当前状态、下一步目标和奖励</h3>
  <p>用示例权重重放前行动作，观察第 95 帧到第 96 帧。策略在起点读入观测和目标，输出控制指令。仿真推进 20 ms 后，才能评价这次决策。</p>
@@ -217,8 +228,9 @@ assert sim.m.actuator_trnid[a.id, 0] == j.id</code></pre>
  <li><b>目标</b>描述接下来的参考动作。下一帧左膝参考角为 0.659581 rad。</li>
  <li><b>动作</b>由策略计算。左膝收到的 0.809743 经<a href="#sm-2">第 2 课</a>的换算，得到目标角 0.635971 rad。</li>
  <li><b>转移和反馈</b>由仿真或世界模型给出。第 96 帧实际角为 0.614540 rad。跟踪、速度、身体姿态和代价共同决定这一动作的收益。</li></ol>
- <p>单帧误差减小，整段回报仍可能下降。例如，为了追上参考角而提前抬起支撑脚，机器人可能失去平衡，后续多帧都会受影响。</p>
+ <p>从 95 到 96，左膝实际少弯了约 0.00125 rad，参考却多弯了约 0.00777 rad。到第 96 帧，实际角减参考角为 0.614540 − 0.659581 ≈ −0.04504 rad。单帧误差减小，整段回报仍可能下降。例如，为了追上参考角而提前抬起支撑脚，机器人可能失去平衡，后续多帧都会受影响。</p>
  <h3>把 103 个数按顺序放好</h3>
+ <p>把一台机器人的读数排成一行，103 维就是有 103 列。64 台一起算，就有一张 64 行、103 列的表，代码把它的形状写成 <code>[64, 103]</code>。这样的多维数组在 PyTorch 里叫张量。</p>
  <p><a href="${config}">训练配置</a>采用 <code>actor_obs = rep_state</code>，历史长度 1。<a href="${play}">Actor.__call__</a> 先拼 72 维状态，再接 31 维上一拍动作。列索引从 0 开始。以下区间沿用 Python 切片，包含左端，排除右端。</p>
  <ol><li><code>[0:4]</code> 是高度和基座系的世界向下方向。实测约为 [1.0069, 0.1071, −0.0170, −0.9941]。高度单位 m，方向向量无量纲。</li>
  <li><code>[4:10]</code> 是基座系线速度与角速度，各 3 项。</li>
@@ -228,7 +240,7 @@ assert sim.m.actuator_trnid[a.id, 0] == j.id</code></pre>
  <p>设机器人面向世界系 +Y，沿面朝方向前进，世界速度为 [0, 1, 0] m/s。在身体坐标系中，这个速度指向 +X。令 R 表示从身体坐标系到世界坐标系的旋转，反向变换时列向量左乘 <span data-tex="R^\top"></span>，行向量右乘 R。</p>
  <p>本帧世界线速度 [0.26124, 0.12839, 0.06615] 经过 <code>v[:3] @ R</code> 得 [0.24127, 0.15101, 0.08995] m/s。重力方向 [0, 0, −1] 右乘 R 就是 <code>-R[2]</code>。自由关节的角速度已经在基座系，不能再转一次。</p></details>
  <h3>把未来十个时刻编码成 710 维目标</h3>
- <p>同样的膝角既可能出现在蹬地时，也可能出现在收腿时。将未来一段的姿势和速度一起交给策略，才能分辨下一步的方向。</p>
+ <p>这里的“未来”来自动作文件，可以提前读。机器人自己接下来会走成什么样，策略还不知道。同样的膝角既可能出现在蹬地时，也可能出现在收腿时。将未来一段的姿势和速度一起交给策略，才能分辨下一步的方向。</p>
  <p>播放器在第 95 帧从 96 开始，每隔 5 帧取样，依次为 96、101、106、111、116、121、126、131、136、141。窗口覆盖未来 0.02 到 0.92 秒，超出片尾的索引重复最后一帧。把 t 改成 430，十个索引中只有第一个是 431，其余全是 433。</p>
  <p>在<a href="#sm-7">本地播放环境</a>运行下面的示例，重放到第 95 帧，再依照训练时的排列顺序生成目标向量。</p>
  <pre data-lang="Python"><code>from pathlib import Path
@@ -257,21 +269,22 @@ print(goal[620:623], goal[650:656])</code></pre>
  <p><a href="${src}representations.py">训练代码</a>把命令管理器提供的 <code>motion_times</code> 当作首个目标索引，再加 0、5、10 等偏移。播放器里的 t 是当前仿真帧号，首个目标取 t + 1。移植时同时记录当前帧号与首个目标索引，防止重复加 1 导致轨迹错开 20 ms。</p></details>
  <p>按角度和速度、位置、朝向分三块拼接。假如改成每帧各放一组完整数据，维度仍为 710，但索引 62 就从第二帧的关节角变成了第一帧的位置。检查分段边界才能发现这类错误。</p>
  <h3>把位置误差换成奖励</h3>
- <p>第 95 帧根位置偏差约为 0.025 m。假设只看这一项，教学尺度取 0.10 m。先除以尺度消去单位，再平方，最后用 <span data-tex="r=\exp[-(e/0.10)^2]"></span> 变成得分。代入 0.025，得到约 0.9394。</p>
+ <p>先把膝角放到一边，用骨盆的位置演示怎么算分。第 95 帧骨盆离参考位置约 0.025 m。暂时把它当成唯一的误差 e，取 0.10 m 为评分尺度。先除以尺度消去单位，再平方，最后用 <span data-tex="r=\exp[-(e/0.10)^2]"></span> 变成得分。exp 表示以自然常数为底的指数函数。完全重合时得 1 分，偏离 0.025 m 时，指数是 −0.25² = −0.0625，得约 0.9394 分。这个数只评价第 95 帧的姿势，要评价这一拍刚发出的指令，得等第 96 帧。</p>
  ${slider('改变根位置误差（m）',0,.25,.025,.005,'reward')}
  <p>调到 0.10 和 0.20 m。前者得 0.368，后者只剩 0.018。误差很大时，继续偏离对得分的影响很小。若从未接近过正确姿势，要检查重置采样是否给过足够的成功机会。</p>
  <p><a href="${src}utils/tracking_reward.py">训练奖励</a>给不同项设置独立权重与尺度。全局根位置测世界坐标偏差，身体相对项把参考姿态按当前平面位置和朝向重新对齐。因此步形可以很像，走过的路径却已经偏了。另有动作变化和越限代价。</p>
  <h3>检查错一帧的后果</h3>
  <p><a href="${src}envs/world_model_env.py">想象环境</a>的 <code>step</code> 先推进身体，再用当前保存的参考评估奖励和终止条件，随后推进命令。网页回放按相同时间戳比较轨迹。核对训练奖励时，还要检查参考帧的更新时间。</p>
  <p>打开<a href="replay.html?clip=show-spin">助跑回旋踢</a>，分别停在第 71、95 和 150 帧。第 71–81 帧强化蹬地，第 82–117 帧主要在腾空，第 150 帧起才增加足部平面速度与倾斜约束。若全程惩罚足部移动，就会妨碍起跳。</p>
- <p>即时奖励按时间折扣后相加，得到回报 <span data-tex="G_t=r_{t+1}+\gamma G_{t+1}"></span>。例如后两步奖励为 1 和 2，随后回合结束。折扣取 0.99，从末步倒推，回报为 1 + 0.99 × 2 = 2.98。<a href="read.html?course=policy-io#tensor">练习核对张量顺序</a></p>`,
+ <p>这一次落脚给的分数叫奖励。从现在起还能拿到多少分，叫回报。未来每晚一拍就多乘一次折扣 γ，得到递推式 <span data-tex="G_t=r_{t+1}+\gamma G_{t+1}"></span>。例如后两步奖励为 1 和 2，随后回合结束。折扣取 0.99，从末步倒推，回报为 1 + 0.99 × 2 = 2.98。<a href="read.html?course=policy-io#tensor">练习核对张量顺序</a></p>
+ <p>假设你只知道这段走路得了 2.98 分，应该鼓励刚才那个动作吗？这得看机器人在相同姿势下通常能得几分。<a href="#sm-rl">下一课用三次落脚算这个差值</a>。</p>`,
  question:'第 95 帧生成动作时，未来目标窗口的第一帧和最后一帧是什么？',
  options:['95 和 104','96 和 146','96 和 141'],correct:2,why:'第一帧是 95 + 1，取 10 帧只跨 9 个间隔。末帧是 96 + 9 × 5。'
 },
 ...foundations,
 amp,
 {
- title:'B93 的策略与价值',summary:'输入同一段未来动作，左膝已弯和还没弯的机器人该收到同一条指令吗？沿编码器、解码器和 Critic 找答案。',
+ title:'B93 的策略与价值',summary:'同一段前行动作，为什么左膝已经弯了和还没弯时收到的指令不同？看看参考动作和身体读数在哪里相遇。',
  html:String.raw`
  <h3>三种训练方式怎样使用同一次落脚？</h3>
  <p>把左脚落地前后的两帧摆在一起。假设脚底滑了 3 cm。策略下一次怎样知道该改哪个动作？要看训练时留下了什么信息。</p>
@@ -280,6 +293,7 @@ amp,
  <tr><th><a href="#sm-amp">PPO + AMP</a></th><td>判别器为运动特征打分，风格奖励混入任务奖励。</td><td>仍可使用 PPO。此时打分影响优势，更新 Actor 不用对脚底接触求导。</td></tr>
  <tr><th>玄盾 SuperMimic</th><td>在预测的状态上计算参考跟踪奖励、代价和终止概率。</td><td>将多步回报通过可微动力学反向传播到动作，再传给策略。</td></tr></tbody></table>
  <p>这里的 PPO 是一种更新策略的算法，AMP 提供一种从示范学习奖励的办法。<a href="https://arxiv.org/abs/2610.28480v3">SuperMimic</a> 则学习一个可以求导的“动作会带来什么后果”的模型。<b>玄盾训练库直接训练跟踪策略和世界模型，不需要先跑 PPO 或训练 AMP 判别器。</b></p>
+ <p>回到同一份 L01。<a href="#sm-actor">第 5 课的练习</a>把身体和目标拼成 813 列，一起送进网络。玄盾把未来目标先压到 32 列，身体观测仍保留 103 列。这样一来，左腿已经打滑、参考动作却没变时，解码器仍能根据身体读数调整输出。<b>编码器和解码器合起来才是这里的 Actor。</b></p>
  <h3>归一化左膝角度</h3>
  <p><a href="#sm-3">第 3 课</a>的观测向量在索引 13 处记录左膝角，示例值为 0.615794 rad。不同输入的数值范围可能相差很大。归一化时，每一列都减去训练时的均值，再按这一列的标准差缩放。</p>
  <p>示例权重记录的均值约为 0.915392，标准差约为 0.584005。计算时给分母加 0.01，减小标准差过小时的放大效应。</p>
@@ -289,7 +303,7 @@ amp,
  <p>多层感知机（MLP）交替使用线性变换和非线性激活。以<a href="${src}models.py">目标编码器</a>的第一层为例，跟踪第 95 帧第一个数值的变化。</p>
  <ol><li><b>Linear。</b>710 个输入乘上一个 [512, 710] 权重矩阵，再加 512 个偏置。第一行有 710 项乘积，求和再加该行偏置，得到第一个隐藏值。第 95 帧实测约 −0.04717。</li>
  <li><b>LayerNorm。</b>在这一条样本的 512 个输出上算均值和方差，减均值、除以带稳定项的标准差，再乘每个通道学习到的增益、加偏置。第一项变成 −0.02404。它用的是当前层内的统计，与输入端不同。</li>
- <li><b>GELU。</b>将 u 乘标准正态累计分布函数 <span data-tex="\Phi(u)"></span>。接近零时乘数接近 0.5，第一项变成 −0.01179。若把所有非线性与归一化都去掉，多层线性变换可以合并成一次，表达能力会受限。</li></ol>
+ <li><b>GELU。</b>把 u 乘以一个介于 0 和 1 之间的数，即标准正态随机数不超过 u 的概率 <span data-tex="\Phi(u)"></span>。接近零时乘数接近 0.5，第一项变成 −0.01179。若把所有非线性与归一化都去掉，多层线性变换可以合并成一次，表达能力会受限。</li></ol>
  <p>首个线性层有 512 个神经元，每个神经元有 710 个权重和 1 个偏置，共 364,032 个参数。LayerNorm 的 512 个增益和 512 个偏置另计。</p>
  <h3>把目标和身体状态合在一起</h3>
  <div class="visual-lab" data-shapes="3"></div>
@@ -313,40 +327,47 @@ print(s.prev[3], s.action()[3])</code></pre>
  <p>依次输出约 −0.50437、0.787465、0.809743。归一化结果偏离时，检查角度单位与统计量。若仅上一拍动作偏离，从前一帧开始回查。</p></details>
  <h3>Critic 的 817 维输入</h3>
  <p>Actor 根据观测选动作。Critic 估计从当前状态继续执行策略能得到多少折扣回报。相同的落脚姿态在不同摩擦条件下，后续收益可能差很多。训练时把地面参数交给 Critic，有助于它区分这些情况。</p>
- <p><a href="${src}envs/world_model_env.py">想象环境</a>拼接 72 维状态、710 维目标和 35 维<a href="${src}sim_context.py">仿真上下文</a>。上下文有足底摩擦 1 维、基座质心偏移 3 维和编码器偏差 31 维。Critic 的宽度为 817 → 256 → 128 → 1。末端只有一个数，表示当前状态的价值。CPU 播放只执行 Actor。</p>
+ <p><a href="${src}envs/world_model_env.py">想象环境</a>拼接 72 维状态、710 维目标和 35 维<a href="${src}sim_context.py">仿真上下文</a>。上下文有足底摩擦 1 维、基座质心偏移 3 维和 31 维关节编码器偏差（传感器读数的偏移，与前面的神经网络编码器无关）。Critic 的宽度为 817 → 256 → 128 → 1。末端只有一个数，表示当前状态的价值。CPU 播放只执行 Actor。</p>
  ${internals[0]}
- <h3>用 PPO 对照两种更新路径</h3>
- <p>采样时记录旧策略给某个动作的对数概率。更新时用新策略评估相同状态下的同一动作。用新值减去旧值再取指数，得到概率密度比 ρ。优势 A 衡量动作带来的回报比预期多多少。例如一次回报为 2.98，价值估计为 0.98，用两者之差估计优势就得到 +2。</p>
- <p>若 A 为正，希望提高该动作概率。若 A 为负，希望降低。PPO 在原目标和裁剪目标之间取较小者，再最大化样本平均。这里用 0.2 的裁剪范围。</p>
+ <h3>给刚才的动作加 0.001，会发生什么？</h3>
+ <p>假设能把左膝指令从 0.809743 改成 0.810743。两者对应的目标角差约 0.000785 rad。左膝会多弯多少？支撑脚还踩得稳吗？</p>
+ <p>用 PPO 时，我们已经有一次尝试的成绩。若这次表现好过预期，优化器倾向于让原动作在相同观测下更常出现。它无须知道目标角改动会让膝盖多弯多少。<a href="#sm-ppo">回看一次 PPO 更新</a></p>
+ <details><summary>复算正、负优势的裁剪结果</summary>
+ <p>令 ρ 为新旧策略对这次动作的密度比。假设完整回报为 2.98，旧估值为 0.98，直接相减得到优势 A = 2。取 0.2 的裁剪范围。</p>
  <p><span data-tex="L=\min(\rho A,\mathrm{clip}(\rho,0.8,1.2)A)"></span></p>
  ${slider('调节新旧策略概率比 ρ',.4,1.6,1.4,.05,'ppo')}
  <p>当 ρ = 1.4 且 A = 2，未裁剪得 2.8，裁剪后取 2.4。若 A = −2，取更小的 −2.8。试着拖到 0.6，观察轮到哪一项停止变化。这里限制的是优化目标的收益，仍可能出现超出区间的概率比。</p>
- <h3>对照 SuperMimic 的梯度路径</h3>
- <p>在<a href="${src}learners/policy_learner.py">策略更新代码</a>中，动作经过世界模型改变未来状态，回报梯度沿这条路径反向传播。Critic 估计预测窗口之后的价值。上面的裁剪实验仅用于说明 PPO，对这里的策略更新没有影响。</p>
+ </details>
+ <h3>损失对左膝动作的导数从哪里来？</h3>
+ <p>前面算编码器的梯度时，假设损失对左膝指令的导数是 −0.2。也就是说，只把这条指令加大 0.01，损失大约会降低 0.002。训练时谁能给出这个数？</p>
+ <p>一次仿真只能告诉我们执行了这条指令后发生了什么。即使看到脚尖拖地，也不知道这条指令改大一点会怎样。SuperMimic 先用仿真记录训练一个能预测下一步身体状态的网络。预测过程由一连串可以求导的运算组成。</p>
+ <p>再让策略在模型里连续走 16 步。每一步都根据预测姿态打分，最后由 Critic 估计后续收益。<a href="${src}learners/policy_learner.py#L105-L125">训练代码</a>把这段收益取负，连同辅助项一起求平均。反传时，第一拍的左膝指令既会收到当前评分传来的梯度，也会收到它通过后续姿态影响整段收益的梯度。</p>
+ <p><a href="#sm-5">第 9 课</a>用左膝角度预测误差训练动力学网络。<a href="#sm-6">第 10 课</a>把动力学参数固定下来，再沿着预测过程求出策略的梯度。</p>
  <p>在<a href="compare.html?fault=swap&amp;frame=7">关节错位实验</a>里交换两列。矩阵形状不变，计算依然能完成，但控制信号可能传到错误的关节。可沿教学机器人的左膝信号核对观测索引 13、解码器输入索引 45 和输出索引 3。</p>`,
  question:'两种训练都可以用 Critic。哪一项最能说明 SuperMimic 的策略梯度从哪里来？',
  options:['给每个关节拟合独立价值','沿可微动力学反传想象回报','裁剪新旧策略概率比'],correct:1,why:'SuperMimic 沿模型预测的多步状态转移求导。Critic 负责补上展开窗口以后的回报。'
 },
 {
- title:'世界模型的输入输出',summary:'从 37 个速度增量还原下一状态，检查连续预测在触地之后是否漂移。',
+ title:'世界模型的输入输出',summary:'预测左膝下一拍会弯多少。预测偏大 0.01 rad 时，沿着积分公式倒推，亲手改一个权重。',
  html:String.raw`
- <h3>用匀速预测建立基准</h3>
+ <h3>左膝朝哪边动，模型答对了吗？</h3>
+ <p>先弄清这节课的答案从哪来。给定身体状态和一条指令，让刚体仿真器走一拍，把结果记下来。再把同样的输入给世界模型，让它猜这一拍的结果。<b>判断模型猜得准不准，要和仿真日志比。</b>哪怕机器人摔倒了，模型能准确预测它怎么摔，也是一次好的预测。</p>
  <p><a href="#sm-2">第 2 课</a>中，左膝角速度和控制力矩都为正，20 ms 后膝角却减小了。世界模型要结合全身状态、接触条件与控制指令，预测这种变化。</p>
  <p>先假定速度不变，把第 95 帧的角速度乘以 0.02 s，再加到当前角度，得到约 0.615967 rad。实际第 96 帧为 0.614540 rad。误差只有约 0.00143 rad，预测的运动方向却已经反了。</p>
- <p><a href="${src}runners/supermimic_runner.py">采样程序</a>记录仿真推进前的身体状态、动作、上一拍动作、目标帧号、仿真上下文和回合边界。下一行若仍在同一回合，就能用它核对预测结果。</p>
+ <p><a href="${src}runners/supermimic_runner.py">采样程序</a>把最近一批记录存起来，随后可以反复抽取。这块存储叫经验池。每行记录仿真推进前的身体状态、动作、上一拍动作、目标帧号、仿真上下文和回合边界。下一行若仍在同一回合，就能用它核对预测结果。</p>
  <h3>区分身体状态和运动参考</h3>
  <div class="visual-lab" data-shapes="4"></div>
  <p><a href="${src}models.py">Dynamics.forward</a> 先把 31 维原始动作换成目标角，再把目标角和 72 维状态分别归一化，最后拼入 35 维仿真上下文。网络依次为 138 → 512 → 512 → 256 → 37。</p>
  <ol><li><a href="#sm-3">第 3 课</a>的 710 维目标用于策略选动作。只要已经知道发出的目标角，动力学模型就能学习执行它的后果。它也可以学习执行错误指令后摔倒的后果。</li>
  <li>如果两次试验只改足底摩擦，身体和目标角可能完全相同，下一时刻的滑移却不同。把摩擦、质心偏移和编码器偏差作为条件，能让模型区分这些试验。</li>
  <li>输出的前 3 项是基座系线速度增量，接着 3 项是角速度增量，余下 31 项是关节角速度增量。左膝对应索引 6 + 3 = 9。关节角速度增量的单位是 rad/s，已包含一个控制周期的变化量。若再乘一次 0.02，速度变化就会缩小 50 倍。</li></ol>
- <h3>从八个物理步推出 9/16</h3>
+ <h3>为什么角度公式里有个 9/16？</h3>
  <p>记当前关节速度为 v，一个周期的速度增量为 Δv。周期末速度为 <span data-tex="v'=v+\Delta v"></span>。半隐式积分在每个子步先更新速度，再用更新后的速度计算位置。</p>
  <ol><li>用均匀加速度做近似。先更新速度，第 i 个子步末是 <span data-tex="v_i=v+i\Delta v/8"></span>，i 从 1 到 8。</li>
  <li>每个子步用刚更新的速度推进位置，时间间隔为 0.02/8 秒。速度 v 的贡献出现 8 次，增量的系数则从 1/8 一直加到 8/8。</li>
  <li>因为 1 + 2 + … + 8 = 36，平均系数为 36/64 = 9/16。于是得到</li></ol>
  <p><span data-tex="q'=q+0.02(v+9\Delta v/16)"></span></p>
- <p>把 8 改成 n，一般形式是 <span data-tex="(n+1)/(2n)"></span>。当 n 很大时才趋近 1/2。<a href="${src}representations.py">广义坐标表示</a>另存根位置和四元数。它用基座速度更新位姿，再把速度和重力方向转到新的基座系。</p>
+ <p>把 8 改成 n，一般形式是 <span data-tex="(n+1)/(2n)"></span>。当 n 很大时才趋近 1/2。<a href="${src}representations.py">积分程序</a>还单独记录基座的位置和四元数。它用基座速度更新位姿，再把速度和重力方向转到新的基座系。</p>
  <h3>做一次可以复算的积分实验</h3>
  <p>使用第 95、96 帧记录的真实速度，暂时去掉网络预测误差，单独比较不同积分近似。</p>
  <pre data-lang="Python"><code>q0, q1 = 0.615794395, 0.614539838
@@ -362,7 +383,7 @@ for c in [0, 0.5, 9/16, 1]:
  <h3>把一次预测延伸到七步</h3>
  <p><code>wm.horizon = 8</code>。<a href="${src}replay_buffer.py">经验池</a>从同一个环境的同一回合抽连续 8 行。假设抽到了第 95 到 102 帧。初态取 95，用日志中第 95 个动作预测第 96 帧。保留预测状态，配上日志中第 96 个动作，继续预测 97。最后对齐 102，合计 7 次转移，覆盖 0.14 秒。第 102 个动作没有对应的下一行可打分。</p>
  <p>如果第 98 帧结束了这个回合，下一行可能重置到另一种姿态。这个窗口必须丢弃。日志一旦出现 <code>no valid sequences</code>，检查回合是否反复在 8 行以内结束、初始姿态和终止条件是否正常。</p>
- <p><a href="${src}learners/wm_learner.py">模型损失</a>把各组均方误差除以各自名义误差的平方，再按通道数加权。关节位置组尺度为 0.10 rad。假设每一步都同向多预测 0.01 rad，拖动滑块查看第 j 步的归一化平方误差。</p>
+ <p><a href="${src}learners/wm_learner.py">模型损失</a>把各组均方误差除以各自名义误差的平方，再按通道数加权。关节位置组尺度为 0.10 rad。这里假设误差逐拍累积，每走一步就在上一步的偏差上再加 0.01 rad。第 1 步偏 0.01，第 2 步偏 0.02。拖动滑块算第 j 步这一项。</p>
  ${slider('连续预测步数 j',1,7,7,1,'wm')}
  <p>第 7 步的 0.49 只对应一个通道、一个时刻。<code>Loss/state</code> 还包含其他时刻、关节速度和根位姿。拿总损失开方直接解释成角度会混淆单位。</p>
  ${internals[1]}
@@ -375,23 +396,24 @@ for c in [0, 0.5, 9/16, 1]:
  options:['7 次','8 次','16 次'],correct:0,why:'首行提供初态，后面 7 行提供对照。第 8 行的动作缺少下一行状态，训练时不展开。'
 },
 {
- title:'想象轨迹与 BPTT',summary:'沿两步预测推导策略梯度，用有限差分核对反向传播的结果。',
+ title:'想象轨迹与 BPTT',summary:'世界模型已经能预测了。现在固定它的权重，让策略试走 16 步。哪一拍的奖励能改第一拍的动作？',
  html:String.raw`
- <h3>让策略根据预测状态决定下一步</h3>
+ <h3>这次由谁决定第二步的动作？</h3>
+ <p>“想象”就是在程序里用学到的模型代替刚体仿真器推演。每一拍都调用同一个 Actor 和同一个动力学模型。把最后的得分沿这些调用按时间倒序求导，叫作随时间反向传播（BPTT）。</p>
  <p>在<a href="#sm-5">第 9 课</a>中，每一步都使用日志里的动作。训练策略时，先从经验池取出初始状态和仿真上下文。Actor 选择动作，世界模型预测下一状态，Actor 再根据预测结果调整下一步落点。这样得到的状态序列称为想象轨迹。</p>
  <p><code>policy.horizon = 16</code>，每步 20 ms，共想象 0.32 秒。对照<a href="#sm-5">第 9 课</a>，那里 8 行数据只能监督 7 次转移。这里的 16 指循环实际执行的次数。</p>
  <p>在<a href="${src}learners/policy_learner.py">策略更新循环</a>中，<code>wm_env.step</code> 返回预测状态、奖励和终止概率。第一步动作改变下一步观测，影响会沿着后续决策一直传递到窗口末尾。</p>
  <h3>用终止概率调整后续奖励</h3>
- <p>如果直接把预测的所有奖励相加，模型可能在已经失衡的姿态上继续得分。这里用一个介于 0 和 1 之间的终止概率。高度差和倾斜差各除以对应阈值，取较大者 u，再算 <span data-tex="\hat d=\sigma((u-1)/0.05)"></span>。恰好到阈值时概率是 0.5，超过阈值越多越接近 1。</p>
+ <p>如果直接把预测的所有奖励相加，模型可能在已经失衡的姿态上继续得分。这里把失衡的程度换成 0 到 1 之间的终止概率。公式中的 σ 是把实数压进这个区间的 S 形函数 Sigmoid。高度差和倾斜差各除以对应阈值，取较大者 u，再算 <span data-tex="\hat d=\sigma((u-1)/0.05)"></span>。恰好到阈值时概率是 0.5，超过阈值越多越接近 1。</p>
  <p>令存活权重 <span data-tex="c_0=1"></span>，每一步结束后更新 <span data-tex="c_{t+1}=c_t(1-\hat d_{t+1})"></span>。若最初两步的终止概率分别为 0.1 和 0.2，第三次奖励之前只剩 0.9 × 0.8 = 0.72。再乘折扣 0.99²，第三次奖励对总和的系数约为 0.706。</p>
  <p><span data-tex="\hat J=\sum_{t=0}^{H-1}\gamma^t c_t\hat r_{t+1}+\gamma^Hc_HV_H"></span></p>
- <p>如果恢复站立发生在窗口外，末端 Critic 的估计 <span data-tex="V_H"></span> 仍能给当前动作反馈。代码把它限制在单步奖励上界除以 1 − γ 以内。这个上限来自等比级数，假设未来每一步都拿到相同的最高奖励，即使一直存活也超不过这个和。</p>
+ <p>如果恢复站立发生在窗口外，末端 Critic 的估计 <span data-tex="V_H"></span> 仍能给当前动作反馈。式中的 V_H 已经取过上限。这个上限是单步奖励上界除以 (1 − γ)。由等比级数可知，假设未来每一步都拿到相同的最高奖励，即使一直存活也超不过这个和。</p>
  <h3>手算两步反向传播</h3>
  <p>为了看清每一步的导数，把身体误差缩成一个数 x，初值 1。动作是 <span data-tex="a=-kx"></span>，动力学为 <span data-tex="x'=x+0.5a"></span>。本例只最小化末端平方误差。两个时刻共享同一个反馈系数 k。</p>
  <ol><li>设 b = 1 − 0.5k。第一步得到 x₁ = b，第二步得到 x₂ = bx₁ = b²。</li>
  <li>对第二步用乘积法则。<span data-tex="dx_2/dk=(-0.5)x_1+b(-0.5)"></span>。前项来自第二次决策，后项来自第一次动作改变了第二次的输入。两项相加得到 −b。</li>
  <li>损失为 <span data-tex="L=\tfrac12 x_2^2"></span>。由链式法则，<span data-tex="dL/dk=x_2(-b)=-b^3"></span>。取 k = 0.4，得到 x₁ = 0.8、x₂ = 0.64、损失 0.2048、梯度 −0.512。</li></ol>
- <p>学习率取 0.1，做一次梯度下降后 k = 0.4512。用有限差分复核时，分别令 k 增加和减少 0.0001，用两次损失之差除以 0.0002。滑块同时显示解析梯度和数值估计。</p>
+ <p>先用最简单的梯度下降来核对方向。学习率取 0.1，更新后 k = 0.4 − 0.1 × (−0.512) = 0.4512。稍后换成训练库里的裁剪和 Adam，步幅会不同。用有限差分复核时，分别令 k 增加和减少 0.0001，用两次损失之差除以 0.0002。滑块同时显示解析梯度和数值估计。</p>
  ${slider('反馈系数 k',0,2,.4,.05,'bptt')}
  <details><summary>截断第一步后，梯度减半</summary>
  <p>把 x₁ 当成常数会丢掉乘积法则的后一项，刚好只剩一半。在下面的循环中，仅在第一次迭代末尾对 x 调用 <code>x = x.detach()</code>。前向数值保持相同，反向结果却会变化。</p>
@@ -414,18 +436,18 @@ print(loss.item(), k.grad.item())</code></pre>
  <li>把 V 和 A 相加，得到两个监督目标 2.95525 和 2。先应用上限，再把目标固定。打乱样本，分为 4 个小批次，连续训练 5 轮，最小化估值与目标之间的均方误差。</li></ol>
  <p>这里的 GAE 用于构造价值目标。Actor 的更新沿预测轨迹反传，无需计算 PPO 的新旧概率比。</p>
  ${internals[2]}
- <h3>检查策略梯度和参数更新</h3>
- <p><a href="${src}learners/learner_utils.py">优化器代码</a>对每个 Sequential 中首尾 Linear 之间的隐藏层权重用 Muon，首尾矩阵、偏置和归一化参数等用 Adam。当前学习率均为 0.0002。更新 Actor 时先把总梯度范数限制到 1，再把每个梯度元素限制在 ±0.1。<a href="read.html?course=book-math#optimizers">复算 Adam 与 Muon</a></p>
- <p>若 <code>Policy/grad_norm</code> 长期接近零，检查终止概率是否使后半段回报趋近于零，再检查计算图是否断开。若梯度正常、训练奖励上升，刚体仿真中的动作却变差，回到<a href="#sm-5">多步预测实验</a>检查模型偏差。</p>
+ <h3>有梯度，为什么步态还会退步？</h3>
+ <p>日志里的 <a href="${src}learners/learner_utils.py#L39-L58"><code>Policy/grad_norm</code></a> 是裁剪前的整体梯度长度。读到 5 也可能已经正确执行了上限为 1 的裁剪。它不能告诉你某个权重最后改了多少，下一课会直接比较两份存档。</p>
+ <p>若梯度长期接近零，先看终止概率有没有让后半段奖励几乎消失，再查预测状态是否被意外分离。若想象回报在升、实际回放却更容易摔，找出第一次预测偏差明显的触地时刻，先用同一组记录动作复查模型，再换回策略闭环。</p>
  <p>将 k 分别设为 0.4 和 1，核对两种算法算出的梯度。再截断第一步的导数，比较前向损失和反向梯度各自的变化。<a href="read.html?paper=2610.28480#simulation">对照论文实验</a></p>`,
  question:'更新 Actor 时，对世界模型的哪种操作保留了所需的梯度？',
  options:['把预测状态全部 detach','将模型计算放入 no_grad','冻结模型参数，保留输入梯度'],correct:2,why:'策略产生动作，动作影响未来状态和回报。这条计算路径需要保留，即使当前步骤不更新世界模型参数。'
 },
 {
- title:'训练与选权重',summary:'用 SuperMimic 自带的策略跑一遍基线，再训练一段。把两份权重放到同一组动作上复测，决定哪份适合回放、从哪份继续训练。',
+ title:'训练与选权重',summary:'续训 32 步后，怎样证明三张网都改过？先对照两份权重，再复测同一组动作。',
  html:String.raw`
  <h3>克隆仓库，准备播放环境</h3>
- <p>从 <a href="${repo}">SuperMimic 仓库</a>获取玄盾 B93 教学机器人、64 段参考动作和<a href="${tree}checkpoints/latest/">配套权重</a>。先做 CPU 回放，有 NVIDIA 显卡再进行训练。已有代码的读者直接进入项目根目录。</p>
+ <p>从 <a href="${repo}">SuperMimic 仓库</a>获取玄盾 B93 教学机器人、64 段参考动作和<a href="${tree}checkpoints/latest/">配套权重</a>。先做 CPU 回放，有 NVIDIA 显卡再进行训练。已有代码的读者先在项目根目录用 <code>git rev-parse HEAD</code> 核对版本。下面的克隆命令适用于新目录。</p>
  <pre data-lang="PowerShell / Bash"><code>git clone https://github.com/luckyeven/supermimic.git
 cd supermimic
 git switch --detach ${revision}</code></pre>
@@ -454,7 +476,7 @@ uv pip install --python .venv-play/bin/python -r requirements-play.txt</code></p
 .venv/bin/python -c "import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))"</code></pre>
  <p>可以留在 Ubuntu 运行 Bash 命令，或输入 <code>exit</code> 回到 PowerShell，用<a href="${blob}B93.ps1">启动脚本</a>调用 WSL。下文两种终端的训练命令任选一组，同一仓库一次只开一个训练进程。</p>
  <h3>续训 32 步，检查第一次更新</h3>
- <p>第一次练习用 <b>resume</b>。没有本地训练记录时，它读取仓库权重。已有存档时，先看第 6 节确认起点。脚本会恢复网络、优化器和累计步数，经验池与采样器重新填充。</p>
+ <p>第一次练习用 <b>resume</b>。没有本地训练记录时，它读取仓库权重。已有存档时，先看第 6 节确认起点。脚本会恢复网络、优化器和累计步数，再从头填充经验池和初始化采样器。因此这里的 Adam 已有过去的梯度记录，不能照搬第 9 课的首步简式。</p>
  <pre data-lang="Bash · 续训"><code>bash scripts/b93.sh resume --iterations 32 --envs 256</code></pre>
  <pre data-lang="PowerShell · 续训"><code>.\B93.ps1 resume -Iterations 32 -Envs 256</code></pre>
  <p><code>iterations</code> 是这次追加的控制步数，<code>envs</code> 是并行环境数。每步每个环境采一条转移。控制频率为 50 Hz，32 步只覆盖每个环境的 0.64 秒，适合查流程。显存不足时，先把环境数降到 128 或 64。</p>
@@ -470,8 +492,42 @@ uv pip install --python .venv-play/bin/python -r requirements-play.txt</code></p
 tail -n 20 "$run/train.log"
 cat "$run/status.json"</code></pre>
  <ul><li><b>采到数据</b>　<code>samples_this_run</code> 只计本轮。完整试跑应得到 256 × 32 = 8192 条转移。<code>per_clip</code> 能查到各动作分到了多少样本。</li>
- <li><b>发生更新</b>　<code>step</code> 和 <code>updates</code> 都含续训前的计数。对比起点，看更新数有没有增加，再看 <code>weight_max_delta</code> 里的策略参数变化。仅有采样不能证明策略变了。</li>
+ <li><b>发生更新</b>　<code>step</code> 和 <code>updates</code> 都含续训前的计数。对比起点，看更新数有没有增加，再看 <code>weight_max_delta</code> 里的策略参数变化。<a href="${src}runners/local_session.py#L158-L179">训练脚本</a>对每张网只看遇到的第一块二维参数，记录它相对本轮起点的最大绝对变化。这里的零只说明这一块没变，不能推出整张网都没变。</li>
  <li><b>存档可读</b>　确认 <code>state</code> 为 <code>finished</code> 或 <code>stopped</code>，退出码为 0。再重开 Play 核对保存步数。如果没有产生更新，查看日志和采样分布，适当延长试跑。</li></ul>
+ <p>从随库权重开始，<code>step</code> 初值为 482900，<code>updates</code> 初值为 258391。完整追加 32 步，前者应到 482932。后者若增加了 1，就对应<a href="#sm-6">上一课</a>里 2 批动力学、1 批策略和 20 批价值更新。先等运行结束，再读存档复查。</p>
+ <details><summary>用 PyTorch 对比两份存档，找出改动最大的权重</summary>
+ <p>在 Ubuntu 的仓库根目录执行。下面比较随库权重和最近一次成功保存的权重。若本轮从别的目录续训，把 <code>before</code> 改成那份起点文件。如果本轮没有保存成功，最近存档可能仍指向旧目录，先核对打印的目录和步数。</p>
+ <pre data-lang="Bash · 比较更新前后"><code>.venv/bin/python - &lt;&lt;'PY'
+from pathlib import Path
+import torch
+
+before = Path('checkpoints/latest/latest.pt')
+logs = Path('logs')
+after = logs / (logs / 'B93-checkpoint.txt').read_text().strip() / 'latest.pt'
+
+def read(path):
+    ckpt = torch.load(path, map_location='cpu', weights_only=True)
+    print(path, ckpt['step'], ckpt['updates'])
+    return {'Actor': ckpt['actor'], 'Critic': ckpt['critic'],
+            'Dynamics': ckpt['world_model']['dynamics']}
+
+old, new = read(before), read(after)
+for name, net in old.items():
+    other = new[name]
+    keys = [k for k in net if k.endswith(('.weight', '.bias'))]
+    assert keys and net.keys() == other.keys(), name
+    deltas = {}
+    for k in keys:
+        assert net[k].shape == other[k].shape, k
+        diff = (other[k] - net[k]).abs()
+        assert torch.isfinite(diff).all(), k
+        deltas[k] = diff.max().item()
+    key = max(deltas, key=deltas.get)
+    print(name, key, deltas[key], 'changed tensors',
+          sum(v &gt; 0 for v in deltas.values()), '/', len(keys))
+PY</code></pre>
+ <p>每行依次给出网络名、改动最大的张量名、其中最大的绝对差，以及发生变化的张量个数。程序只比较名字以 <code>.weight</code> 或 <code>.bias</code> 结尾的参数，略过观测统计和优化器状态。把 <code>after</code> 暂时设为 <code>before</code>，三行都应为零。换回新存档后，若只有部分层变化，对照任务是否启用、有没有对应样本，再查优化器的参数分组。</p>
+ <p>两个存档有差异，只能说明保存下来的数值变了。前后两段策略哪一份走得好，还要看第 7 节的回放。</p></details>
  <details><summary>检查某个起身动作有没有参与更新</summary>
  <p>在 Ubuntu 终端对照本次任务与最近存档，再读正面起身的计数。等首次状态写出后运行。</p>
  <pre data-lang="Bash"><code>.venv/bin/python - &lt;&lt;'PY'
@@ -568,9 +624,11 @@ policy_learn_time += time.time() - start_policy_time</code></pre>
  options:['直接默认启动，使用最新存档','指定第一段的完整目录，复核步数并播放全部动作','只看第二段的行走误差'],correct:1,why:'左侧起身是必测项。应保留第一段作为演示候选，指定它的目录并去掉 --four。默认 Play 会优先读取第二段。'
 },
 {
- title:'Sim2Sim 验收',summary:'让两个仿真器运行同一份权重，找出动作第一次出现偏差的时刻，再核对输入、控制和接触。',
+ title:'Sim2Sim 验收',summary:'同一份策略，换个仿真环境还走得一样吗？从第一帧开始，分清策略没跟上动作和两端仿真不一致。',
  html:String.raw`
- <h3>区分动作跟踪和跨仿真对照</h3>
+ <h3>同一段 L01，要比较哪两条曲线？</h3>
+ <p>第 11 课问训练前后哪份策略好，这里把权重固定下来。Sim2Sim 是把同一策略放到另一套仿真环境里复测。本练习用本地 MuJoCo 和浏览器版 MuJoCo。两端都只运行 Actor 和输入归一化，动力学由各自的物理引擎计算。训练时的世界模型和 Critic 都不用随策略加载到控制循环里。</p>
+ <p>例如第 95 帧参考角是 37.35°。假设两端都走到 35.28°，各自的跟踪误差是 −2.07°，两端差值却为 0°。它们在这一帧上彼此吻合，也都没达到参考角。要查仿真差异，用两端的实际角相减。</p>
  <p>打开<a href="replay.html?clip=L01">前行动作对比</a>，选择训练框架 SuperMimic。参考动作和默认策略回放的差值衡量跟踪误差。检验跨仿真一致性时，两端应从同一初态出发，执行同一份权重，再比较各自产生的轨迹。</p>
  <ol><li>导入训练目录中的 <code>latest.pt</code>，在本地播放器加载同一份文件。核对文件摘要和参考动作，避免把不同策略的差异归到仿真器上。</li>
  <li>在网页选择刚导入的策略。分别记录第 0、1、95 帧的左膝角，与本地同一帧比较。初始角度不同，先查重置过程。落脚时才出现差异，重点查接触参数。</li>
@@ -600,17 +658,22 @@ s = Simulator(Path("checkpoints/latest"))
 s.reset("L01")
 print(s.actor.hash)
 print("a0", s.action()[3])
-s.tick()
-print("q1", s.d.qpos[10], "v1", s.d.qvel[9])</code></pre>
+for frame in range(96):
+    if frame in (0, 1, 95):
+        print(frame, "angle (rad)", s.d.qpos[10],
+              "speed (rad/s)", s.d.qvel[9])
+    if frame &lt; 95:
+        s.tick()</code></pre>
  <pre data-lang="PowerShell"><code>.\.venv-play\Scripts\python.exe check_step.py</code></pre>
- <p>用课程示例权重复算时，左膝首个动作约为 0.515524。经过一个控制周期，角度约为 0.490753 rad，角速度约为 −0.403178 rad/s。换成自训策略后，以同一文件在两端的输出为准。</p>
+ <pre data-lang="Bash · Ubuntu 播放环境"><code>.venv-play/bin/python check_step.py</code></pre>
+ <p>用训练库随附权重复算时，左膝首个动作约为 0.515524。经过一个控制周期，角度约为 0.490753 rad，角速度约为 −0.403178 rad/s。换成自训策略后，以同一文件在两端的输出为准。</p>
  <h3>从第一帧偏差定位原因</h3>
  <ol><li><b>首帧姿势已经不同。</b>对照 <a href="${play}">Simulator.reset</a>。从首帧读根位姿、关节角、世界系根线速度与关节速度，世界系根角速度要左乘 <span data-tex="R_0^\top"></span>。初始目标设为当前关节角，上一次动作清零。</li>
  <li><b>姿势相同，首个动作不同。</b>比较 31 个原始输出。按<a href="#sm-3">第 3 课</a>检查 103 和 710 两个输入，重点查四元数顺序、未来窗口和逐块展平。再按<a href="#sm-4">第 8 课</a>核对归一化和隐藏层。</li>
  <li><b>首个动作相同，走一步就不同。</b>把同样的原始动作分别换成目标角，检查 ctrl、关节映射和力矩限制。两边都要推进 8 × 2.5 ms 再取状态。若一边记录控制前、一边记录控制后，曲线会错开一帧。</li>
  <li><b>过了几步才在触地时分开。</b>各自闭环运行，记录第一个明显差异出现在哪只脚落地。检查摩擦、足底几何、求解器迭代数、接触参数和浮点精度。必要时将双方切回相同引擎版本复测。</li></ol>
  <h3>从三个点算出跟踪误差</h3>
- <p><a href="${blob}scripts/b93_play.py">桌面播放器</a>显示当前帧 31 个关节的平均绝对误差。网页上的均方根误差（RMSE）覆盖整段动作。先取前行回放中左膝第 94–96 帧的误差，分别约为 ${errors.map(e=>e.toFixed(5)).join('、')} rad。</p>
+ <p><a href="${blob}scripts/b93_play.py">桌面播放器</a>显示当前帧 31 个关节的平均绝对误差。网页上的均方根误差（RMSE）覆盖整段动作。以下用第 1 课的网页默认策略回放演算，换了自训权重就要用自己的数值。先取前行回放中左膝第 94–96 帧的误差，分别约为 ${errors.map(e=>e.toFixed(5)).join('、')} rad。</p>
  <ol><li>分别平方再相加，得 ${sumSquares.toFixed(7)} rad²。正负误差不会抵消。</li><li>除以 3，再开方得到 ${rms.toFixed(5)} rad。乘 180/π 得约 ${(rms*180/Math.PI).toFixed(2)}°。试着把第三帧的符号反过来，观察结果。</li></ol>
  ${slider('第三帧左膝误差（rad）',-.15,.15,errors[2],.00001,'rmse')}
  <p>推广到 N 帧、D 个关节，把每帧每个关节的平方差都加起来，除以 ND 再开方。</p>
@@ -620,7 +683,7 @@ print("q1", s.d.qpos[10], "v1", s.d.qvel[9])</code></pre>
  <p>当基座高度误差超过 0.25 m，或基座竖轴在世界竖直方向上的投影与参考相差超过 0.8 时，记录首次超限帧。这个投影是方向余弦。对单位四元数 (w, x, y, z)，它等于 <span data-tex="1-2(x^2+y^2)"></span>。分别计算当前姿态和参考姿态的投影，再取两者差的绝对值。</p>
  <p>前行动作共 ${walk.count} 帧，关节 RMSE 为 ${walk.jointRMSE.toFixed(2)}°，根位置 RMSE 为 ${(walk.rootRMSE*100).toFixed(2)} cm。回旋踢${spin.stop==null?'全段未触发预警':'在第 '+spin.stop+' 帧触发预警'}，根位置误差为 ${(spin.rootRMSE*100).toFixed(2)} cm。${rises.length} 段起身中有 ${rises.length-riseWarnings.length} 段未触发预警。高度和倾斜只反映两类偏差，还要检查脚底滑移与落点。</p>
  <p>若策略触发预警，从超限点回退 10 帧，检查支撑膝、足底或手腕的偏差。用全段 RMSE 描述整体跟踪表现。排查原因时，再单独统计两条轨迹首次超限前的共同区间，注明截断帧号。</p>
- <p>记录权重摘要、动作、仿真引擎、初始状态、误差、限矩比例和首次超限帧。下一轮只改一个变量，便于判断偏差来源。<a href="read.html?course=mujoco#closed-loop">练习检查闭环仿真</a></p>`,
+ <p>回看第 1 课的问题。参考轨迹给出期望姿势，Actor 结合当前状态决定目标角，PD 再根据实际角度和速度施力。要是指令相同，膝角却从着地那一拍开始分开，先查两端的接触条件。把新训练的策略换上去，反而会多引入一个变量。<a href="read.html?course=mujoco#closed-loop">练习检查闭环仿真</a></p>`,
  question:'两端输入完全相同的观测和目标，第一帧网络输出就不一致。应优先排查什么？',
  options:['模型版本、张量顺序和归一化','地面摩擦和接触刚度','第二秒的足滑'],correct:0,why:'固定输入后，物理求解器还没有参与第一次网络计算。先把推理接口对齐，再比较闭环。'
 }
@@ -651,6 +714,7 @@ const calculators={
 };
 
 export function mountLesson(root){
+ mountWeightLabs(root);
  for(const box of root.querySelectorAll('[data-sm-calc]')){
   const input=box.querySelector('input'), output=box.querySelector('output');
   input.oninput=()=>{output.textContent=calculators[box.dataset.smCalc](+input.value)};

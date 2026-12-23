@@ -18,6 +18,7 @@ import {decodePlay} from '../docs/motions/policy-data.js';
 
 import {route,groups,lessonAt} from '../docs/sm-route.js';
 import {advantages,density,surrogate,feedback,networks,sizes} from '../docs/sm-experiments.js';
+import {ampStep,ppoStep,wmStep,updateAt} from '../docs/sm-weight-labs.js';
 import {ampPoint} from '../docs/sm-amp.js';
 // Existing measurements reference immutable lesson IDs, not positions in the syllabus.
 const lessons=Array.from({length:8},(_,i)=>course[lessonAt('#sm-'+(i+1))]);
@@ -72,7 +73,7 @@ test('course routes use the V5 folder, project code and two distinct playback mo
  assert.match(lessons[7].html,/fingerprint/);
 });
 
-test('the picker uses three real sample rows for every reference and the selected joint in Python',()=>{
+test('the picker uses real frames including the L01 teaching sample and the selected joint in Python',()=>{
  assert.deepEqual(Object.keys(samples).sort(),clips.map(c=>c.id).sort());
  assert.deepEqual(jointNames, release.joints);
  assert.equal(fps,release.fps);
@@ -80,7 +81,13 @@ test('the picker uses three real sample rows for every reference and the selecte
   const {id,count,series}=clip;
   assert.ok(seriesNames[series]);
   assert.match(fpsType[id],/^int(32|64)$/);
-  assert.deepEqual(samples[id].map(x=>x.frame),[0,Math.floor((count-1)/2),count-1]);
+  const indices=[0,Math.floor((count-1)/2),count-1];
+  if(id==='L01'){
+   indices.splice(1,0,95);
+   assert.equal(samples[id][1].joint_pos[3],.6518116);
+   assert.ok(motionExample().includes('i = 95'));
+  }
+  assert.deepEqual(samples[id].map(x=>x.frame),indices);
   for(const row of samples[id]){
    for(const [key,size] of Object.entries({
     root_pos_w:3,root_quat_w:4,root_lin_vel_w:3,root_ang_vel_w:3,joint_pos:31,joint_vel:31
@@ -349,5 +356,33 @@ test('reinforcement learning demos reproduce the examples and corner cases',()=>
  for(const k of [.1,.4,.5,.8,1.2,1.5]){
   const h=.00001;
   eq((feedback(k+h).loss-feedback(k-h).loss)/(2*h),feedback(k).grad);
+ }
+});
+
+
+test('weight experiments match hand calculations, zero gradients and changes of direction',()=>{
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,a+' vs '+b);
+ const check=(result,pairs)=>result.rows.forEach((r,i)=>{
+  near(r.gradient,pairs[i][0]);near(r.after,pairs[i][1]);
+  assert.ok(r.step>r.back&&r.step<result.text.length);
+ });
+ check(ppoStep(1),[[-4,.42],[-1.2,Math.log(.1)+.006],[-.2,1.22]]);
+ check(ampStep(.8),[[-.9,.19],[.2,.03],[-.075,.7075],[-.75,.2075]]);
+ check(wmStep(.01),[[.000021718146718146717,.3998000920465066]]);
+ for(const r of [...ppoStep(.6).rows,...ampStep(.65).rows.slice(2),...wmStep(0).rows]){
+  near(r.gradient,0);near(r.before,r.after);
+ }
+ assert.ok(ppoStep(.1).rows[0].after<.4);
+ assert.ok(ampStep(.4).rows[3].after<.2);
+ near(ampStep(.4).rows[0].after,.19);
+ assert.ok(wmStep(-.01).rows[0].after>.4);
+ for(let i=0;i<=23;i++){
+  const {wm,actor,critic}=updateAt(i);
+  assert.equal(wm+actor+critic,i);
+  assert.equal(critic,Math.max(0,i-3));
+  assert.equal(actor,Number(i>=3));
+ }
+ for(const [n,id] of [[6,'ppo'],[7,'amp'],[9,'wm'],[10,'cycle']]){
+  assert.ok(course[n-1].html.includes('data-weight-lab="'+id+'"'));
  }
 });

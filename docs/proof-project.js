@@ -1,7 +1,7 @@
 // Keys are stable URL identifiers, independent of the order on the map.
-import {foundationProofs} from './sm-foundation-proofs.js?v=1';
-import {ampProofs} from './sm-amp-proofs.js?v=1';
-import {internalProofs} from './sm-internal-proofs.js?v=1';
+import {foundationProofs} from './sm-foundation-proofs.js?v=2';
+import {ampProofs} from './sm-amp-proofs.js?v=2';
+import {internalProofs} from './sm-internal-proofs.js?v=2';
 const offset=(rows,n)=>rows.map(([a,b,...rest])=>[a+n,b+n,...rest]);
 const frames=['从世界系旋回机身系','R：机身坐标到世界坐标的旋转矩阵|ᵀ：转置|R₀：首帧机身姿态',[
  '矩阵的三列是机身三个单位轴在世界系中的方向。它们两两正交，因此 RᵀR=I。',

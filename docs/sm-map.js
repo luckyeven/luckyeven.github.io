@@ -66,7 +66,7 @@ const quick=`<div class="start-at" aria-label="直达课程">${[['rl','强化学
 const links=`<div class="shortcuts"><a href="motions.html">${I('motion',16)} 动作库</a><a href="replay.html">${I('play',15)} 策略对比</a><a href="https://github.com/luckyeven/supermimic" target="_blank" rel="noopener noreferrer">${I('code',15)} GitHub</a></div><site-feedback compact></site-feedback>`;
 function paint(){
  let n=resumeAt(),k=count(),bar=`<div class="bar"><i style="width:${100*k/total}%"></i></div>`;
- const intro=`<div class="pill">${I('way',16)} 人形机器人强化学习<a class="model-link" href="xuandun.html" title="查看三维模型，调节 31 个关节">${I('box',18)}整机 3D${I('chev',14)}</a></div>`,goal='<p>从一次迈步学会计算奖励、更新策略，再用世界模型训练玄盾跟踪整段动作。</p>';
+ const intro=`<div class="pill">${I('way',16)} 人形机器人强化学习<a class="model-link" href="xuandun.html" title="查看三维模型，调节 31 个关节">${I('box',18)}整机 3D${I('chev',14)}</a></div>`,goal='<p>从左膝的第一条指令开始，算一遍网络权重怎样变，再用 SuperMimic 训练玄盾。</p>';
  root.innerHTML=`<aside class="rail"><div class="railInner">${intro}<h2 class="pcpick">SuperMimic</h2>${goal}${quick}
  <div class="metarow">${picker()||`<span>${stages.length} 阶段 · ${total} 课</span>`}<b>自测 ${k} / ${total}</b></div>${bar}
  <div class="rlist">${stages.map((s,i)=>`<button data-jump="${i}" class="${i===phase(n)?'here':''}"><span>${completed(i)?I('check',15):num(i)}</span><b>${s}<small>${objectives[i]}</small></b>${I('chev',15)}</button>`).join('')}</div>
@@ -185,8 +185,8 @@ async function route(){
  window.scrollTo(0,0);
  try{
   const [{openLesson},course,picker]=await Promise.all([
-   import('./sm-reader.js?v=22'),import('./sm-course.js?v=22'),
-   i===0?import('./sm-motion-picker.js?v=2'):null
+   import('./sm-reader.js?v=23'),import('./sm-course.js?v=23'),
+   i===0?import('./sm-motion-picker.js?v=3'):null
   ]);
   if(task!==id)return;
   view=openLesson({reader,dialog,i,row:syllabus[i],course,picker,stages,titles,I,num,lesson,pop,close,map,

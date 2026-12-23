@@ -1,7 +1,7 @@
 import {clips,release} from './motions/verified-index.js?v=492900';
 import {seriesNames} from './motions/series.js?v=5';
 import {jointLabel} from './b93-names.js';
-import {fps, fpsType, jointNames, samples} from './sm-motion-data.js';
+import {fps, fpsType, jointNames, samples} from './sm-motion-data.js?v=95';
 
 const repo = 'https://github.com/luckyeven/supermimic/blob/'+release.revision+'/data/b93_all_v5/';
 const frameNames = ['首帧', '中间帧', '末帧'];
@@ -52,8 +52,7 @@ export function mountMotionPicker(host) {
         <div class="mp-timeline">
           <span>采样帧 <span>· 从 0 计数</span></span>
           <div class="mp-frames" role="group" aria-label="选择采样帧">
-            ${frameNames.map(label => `<button type="button" data-motion-frame>
-              ${label}<strong></strong></button>`).join('')}
+
           </div>
         </div>
         <label>关节列<select data-motion-joint></select></label>
@@ -68,8 +67,8 @@ export function mountMotionPicker(host) {
   const $ = selector => host.querySelector(selector);
   const group = $('[data-motion-group]'), motion = $('[data-motion-clip]');
   const joint = $('[data-motion-joint]'), raw = $('[data-motion-raw]');
-  const buttons = [...host.querySelectorAll('[data-motion-frame]')];
-  let clip, sampleIndex = 1;
+  const timeline = $('.mp-frames');
+  let buttons = [], clip, sampleIndex = 1;
 
   for (const series of groups) group.add(new Option(seriesNames[series], series));
   jointNames.forEach((name, i) => joint.add(new Option(`[${i}] ${jointLabel(name)}`, name)));
@@ -104,11 +103,19 @@ export function mountMotionPicker(host) {
     file.href = repo + id + '.npz';
     file.textContent = `GitHub · ${clip.id}.npz ↗`;
     $('[data-motion-replay]').href = 'replay.html?clip=' + id;
-    buttons.forEach((button, i) => {
-      const number = String(samples[clip.id][i].frame);
-      button.dataset.motionFrame = number;
-      button.querySelector('strong').textContent = number;
+    const names = clip.id === 'L01' ? ['首帧', '算例', '中间帧', '末帧'] : frameNames;
+    const previous = buttons[sampleIndex]?.dataset.label;
+    sampleIndex = Math.max(0, names.indexOf(previous));
+    if (!previous || !names.includes(previous)) sampleIndex = 1;
+    buttons = samples[clip.id].map(({frame}, i) => {
+      const b = document.createElement('button'), value = document.createElement('strong');
+      b.type = 'button'; b.dataset.motionFrame = String(frame);
+      b.dataset.label = names[i]; value.textContent = frame;
+      b.append(names[i], value);
+      b.onclick = () => { sampleIndex = i; readFrame(); };
+      return b;
     });
+    timeline.replaceChildren(...buttons);
     readFrame();
   }
 
@@ -130,9 +137,6 @@ export function mountMotionPicker(host) {
     selectMotion();
   }
 
-  buttons.forEach((button, i) => {
-    button.onclick = () => { sampleIndex = i; readFrame(); };
-  });
   group.onchange = selectGroup;
   motion.onchange = selectMotion;
   joint.onchange = readFrame;

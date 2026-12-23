@@ -1,5 +1,5 @@
 import {mountExperiment} from './sm-experiments.js?v=1';
-import {mountAmp} from './sm-amp.js?v=1';
+import {mountAmp} from './sm-amp.js?v=2';
 import {mountTraining} from './sm-evaluation.js?v=4';
 // The small diagrams work locally, including inside the reading pack.
 import {study} from './sm-lab-data.js?v=492900';
@@ -66,11 +66,11 @@ function knee(host){
  input.oninput();
 }
 function motor(host){
- host.innerHTML=`<small>仓库快照 · L01 · 第 95 帧 · 调节左膝策略输出</small>
- <div class="motor-scale"><div class="motor-arc"><svg viewBox="0 0 160 128" stroke="currentColor" stroke-linecap="round" stroke-width="11" fill="none" role="img" aria-label="左膝实测角与指令角对照">
+ host.innerHTML=`<small>训练库策略 · L01 · 第 95 帧 · 调节左膝策略输出</small>
+ <div class="motor-scale"><div class="motor-arc"><svg viewBox="0 0 160 128" stroke="currentColor" stroke-linecap="round" stroke-width="11" fill="none" role="img" aria-label="左膝仿真角与指令角对照">
  <path d="M82 12V62"/><path d="M82 62V115" stroke="var(--ember)" transform="rotate(35.282 82 62)"/>
  <g stroke="var(--blue)" stroke-width="5" stroke-dasharray="5 7"><path d="M82 62V121"/></g><circle cx="82" cy="62" r="9" fill="var(--surface)" stroke-width="5"/></svg></div>
- <div><span>实测角　35.28°</span><b></b><strong></strong></div></div>
+ <div><span>仿真角　35.28°</span><b></b><strong></strong></div></div>
  <label>动作 a <output></output><input type="range" min="-0.25" max="1.75" step="0.000001" value="0.809743" aria-label="左膝动作"></label>
  <small>保持当前角度与速度不变，估算左膝瞬时 PD 力矩，限幅 ±300 N·m。</small>`;
  const input=host.querySelector('input');
@@ -84,7 +84,7 @@ function motor(host){
 }
 function score(host){
  const warnings=clips.filter(c=>c.stop!=null);
- host.innerHTML=`<small>策略回放 · 按动作查看误差</small>
+ host.innerHTML=`<small>网页默认策略回放 · 选择动作查看跟踪误差</small>
  <div class="score-grid"></div><div class="score-caption"><span>${clips.length-warnings.length} 段未触发预警</span><span>${warnings.length} 段超限</span></div>
  <div class="score-pick"><select aria-label="选择验收动作"></select><a>同步对比 ↗</a></div><p aria-live="polite"></p>`;
  const sel=host.querySelector('select'),grid=host.querySelector('.score-grid');

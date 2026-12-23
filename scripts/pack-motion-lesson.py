@@ -1,4 +1,4 @@
-"""Extract three source NPZ frames per motion for the project-map lesson.
+"""Extract start, middle and end frames plus the L01 teaching frame.
 
 Requires NumPy. Run python scripts/pack-motion-lesson.py ../supermimic [--check].
 The site's verified motion index pins the filenames, frame counts and hashes.
@@ -49,9 +49,12 @@ def sample(path, clip, fps, names):
     norms = np.linalg.norm(values["root_quat_w"], axis=1)
     require(np.allclose(norms, 1, rtol=0, atol=1e-5), f"{path.name}: quaternion norm")
     # Keep the original float32 values to seven decimal places, including velocities.
+    indices = [0, (n - 1) // 2, n - 1]
+    if clip["id"] == "L01":
+        indices.insert(1, 95)
     frames = [{"frame": i, **{key: row[i].astype(float).round(7).tolist()
                               for key, row in values.items()}}
-              for i in (0, (n - 1) // 2, n - 1)]
+              for i in indices]
     return rate.dtype.name, frames
 
 

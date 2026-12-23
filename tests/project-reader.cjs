@@ -70,6 +70,44 @@ async function walk(browser,width,height){
     await demo.locator('[data-reset]').click();
     assert.doesNotMatch(await demo.innerText(),/NaN|undefined|Infinity/);
   }
+  if(i===1){
+    const current=at('[data-motion-current]');
+    assert.match(await current.innerText(),/95/);
+    await at('[data-motion-frame="216"]').click();
+    assert.match(await current.innerText(),/216/);
+    await at('[data-motion-clip]').selectOption('D01');
+    assert.equal(await at('[data-motion-frame]').count(),3);
+    await at('[data-motion-clip]').selectOption('L01');
+    await at('[data-motion-frame="95"]').click();
+    assert.match(await at('[data-motion-example] code').innerText(),/i = 95/);
+    await at('[data-core-quiz]').click();
+    await page.waitForFunction(()=>document.querySelector('.quiz').getBoundingClientRect().top<innerHeight);
+  }
+  if(['ppo','amp',5,6].includes(i)){
+    const panel=at('[data-weight-lab]');
+    await at('[data-go-update]').click();
+    assert.ok(await panel.evaluate(el=>el===document.activeElement && el.getBoundingClientRect().top<innerHeight));
+    const text=()=>panel.innerText();
+    const initial=await text();
+    await panel.locator('[data-advance]').click();
+    if(i===6){
+      await panel.locator('input').fill('23');
+      assert.match(await text(),/20 \/ 20/);
+    }else{
+      const current=()=>panel.locator('[role=row] [role=cell]:last-child').allTextContents();
+      const before=await current();
+      await panel.locator('[data-advance]').click();
+      assert.notDeepEqual(await current(),before);
+      await panel.locator('[data-phase]').last().click();
+      assert.match(await text(),i==='ppo'?/1\.22/:i==='amp'?/0\.2075/:/0\.399800092/);
+      assert.ok(await panel.locator('[role=cell]').evaluateAll(els=>els.every(el=>el.scrollWidth<=el.clientWidth+1)));
+      await panel.locator('input').fill(i==='ppo'?'0.6':i==='amp'?'0.65':'0');
+      await panel.locator('[data-prev]').click();
+    }
+    assert.doesNotMatch(await text(),/undefined|NaN|Infinity/);
+    await panel.locator('[data-restart]').click();
+    assert.equal(await text(),initial);
+  }
   if(i==='amp'){
     await at('.amp-demo [data-once]').click();
     assert.match(await at('.amp-demo [data-sd]').innerText(),/0\.18/);

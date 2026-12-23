@@ -1,4 +1,4 @@
-import {mountVisual} from './sm-visual.js?v=22';
+import {mountVisual} from './sm-visual.js?v=23';
 let math;
 function formulas(){
  if(window.katex)return Promise.resolve();
@@ -87,7 +87,8 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
     <h1 id="smTopic" tabindex="-1">${m.title}</h1></div>
     ${legacy===6?'':'<div aria-hidden="true" class="lesson-isle"></div>'}
     <p class="lead">${m.summary}</p>
-    ${i===0?'<div class="motion-shortcuts"><button data-go-fields>读动作数据 ↓</button><button data-go-gmr>动作重定向 ↓</button></div>':''}
+    ${i===0?'<div class="motion-shortcuts"><button data-go-fields>读动作数据 ↓</button><button data-go-gmr>选修 · 动作重定向 ↓</button></div>':''}
+    ${m.html.includes('data-weight-lab')?`<button data-go-update>${m.html.includes('data-weight-lab="cycle"')?'看三张网的更新顺序':'试算一次参数更新'} ↓</button>`:''}
     <button class="read-on" data-resume hidden></button>
    </div>
    <div class="lesson-body">
@@ -116,7 +117,7 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
  if(i===0){
   if(!document.querySelector('link[data-sm-picker]')){
    const css=document.createElement('link');
-   css.rel='stylesheet';css.href='sm-motion-picker.css?v=1';css.dataset.smPicker='';
+   css.rel='stylesheet';css.href='sm-motion-picker.css?v=2';css.dataset.smPicker='';
    document.head.append(css);
   }
   const pickerHost=select('.visual-lab'),code=select('[data-motion-example] code');
@@ -150,8 +151,17 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
   b.append(n,names[j]);b.dataset.to=j;b.setAttribute('aria-controls',part.id);toc.append(b);
  }
  const controls=[...toc.children];
+ const lab=select('[data-weight-lab]');
+ if(lab){
+  lab.tabIndex=-1;
+  select('[data-go-update]').onclick=()=>{
+   lab.scrollIntoView({block:'start',behavior:'instant'});
+   lab.focus({preventScroll:true});schedule();
+  };
+ }
  if(i===0){
   select('[data-go-fields]').onclick=()=>jump(0);
+  select('[data-core-quiz]').onclick=()=>jump(chapters.length-1);
   select('[data-go-gmr]').onclick=()=>jump(names.findIndex(title=>title.startsWith('GMR')));
  }
  if(previous>0&&previous<chapters.length){
@@ -161,7 +171,7 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
  codeTools(prose,I);
  course.mountLesson(prose,i);typeset(prose);
  let disconnect;
- import('./proof.js?v=sm12').then(m=>m.install(prose,'sm-'+row.id)).then(cleanup=>{disconnect=cleanup});
+ import('./proof.js?v=sm13').then(m=>m.install(prose,'sm-'+row.id)).then(cleanup=>{disconnect=cleanup});
  const fontSizes=[16,18,20];
  function font(value){reader.style.setProperty('--read-size',value+'px');reader.dataset.font=value}
  font(fontSizes.includes(+readPref('size'))?+readPref('size'):16);
