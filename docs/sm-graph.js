@@ -56,7 +56,7 @@ const b93={
   '连续 8 行产生 7 步预测。把各组预测误差除以对应尺度后求平方，合计 74 列取平均。更新时使用仿真记录里的动作。','models.py#L46-L98'),
  v:net([817,256,128,1],[tensor('输入',[...state,...goal,...context],13),scalar],
   '输入依次为 72 列身体状态、710 列目标和 35 列仿真条件。计算策略回报时，用末端状态估计想象窗口之后的收益。',
-  '用分离出的想象轨迹倒推价值目标，计入折扣与终止概率。拟合时最小化均方误差，目标保持不变。','learners/policy_learner.py#L149-L205')
+  '用分离出的想象轨迹倒推价值目标，计入折扣与终止概率。拟合时最小化均方误差，目标保持不变。','learners/policy_learner.py#L149-L202')
 };
 export const networks={ppo,amp,b93};
 const choice=(name,loss,focus,forward,backward,read,back,step)=>({name,loss,focus,forward:forward.split(' '),backward:backward?backward.split(' '):[],read,back,step});
@@ -93,7 +93,7 @@ const jobs={
    '从每步打分和末端估值往回走。两张冻结的网仍能对输入求导，梯度经预测状态和动作回到 Actor，跨拍累加。',
    '只把 Actor 的梯度交给优化器。先限制整体范数，再逐项限幅到 ±0.1。动力学与 Critic 的参数保持原值。'),
   choice('训练价值','价值损失','v','sv vf sf','fv',
-   '从想象中保存的状态、奖励、终止概率和旧估值倒推 GAE 目标。这里的记录已经脱离策略计算图。',
+   '想象时另存 Critic 输入、奖励和终止概率。更新 Actor 后，用尚未更新的 Critic 计算各拍估值与尾值，再倒推 GAE 目标。',
    '当前估值与固定目标做差，平方后取平均。梯度只返回 Critic，策略和动力学都不再参与求导。',
    'Critic 做 5 轮拟合，每轮 4 个小批。20 次更新都用这一段想象产生的训练数据。')]
 };

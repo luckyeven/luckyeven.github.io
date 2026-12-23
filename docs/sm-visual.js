@@ -1,4 +1,5 @@
-import {mountExperiment} from './sm-experiments.js?v=1';
+import {mountExperiment} from './sm-experiments.js?v=2';
+import {mountActorLab} from './sm-actor-lab.js';
 import {mountAmp} from './sm-amp.js?v=2';
 import {mountTraining} from './sm-evaluation.js?v=4';
 // The small diagrams work locally, including inside the reading pack.
@@ -10,12 +11,6 @@ const trace=[
  ['关节角','31 维','列索引 10–40 按玄盾关节表排列。第 95 帧的左膝角在索引 13 处，约 0.615794 rad。'],
  ['角速度','31 维','索引 41–71 给出 31 轴的当前速度。左膝在索引 44 处，单位 rad/s。'],
  ['上次动作','31 维','索引 72–102 记录上一次策略的原始输出。初始帧用零，后续帧沿用上一拍的值。']
-];
-const nets=[
- ['目标','710','10 个目标时刻。每个时刻有 62 个关节量、3 个相对位置分量和 6 个旋转分量。'],
- ['编码器','32','710 → 512 → 256 → 128 → 32。把未来动作压成一个经 tanh 限幅的向量。'],
- ['拼接','135','把 32 维向量放在前面，再接 103 维观测。改变顺序会给第一层送错输入。'],
- ['解码器','31','135 → 512 → 256 → 128 → 31。每个输出对应一个关节，随后换算成目标角。']
 ];
 const dynamics=[
  ['状态','72','当前基座和关节状态。与 Actor 相比，这里去掉了 31 维上次动作。'],
@@ -29,10 +24,10 @@ const chain=[
  ['第二步','x₂','x₂ = 0.64。求导要加两条路径，−0.5 × 0.8 + 0.8 × (−0.5) = −0.8。'],
  ['损失','L','L = ½x₂²。反向传回的梯度为 0.64 × (−0.8) = −0.512。下文可以用数值差分验证。']
 ];
-const layerRows=[trace,nets,dynamics,chain];
+const layerRows=[trace,null,dynamics,chain];
 function layerDiagram(host,i){
  const stages=layerRows[i-2];
- const text=['四段合计 103 维 · 点选查看列号','Actor 前向计算 · 点选查看网络','三个输入，一组预测 · 点选查看','两步教学例子 · 点选各步'][i-2];
+ const text=['四段合计 103 维 · 点选查看列号',null,'三个输入，一组预测 · 点选查看','两步教学例子 · 点选各步'][i-2];
  const op=['+++','→→→','++→','→→→'][i-2];
  host.innerHTML='<small>'+text+'</small><div class="units">'+stages.map(([title,n],k)=>
   (k?'<span aria-hidden="true">'+op[k-1]+'</span>':'')+'<button type="button"><strong>'+n+'</strong>'+title+'</button>').join('')+'</div><p aria-live="polite"></p>';
@@ -107,6 +102,7 @@ export function mountVisual(el,i,signal){
  if(i==='amp')return mountAmp(el,signal);
  if(typeof i==='string')return mountExperiment(el,i,signal);
  if(i===3&&signal)return mountExperiment(el,'network',signal);
+ if(i===3)return mountActorLab(el);
  if(i===4&&signal)return mountExperiment(el,'wm',signal);
  if(i===5&&signal)return mountExperiment(el,'bptt',signal);
  el.innerHTML='<div class="viz-head"><h2>'+labTitle[i]+'</h2></div><div class="viz-content"></div>';

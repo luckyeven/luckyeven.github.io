@@ -1,0 +1,55 @@
+/* Inline chapter 8, one scalar actor and a differentiable one-step response. */
+#smReader .prose .al-lab{--al-accent:var(--sm-blue);font-size:clamp(14px,.91em,17px);line-height:1.65}
+#smReader .al-lab[data-al-phase="2"]{--al-accent:var(--ember)}
+#smReader .al-lab[data-al-phase="3"]{--al-accent:var(--positive)}
+#smReader .al-lab .viz-head{margin-bottom:6px}
+#smReader .al-intro{color:var(--muted);font-size:.96em}
+#smReader .al-lab .units,#smReader .al-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#smReader .al-lab .units button,#smReader .al-controls button{display:flex;min-height:40px;font-size:14px;padding:6px 1px;white-space:nowrap;border-radius:10px;border:1px solid var(--rule)}
+#smReader .al-lab .units button[aria-pressed=true]{background:var(--plate);color:var(--al-accent);border-color:var(--al-accent)}
+#smReader .al-controls button[data-al-play]{background:#1d57d4;border-color:#1d57d4;color:#fff;font-weight:620}
+#smReader .al-lab button:enabled:hover{border-color:var(--sm-blue)}
+#smReader .al-inputs{display:grid;grid-template-columns:1fr 1fr;gap:25px;padding-inline:4px}
+#smReader .al-inputs label{display:grid;grid-template-columns:auto 1fr;align-items:center;min-width:0;font-size:14px}
+#smReader .al-inputs label b{justify-self:end;color:var(--sm-blue)}
+#smReader .al-lab input[type=range]{grid-column:1/-1;cursor:pointer;width:100%;height:32px;margin:0;min-width:0;accent-color:var(--sm-blue)}
+#smReader .al-chart{border-radius:14px;margin:4px 0 12px;background:var(--plate);padding:10px}
+#smReader .al-chart svg{display:block;width:100%;max-width:430px;height:auto;margin:auto}
+#smReader .al-node rect{fill:var(--surface);stroke:var(--rule)}
+#smReader .al-node text{font-size:14px;fill:var(--muted);text-anchor:middle}
+#smReader .al-node text.al-num{font-size:16px;font-weight:650;fill:var(--ink)}
+#smReader .al-node text.al-num[font-size="13"]{font-size:13px;letter-spacing:-.3px}
+#smReader .al-node.on rect{stroke:var(--al-accent);stroke-width:1.65;animation:al-focus .65s ease-out}
+@keyframes al-focus{from{stroke-width:3.5;fill:var(--plate)}}
+#smReader .al-node.on text{fill:var(--al-accent)}
+#smReader .al-edge{color:var(--muted);opacity:.65}
+#smReader .al-edge.on{color:var(--al-accent);opacity:1}
+#smReader .al-edge path:first-child{stroke:currentColor;stroke-width:1.5}
+#smReader .al-edge.on path:first-child{stroke-width:2.5;stroke-dasharray:6 3;animation:al-flow .85s linear 1}
+#smReader .al-running .al-edge.on path:first-child{animation-iteration-count:infinite}
+#smReader .al-lab[data-al-phase="2"] .al-edge:not(.on){opacity:.19}
+@keyframes al-flow{to{stroke-dashoffset:-18}}
+@media(prefers-reduced-motion:reduce){
+ #smReader .al-node.on rect,#smReader .al-edge.on path:first-child{animation:none;stroke-dasharray:none}
+}
+#smReader .al-track{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;font-size:13px;color:var(--muted);margin:4px 2px 8px}
+#smReader .al-track input[type=range]{grid-column:1;height:30px}
+#smReader .al-explain strong{display:block;font-size:1.07em;color:var(--al-accent)}
+#smReader .al-formula{border-inline-start:3px solid var(--al-accent);padding:5px 10px;background:var(--plate);color:var(--ink);border-radius:3px 9px 9px 3px;margin:7px 0;font-weight:570}
+#smReader .al-lab details.al-more{background:none;border-top:1px solid var(--rule);border-radius:0;padding:8px 0 0;margin-top:10px}
+#smReader .al-more summary{padding-block:4px;color:var(--sm-blue)}
+#smReader .al-more div{padding:4px 0}
+#smReader .al-weights table{display:table;width:100%;margin-top:10px}
+#smReader .al-weights :is(th,td){min-width:0;text-align:right;padding:6px 3px}
+#smReader .al-weights th:first-child{text-align:left}
+#smReader .al-weights td:last-child{color:var(--positive);font-weight:660}
+@media(max-width:560px){
+ #smReader .al-lab .units,#smReader .al-controls{gap:4px}
+ #smReader .al-lab .units button,#smReader .al-controls button{font-size:13px}
+ #smReader .al-chart{padding:6px 4px}
+ #smReader .al-inputs{gap:18px}
+}
+@media(max-width:365px){
+ #smReader .al-lab .units button{font-size:12px}
+ #smReader .al-weights table{font-size:11px}
+}

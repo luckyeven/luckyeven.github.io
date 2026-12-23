@@ -230,9 +230,12 @@ html[data-theme=dark] #smTrail .bar{background:#edf8ff35}
  #smTrail .start-at a{font-size:12px}
 }
 @media(min-width:821px){#smTrail .balloon{top:22%}}
-#smTrail .sm-studios{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;border-radius:14px;border:1px solid color-mix(in srgb,var(--acc) 18%,transparent);background:linear-gradient(115deg,color-mix(in srgb,var(--acc) 13%,var(--pane)),var(--pane));margin:10px 0 13px;overflow:hidden}
-#smTrail .sm-studios a{font-size:14px;font-weight:620;color:var(--acc);padding:0 5px;min-height:46px}
+#smTrail .sm-studios{display:grid;grid-template-columns:1.15fr 1fr 1.15fr;align-items:center;border-radius:14px;border:1px solid color-mix(in srgb,var(--acc) 18%,transparent);background:linear-gradient(115deg,color-mix(in srgb,var(--acc) 13%,var(--pane)),var(--pane));margin:10px 0 13px;overflow:hidden}
+#smTrail .sm-studios a{font-size:13px;gap:4px;white-space:nowrap;font-weight:620;color:var(--acc);padding:0 5px;min-height:46px}
 #smTrail .sm-studios strong{font-weight:680}
 #smTrail .sm-studios a+a{border-left:1px solid var(--line);font-size:13px}
 #smTrail .sm-studios a:hover{background:var(--low)}
 @media(max-width:1100px){#smTrail .sm-studios a{font-size:13px;gap:5px}}
+@media(min-width:821px) and (max-width:940px){
+ #smTrail .sm-studios a svg{display:none}
+}

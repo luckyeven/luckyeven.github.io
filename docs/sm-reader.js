@@ -1,5 +1,5 @@
-import {installDepth} from './sm-depth.js?v=2';
-import {mountVisual} from './sm-visual.js?v=23';
+import {installDepth} from './sm-depth.js?v=3';
+import {mountVisual} from './sm-visual.js?v=24';
 let math;
 function formulas(){
  if(window.katex)return Promise.resolve();
@@ -131,7 +131,10 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
   motionPicker.mountMotionPicker(pickerHost);
   mountVisual(select('[data-knee-example]'),0);
  }else mountVisual(select('.visual-lab'),legacy,stop.signal);
- for(const slot of prose.querySelectorAll('[data-shapes]'))mountVisual(slot,Number(slot.dataset.shapes));
+ for(const slot of prose.querySelectorAll('[data-shapes]')){
+  const clean=mountVisual(slot,Number(slot.dataset.shapes));
+  if(typeof clean==='function')stop.signal.addEventListener('abort',clean,{once:true});
+ }
  // Group only top-level lesson sections. Nested troubleshooting and examples remain in place.
  const chapters=[],names=[];
  let current;
@@ -175,7 +178,7 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
  codeTools(prose,I);
  course.mountLesson(prose,i);typeset(prose);
  let disconnect;
- import('./proof.js?v=sm13').then(m=>m.install(prose,'sm-'+row.id)).then(cleanup=>{disconnect=cleanup});
+ import('./proof.js?v=sm14').then(m=>m.install(prose,'sm-'+row.id)).then(cleanup=>{disconnect=cleanup});
  const fontSizes=[16,18,20];
  function font(value){reader.style.setProperty('--read-size',value+'px');reader.dataset.font=value}
  font(fontSizes.includes(+readPref('size'))?+readPref('size'):16);

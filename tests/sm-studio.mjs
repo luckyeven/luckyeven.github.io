@@ -13,7 +13,7 @@ test('91 concise explanations and routes cover all 12 lessons',()=>{
  for(const [i,m] of lessons.entries()){
   assert.equal(chapters[i].length,m.html.match(/<h3>/g).length);
   for(const [url,label] of links[i]){
-   assert.match(url,/^(graph|source|neural|iteration|faults|projects)(\/(ppo|amp|b93|[1-8]))?$/);
+   assert.match(url,/^(?:(graph|source|neural|iteration|faults|projects)(\/(ppo|amp|b93|[1-8]))?|flow(\/(collect|world|imagine|back|critic|next))?)$/);
    assert.ok(label.length);
   }
  }

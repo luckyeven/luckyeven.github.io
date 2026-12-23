@@ -113,42 +113,167 @@ const bptt={
    ['从 x₀ = 1 开始。每步都乘以 b = 1 − 0.5k。','前向计算只用当前 k。截断梯度不会改变 x₁ 的数值。','损失等于 x₂² / 2。接下来分别算两次使用 k 的贡献。','第二次决策贡献 −0.5 × x₁ × x₂。',cut?'x₁ 被当成常量，第一次决策的贡献丢失。前向数值没变，但梯度只剩一半。':'两个贡献相加。用学习率 0.1 做一次梯度下降，再与下文的有限差分核对。'][f]];
  }
 };
-// The frozen inference graph and training-only networks share a visual vocabulary.
-// One dot stands for a group of channels. The labels give exact layer widths.
+// One row represents one sample, each dot a group of features. Shapes follow
+// the motion-only example. The four modules do not share a single loss.
+const networkSrc='https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/src/supermimic/';
 export const networks=[
- {name:'目标编码',widths:[710,512,256,128,32],input:'未来十个时刻按字段展开，目标归一化后，每个环境一行 710 列。',output:'末端再过 tanh，得到 32 维的目标编码 z。把它移到解码器的前 32 列。'},
- {name:'动作解码',widths:[135,512,256,128,31],input:'把目标编码 32 和归一化后的身体观测 103 拼在一起，左膝角的列索引是 45（从 0 开始）。',output:'线性输出 31 个动作。取左膝输出（索引 3）乘 π/4，再加零位，得到左膝目标角。'},
- {name:'Critic',widths:[817,256,128,1],input:'当前状态 72、完整目标 710 和仿真上下文 35。它不读 Actor 已压缩的目标编码。',output:'每个环境给出一个价值估计，用于补上想象窗口之后的收益。Play 无需调用它。'},
- {name:'动力学',widths:[138,512,512,256,37],input:'归一化状态 72、处理并归一化的目标角 31、仿真上下文 35。这里不接收未来十帧。',output:'线性层输出一拍的 37 个速度增量。先积分得到下一状态，再用正运动学和参考动作算分。'}
+ {name:'目标编码',widths:[710,512,256,128,32],
+  input:'给策略看接下来的动作。每个时刻取关节角和角速度、相对位置和转动，一共 71 个数。按训练统计逐列归一化后，再送入编码器。',
+  equation:'10 × (31 + 31 + 3 + 6) = 710',source:'models.py#L190-L203',
+  output:'最后一次加权求和给出 32 个数 u。每个数都能用到前一层的全部特征。它们共同描述目标，没有规定第几个数代表左膝。',
+  result:'u = W h + b',
+  seed:'解码器输入的前 32 列来自目标编码 z。取这部分梯度，再乘 tanh 的斜率。若 z 接近 ±1，这条通路传回的梯度就很小。',
+  derivative:'∂L/∂u = (∂L/∂z) × (1 − z²)',
+  boundary:'目标编码器和动作解码器共用策略损失。训练时汇总各拍的梯度，同一次策略更新会调整两部分参数。仅在仿真器中采集动作时不做反传。'},
+ {name:'动作解码',widths:[135,512,256,128,31],
+  input:'同一个动作目标，左腿已经弯曲和仍然伸直时需要的指令不同。把编码 z 与这一帧身体观测并排放，保留每台机器人的对应关系。',
+  equation:'32 + (72 + 31) = 135',source:'models.py#L190-L203',
+  output:'每个关节对应一个输出。末层保留线性值，随后按各轴比例换算目标角。以左膝为例，原始指令 0.809743 乘 π/4，零位为 0，结果约 0.636 rad。',
+  result:'目标角 = 动作 × 缩放 + 零位',
+  seed:'动作影响本拍代价，也会通过预测出的下一状态改变后续收益。把各条路径对动作的导数相加，再求输出层的梯度。这里用负回报作为损失。',
+  derivative:'L = −平均想象回报',
+  boundary:'拼接时的列顺序决定梯度往哪走。前 32 列传回目标编码器，后 103 列沿观测回到更早的想象步骤。各拍共用一套策略参数，优化器在汇总后更新一次。'},
+ {name:'Critic',widths:[817,256,128,1],
+  input:'要估计后面还能拿多少分，单看姿势不够。地面摩擦也会影响落脚。价值网络读取当前状态、完整目标和仿真条件，绕过策略的目标编码器。',
+  equation:'72 + 710 + 35 = 817',source:'envs/world_model_env.py#L137-L143',
+  output:'每行只输出一个价值 V，估计从这里继续走的折扣回报。想象走到最后一拍，仍有机会继续得分，这时用末状态的价值补上后面的收益。',
+  result:'V = W h + b',
+  seed:'这里演示价值拟合。固定由奖励和旧估值算出的目标 R。若估值 V 偏高，平方误差对 V 的导数为正，沿负梯度可降低估值。下式只看一个样本。',
+  derivative:'L = (V − R)²，∂L/∂V = 2(V − R)',
+  boundary:'这次拟合只更新 Critic，目标和记录都已切断梯度。换到策略训练时，Critic 参数固定，末端估值对输入的导数仍可传回策略，超过估值上限的部分会被截断。'},
+ {name:'动力学',widths:[138,512,512,256,37],
+  input:'要预测执行动作的后果，先把动作换成目标角。分别归一化身体状态和目标角，再拼上摩擦等仿真条件。参考动作留在外面给预测结果打分。',
+  equation:'72 + 31 + 35 = 138',source:'models.py#L78-L98',
+  output:'网络预测基座线速度、角速度和各关节速度的变化量。积分器再用它们推进姿态。例如关节新速度等于旧速度加上这一拍的增量。',
+  result:'3 + 3 + 31 = 37 个速度增量',
+  seed:'把预测状态和仿真记录对齐。关节角、基座位置等误差分别按尺度加权，后续几拍的误差还会经过积分器传回本拍的速度增量。',
+  derivative:'损失 = 各项加权平方误差的平均值',
+  boundary:'用仿真记录拟合时，动作已给定，只更新动力学参数。换到策略训练时，动力学参数固定，但预测对动作的导数仍可传回解码器。'}
 ];
 export function sizes(widths){
  return widths.map((out,i)=>i?out*(widths[i-1]+(i===widths.length-1?1:3)):0);
 }
+const formatCount=n=>n.toLocaleString('en-US');
+const nameOf=(i,last)=>!i?'输入':i===last?'输出':'隐藏 '+i;
+// Each forward operation has a matching reverse operation. The reverse walk
+// zooms in on one use of the module rather than depicting a second forward pass.
+export function layerWalk(c){
+ const last=networks[c].widths.length-1;
+ const forward=[{i:0,op:'input'}];
+ for(let i=1;i<last;i++)for(const op of ['linear','norm','gelu'])forward.push({i,op});
+ forward.push({i:last,op:'out'});
+ if(!c)forward.push({i:last,op:'tanh'});
+ const reverse=forward.slice().reverse().map(item=>({...item,back:true}));
+ if(c)reverse.unshift({i:last,op:'seed',back:true});
+ return [...forward,...reverse];
+}
+const walks=networks.map((_,c)=>layerWalk(c));
+const actorSource='learners/policy_learner.py#L98-L125';
+export function layerReadout(c,frame){
+ const net=networks[c],w=net.widths,last=w.length-1;
+ const {i,op,back}=walks[c][frame],n=w[i],d=w[i-1],layers=sizes(w);
+ const first=c===0&&i===1;
+ const hidden=i>0&&i<last,params=!i?'这一行是喂给网络的数据，没有需要训练的权重。':
+  formatCount(n*d)+' 个权重 + '+n+' 个偏置'+(hidden?' + '+n+' 个增益 + '+n+' 个平移量':'')+' = '+formatCount(layers[i])+'。';
+ const info=(title,eq,body,more,code='models.py#L31-L44')=>({i,op,back:!!back,title,eq,body,more,code,params});
+ if(!back){
+  if(!i)return info(['先读动作目标','让策略看到身体','估计未来的依据','预测所需的条件'][c],net.equation,net.input,
+   '这里用 64 行演示批量计算。每行是一条样本，列数是每条样本的特征数。所有行共用这套参数，增加样本数不会增加权重。',net.source);
+  if(op==='linear')return info('线性变换','W ['+n+', '+d+'] × x ['+d+'] + b ['+n+']',
+   '每个神经元把 '+d+' 个输入分别乘上权重，求和后加一个偏置。'+(first?'看正文第 95 帧，第一个神经元算出 −0.04717。':'换 '+n+' 组权重和偏置，就能算出 '+n+' 个输出。'),
+   '对一行输入 x，取权重矩阵 W 的第 j 行，得到 yⱼ = Σᵢ Wⱼᵢ xᵢ + bⱼ。PyTorch 把权重存成 [输出数, 输入数]。批量计算时把每条样本排成行，写成 Y = XWᵀ + b。');
+  if(op==='norm')return info('层归一化','u = γ × (y − μ) / √(σ² + ε) + β',
+   '这一行的 '+n+' 个数减去均值，再按波动大小缩放。每列各有可学习的增益 γ 和偏移 β。'+(first?'第一项从 −0.04717 变到 −0.02404。':''),
+   'μ 和 σ² 是当前样本这一层的均值和方差，每次前向都重新计算。ε 防止分母太小。输入端的归一化则沿用训练期间累计的统计量。');
+  if(op==='gelu')return info('GELU 激活','h = u × Φ(u)',
+   'Φ(u) 是标准正态分布曲线下，u 左侧的面积。'+(first?'当 u = −0.02404 时，这块面积约为 0.4904。两数相乘，得到 −0.01179。':'输入为 1 时约保留 84%，输入为 −1 时约保留 16%。同一个神经元对不同输入的响应会变。'),
+   'GELU 不增加参数和列数。它把大的正数基本保留下来，把很负的数压到接近 0。若把层归一化和激活都拿掉，多层线性变换就能合并成一层。');
+  if(op==='tanh')return info('限制目标编码范围','z = tanh(u)',
+   '把每个编码分量限制在 −1 到 1 之间。示例中第一项从 −0.109126 变成约 −0.108695。再把这 32 列放在解码器输入的最前面。',
+   'tanh 本身没有可训练的系数。表中的参数属于生成 u 的最后一个线性层。这里对目标编码限幅，解码器的动作输出端没有这一步。',net.source);
+  return info('末层线性输出',net.result,net.output,'末层直接把 '+d+' 个特征映射成 '+n+' 个数。这里没有 LayerNorm 和 GELU。'+(c===0?'再往下一步看编码怎样限幅。':''),['models.py#L190-L203','models.py#L78-L98','learners/policy_learner.py#L165-L171','representations.py#L418-L457'][c]);
+ }
+ if(!i)return info('参数何时改变？','清空梯度 → 反传 → 裁剪 → 更新',net.boundary,
+  '反传只计算并累积梯度，到 optimizer.step() 才写入参数。这份实现把各多层感知机中首尾之间的线性层权重交给 Muon，其余可训练参数交给 Adam。','learners/learner_utils.py#L13-L58');
+ if(op==='tanh'||op==='seed')return info('从损失开始',net.derivative,net.seed,
+  '梯度描述一个量稍微变大时损失怎样变化。反向箭头沿计算的依赖关系往回走。这里放大单个模块，跨时间的贡献会在共享参数上累加。',
+  [actorSource,actorSource,'learners/policy_learner.py#L173-L198','learners/wm_learner.py#L120-L136'][c]);
+ if(op==='gelu')return info('穿过 GELU','∂h/∂u = Φ(u) + u × φ(u)',
+  '每个输入只影响自己这一列的激活值。把传回的梯度乘以该处的斜率。例如 u = 0 时，斜率为 0.5，传回的梯度也减半。',
+  'h = u × Φ(u)。用乘积求导，第一项来自 u 的导数，第二项来自 Φ 的导数 φ。φ 是标准正态分布的概率密度。');
+ if(op==='norm')return info('穿过层归一化','∂L/∂γ = g × ŷ，∂L/∂β = g',
+  '先看一条样本的一列。ŷ 是标准化结果，g 是传到 u 的梯度。调增益 γ 的影响取决于 ŷ 的大小，调偏移 β 则直接改变 u。',
+  '各样本对同一列增益和偏移的贡献要相加。再往前算时，均值和方差也依赖这一行全部 '+n+' 个数，所以一列的变化还会影响其他列。');
+ return info('穿过线性层','∂L/∂W = g xᵀ，∂L/∂x = Wᵀg',
+  '一条样本中，输出梯度 g 乘输入 x 得到权重梯度。再用转置后的权重矩阵，把 '+n+' 个输出的梯度汇回 '+d+' 个输入。',
+  '线性层 y = Wx + b。连接 i 到 j 的权重梯度是 gⱼ xᵢ，偏置梯度是 gⱼ。对同一输入求导时，要把所有使用它的输出贡献相加。');
+}
 const network={
- title:'同一拍数据，四条网络路径',hint:'玄盾 B93 · 选一个模块，逐层看 64 个环境的张量如何变化。数字标注实际宽度，圆点只示意分组。',
- controls:toggles(networks.map(n=>n.name)),frames:c=>networks[c].widths.length,initial:0,interval:1550,
+ title:'神经网络怎样算出动作、价值和下一步？',hint:'点一列看计算。每个圆点代表一组特征，列下的数字是特征总数。这里用 B93 的网络演示，每批取 64 条样本。',
+ controls:toggles(networks.map(n=>n.name)),frames:c=>walks[c].length,initial:0,interval:3600,
  draw(p,f,c){
-  const {widths:w,input,output}=networks[c],layers=sizes(w),last=w.length-1;
-  const points=w.map((n,i)=>range(n===1?1:Math.min(7,Math.round(Math.log2(n))),i=>i));
-  const coord=(i,k)=>[25+i*(290/last),83+(k-(points[i].length-1)/2)*15];
+  const {widths:w}=networks[c],layers=sizes(w),last=w.length-1;
+  const info=layerReadout(c,f),{i:active,op,back}=info,ink=back?amber:blue;
+  const points=w.map(n=>n===1?1:Math.min(7,Math.round(Math.log2(n))));
+  const coord=(i,k)=>[(i+.5)*340/w.length,72+(k-(points[i]-1)/2)*13];
   let wires='',nodes='';
   for(let i=0;i<w.length;i++){
-   const active=i===f,col=active?blue:i<f?green:'var(--muted)',cx=coord(i,0)[0];
-   if(active)nodes+=`<rect x="${cx-24}" y="3" width="48" height="158" rx="11" fill="${blue}" opacity=".09"/>`;
-   nodes+=label(cx,21,i===0?'输入':i===last?'输出':'隐藏 '+i,col)+label(cx,153,w[i],col,'middle',14);
-   for(let k=0;k<points[i].length;k++){
+   const hot=i===active,col=hot?ink:(back?i>active:i<active)?green:'var(--muted)',cx=coord(i,0)[0];
+   if(hot)nodes+=`<rect x="${cx-26}" y="2" width="52" height="139" rx="11" fill="${ink}" opacity=".095"/>`;
+   nodes+=label(cx,18,nameOf(i,last),col,'middle',13)+label(cx,134,w[i],col,'middle',14);
+   if(hot&&op==='norm')nodes+=`<rect x="${cx-12}" y="23" width="24" height="98" rx="11" stroke="${ink}" stroke-dasharray="3 3"/>`;
+   for(let k=0;k<points[i];k++){
     const [x,y]=coord(i,k);
-    if(i>0)for(let j=0;j<points[i-1].length;j++){
-     wires+=line(...coord(i-1,j),x,y,col,active ? .26 : .075);
+    if(i>0)for(let j=0;j<points[i-1];j++){
+     const [a,b]=coord(i-1,j);
+     const flow=hot&&(op==='linear'||op==='out')&&k===Math.floor(points[i]/2);
+     wires+=line(a,b,x,y,col,flow ? .45 : .095);
+     if(flow)wires+=`<path class="sx-travel" d="${back?'M'+x+' '+y+'L'+a+' '+b:'M'+a+' '+b+'L'+x+' '+y}" pathLength="100" stroke="${ink}" stroke-width="2.3" stroke-dasharray="8 92"/>`;
     }
-    nodes+=`<circle cx="${x}" cy="${y}" r="4.3" stroke="${col}" fill="${active?blue:'var(--surface)'}" stroke-width="1.45"/>`;
+    if(hot&&(op==='gelu'||op==='tanh'))nodes+=`<circle class="sx-spark" cx="${x}" cy="${y}" r="6" fill="${ink}" opacity=".28" style="animation-delay:${k*.08}s"/>`;
+    nodes+=`<circle cx="${x}" cy="${y}" r="4.1" stroke="${col}" fill="${hot?ink:'var(--surface)'}" stroke-width="1.4"/>`;
    }
   }
-  const info=!f?input:f===last?output:'权重 ['+w[f]+', '+w[f-1]+'] 先做线性变换，再做层归一化和 GELU。参数数目为 '+w[f]+' × ('+w[f-1]+' + 1 + 2)，其中 1 表示偏置，2 表示增益和偏移。';
-  return [plot(networks[c].name+' 模块，层宽 '+w.join('、')+'。'+info,wires+nodes,165),
-   [['当前张量','64 × '+w[f]],['本层参数',layers[f].toLocaleString('en-US')],['模块参数',layers.reduce((a,b)=>a+b,0).toLocaleString('en-US')]],info];
+  const svg=plot(networks[c].name+'，层宽 '+w.join('、')+'。'+nameOf(active,last)+'，'+info.title,wires+nodes,143);
+  return [svg,[[back?'对应张量':'当前张量','64 × '+w[active]],['本层参数',formatCount(layers[active])],['模块参数',formatCount(layers.reduce((a,b)=>a+b,0))]],info.body,info];
  }
 };
+
+function attachNetwork(host,go){
+ const q=s=>host.querySelector(s),plot=q('.sx-plot');
+ plot.insertAdjacentHTML('beforebegin',`<div class="sx-path"><button type="button" data-dir="0">前向计算 →</button>
+ <button type="button" data-dir="1">← 反向传播</button><span></span></div>`);
+ plot.insertAdjacentHTML('afterend','<div class="sx-layerpick" role="group" aria-label="选一层"></div>');
+ const chart=document.createElement('div');chart.className='sx-chart';plot.before(chart);chart.append(plot,q('.sx-layerpick'));
+ q('.sx-explain').insertAdjacentHTML('beforebegin','<div class="sx-readout"><b></b><span></span></div>');
+ q('.sx-explain').insertAdjacentHTML('afterend',`<details class="sx-breakdown"><summary>参数怎么算？查看原理和源码</summary>
+ <p></p><p></p><a target="_blank" rel="noopener"></a></details>`);
+ const walkStart=(c,back,i)=>walks[c].findIndex(o=>!!o.back===back&&(i==null||i===o.i));
+ const layerpick=q('.sx-layerpick'),breakdown=q('.sx-breakdown'),directions=[...host.querySelectorAll('[data-dir]')];
+ let choice=-1,reverse=false;
+ for(const button of directions)button.onclick=()=>go(walkStart(choice,button.dataset.dir==='1'));
+ breakdown.ontoggle=()=>{if(breakdown.open)go(+q('[data-seek]').value)};
+ return (c,frame,read)=>{
+  const {widths}=networks[c],{i,back,title,eq,more,params,code}=read;
+  if(choice!==c){
+   choice=c;
+   layerpick.style.setProperty('--layers',widths.length);
+   layerpick.innerHTML=widths.map((n,j)=>`<button type="button" aria-label="${nameOf(j,widths.length-1)}，${n} 列" data-layer="${j}"></button>`).join('');
+   [...layerpick.children].forEach((b,k)=>b.onclick=()=>go(walkStart(choice,reverse,k)));
+  }
+  reverse=back;
+  directions.forEach((b,k)=>b.setAttribute('aria-pressed',+back===k));
+  [...layerpick.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  q('.sx').dataset.reverse=back;
+  q('.sx-path span').textContent=(frame+1)+' / '+walks[c].length;
+  q('[data-seek]').setAttribute('aria-valuetext',networks[c].name+'，'+nameOf(i,widths.length-1)+'，'+title);
+  q('.sx-readout b').textContent=nameOf(i,widths.length-1)+' · '+title;
+  q('.sx-readout span').textContent=eq;
+  q('.sx-breakdown p').textContent=params;
+  q('.sx-breakdown p+p').textContent=more;
+  const link=q('.sx-breakdown a');link.href=networkSrc+code;link.textContent=code.split('/').pop().split('#')[0]+' ↗';
+ };
+}
 
 const demos={network,rl:gae,actor:gaussian,ppo:clipping,wm:rollout,bptt};
 export function mountExperiment(host,id,signal){
@@ -162,6 +287,7 @@ export function mountExperiment(host,id,signal){
  const get=s=>host.querySelector(s),inputs=[...host.querySelectorAll('[data-param]')],choices=[...host.querySelectorAll('[data-choice]')];
  const play=get('[data-play]'),seek=get('[data-seek]'),params={};
  let choice=0,frame=d.initial,timer=null;
+ const explain=id==='network'?attachNetwork(host,n=>{stop();move(n)}):null;
  function paint(){
   for(const el of inputs){
    el.value=params[el.dataset.param];
@@ -170,8 +296,9 @@ export function mountExperiment(host,id,signal){
   choices.forEach((el,i)=>el.setAttribute('aria-pressed',i===choice));
   play.textContent=timer?'暂停':frame===d.frames(choice)-1?'重播':'播放';
   seek.max=d.frames(choice)-1;seek.value=frame;
-  const [svg,measures,text]=d.draw(params,frame,choice);
+  const [svg,measures,text,read]=d.draw(params,frame,choice);
   get('.sx-plot').innerHTML=svg;get('.sx-facts').innerHTML=facts(measures);get('.sx-explain').textContent=text;
+  explain?.(choice,frame,read);
  }
  function stop(){clearInterval(timer);timer=null}
  function move(n){

@@ -30,7 +30,7 @@ summary{cursor:pointer;color:var(--sm-blue);font-weight:600;padding-block:8px}
 .st-head b{font-size:16px;letter-spacing:-.25px}.st-head b span{color:var(--muted);font-weight:530}
 .st-head a,.st-title a,main>footer a{font-size:14px;font-weight:600}
 .theme-toggle{padding:0;width:40px;justify-content:center;background:transparent;border-color:transparent}
-#st-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:6px;background:color-mix(in srgb,var(--book-bg) 72%,transparent);border:1px solid var(--rule);border-radius:19px;margin:21px 0 0}
+#st-nav{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:6px;background:color-mix(in srgb,var(--book-bg) 72%,transparent);border:1px solid var(--rule);border-radius:19px;margin:21px 0 0}
 #st-nav a{color:var(--muted);font-size:15px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:45px;line-height:1.3;font-weight:600}
 #st-nav a:hover{background:var(--plate);text-decoration:none;color:var(--sm-blue)}
 #st-nav a[aria-current]{color:white;background:linear-gradient(116deg,#1850c6,#1468df);box-shadow:0 3px 9px #134ec425}
@@ -41,7 +41,9 @@ summary{cursor:pointer;color:var(--sm-blue);font-weight:600;padding-block:8px}
 .st-note{font-size:14px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
 main>footer{justify-content:space-between;margin:32px 0 42px;border-top:1px solid var(--rule);padding-top:20px}
 @media(max-width:880px){
- #st-nav{grid-template-columns:repeat(3,1fr);margin-top:14px;gap:4px;padding:4px}
+ #st-nav{grid-template-columns:repeat(12,1fr);margin-top:14px;gap:4px;padding:4px}
+ #st-nav a{grid-column:span 3}
+ #st-nav a:nth-child(n+5){grid-column:span 4}
  #st-nav a{font-size:14px;min-height:40px}
  .st-wrap{width:calc(100% - 28px)}
  .st-title{margin:18px 0 14px}
@@ -50,7 +52,7 @@ main>footer{justify-content:space-between;margin:32px 0 42px;border-top:1px soli
 @media(max-width:520px){
  .st-head .st-wrap{min-height:52px}
  .st-head a{gap:4px;font-size:13px}
- #st-nav a{font-size:13px;gap:5px}#st-nav svg{width:17px}
+ #st-nav a{font-size:13px;gap:5px}#st-nav svg{width:17px}#st-nav a:nth-child(-n+4) svg{display:none}
  .st-head b{font-size:15px}
  .st-title a,main>footer a{font-size:13px}
  .st-title h1{font-size:21px}

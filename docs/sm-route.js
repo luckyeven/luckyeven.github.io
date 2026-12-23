@@ -14,7 +14,7 @@ export const route=[
  ['actor',1,'PPO 的两张网络','Actor Critic 策略网络 价值网络 MLP 正态分布 高斯策略 对数概率 log_prob 探索 标准差'],
  ['ppo',1,'策略梯度与裁剪','PPO 重要性采样 概率比 clip entropy 熵 优势 KL 散度 损失 优化器'],
  ['amp',1,'AMP 判别器','AMP 判别器 对抗模仿 风格奖励 梯度惩罚 运动先验 动作先验 adversarial motion priors'],
- ['4',2,'B93 的策略与价值','Actor Critic 策略网络 编码器 解码器 归一化 GELU LayerNorm 模型参数 价值网络 MLP'],
+ ['4',2,'动作跟踪中的策略与价值','Actor Critic 动作跟踪 B93 SuperMimic 训练全景 策略网络 编码器 解码器 归一化 GELU LayerNorm 模型参数 价值网络 MLP'],
  ['5',2,'世界模型的输入输出','可微世界模型 world model 训练 动力学 Dynamics 积分 速度增量 预测误差 wm_learner'],
  ['6',2,'想象轨迹与 BPTT','梯度 反向传播 GAE 终止概率 policy_learner 想象回报'],
  ['7',3,'训练与选权重','玄盾 B93 GitHub 训练诊断 训练脚本 续训 start resume iterations envs 训练环境 日志 Play 回放 checkpoint latest.pt 32 步 显存 起身 权重选择 CPU 复测 CUDA WSL TensorBoard'],
