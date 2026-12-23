@@ -12,8 +12,8 @@
 
 ## SuperMimic 学习地图与策略对比
 
-- [浮岛地图](https://luckyeven.github.io/#home) 的四个阶段共十二课。课程对照 [B93 项目 d7666ed](https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0)，依次学习参考动作、关节与 PD、观测和奖励、[回报与 GAE](https://luckyeven.github.io/#sm-rl)、[PPO 双网络](https://luckyeven.github.io/#sm-actor)、[策略梯度与裁剪](https://luckyeven.github.io/#sm-ppo)、[AMP 判别器](https://luckyeven.github.io/#sm-amp)、B93 策略、可微世界模型、想象轨迹与反传、玄盾训练和 Sim2Sim。PPO 与 AMP 供对照学习，玄盾按训练库里的世界模型路径更新策略。自测进度和四份实验笔记按项目保存在本机。每课有独立地址，手机端可从目录跳节、调整字号和继续阅读。地图顺序和旧地址的映射见 `docs/sm-route.js`，调整课序时保留原有路由与存储键。正文由 `docs/sm-course.js` 组装，新增章节见 `docs/sm-foundations.js`、`docs/sm-amp.js` 和 `docs/sm-internals.js`。交互实验见 `docs/sm-visual.js`、`docs/sm-experiments.js` 和 AMP 章节。
-- [策略对比](https://luckyeven.github.io/replay.html?clip=L01) 默认展示参考动作与第 492,900 步的原始回放。导入完整的 B93 V5 `.pt` 后，左侧保留回放，右侧用导入的权重在浏览器中运行 MuJoCo 4.2.0。原始回放由 MuJoCo 3.3.3 生成。两边采用相同的碰撞体、31 轴 Kp、Kd 和限矩，求解器版本与浮点精度仍可能影响多点接触动作。参考动作按需从固定提交读取并校验 SHA-256，网络受限时可手选同版本 NPZ。
+- [浮岛地图](https://luckyeven.github.io/#home) 的四个阶段共十二课。课程对照 [训练仓库](https://github.com/luckyeven/supermimic/tree/23875f311aa9ce45a14c4616f986a43e614c99d6)，依次学习参考动作、关节与 PD、观测和奖励、[回报与 GAE](https://luckyeven.github.io/#sm-rl)、[PPO 双网络](https://luckyeven.github.io/#sm-actor)、[策略梯度与裁剪](https://luckyeven.github.io/#sm-ppo)、[AMP 判别器](https://luckyeven.github.io/#sm-amp)、B93 策略、可微世界模型、想象轨迹与反传、玄盾训练和 Sim2Sim。PPO 与 AMP 供对照学习，玄盾按训练库里的世界模型路径更新策略。自测进度和四份实验笔记按项目保存在本机。每课有独立地址，手机端可从目录跳节、调整字号和继续阅读。地图顺序和旧地址的映射见 `docs/sm-route.js`，调整课序时保留原有路由与存储键。正文由 `docs/sm-course.js` 组装，新增章节见 `docs/sm-foundations.js`、`docs/sm-amp.js` 和 `docs/sm-internals.js`。交互实验见 `docs/sm-visual.js`、`docs/sm-experiments.js` 和 AMP 章节。
+- [策略对比](https://luckyeven.github.io/replay.html?clip=L01) 默认展示参考动作与第 674,200 步的原始回放。导入完整的 B93 V5 `.pt` 后，左侧保留回放，右侧用导入的权重在浏览器中运行 MuJoCo 4.2.0。原始回放由 MuJoCo 3.3.3 生成。两边采用相同的碰撞体、31 轴 Kp、Kd 和限矩，求解器版本与浮点精度仍可能影响多点接触动作。参考动作按段从本站读取并校验 SHA-256，失败时回退到训练仓库和镜像，网络受限时可手选同版本 NPZ。
 - [文件说明](https://luckyeven.github.io/replay.html#formats) 仅支持该任务的 PyTorch ZIP 检查点，最多 48 MiB。按数据解析，不执行 Python。作者基线固定文件摘要和训练指纹。本机检查任务、归一化和 Actor 参数后，分别比较文件摘要、推理张量和训练来源。来源差异单独提示，可选配套 `config.json` 定位配置差异。仅凭指纹无法判断两份权重是否相同。个人模型只在本页内存中处理。通过兼容性检查后仍需观察跟踪误差、首次偏离和限矩比例。复杂接触状态容易受积分器版本和浮点误差影响。
 - [小策略实验](https://luckyeven.github.io/replay.html?clip=L01&mode=lab) 用简化的教学模型练习监督拟合、PD 和 8 步想象。这里的练习权重只在本实验中使用。完整 SuperMimic 训练请按 [第十一课](https://luckyeven.github.io/#sm-7) 在本地训练环境执行。
 
@@ -34,18 +34,21 @@
 
 ## 实验机动作室
 
-[打开动作室](https://luckyeven.github.io/motions.html) 查看第 492,900 步的 Play 原始回放，共 12 类、64 段、23,247 帧，采样率 50 Hz。三种起身动作都完成了站立。64 段回放均未触发 Play 的高度或倾斜偏差预警。判断动作质量还需结合逐帧姿态和跟踪误差，结果仅用于仿真。
+[打开动作室](https://luckyeven.github.io/motions.html) 查看第 674,200 步的 Play 原始回放，共 12 类、71 段、24,700 帧，采样率 50 Hz。三种起身动作都完成了站立。70 段回放未触发 Play 预警。[F07](https://luckyeven.github.io/replay.html?framework=supermimic&clip=F07) 末跳在第 212 帧检出转体不足，首次触地前净转 3.73°。判断动作质量还需结合逐帧姿态和跟踪误差，结果仅用于仿真。
 
-参考动作来自 [SuperMimic 的 V5 数据集](https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/data/b93_all_v5)。本站按段加载压缩的仿真结果、索引和骨架预览，不分发训练权重。切到[原动作演示](https://luckyeven.github.io/motions.html?source=studio) 可查看原有 61 段编排与双机对练。网站不提供动作文件或视频导出入口。
+参考动作来自 [SuperMimic 的 V5 数据集](https://github.com/luckyeven/supermimic/tree/23875f311aa9ce45a14c4616f986a43e614c99d6/data/b93_all_v5)。本站按段加载压缩的仿真结果、索引和骨架预览，不分发训练权重。切到[原动作演示](https://luckyeven.github.io/motions.html?source=studio) 可查看全部 71 段参考动作与双机对练。网站不提供动作文件或视频导出入口。
 
 重建回放需要上述版本的源码、MuJoCo 3.3.3、PyTorch 2.5.1 CPU、NumPy 和 SciPy。将 `RUN` 指向保留了本次训练 `config.json` 和 `latest.pt` 的快照目录。生成器会核对步数和权重 SHA-256，遇到其他检查点即退出。课程的 L01 左膝曲线取自同一份参考 NPZ 和仿真回放，动作误差直接读取 `verified-index.js`。
 
-以下命令只核对文件。需要重建时，依次去掉两个打包命令的 `--check`，再刷新页面缓存版本并运行 `node scripts/pack-offline.cjs`。
+以下命令只核对文件。需要重建时，依次去掉打包命令的 `--check`，再刷新页面缓存版本并运行 `node scripts/pack-offline.cjs`。
 
 ```sh
-RUN=/path/to/frozen-run
+RUN=../supermimic/checkpoints/latest
 python scripts/pack-b93-play.py ../supermimic --run "$RUN" --check
+python scripts/pack-b93-control.py ../supermimic --check
+python scripts/pack-motion-lesson.py ../supermimic --check
 python scripts/pack-sm-lab.py ../supermimic --check
+for pack in cycle layers source world-pair; do python scripts/pack-sm-$pack.py ../supermimic --check; done
 B93_PROJECT_DIR=../supermimic B93_V5_DIR=../supermimic/data/b93_all_v5 node --test tests/*.mjs
 ```
 

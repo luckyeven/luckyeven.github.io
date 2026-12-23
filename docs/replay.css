@@ -334,3 +334,6 @@ footer a:last-child{margin-left:auto}
 @media(max-width:370px){
  #stats #metrics .score span{white-space:normal}
 }
+@media(max-width:520px){
+ #metrics .score .row .turn-metric{display:grid;gap:2px;white-space:normal}
+}

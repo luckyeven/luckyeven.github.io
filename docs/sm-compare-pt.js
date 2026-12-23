@@ -1,8 +1,8 @@
 // One-step, read-only comparison. Only the returned 31 scalars and identity
 // flags survive inference. All checkpoint handling uses the replay reader.
-import {B93_PT_LIMIT,inspectLocalB93} from './b93-weights.js';
-import {compileB93} from './b93-policy.js?v=2';
-import {cycle} from './sm-cycle.js';
+import {B93_PT_LIMIT,inspectLocalB93} from './b93-weights.js?v=674200';
+import {compileB93} from './b93-policy.js?v=674200';
+import {cycle} from './sm-cycle.js?v=674200';
 
 export async function compareL01(file){
  if(file.size>B93_PT_LIMIT)throw Error('单个权重文件不能超过 48 MiB。');

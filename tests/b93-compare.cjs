@@ -30,7 +30,7 @@ async function compare(browser,width){
   assert.match(await framework.innerText(),/俯卧撑起/);
   assert.deepEqual(requests.filter(path=>/replay\.js|replay-engine|b93-model|b93-data|\.wasm$|\.bin$|\.npz$|three\//.test(path)),[]);
   await framework.press('Enter');
-  await ready(ids[0],'492900');
+  await ready(ids[0],'674200');
   assert.equal(new URL(page.url()).searchParams.get('framework'),'supermimic');
   assert.equal(await page.inputValue('#right'),'default');
   assert.match(await page.textContent('#gains'),/Kp 513\.966 .*Kd 32\.720 .*±300/);
@@ -42,9 +42,9 @@ async function compare(browser,width){
     assert.deepEqual(labels,['参考动作','默认策略']);
   }
   assert.doesNotMatch(await page.textContent('body'),/Windows|482,?900|公开权重|作者权重/);
-  assert.equal(await page.textContent('#lb'),'492900 步');
+  assert.equal(await page.textContent('#lb'),'674200 步');
   assert.equal(await page.locator('#metrics .score').count(),1);
-  assert.match(await page.textContent('#metrics'),/默认策略 · 训练 492900 步/);
+  assert.match(await page.textContent('#metrics'),/默认策略 · 训练 674200 步/);
   assert.doesNotMatch(await page.textContent('#metrics'),/限矩 —|不计作策略结果/);
   assert.equal(await page.locator('#joint option:checked').innerText(),'左膝俯仰');
   assert.equal(await page.locator('#gains').isVisible(),false);
@@ -57,16 +57,16 @@ async function compare(browser,width){
   assert.equal(await page.inputValue('#right'),'default');
   assert.equal(await page.locator('#metrics .score').count(),1);
   await page.selectOption('#left','ref');
-  await ready(ids[0],'492900');
+  await ready(ids[0],'674200');
   assert.ok(!new URL(page.url()).searchParams.has('compare'));
   if(checkpoint)await page.setInputFiles('#input',checkpoint);
   for(const id of ids){
     if(id!==ids[0])await page.selectOption('#clip',id);
-    await ready(id,checkpoint?'网页':'492900');
+    await ready(id,checkpoint?'网页':'674200');
     if(checkpoint){
       assert.match(await page.textContent('#checks'),/与默认权重文件一致/);
       assert.equal(await page.inputValue('#left'),'default');
-      assert.match(await page.textContent('#lb'),/492900/);
+      assert.match(await page.textContent('#lb'),/674200/);
     }
     const back=new URL(await page.locator('#frameworkSwitch').getAttribute('href'),base);
     assert.equal(back.searchParams.get('clip'),id);
@@ -78,7 +78,7 @@ async function compare(browser,width){
   }
   if(checkpoint){
     await page.click('#clear');
-    await ready(ids[2],'492900');
+    await ready(ids[2],'674200');
     assert.equal(await page.inputValue('#right'),'default');
     assert.equal(await page.inputValue('#left'),'ref');
   }

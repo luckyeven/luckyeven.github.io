@@ -48,10 +48,10 @@ test('lesson links jump to the right phases and keep the previous chapter ID',()
 test('all displayed code matches the pinned Python implementation and training schedule',{skip:!base},()=>{
  const config=JSON.parse(readFileSync(join(base,'checkpoints/latest/config.json'))).runner_cfg;
  assert.deepEqual([config.wm.num_batches,config.wm.batch_size,config.wm.horizon],[2,1024,8]);
- assert.deepEqual([config.policy.num_batches,config.policy.batch_size,config.policy.horizon],[1,1024,16]);
+ assert.deepEqual([config.policy.num_batches,config.policy.batch_size,config.policy.horizon],[1,768,32]);
  assert.deepEqual([config.policy.gamma,config.policy.lam],[.99,.95]);
  for(const {source:{file,ln,code}} of sequence){
-  const raw=readFileSync(join(base,'src/supermimic',file),'utf8').split('\n');
+  const raw=readFileSync(join(base,'src/supermimic',file),'utf8').split(/\r?\n/);
   const actual=raw.slice(ln-1,ln-1+code.split('\n').length);
   const indent=Math.min(...actual.filter(l=>l.trim()).map(l=>l.match(/^ */)[0].length));
   assert.equal(actual.map(l=>l.slice(indent)).join('\n'),code,file+'#L'+ln);

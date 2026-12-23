@@ -1,7 +1,6 @@
-import {openLibrary} from './library.js?v=b9401';
 import {revision} from './catalog.js?v=b9302';
-import {seriesNames} from './series.js?v=5';
-import {openPolicyLibrary,iterationLabel} from './policy-data.js?v=3';
+import {seriesNames} from './series.js?v=674200';
+import {openPolicyLibrary,iterationLabel,warningText} from './policy-data.js?v=674200';
 const query=new URLSearchParams(location.search);
 const studio=query.get('source')==='studio'||query.has('raw')||query.get('mode')==='focus';
 import {loadModel} from '../b93-model.js?v=8';
@@ -13,7 +12,7 @@ async function getMovie(){
 const $=name=>document.getElementById(name);
 // The original motion groups still drive the camera, contact timing.
 const seriesOf=c=>c.series;
-const numbered=c=>/^[DLTGPW]\d{2}$/.test(c.id);
+const numbered=c=>/^[FDLTGPW]\d{2}$/.test(c.id);
 const num=n=>String(n).padStart(2,'0');
 function glyph(c){
   const pt=i=>c.glyph[i].join(',');
@@ -26,7 +25,7 @@ function loadingPreview(clip,animate){
   const host=$('loading'),status=document.createElement('span');
   status.textContent='正在载入'+clip.title+'…';
   host.replaceChildren(status);
-  (studio?import('./previews.js?v=7075a3d92b7a'):import('./verified-thumbs.js?v=492900')).then(({previews,revision:packed})=>{
+  (studio?import('./previews.js?v=7075a3d92b7a'):import('./verified-thumbs.js?v=674200')).then(({previews,revision:packed})=>{
     if((studio&&packed!==revision)||!previews[clip.id]||!status.isConnected||host.hidden)return;
     const [duration,encoded]=previews[clip.id],stride=38;
     const frames=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
@@ -115,7 +114,7 @@ function linkRecovery(a,b,base){
 }
 async function main(){
   const params=query;
-  const {data,load,sfx,ready}=studio?openLibrary():openPolicyLibrary();
+  const {data,load,sfx,ready}=openPolicyLibrary(studio);
   if(studio){
     $('switch').textContent='策略回放';
     $('switch').title='回到 SuperMimic 策略回放';
@@ -222,7 +221,7 @@ async function main(){
     b.innerHTML='<svg aria-hidden="true" viewBox="0 0 40 40"></svg><span></span><small></small>';
     b.querySelector('span').textContent=c.title;
     if(c.stop!=null){
-      b.classList.add('warning');b.title='第 '+c.stop+' 帧'+c.reason+'超限';
+      b.classList.add('warning');b.title='第 '+c.stop+' 帧 · '+warningText(c);
       b.setAttribute('aria-label',c.title+'，'+b.title);
     }
     if(numbered(c)){
@@ -295,7 +294,6 @@ async function main(){
     const id=encodeURIComponent(next.id);
     const mode=$('mode').value;
     $('switch').href=(studio?'?clip=':'?source=studio&clip=')+id+'&mode='+(mode==='focus'?'group':mode);
-    $('switch').hidden=!studio&&['walk','run','shield'].includes(next.id);
     const url=new URL(location.href);url.searchParams.set('clip',next.id);
     url.searchParams.set('mode',mode);history.replaceState(null,'',url);
     $('replay').href='replay.html?clip='+encodeURIComponent(next.id);
@@ -358,7 +356,7 @@ async function main(){
     $('study').classList.toggle('warning',clip.stop!=null);
     $('context').title=studio?'':'训练 '+iterationLabel+'，比较全段 31 个关节角及骨盆位置与参考动作的均方根误差';
     $('context').textContent=!studio?(clip.stop!=null?
-      (clip.stop/clip.fps).toFixed(2)+' s 起'+clip.reason+'超限 · 可逐帧查看':
+      (clip.stop/clip.fps).toFixed(2)+' s · '+warningText(clip)+(clip.turn?' · '+clip.turn.air_yaw_deg.toFixed(1)+'° / 360°':' · 可逐帧查看'):
       '关节误差 '+clip.jointRMSE.toFixed(2)+'° · 骨盆误差 '+(clip.rootRMSE*100).toFixed(1)+' cm'):
       numbered(clip)?
       (clip.group==='traffic'?'三指手势示意 · 仅供仿真':seriesNames[clip.series]+' · 参考动作'):

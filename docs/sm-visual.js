@@ -1,14 +1,14 @@
-import {mountExperiment} from './sm-experiments.js?v=5';
+import {mountExperiment} from './sm-experiments.js?v=674200';
 import {mountActorLab} from './sm-actor-lab.js?v=4';
-import {mountAmp} from './sm-amp.js?v=4';
-import {mountTraining} from './sm-evaluation.js?v=4';
+import {mountAmp} from './sm-amp.js?v=674200';
+import {mountTraining} from './sm-evaluation.js?v=674200';
 // The small diagrams work locally, including inside the reading pack.
-import {study} from './sm-lab-data.js?v=492900';
-import {release,clips} from './motions/verified-index.js?v=492900';
+import {study} from './sm-lab-data.js?v=674200';
+import {release,clips} from './motions/verified-index.js?v=674200';
 const labTitle=['左膝角度与跟踪误差','从动作到力矩','拆开一帧观测','沿着网络读形状','世界模型的预测量','梯度的回传路径','本地命令速查','逐段核对动作误差'];
 const trace=[
  ['基座','10 维','高度 1、重力投影 3、机身线速度 3、机身角速度 3。列索引为 0–9，从 0 开始编号。'],
- ['关节角','31 维','列索引 10–40 按玄盾关节表排列。第 95 帧的左膝角在索引 13 处，约 0.615794 rad。'],
+ ['关节角','31 维','列索引 10–40 按玄盾关节表排列。第 95 帧的左膝角在索引 13 处，约 0.712559 rad。'],
  ['角速度','31 维','索引 41–71 给出 31 轴的当前速度。左膝在索引 44 处，单位 rad/s。'],
  ['上次动作','31 维','索引 72–102 记录上一次策略的原始输出。初始帧用零，后续帧沿用上一拍的值。']
 ];
@@ -63,14 +63,14 @@ function knee(host){
 function motor(host){
  host.innerHTML=`<small>训练库策略 · L01 · 第 95 帧 · 调节左膝策略输出</small>
  <div class="motor-scale"><div class="motor-arc"><svg viewBox="0 0 160 128" stroke="currentColor" stroke-linecap="round" stroke-width="11" fill="none" role="img" aria-label="左膝仿真角与指令角对照">
- <path d="M82 12V62"/><path d="M82 62V115" stroke="var(--ember)" transform="rotate(35.282 82 62)"/>
+ <path d="M82 12V62"/><path d="M82 62V115" stroke="var(--ember)" transform="rotate(40.827 82 62)"/>
  <g stroke="var(--blue)" stroke-width="5" stroke-dasharray="5 7"><path d="M82 62V121"/></g><circle cx="82" cy="62" r="9" fill="var(--surface)" stroke-width="5"/></svg></div>
- <div><span>仿真角　35.28°</span><b></b><strong></strong></div></div>
- <label>动作 a <output></output><input type="range" min="-0.25" max="1.75" step="0.000001" value="0.809743" aria-label="左膝动作"></label>
+ <div><span>仿真角　40.83°</span><b></b><strong></strong></div></div>
+ <label>动作 a <output></output><input type="range" min="-0.25" max="1.75" step="0.000001" value="0.826497" aria-label="左膝动作"></label>
  <small>保持当前角度与速度不变，估算左膝瞬时 PD 力矩，限幅 ±300 N·m。</small>`;
  const input=host.querySelector('input');
  input.oninput=()=>{
-  const u=+input.value,q=u*Math.PI/4,torque=513.965652615*(q-.615794395)-32.720069677*.008653596;
+  const u=+input.value,q=u*Math.PI/4,torque=513.965652615*(q-.712558855)-32.720069677*.269670751;
   host.querySelector('g').setAttribute('transform','rotate('+(u*45)+' 82 62)');
   host.querySelector('output').textContent=u.toFixed(4);
   host.querySelector('b').textContent='目标角　'+(u*45).toFixed(2)+'°';
@@ -80,14 +80,14 @@ function motor(host){
 function score(host){
  const warnings=clips.filter(c=>c.stop!=null);
  host.innerHTML=`<small>网页默认策略回放 · 选择动作查看跟踪误差</small>
- <div class="score-grid"></div><div class="score-caption"><span>${clips.length-warnings.length} 段未触发预警</span><span>${warnings.length} 段超限</span></div>
+ <div class="score-grid"></div><div class="score-caption"><span>${clips.length-warnings.length} 段未触发预警</span><span>${warnings.length} 段触发预警</span></div>
  <div class="score-pick"><select aria-label="选择验收动作"></select><a>同步对比 ↗</a></div><p aria-live="polite"></p>`;
  const sel=host.querySelector('select'),grid=host.querySelector('.score-grid');
  function set(i){
   const {id,jointRMSE:err,rootRMSE:root,stop,reason:cause}=clips[i];
   sel.selectedIndex=i;
   host.querySelector('a').href='replay.html?clip='+id;
-  host.querySelector('p').textContent=(stop!=null?'第 '+stop+' 帧'+cause+'超限':'未触发高度或倾斜预警')+'。全段关节误差 '+err.toFixed(2)+'°，根位置误差 '+(root*100).toFixed(2)+' cm。';
+  host.querySelector('p').textContent=(stop!=null?'第 '+stop+' 帧 · '+cause:'未触发预警')+'。全段关节误差 '+err.toFixed(2)+'°，根位置误差 '+(root*100).toFixed(2)+' cm。';
   [...grid.children].forEach((el,j)=>el.classList.toggle('selected',j===i));
  }
  clips.forEach(({id,title,stop},i)=>{

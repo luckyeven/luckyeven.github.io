@@ -1,5 +1,5 @@
-import {installDepth} from './sm-depth.js?v=4';
-import {mountVisual} from './sm-visual.js?v=27';
+import {installDepth} from './sm-depth.js?v=674200';
+import {mountVisual} from './sm-visual.js?v=674200';
 let math;
 function formulas(){
  if(window.katex)return Promise.resolve();
@@ -120,7 +120,7 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
  if(i===0){
   if(!document.querySelector('link[data-sm-picker]')){
    const css=document.createElement('link');
-   css.rel='stylesheet';css.href='sm-motion-picker.css?v=2';css.dataset.smPicker='';
+   css.rel='stylesheet';css.href='sm-motion-picker.css?v=674200';css.dataset.smPicker='';
    document.head.append(css);
   }
   const pickerHost=select('.visual-lab'),code=select('[data-motion-example] code');
@@ -178,7 +178,7 @@ export function openLesson({reader,dialog,i,row,course,picker:motionPicker,stage
  codeTools(prose,I);
  course.mountLesson(prose,i,stop.signal);typeset(prose);
  let disconnect;
- import('./proof.js?v=sm15').then(m=>m.install(prose,'sm-'+row.id)).then(cleanup=>{disconnect=cleanup});
+ import('./proof.js?v=674200').then(m=>m.install(prose,'sm-'+row.id)).then(cleanup=>{disconnect=cleanup});
  const fontSizes=[16,18,20];
  function font(value){reader.style.setProperty('--read-size',value+'px');reader.dataset.font=value}
  font(fontSizes.includes(+readPref('size'))?+readPref('size'):16);

@@ -1,7 +1,7 @@
-import {mountLayers} from './sm-layers.js?v=2';
+import {mountLayers} from './sm-layers.js?v=674200';
 // Three computation graphs. Paths name their endpoints in data-flow order.
 // Treat derivatives separately: records used as targets must not acquire edges.
-const repo='https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/src/supermimic/';
+const repo='https://github.com/luckyeven/supermimic/blob/23875f311aa9ce45a14c4616f986a43e614c99d6/src/supermimic/';
 const labels={ppo:'PPO',amp:'PPO + AMP',b93:'SuperMimic'};
 const names={a:'Actor',v:'Critic',w:'动力学',d:'判别器 D'};
 const lesson={ppo:'ppo',amp:'amp',b93:'6'};

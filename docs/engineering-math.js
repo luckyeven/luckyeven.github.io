@@ -1,5 +1,5 @@
 // 与策略回放共用一份控制参数。并联轴按训练配置读取等效限值。
-import {axes as playAxes} from './b93-play-control.js?v=1';
+import {axes as playAxes} from './b93-play-control.js?v=674200';
 
 import {add,sub,cross,dot,rotation,mv} from './b93-fk.js';
 const times=(v,k)=>v.map(x=>x*k);

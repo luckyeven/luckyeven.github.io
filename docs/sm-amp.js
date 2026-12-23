@@ -2,7 +2,7 @@
 const paper='https://xbpeng.github.io/projects/AMP/AMP_2021.pdf';
 const kit='https://github.com/xbpeng/MimicKit/blob/f4f3203cea51336572c70b9b126fcf899878858a/';
 const agent=kit+'mimickit/learning/amp_agent.py';
-const b93='https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/src/supermimic/';
+const b93='https://github.com/luckyeven/supermimic/blob/23875f311aa9ce45a14c4616f986a43e614c99d6/src/supermimic/';
 
 export const amp={
  title:'AMP 判别器',

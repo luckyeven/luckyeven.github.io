@@ -1,5 +1,5 @@
 import {traces} from './sm-pendulum-data.js';
-import {study} from './sm-lab-data.js?v=492900';
+import {study} from './sm-lab-data.js?v=674200';
 
 export function streak(w){
  const p=1/(1+Math.exp(-w));
@@ -105,8 +105,8 @@ const exercises=[
   hint:'比较玄盾 B93 前行时的参考角度与仿真回放角度，记录第 95 帧和第 100 帧的角度偏差。',
   label:'L01 帧号',range:[75,115,1,95],presets:[[75,'起点'],[95,'95 帧'],[100,'100 帧']],ms:90,
   viz:chart,why:'误差符号与峰值位置',
-  text:'误差等于回放角减去参考角。负值表示回放角较小。第 95 帧和第 100 帧的绝对误差分别约为 0.85° 和 2.58°。区分幅度偏差和时序偏差需要比较两条曲线的峰值及其出现时刻。',
-  note:'曲线来自网站的 L01 仿真回放（第 492900 步，50 Hz），帧号从 0 开始。下方开源库自带的是第 482900 步权重，两次回放的数值会有差别。',
+  text:'误差等于回放角减去参考角。负值表示回放角较小。第 95 帧和第 100 帧的绝对误差分别约为 3.48° 和 2.47°。区分幅度偏差和时序偏差需要比较两条曲线的峰值及其出现时刻。',
+  note:'曲线使用开源库随附权重在 L01 上的仿真回放。采样率为 50 Hz，帧号从 0 开始。',
   draw(q,v){
    const {ref,actual,error}=knee(v),g=q('[data-cursor]');
    q('[data-ref]').textContent=ref.toFixed(2)+'°';

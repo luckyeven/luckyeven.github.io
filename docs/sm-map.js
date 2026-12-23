@@ -191,8 +191,8 @@ async function route(){
  window.scrollTo(0,0);
  try{
   const [{openLesson},course,picker]=await Promise.all([
-   import('./sm-reader.js?v=29'),import('./sm-course.js?v=28'),
-   i===0?import('./sm-motion-picker.js?v=3'):null
+   import('./sm-reader.js?v=674200'),import('./sm-course.js?v=674200'),
+   i===0?import('./sm-motion-picker.js?v=674200'):null
   ]);
   if(task!==id)return;
   view=openLesson({reader,dialog,i,row:syllabus[i],course,picker,stages,titles,I,num,lesson,pop,close,map,

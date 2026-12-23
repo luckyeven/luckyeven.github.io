@@ -6,7 +6,7 @@ import sys
 out = Path(__file__).resolve().parents[1] / "docs" / "sm-snippets.json"
 src = Path(sys.argv[1]) / "src/supermimic/learners"
 selection = {
-    "wm_learner": [(101, 106), (123, 136), (163, 167), (181, 191)],
+    "wm_learner": [(94, 99), (116, 129), (156, 160), (174, 184)],
     "policy_learner": [(83, 88), (105, 120), (168, 171), (176, 198)],
     "learner_utils": [(47, 57)]
 }

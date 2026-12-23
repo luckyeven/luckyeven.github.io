@@ -1,3 +1,6 @@
+# Hash the same reading pack on Windows and on GitHub Pages.
+docs/** text=auto eol=lf
+docs/motions/**/*.bin binary
 # Browser integrity checks use the exact bytes of the training MJCF.
 docs/model/xuandun_b93.xml text eol=lf
 docs/motions/v5/*.npz binary

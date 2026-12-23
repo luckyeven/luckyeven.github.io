@@ -1,7 +1,7 @@
 // The Actor is read from a verified CPU trace. The other large networks use
 // deterministic teaching cases and expose the same inspection interface.
 import {layerView} from './sm-layer-view.js?v=2';
-import {layersFor} from './sm-layers-data.js?v=1';
+import {layersFor} from './sm-layers-data.js?v=674200';
 import {exampleLayers} from './sm-layer-examples.js?v=1';
 
 const names={actor:'SuperMimic · Actor',world:'动力学模型',value:'价值网络',ppo:'PPO · Actor',critic:'PPO · Critic',amp:'AMP · 判别器',tiny:'隐藏层扩展'};
@@ -167,7 +167,7 @@ export function mountLayers(root,signal,options={}){
   const caption=real?'左膝灵敏度':tiny?'损失反传':'输出灵敏度';
   find('[data-ml-mode="1"]').textContent=caption;
   find('.ml-heading h3').textContent=names[model];
-  find('.ml-source').textContent=real?'L01 首帧 · 482,900 步':tiny?'隐藏单元数 · '+width:'教学权重 · 固定初始化';
+  find('.ml-source').textContent=real?'L01 首帧 · 674,200 步':tiny?'隐藏单元数 · '+width:'教学权重 · 固定初始化';
   find('[data-ml-net]').parentNode.hidden=!real;
   find('.ml-width').hidden=!tiny;
   find('.ml-over span').textContent=back?(tiny?'损失梯度':traits[model][1]+' 的局部梯度'):encoder()?'参考运动 → 目标编码':real?'32 维编码 + 103 维观测':tiny?'等价扩展 · '+(4*width+1)+' 参数':'前向计算 · '+traits[model][1];

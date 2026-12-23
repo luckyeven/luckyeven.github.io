@@ -1,4 +1,4 @@
-// Set B93_V5_PT to the original 482900-step latest.pt for independent finite differences.
+// Set B93_V5_PT to the original 674200-step latest.pt for independent finite differences.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -54,11 +54,11 @@ test('L01 Actor display keeps full channel counts and source-major, binned edges
 });
 
 test('only the observed knee changes at the normalized decoder input',()=>{
- const actions=[.55058223,.51552379,.53212112];
+ const actions=[.50267261,.50336361,.51717150];
  close(base[1][0][4].rep[3].value,cycle.play.action[3]);
- close(base[0][1][4].m,.089133203);
- close(base[1][1][0].m,.058421284);
- assert.equal(base[1][1][0].peak,33);
+ close(base[0][1][4].m,.123525813);
+ close(base[1][1][0].m,.055696271);
+ assert.equal(base[1][1][0].peak,2);
  assert.throws(()=>layersFor(.17),RangeError);
  for(const [i,delta] of deltas.entries()){
   const [enc,[dec]]=layersFor(delta);
@@ -66,7 +66,7 @@ test('only the observed knee changes at the normalized decoder input',()=>{
   assert.equal(dec[0].rep[5].index,45);
   for(const [k,r] of dec[0].rep.entries()){
    const change=r.value-base[1][0][0].rep[k].value;
-   if(r.index===45)close(change,delta*1.683487);
+   if(r.index===45)close(change,delta*1.694);
    else assert.equal(change,0);
   }
   close(dec[4].rep[3].value,actions[i]);

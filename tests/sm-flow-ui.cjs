@@ -61,26 +61,28 @@ async function inspect(browser,width,height){
  await click('[data-input="1"]');
  assert.ok(await at('[data-action]').isDisabled());
  await click('[data-input="0"]');await click('[data-action]');
- await note(/0.515524.*0.40489/);
+ await note(/0.503364.*0.39534/);
  if(process.env.B93_V5_PT && width===1280){
   const buffer=require('node:fs').readFileSync(process.env.B93_V5_PT);
   const network=[];page.on('request',r=>{if(r.method()!=='GET'||r.url().includes('latest'))network.push(r.url())});
   const input=at('.fl-local input');
   await input.setInputFiles({name:'latest 2.pt',mimeType:'application/octet-stream',buffer});
   await page.waitForFunction(()=>document.querySelector('.fl-local [role=status]').textContent.includes('课程权重相同'));
-  assert.match(await at('.fl-local p').innerText(),/0.515524/);
+  // The displayed browser and Torch results can round in opposite directions.
+  const knee=Number((await at('.fl-local p').innerText()).match(/a\[3\] = ([\d.]+)/)?.[1]);
+  assert.ok(Math.abs(knee-0.503363609)<1e-6);
   await input.setInputFiles({name:'latest.pt',mimeType:'application/octet-stream',buffer:Buffer.from('wrong')});
   await page.waitForFunction(()=>!document.querySelector('[data-import]').disabled);
   assert.equal(await at('.fl-local p').isVisible(),false);
   assert.deepEqual(network,[]);
  }
  assert.equal(await at('.fl-channels select').inputValue(),'3');
- await at('.fl-channels select').selectOption('4');assert.match(await at('.fl-channels p').innerText(),/0.13711/);
+ await at('.fl-channels select').selectOption('4');assert.match(await at('.fl-channels p').innerText(),/0.15662/);
  await step(2);await click('[data-answer="1"]');
  await fill('.fl-clock input',10);
- assert.match(await at('.fl-robot canvas').getAttribute('aria-label'),/0.4947/);
+ assert.match(await at('.fl-robot canvas').getAttribute('aria-label'),/0.4933/);
  assert.equal(await seek.inputValue(),'2');
- await fill('.fl-clock input',20);await note(/0.490753/);await counts(0,0,0);
+ await fill('.fl-clock input',20);await note(/0.487627/);await counts(0,0,0);
  await click('[data-view="2"]');await click('[data-view="0"]');
  assert.equal(await at('.fl-clock input').inputValue(),'20');
  await step(3);await wm('reset');await note(/切断/);await wm('continue');
@@ -110,7 +112,7 @@ async function inspect(browser,width,height){
  await fill('.fl-slider input',2.8);assert.ok(await at('[data-fl="descend"]').isDisabled());
  await step(22);await counts(2,1,0);await lab('one');await counts(2,1,1);
  await lab('run');await page.waitForFunction(()=>document.querySelector('[data-steps]').textContent==='20 / 20',null,{timeout:12000});
- await counts(2,1,20);await step(23);await lab('compare');assert.equal(await at('[data-new]').innerText(),'0.515724');await lab('compare');await note(/新记录/);
+ await counts(2,1,20);await step(23);await lab('compare');assert.equal(await at('[data-new]').innerText(),'0.503564');await lab('compare');await note(/新记录/);
  await click('[data-fnext]');await click('[data-test="1"]');
  assert.match(await at('.sf-summary [role=status]').innerText(),/反向传播/);
  await click('[data-start]');await counts(0,0,0);

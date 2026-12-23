@@ -235,3 +235,7 @@ footer{min-height:48px;gap:5px}
   footer{min-height:32px}
   #replay{font-size:.78rem;padding:4px 10px}
 }
+@media(max-width:520px){
+ .stagebar #name{white-space:normal;line-height:1.25;text-wrap:balance}
+ #study.warning #context{font-variant-numeric:tabular-nums}
+}

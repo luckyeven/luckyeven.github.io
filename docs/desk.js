@@ -427,7 +427,7 @@ function attach(){
  });
  if(type!=='paper'){
    const key=isGuide?'derive':type+'='+encodeURIComponent(params.get(type));
-   import('./proof.js').then(m=>{proof=m;return m.install(article,key,formula)});
+   import('./proof.js?v=674200').then(m=>{proof=m;return m.install(article,key,formula)});
  }
  paint();scrolled();requestAnimationFrame(scrolled);
  const id=params.get('note'),target=id&&notes(storage).find(n=>n.id===id&&n.page===page);

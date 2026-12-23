@@ -116,7 +116,7 @@ const bptt={
 };
 // One row represents one sample, each dot a group of features. Shapes follow
 // the motion-only example. The four modules do not share a single loss.
-const networkSrc='https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/src/supermimic/';
+const networkSrc='https://github.com/luckyeven/supermimic/blob/23875f311aa9ce45a14c4616f986a43e614c99d6/src/supermimic/';
 export const networks=[
  {name:'目标编码',widths:[710,512,256,128,32],
   input:'策略读取 10 帧参考动作。每帧包含关节角、关节角速度、相对位置与旋转表示，共 71 个分量。各列按训练统计量归一化后输入编码器。',
@@ -129,14 +129,14 @@ export const networks=[
  {name:'动作解码',widths:[135,512,256,128,31],
   input:'同一目标下，左腿弯曲与伸直可能需要不同的动作指令。按环境逐行拼接目标编码 z 与本拍身体观测。',
   equation:'32 + (72 + 31) = 135',source:'models.py#L190-L203',
-  output:'每个关节对应一个输出。末层保留线性值，随后按各轴比例换算目标角。以左膝为例，原始指令 0.809743 乘 π/4，零位为 0，结果约 0.636 rad。',
+  output:'每个关节对应一个输出。末层保留线性值，随后按各轴比例换算目标角。以左膝为例，原始指令 0.826497 乘 π/4，零位为 0，结果约 0.649 rad。',
   result:'目标角 = 动作 × 缩放 + 零位',
   seed:'动作影响本拍代价，也会通过预测出的下一状态改变后续收益。把各条路径对动作的导数相加，再求输出层的梯度。这里用负回报作为损失。',
   derivative:'L = −平均想象回报',
   boundary:'拼接操作的反向传播按原列顺序拆分梯度。前 32 列传回目标编码器，后 103 列沿观测回到更早的想象步骤。各拍共用一套策略参数，优化器在汇总后更新一次。'},
  {name:'Critic',widths:[817,256,128,1],
   input:'地面摩擦等条件会改变落脚状态和后续回报。价值网络直接读取当前状态、完整目标和仿真条件，不经过策略的目标编码器。',
-  equation:'72 + 710 + 35 = 817',source:'envs/world_model_env.py#L137-L143',
+  equation:'72 + 710 + 35 = 817',source:'envs/world_model_env.py#L147-L153',
   output:'每个样本输出一个标量 V，表示从当前状态开始的期望折扣回报。末状态的价值用于估计想象窗口结束后的回报。',
   result:'V = W h + b',
   seed:'这里演示价值拟合。固定由奖励和旧估值算出的目标 R。若估值 V 偏高，平方误差对 V 的导数为正，沿负梯度可降低估值。下式只看一个样本。',
@@ -181,24 +181,24 @@ export function layerReadout(c,frame){
   if(!i)return info(['参考运动输入','动作解码器输入','价值网络输入','预测所需的条件'][c],net.equation,net.input,
    '本例每批处理 64 行数据。每行是一条样本，列数是每条样本的特征数。所有行共用这套参数，增加样本数不会增加权重。',net.source);
   if(op==='linear')return info('线性变换','W ['+n+', '+d+'] × x ['+d+'] + b ['+n+']',
-   '每个神经元把 '+d+' 个输入分别乘上权重，求和后加一个偏置。'+(first?'以正文第 95 帧为例，第一个神经元输出 −0.04717。':'使用 '+n+' 组权重和偏置，得到 '+n+' 个输出。'),
+   '每个神经元把 '+d+' 个输入分别乘上权重，求和后加一个偏置。'+(first?'以正文第 95 帧为例，第一个神经元输出 −3.14530。':'使用 '+n+' 组权重和偏置，得到 '+n+' 个输出。'),
    '对一行输入 x，取权重矩阵 W 的第 j 行，得到 yⱼ = Σᵢ Wⱼᵢ xᵢ + bⱼ。PyTorch 把权重存成 [输出数, 输入数]。批量计算时把每条样本排成行，写成 Y = XWᵀ + b。');
   if(op==='norm')return info('层归一化','u = γ × (y − μ) / √(σ² + ε) + β',
-   '将同一样本的 '+n+' 个分量减去均值，再除以加稳定项后的方差平方根。每列各有可学习的增益 γ 和偏移 β。'+(first?'第一项从 −0.04717 变到 −0.02404。':''),
+   '将同一样本的 '+n+' 个分量减去均值，再除以加稳定项后的方差平方根。每列各有可学习的增益 γ 和偏移 β。'+(first?'第一项从 −3.14530 变到 −0.90172。':''),
    'μ 和 σ² 是当前样本这一层的均值和方差，每次前向都重新计算。ε 防止分母太小。输入端的归一化则沿用训练期间累计的统计量。');
   if(op==='gelu')return info('GELU 激活','h = u × Φ(u)',
-   'Φ(u) 是标准正态分布曲线下，u 左侧的面积。'+(first?'当 u = −0.02404 时，这块面积约为 0.4904。两数相乘，得到 −0.01179。':'输入为 1 时约保留 84%，输入为 −1 时约保留 16%。同一个神经元对不同输入的响应会变。'),
+   'Φ(u) 是标准正态分布曲线下，u 左侧的面积。'+(first?'当 u = −0.90172 时，这块面积约为 0.1836。两数相乘，得到 −0.16556。':'输入为 1 时约保留 84%，输入为 −1 时约保留 16%。同一个神经元对不同输入的响应会变。'),
    'GELU 不增加参数和列数。当输入趋于正无穷时，输出趋近输入。当输入趋于负无穷时，输出趋近于零。去掉层归一化与激活函数后，多层仿射变换可合并为一层。');
   if(op==='tanh')return info('限制目标编码范围','z = tanh(u)',
-   '把每个编码分量限制在 −1 到 1 之间。示例中第一项从 −0.109126 变成约 −0.108695。再把这 32 列放在解码器输入的最前面。',
+   '把每个编码分量限制在 −1 到 1 之间。示例中第一项从 −0.548123 变成约 −0.499112。再把这 32 列放在解码器输入的最前面。',
    'tanh 本身没有可训练的系数。表中的参数属于生成 u 的最后一个线性层。这里对目标编码限幅，解码器的动作输出端没有这一步。',net.source);
-  return info('末层线性输出',net.result,net.output,'末层直接把 '+d+' 个特征映射成 '+n+' 个数。这里没有 LayerNorm 和 GELU。'+(c===0?'随后对编码应用 tanh 限幅。':''),['models.py#L190-L203','models.py#L78-L98','learners/policy_learner.py#L165-L171','representations.py#L418-L457'][c]);
+  return info('末层线性输出',net.result,net.output,'末层直接把 '+d+' 个特征映射成 '+n+' 个数。这里没有 LayerNorm 和 GELU。'+(c===0?'随后对编码应用 tanh 限幅。':''),['models.py#L190-L203','models.py#L78-L98','learners/policy_learner.py#L165-L171','representations.py#L363-L402'][c]);
  }
  if(!i)return info('梯度计算与参数写入','清空梯度 → 反传 → 裁剪 → 更新',net.boundary,
   '反传只计算并累积梯度，到 optimizer.step() 才写入参数。这份实现把各多层感知机中首尾之间的线性层权重交给 Muon，其余可训练参数交给 Adam。','learners/learner_utils.py#L13-L58');
  if(op==='tanh'||op==='seed')return info('从损失开始',net.derivative,net.seed,
   '梯度的每个分量表示损失对相应变量的偏导数。反向箭头沿计算依赖逆序传播，跨时刻的贡献累加至共享参数。',
-  [actorSource,actorSource,'learners/policy_learner.py#L173-L198','learners/wm_learner.py#L120-L136'][c]);
+  [actorSource,actorSource,'learners/policy_learner.py#L173-L198','learners/wm_learner.py#L113-L129'][c]);
  if(op==='gelu')return info('GELU 的反向传播','∂h/∂u = Φ(u) + u × φ(u)',
   '每个输入只影响自己这一列的激活值。把传回的梯度乘以该处的斜率。例如 u = 0 时，斜率为 0.5，传回的梯度也减半。',
   'h = u × Φ(u)。用乘积求导，第一项来自 u 的导数，第二项来自 Φ 的导数 φ。φ 是标准正态分布的概率密度。');

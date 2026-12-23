@@ -1,7 +1,7 @@
-import {clips,release} from './motions/verified-index.js?v=492900';
-import {seriesNames} from './motions/series.js?v=5';
+import {clips,release} from './motions/verified-index.js?v=674200';
+import {seriesNames} from './motions/series.js?v=674200';
 import {jointLabel} from './b93-names.js';
-import {fps, fpsType, jointNames, samples} from './sm-motion-data.js?v=95';
+import {fps, fpsType, jointNames, samples} from './sm-motion-data.js?v=674200';
 
 const repo = 'https://github.com/luckyeven/supermimic/blob/'+release.revision+'/data/b93_all_v5/';
 const frameNames = ['首帧', '中间帧', '末帧'];

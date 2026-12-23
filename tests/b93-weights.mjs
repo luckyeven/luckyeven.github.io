@@ -133,12 +133,12 @@ test('reject mismatched task, malformed provenance, layer shape and corrupt tens
 if(process.env.B93_V5_PT)test('The course snapshot matches PyTorch CPU float32 tensors byte-for-byte',async()=>{
  const hash=buf=>createHash('sha256').update(buf).digest('hex');
  const file=readFileSync(process.env.B93_V5_PT);
- assert.equal(hash(file),'d800d2f4654cb050169152f69f6b0f8544775708bc663ef80ab1378c3d878586');
+ assert.equal(hash(file),'584d63a17f75fcaba5e5f2b51b5f13dbc63ac3ba6868cb4497ba578e1ff69ee8');
  const {weights,step,exact,sourceMatch}=await inspectLocalB93(Uint8Array.from(file).buffer);
- assert.equal(exact,false);assert.equal(sourceMatch,true);
- assert.equal(step,482900);
+ assert.equal(exact,true);assert.equal(sourceMatch,true);
+ assert.equal(step,674200);
  const tensors=Object.fromEntries(Object.keys(weights).sort().map(k=>[k,hash(weights[k])]));
- assert.equal(hash(JSON.stringify(tensors)),'7b3f2cf1c8ff3875b4ee2c9935cbfb1aba2ed482379e57901ab6908f181cedf7');
+ assert.equal(hash(JSON.stringify(tensors)),'663c1418d44d831a83e43fd4a1fd4a3ab2c20992bfc139e1a497ce0b2d8ef544');
 });
 
 if(process.env.B93_VERIFIED_PT)test('default recording matches the local checkpoint without uploading it',async t=>{
@@ -146,7 +146,7 @@ if(process.env.B93_VERIFIED_PT)test('default recording matches the local checkpo
  const file=readFileSync(process.env.B93_VERIFIED_PT);
  const model=await inspectLocalB93(Uint8Array.from(file).buffer);
  assert.ok(model.exact&&model.sourceMatch);
- assert.equal(model.step,492900);
+ assert.equal(model.step,674200);
  assert.equal(net.mock.callCount(),0);
 });
 
@@ -166,9 +166,9 @@ if(process.env.B93_PROJECT_DIR)test('pair config.json with this training source 
  assert.ok(issues.some(i=>i.includes('20 ms')));
  // SHA-256 of the changed config.source calculated by train_b93.fingerprint().
  const changed=raw.replace(/"L01": "[a-f0-9]{64}"/,'"L01": "'+'9'.repeat(64)+'"');
- const onlyData=await diagnoseB93(changed,{...m,sourceMatch:false,fingerprint:'30485823dab81fd38e8c5710766907d2296e1c809019f259eea16f461892a710'});
+ const onlyData=await diagnoseB93(changed,{...m,sourceMatch:false,fingerprint:'28c73b478deacaf9dd5829e65ba2cbe0e10de6c9359d76ee40686c072141de50'});
  assert.equal(onlyData.issues.length,0);assert.match(onlyData.changes.join(),/L01/);
  const gains=changed.replace('"stiffness": 25.58111523237732','"stiffness": 25.681115232377323');
- const changedPD=await diagnoseB93(gains,{...m,sourceMatch:false,fingerprint:'2aa720daf12b9775de7a18d6a403251bbf7d1ce53630bb8cdf363902e959dc2a'});
+ const changedPD=await diagnoseB93(gains,{...m,sourceMatch:false,fingerprint:'71947e9ecf959eafe16b302d71fbde87c104dca2d304ef0827c223a90775dd11'});
  assert.match(changedPD.issues.join(),/left_ankle_pitch/);
 });

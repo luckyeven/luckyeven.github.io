@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {getSequence} from '../docs/motions/policy-source.js';
-import {clips,release} from '../docs/motions/verified-index.js?v=492900';
+import {clips,release} from '../docs/motions/verified-index.js?v=674200';
 
 const {B93_V5_DIR:dir}=process.env;
 const spin=clips.find(c=>c.id==='show-spin');
@@ -33,8 +33,8 @@ test('published hashes override caller metadata and protect both download paths'
     return new Response(data);
   });
   await assert.rejects(getSequence({...spin,npz:hash}),/SHA-256/);
-  assert.deepEqual(urls,['data/b93_all_v5/show-spin.npz']
-    .flatMap(path=>[raw+path,cdn+path]));
+  assert.equal(urls[0],new URL('../docs/motions/v5/show-spin.npz?v='+spin.npz.slice(0,12),import.meta.url).href);
+  assert.deepEqual(urls.slice(1),[raw,cdn].map(root=>root+'data/b93_all_v5/show-spin.npz'));
 });
 
 test('abort never triggers a retry',async t=>{
@@ -52,7 +52,7 @@ test('all six fields match NumPy values in frame order, including Fortran-layout
   {skip:!dir},async t=>{
     const http=t.mock.method(globalThis,'fetch',()=>{throw Error('unexpected HTTP')});
     const digest=createHash('sha256');
-    assert.equal(clips.length,64);
+    assert.equal(clips.length,71);
     for(const id of clips.map(c=>c.id).sort()){
       const data=readFileSync(join(dir,id+'.npz'));
       const seq=await getSequence(id,undefined,data);
@@ -71,20 +71,20 @@ test('all six fields match NumPy values in frame order, including Fortran-layout
       }
     }
     // Python SHA-256 over np.ascontiguousarray(archive[key]).tobytes()
-    // in the field order above, sorted by clip ID, at d7666ed.
-    assert.equal(digest.digest('hex'),'77f13c8c2a83c52a4ffd7a5b3d48caaff666bb005657a962d857220a63d0ae7a');
+    // in the field order above, sorted by clip ID, at 23875f3.
+    assert.equal(digest.digest('hex'),'f21cf378cdbe97194c5aaeaf41cc78d861782cea883e80ec16c2eecda9a0a803');
     assert.equal(http.mock.callCount(),0);
   });
 
 test('a corrupt response falls back to the same pinned clip on jsDelivr',{skip:!dir},async t=>{
   const data=readFileSync(join(dir,spin.id+'.npz'));
-  const http=t.mock.method(globalThis,'fetch',async url=>new Response(url.startsWith(raw)?'bad':data));
+  const http=t.mock.method(globalThis,'fetch',async url=>new Response(url.startsWith(cdn)?data:'bad'));
   const seq=await getSequence(spin);
-  assert.equal(http.mock.callCount(),2);
+  assert.equal(http.mock.callCount(),3);
   assert.deepEqual(seq,await getSequence(spin,undefined,new Blob([data])));
   data[128]^=1;
   await assert.rejects(getSequence(spin,undefined,data),/SHA-256/);
-  assert.equal(http.mock.callCount(),2);
+  assert.equal(http.mock.callCount(),3);
 });
 
 test('all three rise references load from the site before either external source',async t=>{

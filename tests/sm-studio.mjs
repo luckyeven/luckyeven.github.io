@@ -7,9 +7,9 @@ import {pass,update} from '../docs/sm-neural.js';
 import {tour} from '../docs/sm-source.js';
 import {projects,starter} from '../docs/sm-projects.js';
 const file=name=>readFileSync(new URL('../docs/'+name,import.meta.url),'utf8');
-test('91 concise explanations and routes cover all 12 lessons',()=>{
+test('92 concise explanations and routes cover all 12 lessons',()=>{
  assert.equal(lessons.length,12);
- assert.equal(chapters.flat().length,91);
+ assert.equal(chapters.flat().length,92);
  for(const [i,m] of lessons.entries()){
   assert.equal(chapters[i].length,m.html.match(/<h3>/g).length);
   for(const [url,label] of links[i]){
@@ -65,8 +65,8 @@ test('browser exercises use the four-beat probability and recorded CPU samples',
  assert.equal(pendulum(200).before,pendulum(16).before);
  assert.equal(traces.after.length,201);
  assert.ok(traces.after.every(v=>Math.abs(v)<.5));
- assert.equal(knee(95).error.toFixed(2),'-0.85');
- assert.equal(knee(100).error.toFixed(2),'-2.58');
+ assert.equal(knee(95).error.toFixed(2),'3.48');
+ assert.equal(knee(100).error.toFixed(2),'2.47');
  for(let frame=75;frame<=115;frame++){
   const {ref,actual}=knee(frame);
   assert.ok(Math.min(ref,actual)>32&&Math.max(ref,actual)<49);

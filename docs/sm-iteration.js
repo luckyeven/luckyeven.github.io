@@ -2,9 +2,9 @@ import {mountXuandun} from './sm-xuandun.js?v=2';
 import {poseFromFrame,RAD} from './b93-model.js?v=8';
 
 // One successful learning event, after replay warm-up. Code excerpts from
-// luckyeven/supermimic, d7666ed, Apache-2.0. Common indentation removed.
+// luckyeven/supermimic, 23875f3, Apache-2.0. Common indentation removed.
 // Copyright 2026 The SuperMimic Authors. See the license link in the player.
-const base='https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/';
+const base='https://github.com/luckyeven/supermimic/blob/23875f311aa9ce45a14c4616f986a43e614c99d6/';
 const files=['runners/supermimic_runner','learners/wm_learner','learners/policy_learner','envs/world_model_env','learners/learner_utils'];
 const stages=['采集','动力学','想象','反传','估值'];
 const fmt=n=>n.toLocaleString('en-US');
@@ -18,30 +18,30 @@ export function iteration(envs=1096){
   states.push({stage,frame,title,tensor,flow,desc,file:files[file]+'.py',ln,src,ms,step,count:[...count]});
  }
  add(0,95,'参考目标与关节指令',`actions  [${envs}, 31]`,['目标 + 观测','Actor','动作'],
-  `L01 第 95 帧的左膝参考角为 37.35°。每个环境提供 710 维目标和 103 维观测。Actor 通过前向推理输出 31 个关节指令。`,0,466,'actions = self.policy_learner.actor(actor_td)');
+  `L01 第 95 帧的左膝参考角为 37.35°。每个环境提供 710 维目标和 103 维观测。Actor 通过前向推理输出 31 个关节指令。`,0,463,'actions = self.policy_learner.actor(actor_td)');
  add(0,95,'仿真器前进 20 毫秒',`curr_states  [${envs}, 75]`,['动作','刚体仿真','下一状态'],
-  '推进仿真前保存本次原始动作和上一次动作。推进后，用第 95 帧目标计算姿态跟踪奖励，再切换到下一帧目标。',0,333,'next_obs, rewards, dones, extras = self.env.step(actions)');
+  '推进仿真前保存本次原始动作和上一次动作。推进后，用第 95 帧目标计算姿态跟踪奖励，再切换到下一帧目标。',0,330,'next_obs, rewards, dones, extras = self.env.step(actions)');
  add(0,96,'记录动作执行前的状态',`raw_actions  [${envs}, 31]`,['状态 + 动作','经验池','可抽样记录'],
-  `这次写入 ${fmt(envs)} 条记录，每个环境增加一行。记录包括执行前的状态、动作和仿真条件。同一回合的下一行提供动作执行后的状态。随后用新样本更新归一化统计。`,0,350,'self.replay_buffer.insert(TensorDict(fields, batch_size=[self.env.num_envs]))');
+  `这次写入 ${fmt(envs)} 条记录，每个环境增加一行。记录包括执行前的状态、动作和仿真条件。同一回合的下一行提供动作执行后的状态。随后用新样本更新归一化统计。`,0,347,'self.replay_buffer.insert(TensorDict(fields, batch_size=[self.env.num_envs]))');
  add(0,96,'学习调度与采样条件',`每拍平均学习 ${Number((envs/(2*B)).toFixed(4))} 次`,['重放比例','检查缓存','允许学习'],
-  `按稳定期计算，${envs} × 8 ÷ (2 × ${B} × 8) ≈ ${Number((envs/(2*B)).toFixed(4))}。调度器根据累计比例分配学习次数，经验池不足 8 行时跳过本次学习。以下演示一次已满足调度与采样条件的迭代。`,0,541,'for _ in range(should_train(step)):\n  if self.replay_buffer.num_transitions < self.cfg.wm.horizon:\n    continue');
+  `按稳定期计算，${envs} × 8 ÷ (2 × ${B} × 8) ≈ ${Number((envs/(2*B)).toFixed(4))}。调度器根据累计比例分配学习次数，经验池不足 8 行时跳过本次学习。以下演示一次已满足调度与采样条件的迭代。`,0,538,'for _ in range(should_train(step)):\n  if self.replay_buffer.num_transitions < self.cfg.wm.horizon:\n    continue');
  add(1,80,'从经验池抽两个批次',`state  [2, ${B}, 8, 75]`,['经验池','连续 8 行','两批窗口'],
-  `每批抽 ${fmt(B)} 段。每段来自同一环境，前七行不能出现回合结束。举例用 L01 的 80–87 帧和 88–95 帧，实际两批各自随机抽取。`,1,105,'batches = torch.stack([td.select("state", "action", "sim_ctx") for td in data])');
+  `每批抽 ${fmt(B)} 段。每段来自同一环境，前七行不能出现回合结束。举例用 L01 的 80–87 帧和 88–95 帧，实际两批各自随机抽取。`,1,98,'batches = torch.stack([td.select("state", "action", "sim_ctx") for td in data])');
  for(let n=1;n<=2;n++){
   const start=72+n*8;
   for(let k=1;k<=7;k++){
    add(1,start+k,`第 ${n} 批 · 第 ${k} / 7 次预测`,`actions[:, ${k-1}]  [${B}, 31]`,['日志动作','动力学','预测状态'],
    k===1?'起点来自仿真日志。72 个状态量、31 个处理过的动作量和 35 个仿真条件拼成 138 列。网络输出 37 个速度增量，再积分得到姿态。':
    k===7?'第 8 行提供最后一个监督目标。执行第 8 行动作需要第 9 行作为对照，已超出窗口范围。每个窗口产生 7 次预测。':
-   '状态输入来自上一次预测，动作输入来自采集日志。此阶段不调用 Actor。画面只标出窗口所在的参考帧。',1,163,'for k in range(actions.shape[1] - 1):\n  aux, rep_state = self.dynamics(rep_state, actions[:, k], aux, sim_ctx)',k===1||k===7?2700:460);
+   '状态输入来自上一次预测，动作输入来自采集日志。此阶段不调用 Actor。画面只标出窗口所在的参考帧。',1,156,'for k in range(actions.shape[1] - 1):\n  aux, rep_state = self.dynamics(rep_state, actions[:, k], aux, sim_ctx)',k===1||k===7?2700:460);
   }
   add(1,start+7,`第 ${n} 批 · 计算状态误差`,`pred_rep_states  [${B}, 7, 72]`,['模型预测','对照仿真','状态损失'],
-  '把预测和日志中后七行的仿真状态逐项比较。位置、旋转和速度按各自尺度换算后，合计 74 个误差分量。此处的监督目标是仿真结果，图上的参考动作只标示时间。',1,190,'loss_state = (group_mse * weights * widths).sum() / widths.sum()');
+  '把预测和日志中后七行的仿真状态逐项比较。位置、旋转和速度按各自尺度换算后，合计 74 个误差分量。此处的监督目标是仿真结果，图上的参考动作只标示时间。',1,183,'loss_state = (group_mse * weights * widths).sum() / widths.sum()');
   add(1,start+7,`动力学权重更新 ${n} / 2`,'loss_state  标量',['状态损失','反传','动力学'],
-   n===1?'七次预测共用同一组动力学参数。对整批损失执行一次反向传播，裁剪梯度范数后写入新参数。第二批使用更新后的模型。':`两批共比较 ${fmt(2*B*7)} 次状态转移。随后固定动力学参数，通过预测轨迹计算策略梯度。`,1,136,'_optimize_step(self.optimizers, loss_state, self._all_params, max_norm=1.0)',3000,0);
+   n===1?'七次预测共用同一组动力学参数。对整批损失执行一次反向传播，裁剪梯度范数后写入新参数。第二批使用更新后的模型。':`两批共比较 ${fmt(2*B*7)} 次状态转移。随后固定动力学参数，通过预测轨迹计算策略梯度。`,1,129,'_optimize_step(self.optimizers, loss_state, self._all_params, max_norm=1.0)',3000,0);
  }
  add(2,95,'重新抽取想象起点',`start["state"]  [${B}, 75]`,['经验池','独立采样','起点'],
-  `另抽 ${fmt(B)} 个起点。历史长度为 1，每个起点只需一行记录，与上一窗口独立采样。本例以第 95 帧为起点，在世界模型中推演。`,3,201,'if history_length == 1:\n  return buffer.sample(1, batch_size).squeeze(1)');
+  `另抽 ${fmt(B)} 个起点。历史长度为 1，每个起点只需一行记录，与上一窗口独立采样。本例以第 95 帧为起点，在世界模型中推演。`,3,211,'if history_length == 1:\n  return buffer.sample(1, batch_size).squeeze(1)');
  for(let t=0;t<16;t++){
   const desc=t<4?'从本拍观测重新选动作。动力学网络预测下一状态，按跟踪误差和动作代价评分。图中为本次评分所用的参考姿态。':
    t<8?'每步奖励乘以时间折扣与此前累计的存活权重。终止概率参与求导，早期动作可通过该概率影响后续奖励的权重。':
@@ -69,7 +69,7 @@ export function iteration(envs=1096){
   '比较本批估值与固定目标，取误差平方的平均值，每个小批更新一次 Critic。五轮都复用同一排列，Actor 和动力学参数保持不动。',2,194,'loss = (returns[idx] - self.critic(obs[idx])).pow(2).mean()\n_optimize_step(\n  self.critic_optimizers, loss, self.critic.parameters(), max_norm=1.0\n)',i===0||i===19?2350:370,2);
  }
  add(4,null,'学习计数加一，回到采集','local.updates  +1',['动力学 ×2','策略 ×1','价值 ×20'],
-  `这次学习共完成 23 次网络更新。下一次采集用新策略驱动 ${fmt(envs)} 台仿真机器人。对相同观测，新策略可能输出不同的动作。`,0,568,'local.updates += 1');
+  `这次学习共完成 23 次网络更新。下一次采集用新策略驱动 ${fmt(envs)} 台仿真机器人。对相同观测，新策略可能输出不同的动作。`,0,565,'local.updates += 1');
  return states;
 }
 
@@ -143,8 +143,8 @@ export function mount(root,{signal,go,option}){
  const el=document.createElement('section');
  el.className='it-b93';root.append(el);
  const q=s=>el.querySelector(s);
- el.innerHTML=`<div class="it-setup"><div>以第 95 帧的左膝动作为例，追踪一次完整的训练迭代。</div>
-  <label>并行环境 <select data-env aria-label="并行环境数"><option value="1096">1,096 · 随附配置</option><option value="256">256 · 试跑配置</option></select></label></div>
+ el.innerHTML=`<div class="it-setup"><div>以左膝为例，逐帧查看常规训练的 16 步推演。翻腾专项将推演延长至 32 步。</div>
+  <label>并行环境 <select data-env aria-label="并行环境数"><option value="1096">1,096 · 常规配置</option><option value="256">256 · 试跑配置</option></select></label></div>
  <div class="card it-deck">
  <div class="it-tabs" aria-label="跳到训练阶段">${stages.map((s,i)=>`<button type="button" data-stage="${i}"><small>0${i+1}</small>${s}</button>`).join('')}</div>
  <div class="it-stick"><div class="it-timeline"><input type="range" aria-label="训练步骤" min="1" step="1"><output></output></div>
@@ -164,7 +164,7 @@ export function mount(root,{signal,go,option}){
  <div class="it-end"><p>玄盾 B93 的 URDF 模型按 L01 第 80–111 帧的参考姿态运动。曲线表示左膝参考角，每帧相隔 20 毫秒。抽样顺序为教学示例，未运行训练或记录预测轨迹。分段条统计各网络的更新次数。</p>
  <button data-source>对照训练源码 ↗</button></div>
  </div>
- <div class="it-credit"><a href="${base}data/b93_all_v5/L01.npz">L01 数据</a> · <a href="${base}src/supermimic/scripts/train_b93.py#L146-L166">训练配置</a> · 源码节选省略公共缩进 © 2026 The SuperMimic Authors · <a href="${base}LICENSE">Apache 2.0</a></div>`;
+ <div class="it-credit"><a href="${base}data/b93_all_v5/L01.npz">L01 数据</a> · <a href="${base}src/supermimic/scripts/train_b93.py#L223-L246">训练配置</a> · 源码节选省略公共缩进 © 2026 The SuperMimic Authors · <a href="${base}LICENSE">Apache 2.0</a></div>`;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const env=q('[data-env]'),slider=q('.it-timeline input'),speed=q('[data-speed]'),play=q('[data-play]');
  const tabs=[...el.querySelectorAll('[data-stage]')],counts=[...el.querySelectorAll('.it-score>div')];

@@ -21,9 +21,9 @@ sys.path.insert(0, str(project.resolve()))
 from scripts.b93_play_policy import Simulator
 
 sim = Simulator(project / "checkpoints/latest")
-digest = "d800d2f4654cb050169152f69f6b0f8544775708bc663ef80ab1378c3d878586"
-if sim.actor.hash != digest or sim.actor.step != 482900 or sim.cfg["checkpoint_sha256"] != digest:
-    raise ValueError("Expected the 482900-step course checkpoint")
+digest = "584d63a17f75fcaba5e5f2b51b5f13dbc63ac3ba6868cb4497ba578e1ff69ee8"
+if sim.actor.hash != digest or sim.actor.step != 674200 or sim.cfg["checkpoint_sha256"] != digest:
+    raise ValueError("Expected the 674200-step course checkpoint")
 knee = sim.cfg["joints"].index("left_knee_pitch")
 if knee != 3 or sim.steps != 8 or sim.m.opt.timestep != .0025:
     raise ValueError("Unexpected actuator order or control rate")

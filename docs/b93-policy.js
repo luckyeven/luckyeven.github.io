@@ -1,4 +1,4 @@
-// Browser port of luckyeven/supermimic scripts/b93_play_policy.py at d7666ed.
+// Browser port of luckyeven/supermimic scripts/b93_play_policy.py at 23875f3.
 // The motion encoder and decoder are evaluated as data, never executable code.
 const networks=[
   ['encoders.motion.',[710,512,256,128,32]],
@@ -135,7 +135,7 @@ export function runB93({weights,seq,signal,onProgress}){
   return new Promise((resolve,reject)=>{
     signal?.throwIfAborted?.();
     if(!globalThis.Worker||!globalThis.WebAssembly)throw Error('当前环境不支持网页仿真');
-    const worker=new Worker(new URL('./b93-sim.js?v=2',import.meta.url),{type:'module'});
+    const worker=new Worker(new URL('./b93-sim.js?v=674200',import.meta.url),{type:'module'});
     function finish(cb,value){
       signal?.removeEventListener('abort',cancel);
       worker.terminate();cb(value);

@@ -15,7 +15,7 @@ test('all comparison entries ask for a framework first, while the tracking lab i
 
 test('select and switch preserve each motion and the import help anchor',()=>{
  const sm=frameworks.find(f=>f.id==='supermimic');
- assert.equal(sm.clips.length,64);
+ assert.equal(sm.clips.length,71);
  for(const {id} of sm.clips){
   const legacy=url('?clip='+id+'&compare=482900#formats');
   const chosen=selectionURL(legacy,sm);

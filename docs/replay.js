@@ -1,11 +1,11 @@
-import {selectionURL} from './replay-frameworks.js?v=4';
-import {clips,release} from './motions/verified-index.js?v=492900';
-import {getPlayback,referenceFrames,base,iterationLabel} from './motions/policy-data.js?v=3';
-import {getSequence} from './motions/policy-source.js?v=5';
-import {inspectLocalB93,diagnoseB93,B93_PT_LIMIT,B93_FINGERPRINT} from './b93-weights.js?v=4';
-import {runB93} from './b93-policy.js?v=2';
-import {axes,robotHash} from './b93-play-control.js?v=1';
-import {seriesNames} from './motions/series.js?v=5';
+import {selectionURL} from './replay-frameworks.js?v=674200';
+import {clips,release} from './motions/verified-index.js?v=674200';
+import {getPlayback,referenceFrames,base,iterationLabel,warningText} from './motions/policy-data.js?v=674200';
+import {getSequence} from './motions/policy-source.js?v=674200';
+import {inspectLocalB93,diagnoseB93,B93_PT_LIMIT,B93_FINGERPRINT} from './b93-weights.js?v=674200';
+import {runB93} from './b93-policy.js?v=674200';
+import {axes,robotHash} from './b93-play-control.js?v=674200';
+import {seriesNames} from './motions/series.js?v=674200';
 import {loadModel} from './b93-model.js?v=8';
 import {viewer} from './replay-view.js?v=2';
 import {validatePolicy,runPolicy} from './replay-engine.js?v=3';
@@ -145,7 +145,7 @@ function urlFor(id){
 function options(){
  configs.clear();configs.set('ref',ref);
  if(!lab)configs.set('default',{label:'默认策略',kind:iterationLabel,record:clip,
-   rmseDeg:clip.jointRMSE,rootRmseM:clip.rootRMSE,stop:clip.stop,reason:clip.reason});
+   rmseDeg:clip.jointRMSE,rootRmseM:clip.rootRMSE,stop:clip.stop,reason:clip.reason,turn:clip.turn});
  for(const item of labRuns)configs.set(item.key,item);
  for(const item of local)if(!item.id||item.id===clip.id)configs.set(item.key,item);
  if(!configs.has(left))left='ref';
@@ -216,7 +216,7 @@ async function compare(){
     let result;
     if(item.record)result=await getPlayback(item.record,signal);
     else if(lab)result=await runPolicy({clip,joints:data.joints,base:data.base,policy:item.policy,signal,onProgress});
-    else result=await runB93({weights:item.weights,seq,signal,onProgress});
+    else result=await runB93({weights:item.weights,seq:{...seq,id:clip.id},signal,onProgress});
     if(token!==busy)return;
     if(lab)Object.assign(result,labView.inspectTrack(clip,result));
     runs.set(key,{...item,...result});
@@ -240,7 +240,7 @@ async function compare(){
    const bad=lines.find(x=>x?.stop!=null);
    const imported=lines.filter(x=>x?.weights);
    const status=imported.some(x=>!x.sourceMatch)?'模型结构检查通过。':imported.length?'权重检查通过。':'';
-   tell(status+(bad?'检测到偏离，点下方超限帧查看。':'仿真完成，本段未触发高度或倾斜预警。'),!!bad);
+   tell(status+(bad?'检测到偏离，点下方帧号查看。':'仿真完成，本段未触发预警。'),!!bad);
   }
   if(!lab&&intent===manual&&!rAF&&!document.hidden&&right&&pending.some(([, ,x])=>!x.record)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
  }
@@ -321,14 +321,18 @@ function scores(){
   const el=document.createElement('div');el.className='score';el.dataset.side=i?'b':'a';
   const label=document.createElement('b');label.textContent=(lines[0]===lines[1]?'A / B　':i?'B　':'A　')+(x.record?x.label+' · 训练 '+iterationLabel:x.label);el.append(label);
   const metrics=[['关节',x.rmseDeg.toFixed(2)+'°'],['骨盆位置',(100*x.rootRmseM).toFixed(1)+' cm']];
+  if(x.turn)metrics.push(['末跳空中转体',x.turn.reasons.includes('missing_flight')?'腾空未达标':
+    x.turn.contact_frame==null?'未测得':x.turn.air_yaw_deg.toFixed(1)+'° / 360°']);
   if(Number.isFinite(x.saturation))metrics.push(['限矩',(100*x.saturation).toFixed(1)+'%']);
   const row=document.createElement('div');row.className='row';
   for(const [name,val] of metrics){
-   const cell=document.createElement('span'),strong=document.createElement('strong');strong.textContent=val;cell.append(name+' ',strong);row.append(cell);
+   const cell=document.createElement('span'),strong=document.createElement('strong');
+   if(name==='末跳空中转体')cell.className='turn-metric';
+   strong.textContent=val;cell.append(name+' ',strong);row.append(cell);
   }
   el.append(row);
   if(x.stop!=null){
-   const jump=document.createElement('button');jump.textContent='第 '+x.stop+' 帧 · '+x.reason+(lab?'':'超限')+' ↗';
+   const jump=document.createElement('button');jump.textContent='第 '+x.stop+' 帧 · '+(lab?x.reason:warningText(x))+' ↗';
    jump.onclick=()=>seek(x.stop);el.append(jump);
   }else if(!lab){
    const ok=document.createElement('small');ok.textContent='未触发高度或倾斜预警';el.append(ok);

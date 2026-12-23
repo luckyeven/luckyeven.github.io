@@ -1,7 +1,7 @@
 import {loadModel,poseFromFrame,RAD} from './b93-model.js?v=8';
 import {jointLabel} from './b93-names.js';
 import {frameLink} from './b93-lesson.js';
-import {closure,driveInfo,driveCsv} from './engineering-math.js?v=atlas2';
+import {closure,driveInfo,driveCsv} from './engineering-math.js?v=674200';
 const $=id=>document.getElementById(id);
 const el=(tag,t)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;return e;};
 const fmt=(x,n=2)=>Number(x.toFixed(n)).toString().replace('-','−');

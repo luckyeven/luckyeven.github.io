@@ -3,7 +3,7 @@ import {mapAt} from './map-courses.js';
 import {lessonAt} from './sm-route.js?v=1';
 import {pathsB93,lessonsB93} from './b93-path.js?v=edit1';
 import {courses,topics,tools,experiments,courseURL} from './engineering.js?v=atlas1';
-import {attachSearch} from './search-ui.js?v=guide3';
+import {attachSearch} from './search-ui.js?v=674200';
 import {recent,saveReturn} from './study-state.js?v=eng2';
 
 const $=id=>document.getElementById(id);

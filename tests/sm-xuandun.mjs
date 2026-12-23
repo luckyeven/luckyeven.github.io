@@ -17,8 +17,8 @@ test('both lesson viewers use the published URDF and the 31-axis order of Play',
  assert.deepEqual(cycle.joints,motion.joints);
  assert.deepEqual(cycle.joints,axes.map(a=>a[0]));
  assert.equal(knee,3);
- assert.equal(cycle.step,482900);
- assert.notEqual(cycle.sha256,release.checkpoint);
+ assert.equal(cycle.step,674200);
+ assert.equal(cycle.sha256,release.checkpoint);
  assert.equal(cycle.clip,'L01');
  assert.equal(cycle.frame,0);
 });
@@ -30,7 +30,7 @@ test('slider and final comparison use all eight recorded MuJoCo integration step
   if(i!==knee)assert.equal(delta,0);
   else assert.ok(Math.abs(delta-(updated[1]-initial[1]))<5e-8);
  }
- assert.ok(Math.abs(cycle.play.action[knee]-.515524)<1e-6);
+ assert.ok(Math.abs(cycle.play.action[knee]-.503364)<1e-6);
  assert.equal(cycle.dtMs,2.5);
  for(const trace of [cycle.play,cycle.exercise]){
   assert.equal(trace.states.length,9);
@@ -43,9 +43,9 @@ test('slider and final comparison use all eight recorded MuJoCo integration step
    assert.ok(add(basePosition,move).every((x,i)=>Math.abs(x-row[i])<1e-10));
   }
  }
- assert.equal(poseAt(cycle.play,10).q[knee],.494720678);
- assert.equal(poseAt(cycle.play,20).q[knee],.490752633);
- assert.equal(poseAt(cycle.exercise,20).q[knee],.490769563);
+ assert.equal(poseAt(cycle.play,10).q[knee],.493293846);
+ assert.equal(poseAt(cycle.play,20).q[knee],.48762708);
+ assert.equal(poseAt(cycle.exercise,20).q[knee],.48764407);
 });
 const {B93_V5_PT:pt,B93_V5_DIR:dir}=process.env;
 if(dir)test('input snapshot matches the original ten frames of L01.npz',async()=>{
@@ -59,8 +59,8 @@ if(dir)test('input snapshot matches the original ten frames of L01.npz',async()=
 if(pt)test('same checkpoint with another filename gives the recorded Play action without network access',async t=>{
  const network=t.mock.method(globalThis,'fetch',()=>{throw Error('Unexpected request')});
  const result=await compareL01(new File([readFileSync(pt)],'latest 2.pt'));
- assert.ok(result.course&&!result.recording);
- assert.equal(result.step,482900);
+ assert.ok(result.course&&result.recording);
+ assert.equal(result.step,674200);
  assert.equal(result.out.length,31);
  assert.ok(result.maxDiff<1e-5);
  await assert.rejects(compareL01(new File(['invalid'],'latest.pt')));

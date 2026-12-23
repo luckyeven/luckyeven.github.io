@@ -1,4 +1,4 @@
-import {mountLayers} from './sm-layers.js?v=2';
+import {mountLayers} from './sm-layers.js?v=674200';
 // Two scalar observations, two hidden neurons, one unconstrained scalar output.
 const start=[.6,-.4,.1,-.7,.5,-.1,.8,-.6,.05];
 const names=['w₁₁','w₁₂','b₁','w₂₁','w₂₂','b₂','v₁','v₂','c'];

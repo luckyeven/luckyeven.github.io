@@ -1,5 +1,5 @@
 // node --test tests/b93-policy.mjs
-// Set B93_V5_PT to the original step 482900 checkpoint for the PyTorch comparison.
+// Set B93_V5_PT to the original step 674200 checkpoint for the PyTorch comparison.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -95,7 +95,7 @@ test('implicit position targets drive MuJoCo and report deviations without clipp
 });
 if(process.env.B93_V5_PT)test('full actor matches Python CPU Play with rotated goals and last-frame padding',async()=>{
   const {weights,step}=await readB93(Uint8Array.from(readFileSync(process.env.B93_V5_PT)).buffer);
-  assert.equal(step,482900);
+  assert.equal(step,674200);
   const infer=compileB93(weights);
   const seq={
     root_pos_w:list(53,t=>[.003*t,-.001*t,.98+.02*Math.sin(.1*t)]),
@@ -107,12 +107,14 @@ if(process.env.B93_V5_PT)test('full actor matches Python CPU Play with rotated g
   const v=list(37,i=>.2*Math.sin(i)),prev=list(31,i=>.25*Math.sin(i));
   // b93_play_policy.Actor outputs for this synthetic sequence, before home + scale * action.
   const expected=[
-    [-.6503462,-.7164734,-.7380151,1.3370018,.5878797,-.3375951,1.9261836,1.1406201,.4523169,2.5765221,
-      .1488285,-.4235406,1.3542566,3.2101367,-1.9007714,-1.7683607,.1784662,.3556327,-1.5277822,.7150968,
-      -3.7798924,.7947494,-2.1110964,-.6127653,-.5009898,-.6189538,.5009013,-.5258494,-.2203057,.1891033,-3.2313344],
-    [-.5824925,-1.0332434,-.8720427,.9373635,.8665735,-1.3517692,1.431156,1.6920302,.9207653,2.4867563,
-      .3368766,-1.4282899,2.2397678,2.1851375,.0351859,-1.5295897,-.0257863,.3336591,-.8452185,-.312808,
-      -3.4149678,1.5451274,-1.7137433,-.5952066,-.6703121,-.5857568,-.140802,-1.5529391,.3553895,.5329525,-3.7814271]
+    [-0.25199994,0.0364903,-0.36562803,2.02804852,-0.569686,-0.05946846,2.62008381,-0.15892781,2.05613112,
+     3.56289935,-2.11928463,-0.38873091,-1.27556562,-0.20253921,-3.07585192,-0.07092532,0.47628093,0.02980016,
+     -1.89974821,-0.18018687,0.51408631,-0.35875875,-0.94166517,-0.78705496,-0.58047438,-0.29530555,-0.23018602,
+     -0.04375691,-0.69434744,-0.86565846,-1.50235236],
+    [0.2735661,0.52420944,-0.31378701,1.42248535,-1.2868216,-1.0323385,2.3114624,-0.53683138,2.64610696,
+     3.26706576,-2.12350011,-0.16799442,0.35658011,-0.29497242,-3.06814003,-0.46932372,0.25684142,-0.05653618,
+     -1.64146268,-0.28376591,0.16467267,-0.06937449,-0.79649556,-0.69604719,-0.94424319,0.30482668,-0.09206919,
+     0.40164095,-0.521887,-0.59209532,-1.97094452]
   ];
   for(const [i,t] of [0,42].entries()){
     const y=infer(q,v,seq,t,prev);

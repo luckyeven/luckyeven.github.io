@@ -12,10 +12,10 @@ const data=process.env.B93_V5_DIR;
 const play=(c,step=release.step)=>readFileSync(new URL('../docs/motions/'+step+'/'+c.id+'.bin',import.meta.url));
 const upright=q=>1-2*(q[1]**2+q[2]**2);
 const rises=['rise-front','rise-left','rise-right'];
-test('V5 replay cache contains all 23,247 simulated frames, with finite poses and matched previews',async()=>{
- assert.equal(new Set(clips.map(c=>c.id)).size,64);
- assert.equal(new Set(clips.map(c=>c.series)).size,12);
- assert.equal(clips.reduce((n,c)=>n+c.count,0),23247);
+test('V5 replay cache contains all 24,700 simulated frames, with finite poses and matched previews',async()=>{
+ assert.equal(new Set(clips.map(c=>c.id)).size,71);
+ assert.equal(new Set(clips.map(c=>c.series)).size,13);
+ assert.equal(clips.reduce((n,c)=>n+c.count,0),24700);
  assert.equal(release.fps,50);
  for(const c of clips){
   const bytes=play(c);
@@ -32,8 +32,8 @@ test('V5 replay cache contains all 23,247 simulated frames, with finite poses an
  await assert.rejects(decodePlay(clips[0],bytes));
 });
 test('the only default recording comes from the validated checkpoint',async t=>{
- assert.equal(release.step,492900);
- assert.equal(release.checkpoint,'79a177d754767f894d6eae0a80f0d9d3578a5b86e8d6b92fecf9cdbce7b1f5a1');
+ assert.equal(release.step,674200);
+ assert.equal(release.checkpoint,'584d63a17f75fcaba5e5f2b51b5f13dbc63ac3ba6868cb4497ba578e1ff69ee8');
  assert.deepEqual(Object.keys(previews).sort(),clips.map(c=>c.id).sort());
  const urls=[];
  t.mock.method(globalThis,'fetch',async url=>{
@@ -43,7 +43,7 @@ test('the only default recording comes from the validated checkpoint',async t=>{
  for(const id of rises){
   const c=clips.find(c=>c.id===id);
   await getPlayback(c);
-  assert.deepEqual(urls.splice(0),[new URL('../docs/motions/492900/'+id+'.bin?v='+c.checksum.slice(0,12),import.meta.url).href]);
+  assert.deepEqual(urls.splice(0),[new URL('../docs/motions/674200/'+id+'.bin?v='+c.checksum.slice(0,12),import.meta.url).href]);
  }
 });
 async function checkMetrics(c,step,bytes){
@@ -59,6 +59,13 @@ async function checkMetrics(c,step,bytes){
    if(stop===null&&(high||tilt)){
     stop=i;reason=high&&tilt?'高度、倾斜':high?'高度':'倾斜';
    }
+  }
+  if(c.id==='F07'){
+    assert.equal(c.turn.passed,false);
+    assert.ok(c.turn.reasons.includes('short_turn'));
+    assert.ok(c.turn.air_yaw_deg>3 && c.turn.air_yaw_deg<4);
+    assert.equal(Math.ceil(c.turn.contact_frame),212);
+    if(stop==null||stop>212){stop=212;reason='空中未转满一周'}
   }
   assert.equal(stop,c.stop,c.id);
   assert.equal(reason,c.reason,c.id);

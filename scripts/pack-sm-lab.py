@@ -16,8 +16,8 @@ directory = site / 'motions'
 index = (directory / 'verified-index.js').read_text(encoding='utf-8')
 release = json.loads(index.split('export const release=', 1)[1].split(';', 1)[0])
 clips = json.loads(index.split('export const clips=', 1)[1].strip().rstrip(';'))
-if release['step'] != 492900 or release['fps'] != 50:
-    raise ValueError('Expected the published 50 Hz step 492900 release')
+if release['step'] != 674200 or release['fps'] != 50:
+    raise ValueError('Expected the published 50 Hz step 674200 release')
 item = next(c for c in clips if c['id'] == 'L01')
 source = args.repo / 'data/b93_all_v5/L01.npz'
 if hashlib.sha256(source.read_bytes()).hexdigest() != item['npz']:

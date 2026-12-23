@@ -22,12 +22,12 @@ async function check(browser,width){
  await click('.ml-inspector summary');
  await at('[data-ml-unit] option[value="3"]').waitFor({state:'attached'});
  assert.equal(await at('[data-ml-unit]').inputValue(),'3');
- assert.match(await at('.ml-numbers').innerText(),/0\.51552/);
+ assert.match(await at('.ml-numbers').innerText(),/0\.50336/);
  await at('[data-ml-layer]').selectOption('3');
  await at('[data-ml-unit]').selectOption('5');
  await at('[data-ml-from]').selectOption('2');
  assert.match(await at('.ml-link').innerText(),/∂a\[3\]\/∂W/);
- for(const [amount,value] of [[1,'0.532121'],[-1,'0.550582'],[0,'0.515524']]){
+ for(const [amount,value] of [[1,'0.517172'],[-1,'0.502673'],[0,'0.503364']]){
   await at('.ml-input input').fill(String(amount));
   assert.equal(await at('.ml-input>div b').innerText(),value);
   assert.equal(await at('[data-ml-from]').inputValue(),'2');
@@ -86,7 +86,7 @@ async function check(browser,width){
   await click('[data-wp=step]');
   assert.equal(await at('.ml-mini').getAttribute('data-ml-phase'),phase);
  }
- assert.match(await at('[data-wp=loss]').textContent(),/0\.0053354.*0\.0052955/);
+ assert.match(await at('[data-wp=loss]').textContent(),/0\.0022350.*0\.0021545/);
  assert.match(await at('.sf-evidence').innerText(),/37 个输出偏置/);
  await click('[data-wp=reset]');await at('[data-wp=frame]').fill('0');
  assert.match(await at('[data-wp=error]').textContent(),/重合/);

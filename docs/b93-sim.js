@@ -1,7 +1,8 @@
 // B93 CPU Play. Called in an isolated module worker or synchronously by the tests.
 import {wasm} from './replay-runtime.js?v=2';
-import {compileB93,local,matrix} from './b93-policy.js?v=2';
-import {axes,robotHash,solverIterations,lsIterations} from './b93-play-control.js?v=1';
+import {turnSampler,scoreTurn,turnFailure} from './b93-turn.js?v=674200';
+import {compileB93,local,matrix} from './b93-policy.js?v=674200';
+import {axes,robotHash,solverIterations,lsIterations} from './b93-play-control.js?v=674200';
 
 const deg=180/Math.PI,base=[30,0,1055],dt=.02,substeps=8;
 function rpy([w,x,y,z]){
@@ -51,6 +52,8 @@ function configure(mj,m){
 }
 function rollout(mj,m,d,infer,seq,progress){
   const frames=[],rootWxyz=[],n=seq.joint_pos.length;
+  const observe=seq.id==='F07'?turnSampler(mj,m):null,samples=[];
+  let turn;
   let prev=new Float32Array(31),err=0,rootErr=0,saturated=0,firstAction,stop=null,reason='';
   function record(t){
     const q=d.qpos,rot=Array.from(q.subarray(3,7)),joints=Array.from(q.subarray(7),v=>v*deg);
@@ -82,6 +85,7 @@ function rollout(mj,m,d,infer,seq,progress){
     for(let i=0;i<31;i++)ctrl[i]=axes[i][1]+axes[i][2]*act[i];
     for(let k=0;k<substeps;k++){
       mj.mj_step(m,d);
+      if(observe)samples.push(observe(d));
       const force=d.actuator_force;
       for(let i=0;i<31;i++)if(Math.abs(force[i])>=axes[i][3]-1e-8)saturated++;
     }
@@ -90,8 +94,15 @@ function rollout(mj,m,d,infer,seq,progress){
       throw Error('第 '+(t+1)+' 帧出现无效状态或仿真重置，请检查策略');
     prev=act;
     record(t+1);
+    if(observe&&(stop===null||t+2===n)){
+      turn=scoreTurn(samples,t+2===n);
+      if(stop===null&&((turn.phase==='landed'&&!turn.twist_pass)||(turn.phase==='finished'&&!turn.passed))){
+        stop=t+1;
+        reason=turnFailure(turn);
+      }
+    }
   }
-  return {frames,rootWxyz,firstAction,stop,reason,rmseDeg:deg*Math.sqrt(err/(31*n)),
+  return {frames,rootWxyz,firstAction,stop,reason,...(turn?{turn}:{}),rmseDeg:deg*Math.sqrt(err/(31*n)),
     rootRmseM:Math.sqrt(rootErr/n),saturation:saturated/((n-1)*substeps*31)};
 }
 export function simulateB93(mj,xml,{weights,seq},progress=()=>{}){

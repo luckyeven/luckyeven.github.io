@@ -1,4 +1,4 @@
-import {catalogIndex,findGroups} from './search-engine.js?v=guide3';
+import {catalogIndex,findGroups} from './search-engine.js?v=674200';
 
 const $=id=>document.getElementById(id);
 function elem(tag,cls,text){

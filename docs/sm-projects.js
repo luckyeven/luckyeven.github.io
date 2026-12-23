@@ -1,5 +1,5 @@
-import {mountPractice} from './sm-practice.js?v=2';
-const pinned='d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0';
+import {mountPractice} from './sm-practice.js?v=674200';
+const pinned='23875f311aa9ce45a14c4616f986a43e614c99d6';
 export const projects=[
  {
   title:'四拍落脚',system:'NumPy',file:'sm_reinforce.py',lesson:4,path:'neural',

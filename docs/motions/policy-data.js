@@ -1,5 +1,5 @@
 // SI units in Play, degrees and millimetres in the existing B93 viewer.
-import {clips,release} from './verified-index.js?v=492900';
+import {clips,release} from './verified-index.js?v=674200';
 export const iterationLabel=release.step+' 步';
 import {openLibrary} from './library.js?v=b9401';
 export const base=[30,0,1055];
@@ -12,6 +12,9 @@ export function poseRow(pos,[w,x,y,z],joints){
 }
 export function referenceFrames(seq){
   return seq.joint_pos.map((row,i)=>poseRow(seq.root_pos_w[i],seq.root_quat_w[i],row));
+}
+export function warningText(c){
+  return /^(高度|倾斜|高度、倾斜)$/.test(c.reason) ? c.reason+'超限' : c.reason;
 }
 export async function decodePlay(c,packed){
   if(globalThis.crypto?.subtle){
@@ -29,12 +32,15 @@ export async function decodePlay(c,packed){
     rootWxyz.push(quat);frames.push(poseRow(p,quat,p.subarray(7)));
     target.push([1000*p[0],1000*p[1],500*p[2]+390]);
   }
-  // Only smooth the tracking camera. No pose correction, contact locking or reset on deviation.
+  return {frames,rootWxyz,look:cameraTrack(target)};
+}
+// Only smooth the camera. Never adjust the simulated root or lock feet.
+function cameraTrack(target){
   const look=target.map((_,i)=>{
     const window=target.slice(Math.max(0,i-4),i+5);
     return [0,1,2].map(j=>window.reduce((s,r)=>s+r[j],0)/window.length);
   });
-  return {frames,rootWxyz,look};
+  return look;
 }
 export async function getPlayback(c,signal){
   const url=new URL('./'+release.step+'/'+c.id+'.bin?v='+c.checksum.slice(0,12),import.meta.url);
@@ -51,30 +57,47 @@ export async function getPlayback(c,signal){
     finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
   }
 }
-export function openPolicyLibrary(){
+export function openPolicyLibrary(studio=false){
   const mesh=openLibrary(),jobs=new Map();
+  // Keep the authored split-screen sequences and recovery transitions.
+  // The additional training clips have only the checked NPZ as their source.
+  const authored=new Map(mesh.data.clips.map(c=>[c.id,c]));
   const data={joints:release.joints,base,clips:clips.map(c=>{
+    if(studio&&authored.has(c.id))return authored.get(c.id);
     const period=(c.count-1)/release.fps;
-    const events=[{frame:0,label:iterationLabel}];
-    if(c.stop!=null)events.push({frame:c.stop,label:c.reason+'超限 · 第 '+c.stop+' 帧'});
-    return {...c,fps:release.fps,seconds:period,period,group:c.series,events,flights:[],
-      angle:['fight','walk','run','locomotion'].includes(c.series)?-65:-32,travel:true,height:1.89,reach:.94};
+    const events=[{frame:0,label:studio?'参考动作':iterationLabel}];
+    const flights=studio?(c.referenceFlights??[]):[];
+    for(const [i,[start,end]] of flights.entries()){
+      const jump=flights.length===1?'':i===3?'末跳 · ':'第 '+(i+1)+' 翻 · ';
+      events.push({frame:start,label:jump+'起跳'},{frame:end,label:jump+'落地'});
+    }
+    if(!studio&&c.stop!=null)events.push({frame:c.stop,label:warningText(c)+' · 第 '+c.stop+' 帧'});
+    return {...c,fps:release.fps,seconds:period,period,group:c.series,events,
+      stop:studio?null:c.stop,flights,
+      angle:['fight','walk','run','locomotion','flip'].includes(c.series)?-65:-32,travel:true,height:1.89,reach:.94};
   })};
   // Reuse the robot hull index for shadows, without fetching any studio animation.
   const ready=mesh.ready.then(()=>{
     data.hulls=mesh.data.hulls;
-    for(const c of data.clips)c.glyph=mesh.data.clips.find(m=>m.id===c.id)?.glyph;
+    for(const c of data.clips)c.glyph=authored.get(c.id)?.glyph;
   });
+  async function reference(c,signal){
+    const {getSequence}=await import('./policy-source.js?v=674200');
+    const seq=await getSequence(c,signal);
+    return {frames:referenceFrames(seq),rootWxyz:seq.root_quat_w,
+      look:cameraTrack(seq.root_pos_w.map(([x,y,z])=>[1000*x,1000*y,500*z+390]))};
+  }
   async function load(c,{foreground=false}={}){
     if(foreground)for(const [key,old] of jobs)if(key!==c.id){old.ctrl.abort();jobs.delete(key)}
+    if(studio&&authored.has(c.id))return mesh.load(c,{foreground});
     if(c.frames)return;
     if(jobs.has(c.id))return jobs.get(c.id).task;
     const ctrl=new AbortController();
-    const task=getPlayback(c,ctrl.signal).then(r=>{
+    const task=(studio?reference:getPlayback)(c,ctrl.signal).then(r=>{
       if(!ctrl.signal.aborted)Object.assign(c,r);
     }).finally(()=>{if(jobs.get(c.id)?.ctrl===ctrl)jobs.delete(c.id)});
     jobs.set(c.id,{ctrl,task});
     return task;
   }
-  return {data,ready,load};
+  return {data,ready,load,sfx:mesh.sfx};
 }

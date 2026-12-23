@@ -11,12 +11,12 @@ async function playback(browser){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
-  await page.goto(base);
+  await page.goto(new URL('#home',base).href);
   await page.locator('a[href="motions.html"]:visible').first().click();
   await ready(page,'show-spin');
   await page.waitForFunction(()=>studio.frame>0);
-  assert.equal(await page.locator('[data-clip]').count(),64);
-  assert.equal(await page.locator('#series option').count(),12);
+  assert.equal(await page.locator('[data-clip]').count(),71);
+  assert.equal(await page.locator('#series option').count(),13);
   assert.equal(await page.locator('a[download],#save,#movie,[href$=".mp4"]').count(),0);
   assert.equal(await page.locator('#repo').getAttribute('href'),'https://github.com/luckyeven/supermimic');
   const run=await page.evaluate(async()=>{
@@ -31,17 +31,17 @@ async function playback(browser){
     }
     await s.select(0,false);return stats;
   });
-  assert.match(await page.textContent('#provenance'),/492900/);
-  assert.deepEqual(run,{n:23247,alerts:[]});
+  assert.match(await page.textContent('#provenance'),/674200/);
+  assert.deepEqual(run,{n:24700,alerts:[['F07',212]]});
   await page.click('#switch');
   await ready(page,'show-spin');
   await page.click('#sfx');
   await page.waitForFunction(()=>document.querySelector('#audio').currentTime>0);
   await page.click('#sfx');
   const ids=await page.locator('[data-clip]').evaluateAll(rows=>rows.map(row=>row.dataset.clip));
-  assert.equal(new Set(ids).size,61);
-  assert.equal(ids.length,61);
-  assert.equal(await page.locator('#series option').count(),10);
+  assert.equal(new Set(ids).size,71);
+  assert.equal(ids.length,71);
+  assert.equal(await page.locator('#series option').count(),13);
   assert.equal(await page.locator('[data-series=fight] [data-clip]').count(),12);
   assert.equal(await page.inputValue('#mode'),'group');
   let hits=0;
@@ -101,7 +101,7 @@ async function playback(browser){
   await ready(page,'boxing-straight');
   assert.deepEqual(errors,[]);
   assert.equal(await page.locator('a[download],#save,#movie,[href$=".mp4"]').count(),0);
-  console.log('64 B93 V5 policy clips and',ids.length,'studio clips,',hits,'contacts, loop, recovery and sound verified');
+  console.log('71 B93 V5 policy clips and',ids.length,'studio clips,',hits,'contacts, loop, recovery and sound verified');
   await page.close();
 }
 async function phone(browser){

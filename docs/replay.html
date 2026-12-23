@@ -3,14 +3,14 @@
 <meta name="theme-color" content="#eef5ff"><title>教学机器人 · 策略对比｜人形机器人笔记</title>
 <meta property="og:site_name" content="人形机器人笔记">
 <meta name="apple-mobile-web-app-title" content="人形机器人笔记">
-<link rel="icon" href="shifeng.jpg"><link rel="stylesheet" href="avatar.css?v=1"><link rel="stylesheet" href="replay.css?v=9">
+<link rel="icon" href="shifeng.jpg"><link rel="stylesheet" href="avatar.css?v=1"><link rel="stylesheet" href="replay.css?v=674200">
 <script>try{if(localStorage.getItem('notes-theme-v1')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="theme.js?v=guide2"></script>
 <link rel="stylesheet" href="co-create.css?v=4">
 <script defer src="co-create.js?v=4"></script>
 <link rel="stylesheet" href="site-surface.css?v=2">
 <script type="module" src="site-surface.js?v=6"></script>
-<script type="module" src="replay-entry.js?v=4"></script><script type="module" src="proof-pages.js"></script>
+<script type="module" src="replay-entry.js?v=674200"></script><script type="module" src="proof-pages.js"></script>
 </head><body class="sf-replay">
 <header><div class="brand"><a class="avatar-glass" href="https://ca.linkedin.com/in/shfieng-song-487a47219/zh-cn" target="_blank" rel="noopener noreferrer" aria-label="查看 LinkedIn 主页"><img src="shifeng.jpg" alt="" width="36" height="36"></a><a href="./">人形机器人笔记</a></div>
 <nav><a id="studio" href="motions.html">动作库</a><button class="theme-toggle" aria-label="切换主题">◐</button></nav></header>
@@ -137,10 +137,11 @@
 <h3>判断跟踪效果</h3>
 <p>默认回放与浏览器仿真使用相同的碰撞体、31 轴 Kp、Kd 和扭矩上限。每个控制周期积分 8 步。即使导入同一份权重，求解器和浮点精度的差异也可能改变手脚接触地面的时刻，影响起身结果。</p>
 <p>根部高度与参考动作相差超过 0.25 m，或躯干竖直轴在世界竖直方向上的投影相差超过 0.8 时，页面会预警。点击提示可跳到首次超限帧。误差仍按全段计算。没有预警时，也要检查脚底滑动和姿态偏差。</p>
-<p><a href="https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/scripts/b93_play_policy.py" target="_blank" rel="noopener noreferrer">查看 Sim2Sim 源码 ↗</a></p>
+<p>F07 的 360° 是参考动作目标。末跳单独按每秒 400 次物理采样测量，从双脚离地算到第一次触地，累计骨盆绕竖直轴的净转角。地面补转和再次起跳不计入这次转体。</p>
+<p><a href="https://github.com/luckyeven/supermimic/blob/23875f311aa9ce45a14c4616f986a43e614c99d6/scripts/b93_play_policy.py" target="_blank" rel="noopener noreferrer">查看 Sim2Sim 源码 ↗</a> · <a href="https://github.com/luckyeven/supermimic/blob/23875f311aa9ce45a14c4616f986a43e614c99d6/scripts/b93_turn.py" target="_blank" rel="noopener noreferrer">转体判定 ↗</a></p>
 </details>
 <details id="offline"><summary>动作加载失败？从本机选择参考动作</summary>
-<p>参考动作按需从 <a href="https://github.com/luckyeven/supermimic/tree/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/data/b93_all_v5" target="_blank" rel="noopener noreferrer">动作数据目录 ↗</a> 读取。也可选择仓库里的同名 NPZ 文件，校验通过后再使用。自己的权重请用上方「导入我的 .pt」。</p>
+<p>参考动作按需从 <a href="https://github.com/luckyeven/supermimic/tree/23875f311aa9ce45a14c4616f986a43e614c99d6/data/b93_all_v5" target="_blank" rel="noopener noreferrer">动作数据目录 ↗</a> 读取。也可选择仓库里的同名 NPZ 文件，校验通过后再使用。自己的权重请用上方「导入我的 .pt」。</p>
 <div class="row"><button id="refFile">选择当前动作 NPZ</button><input id="raw" hidden type="file"><span id="localMsg" role="status"></span></div>
 </details>
 <footer><a href="./#sm-7">第 11 课 · 训练与选权重</a><a href="./#sm-8">第 12 课 · 仿真验收</a><a href="https://github.com/luckyeven/supermimic" rel="noopener noreferrer" target="_blank">GitHub · SuperMimic ↗</a></footer>

@@ -1,10 +1,10 @@
 // A second, isolated experiment. Both sequences use the actions from CPU
 // Play. The prediction is recurrent and never takes a later simulator state.
-import {worldTrace as trace} from './sm-world-trace.js';
-import {mountLayers} from './sm-layers.js?v=2';
+import {worldTrace as trace} from './sm-world-trace.js?v=674200';
+import {mountLayers} from './sm-layers.js?v=674200';
 import {lessonModel,euler} from './b93-lesson.js';
 import {basePosition,forward,sub} from './b93-fk.js';
-import {axes} from './b93-play-control.js';
+import {axes} from './b93-play-control.js?v=674200';
 import {jointLabel} from './b93-names.js';
 import {mountCPU} from './sm-urdf-cpu.js?v=1';
 
@@ -57,7 +57,7 @@ export function mountWorldPair(host,signal,report){
   </div>
  </div>
  <details><summary>实验条件与参数范围</summary>
-  <p>采用开源第 482,900 步的 latest.pt。左侧由 CPU Play 从 L01 起点运行至第 80 帧，再记录 7 拍动作和执行结果。右侧仅在第 80 帧读取仿真状态，之后将自己的预测状态与同一组记录动作送进下一拍。每拍 20 ms。</p>
+  <p>采用开源第 674,200 步的 latest.pt。左侧由 CPU Play 从 L01 起点运行至第 80 帧，再记录 7 拍动作和执行结果。右侧仅在第 80 帧读取仿真状态，之后将自己的预测状态与同一组记录动作送进下一拍。每拍 20 ms。</p>
   <p>输入包含 72 维状态、31 维目标角和 35 维仿真条件。足底摩擦系数取 0.9，基座质心取自模型，编码器偏差为零。网络输出 37 维速度增量，姿态由积分得到。图中圆环标记所选关节，红色随绝对角差增大，在 1° 时饱和。</p>
   <p>第 0 拍的网络图预览第一拍的计算。第 1 至 7 拍展示到达当前帧的计算。前向时，光点表示该组信号的平均绝对值。反传时，光点表示损失对该组信号的梯度绝对值均值。亮度在每层内单独缩放。</p>
   <p>每拍对根部位置、姿态、关节角和关节速度共 74 列按误差尺度归一化，计算平方均值，再对 7 拍取平均。反传时累计这 7 拍对共享参数的梯度。</p>

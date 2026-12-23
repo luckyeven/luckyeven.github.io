@@ -1,6 +1,6 @@
 // Framework IDs are public links. Keep each loader explicit; never import a query string.
 // A new adapter supplies its own clip list, description and player entry point.
-import {clips,release} from './motions/verified-index.js?v=492900';
+import {clips,release} from './motions/verified-index.js?v=674200';
 
 export const frameworks=[{
  id:'supermimic',
@@ -11,7 +11,7 @@ export const frameworks=[{
  format:'.pt',
  image:'trailbot.webp',
  clips,
- load:()=>import('./replay.js?v=15')
+ load:()=>import('./replay.js?v=674200')
 }];
 
 export function replayRoute(url){

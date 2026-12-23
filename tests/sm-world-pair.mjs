@@ -36,9 +36,9 @@ test('CPU Play and the autoregressive world model share an initial state and sev
   assert.equal(worldFrame(i,false,3).joint,3);
  }
  const final=worldFrame(7);
- assert.equal(axes[final.joint][0],'left_knee_pitch');
- assert.ok(Math.abs(final.real.q[3]-.67107391)<1e-7);
- assert.ok(Math.abs(final.pred.q[3]-.65329272)<1e-7);
+ assert.equal(axes[final.joint][0],'left_ankle_roll');
+ assert.ok(Math.abs(final.real.q[3]-.66437304)<1e-7);
+ assert.ok(Math.abs(final.pred.q[3]-.6772753)<1e-7);
  assert.throws(()=>worldFrame(8),RangeError);
 });
 
@@ -57,8 +57,8 @@ test('each recorded transition carries activation and gradient bins and only fin
  assert.notDeepEqual(t.forward[0][4],t.recomputed[0][4]);
  assert.ok(t.update.slice(0,-1).flat().every(x=>x===0));
  assert.ok(t.update[4].every(x=>Math.abs(x-t.lr)<5e-7));
- assert.ok(Math.abs(t.bias[1]-t.bias[0]-t.lr)<2e-8);
- assert.ok(Math.abs(t.gradientNorm-.076069)<1e-5);
+ assert.ok(Math.abs(t.bias[1]-t.bias[0]+t.lr)<2e-8);
+ assert.ok(Math.abs(t.gradientNorm-.143767)<1e-5);
  assert.ok(t.newLoss>0 && t.newLoss<t.loss);
 });
 if(process.env.B93_VERIFY_CPU&&process.env.B93_PROJECT_DIR)

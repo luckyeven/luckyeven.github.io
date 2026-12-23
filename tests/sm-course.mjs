@@ -1,5 +1,5 @@
 // node --test tests/sm-course.mjs
-// For source checks, set B93_PROJECT_DIR to the d7666ed checkout of luckyeven/supermimic.
+// For source checks, set B93_PROJECT_DIR to the published checkout of luckyeven/supermimic.
 // Add B93_VERIFY_CPU=1 with requirements-play.txt installed to reproduce the measurements.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,7 +24,7 @@ import {ampPoint} from '../docs/sm-amp.js';
 const lessons=Array.from({length:8},(_,i)=>course[lessonAt('#sm-'+(i+1))]);
 const project=process.env.B93_PROJECT_DIR;
 const git='https://github.com/luckyeven/supermimic';
-const rev='d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0';
+const rev='23875f311aa9ce45a14c4616f986a43e614c99d6';
 const html=course.map(l=>l.html).join('\n');
 const links=[...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&'));
 const sourceLinks=links.filter(x=>x.startsWith(git+'/'));
@@ -135,11 +135,16 @@ test('the course score grid opens on L01, including when no clip triggers a warn
  assert.equal(grid.children.length,clips.length);
  assert.match(host.innerHTML,/策略回放/);
  assert.ok(!host.innerHTML.includes(release.step+' 步'));
- assert.ok(host.innerHTML.includes(clips.filter(c=>c.stop!=null).length+' 段超限'));
+ assert.ok(host.innerHTML.includes(clips.filter(c=>c.stop!=null).length+' 段触发预警'));
  assert.equal(link.href,'replay.html?clip=L01');
  for(const [i,c] of clips.entries()){
   grid.children[i].onclick();
   assert.equal(link.href,'replay.html?clip='+c.id);
+  if(c.id==='F07'){
+   assert.equal(c.stop,212);
+   assert.ok(caption.textContent.includes(c.reason));
+   assert.doesNotMatch(caption.textContent,/未转满一周超限/);
+  }
   assert.equal(select.options[select.selectedIndex].value,c.id);
   assert.ok(caption.textContent.includes(c.jointRMSE.toFixed(2)+'°'));
   assert.ok(caption.textContent.includes((c.rootRMSE*100).toFixed(2)+' cm'));
@@ -192,10 +197,10 @@ test('eight live experiments match the examples, clip limits and boundary cases'
  assert.match(clock(),/8\.66 s.*1\.900 s.*0\.43696 rad/);
  assert.match(clock(60),/7\.22 s.*1\.583 s.*0\.52436 rad/);
  const [pd,reward,ppo,wm,bptt,budget,rmse]=['pd','reward','ppo','wm','bptt','samples','rmse'].map((kind,i)=>slider(lessons[i+1],kind));
- assert.match(pd(),/0\.63597 rad.*10\.09 N·m/);
+ assert.match(pd(),/0\.64913 rad.*-41\.42 N·m/);
  assert.match(pd(0),/-300\.00 N·m.*限幅/);
  assert.match(pd(2),/300\.00 N·m.*限幅/);
- assert.match(reward(),/0\.9394/);
+ assert.match(reward(),/0\.9172/);
  assert.match(reward(0),/1\.0000/);
  assert.match(reward(.1),/0\.3679/);
  assert.match(ppo(),/2\.40.*-2\.80/);
@@ -207,8 +212,8 @@ test('eight live experiments match the examples, clip limits and boundary cases'
  assert.match(budget(),/256 个环境.*8192 条转移.*0\.64 秒/);
  assert.match(budget(64),/2048 条转移/);
  assert.match(budget(2048),/65536 条转移/);
- assert.match(rmse(),/0\.01602 rad.*0\.92°/);
- assert.match(rmse(.02259),/0\.01602 rad/);
+ assert.match(rmse(),/0\.06063 rad.*3\.47°/);
+ assert.match(rmse(-.05644),/0\.06063 rad/);
 });
 
 test('B93 network animation includes the affine LayerNorm parameters only in the hidden layers',()=>{
@@ -236,7 +241,7 @@ test('bundled checkpoint digest matches the training profile',{skip:!project},()
  assert.equal(createHash('sha256').update(bytes).digest('hex'),cfg.checkpoint_sha256);
 });
 
-test('pinned repository links, all 64 original motions and bundled training profile',{skip:!project},()=>{
+test('pinned repository links, all 71 original motions and bundled training profile',{skip:!project},()=>{
  const read=path=>readFileSync(join(project,path));
  const hash=path=>createHash('sha256').update(read(path)).digest('hex');
  for(const link of sourceLinks){
@@ -246,18 +251,26 @@ test('pinned repository links, all 64 original motions and bundled training prof
  const cfg=JSON.parse(read('checkpoints/latest/config.json'));
  const data='data/b93_all_v5/';
  const m=JSON.parse(read(data+'manifest.json'));
- assert.equal(cfg.step,482900);
- assert.equal(cfg.updates,258391);
+ assert.equal(cfg.step,674200);
+ assert.equal(cfg.step,release.step);
+ assert.equal(cfg.checkpoint_sha256,release.checkpoint);
+ assert.equal(hash("checkpoints/latest/latest.pt"),release.checkpoint);
+ assert.equal(cfg.updates,360742);
  assert.equal(cfg.dt,1/50);
  assert.equal(cfg.source.control.version,'peak-bm10-z2-free-hip-match-v2');
  assert.equal(cfg.runner_cfg.wm.horizon,8);
- assert.equal(cfg.runner_cfg.policy.horizon,16);
+ assert.equal(cfg.flips,true);
+ assert.equal(cfg.runner_cfg.policy.horizon,32);
+ assert.equal(cfg.runner_cfg.policy.batch_size,768);
+ assert.equal(cfg.runner_cfg.wm.batch_size,1024);
+ assert.equal(cfg.focus.actor_lr,5e-5);
+ assert.match(lessons[5].html,/32 步，即 0\.64 秒/);
  assert.equal(m.fps,50);
  assert.equal(m.joint_names[3],'left_knee_pitch');
  assert.deepEqual(m.joint_names,cfg.joints);
- assert.equal(new Set(m.clips.map(c=>c.id)).size,64);
- assert.equal(new Set(m.clips.map(c=>c.group)).size,12);
- assert.equal(m.clips.reduce((n,c)=>n+c.frames,0),23247);
+ assert.equal(new Set(m.clips.map(c=>c.id)).size,71);
+ assert.equal(new Set(m.clips.map(c=>c.group)).size,13);
+ assert.equal(m.clips.reduce((n,c)=>n+c.frames,0),24700);
  for(const c of m.clips){
   assert.equal(hash(data+c.file),c.sha256,c.file);
   assert.equal(cfg.source.clips[c.id],c.sha256);
@@ -268,7 +281,7 @@ test('pinned repository links, all 64 original motions and bundled training prof
 // reproducible Linux profile for both the threshold and the full table.
 const playEnv={...process.env,PYTHONDONTWRITEBYTECODE:'1'};
 if(process.platform==='linux')playEnv.MKL_CBWR='COMPATIBLE';
-test('original CPU player reproduces the L01 lesson, spin drift and first rise threshold',{skip:!process.env.B93_VERIFY_CPU},()=>{
+test('original CPU player reproduces the L01 lesson, spin drift and successful rise',{skip:!process.env.B93_VERIFY_CPU},()=>{
  assert.ok(project,'B93_PROJECT_DIR is required');
  const example=examples(lessons[0])[0].code;
  execFileSync(process.env.PYTHON||'python3',['-c',example+String.raw`
@@ -285,28 +298,25 @@ for key in ("L01","show-spin","rise-front"):
     sim.reset(key)
     ref=sim.seq["ref"]
     if key=="L01":
-        assert np.isclose(sim.action()[3],.515524,atol=1e-5)
+        assert np.isclose(sim.action()[3],.503364,atol=1e-5)
     rows=[sim.d.qpos.copy()]
     for i in range(len(ref)-1):
         if i==95 and key=="L01":
-            assert np.allclose([sim.d.qpos[10],sim.d.qvel[9],sim.prev[3],sim.action()[3]],[.615794,.008654,.787465,.80974],atol=1e-5)
+            assert np.allclose([sim.d.qpos[10],sim.d.qvel[9],sim.prev[3],sim.action()[3]],[.712559,.269671,.835929,.826497],atol=1e-5)
         rows.append(sim.tick())
+        if key=="L01" and i in (0,95):
+            assert np.allclose([sim.d.qpos[10],sim.d.qvel[9]],
+                [.487627,-.571768] if i==0 else [.716026,.141906],atol=1e-5)
     x=np.array(rows)
     err=x-ref
     dist=np.linalg.norm(err[:,:3],axis=1)
     tilt=abs(2*((x[:,4:6]**2).sum(axis=1)-(ref[:,4:6]**2).sum(axis=1)))
     bad=np.flatnonzero((abs(err[:,2])>.25)|(tilt>.8))
-    if key=="rise-front":
-        # The old public CPU trace crosses at 216. On Windows, CPU Play
-        # crosses two frames earlier with the exact same 482900 state dict.
-        import sys
-        assert bad[0]==(214 if sys.platform=="win32" else 216), bad[0]
-        continue
     assert len(bad)==0
-    assert round(float(np.sqrt(np.mean(dist**2))*100),2)==(2.63 if key=="L01" else 34.61)
+    assert round(float(np.sqrt(np.mean(dist**2))*100),2)=={"L01":2.52,"show-spin":50.02,"rise-front":5.66}[key]
     if key=="L01":
-        assert np.allclose(err[94:97,10],[-.02733,-.03602,-.04504],atol=5e-6)
-        assert round(float(np.rad2deg(np.sqrt(np.mean(err[:,7:]**2)))),2)==4.31
+        assert np.allclose(err[94:97,10],[.06444,.06075,.05644],atol=5e-6)
+        assert round(float(np.rad2deg(np.sqrt(np.mean(err[:,7:]**2)))),2)==2.26
 `],{cwd:project,env:playEnv,timeout:120000});
 });
 
@@ -319,11 +329,22 @@ test('the lesson builds public CLI commands and compares local checkpoint direct
   }
  }
  assert.ok(commands.includes(trainingCommand('windows','play')));
+ for(const {id} of clips){
+  assert.equal(trainingCommand('windows','play',32,256,id),String.raw`.\B93-play.cmd checkpoints/latest --motion ${id} --loop`);
+  const command=trainingCommand('linux','play',32,256,id);
+  assert.ok(command.includes("s.reset('"+id+"')"));
+  assert.equal(command.includes('TurnJudge(s)'),id==='F07');
+ }
+ assert.throws(()=>trainingCommand('linux','play',32,256,'unknown'));
+ assert.match(trainingCommand('windows','resume',2000,256,'F04',true),/ -Flips$/);
+ assert.match(trainingCommand('linux','resume',2000,256,'F04',true),/ --flips$/);
+ assert.match(content,/第 212 帧（4\.24 s）.*3\.73°/);
+ assert.doesNotMatch(content,/--four/);
  assert.equal(trainingCommand('windows','resume',2000,128),String.raw`.\B93.ps1 resume -Iterations 2000 -Envs 128`);
  assert.equal(trainingCommand('linux','start',20000,1096),'bash scripts/b93.sh start --iterations 20000 --envs 1096');
  assert.ok(content.includes('start --resume "logs/$name/latest.pt"'));
  assert.match(content,/B93-checkpoint\.txt/);
- assert.match(content,/B93-play\.cmd "\$folder" --four/);
+ assert.match(content,/B93-play\.cmd "\$folder" --motion F04 --loop/);
  assert.doesNotMatch(content+text('sm-evaluation.js'),/type=["']?file|FileReader|FormData|上传|data-upload|\.csv\b/);
  const [ps,sh]=commands.filter(x=>x.includes('from scripts.b93_play_policy'));
  assert.equal(ps.split('\n').slice(1,-1).join('\n'),sh.split('\n').slice(1,-1).join('\n'));
@@ -334,8 +355,8 @@ test('the copied review code reproduces every row with the bundled CPU policy',{
  const python=examples(lessons[6]).find(x=>x.code.startsWith("@'")).code.split('\n').slice(1,-1).join('\n');
  const output=execFileSync(process.env.PYTHON||'python',['-B','-c',python.replace('default_run()]',"Path('checkpoints/latest')]")],{cwd:project,env:playEnv,timeout:120000,encoding:'utf8'});
  const tables=[...lessons[6].html.matchAll(/<table class="run-results"[^>]*>[\s\S]*?<\/table>/g)];
- assert.equal(tables.length,2);
- const table=tables.find(([markup])=>markup.includes('data-cpu="compatible"')===(process.platform==='linux'));
+ assert.equal(tables.length,1);
+ const [table]=tables;
  const rows=[...table[0].matchAll(/<tr><th scope="row">([\w-]+)<\/th><td>([\d.]+)<\/td><td>([\d.]+)<\/td><td>([\d.]+|—)<\/td><\/tr>/g)];
  assert.equal(rows.length,5);
  for(const [,key,cm,deg,first] of rows){

@@ -3,7 +3,7 @@ const key=location.pathname.split('/').at(-1).replace(/\.html$/,'')||'index';
 const root=key==='index'?document.querySelector('#labs'):document.body;
 function prepare(){
  if(!root)return;
- import('./proof.js').then(m=>m.install(root,key));
+ import('./proof.js?v=674200').then(m=>m.install(root,key));
 }
 if(key!=='index'||location.hash==='#labs'){
  if('requestIdleCallback' in window)requestIdleCallback(prepare,{timeout:900});

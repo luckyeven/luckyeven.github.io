@@ -30,14 +30,14 @@ for(const n of [1096,256])test('B93 playback tracks one successful learning even
  }
  assert.deepEqual(totals,[2,1,20]);
  assert.deepEqual(rows.filter(r=>r.step>=0).map(r=>r.step),[0,0,1,...Array(20).fill(2)]);
- assert.equal(rows.filter(r=>r.stage===1&&r.ln===163).length,14);
- assert.equal(rows.filter(r=>r.stage===2&&r.ln!==201).length,16);
+ assert.equal(rows.filter(r=>r.stage===1&&r.ln===156).length,14);
+ assert.equal(rows.filter(r=>r.stage===2&&r.ln!==211).length,16);
  assert.deepEqual(rows.filter(r=>r.stage===3&&r.ln===49).map(r=>r.frame),Array.from({length:16},(_,i)=>110-i));
  assert.ok(rows.find(r=>r.stage===4&&r.ln===188).tensor.includes(n===1096?'16384':'4096'));
 });
 test('Player excerpts match pinned repository line numbers',{skip:!process.env.B93_PROJECT_DIR},()=>{
  for(const {src,file,ln} of iteration()){
-  const lines=readFileSync(join(process.env.B93_PROJECT_DIR,'src/supermimic',file),'utf8').split('\n');
+  const lines=readFileSync(join(process.env.B93_PROJECT_DIR,'src/supermimic',file),'utf8').split(/\r?\n/);
   const excerpt=lines.slice(ln-1,ln-1+src.split('\n').length);
   const pad=excerpt[0].match(/^ */)[0].length;
   assert.equal(excerpt.map(l=>l.slice(pad)).join('\n'),src,file+'#L'+ln);

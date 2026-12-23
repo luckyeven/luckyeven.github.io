@@ -1,7 +1,7 @@
 import {mountXuandun} from './sm-xuandun.js?v=2';
 import {euler} from './b93-lesson.js';
 import {basePosition,sub} from './b93-fk.js';
-import {cycle} from './sm-cycle.js';
+import {cycle} from './sm-cycle.js?v=674200';
 
 export const knee=cycle.joints.indexOf('left_knee_pitch');
 export function poseAt(trace,ms){

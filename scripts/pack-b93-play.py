@@ -1,4 +1,4 @@
-"""Rebuild the single published B93 playback from the frozen step 492900 checkpoint.
+"""Rebuild the single published B93 playback with the training repository's Play.
 
 Use requirements-play.txt and a trusted SuperMimic checkout. Pass a frozen run
 directory containing config.json and latest.pt. Only simulated qpos and derived
@@ -19,11 +19,11 @@ for k in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
 import numpy as np
 
 SITE = Path(__file__).resolve().parents[1] / "docs"
-REV = "d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0"
-STEP = 492900
-CHECKPOINT = "79a177d754767f894d6eae0a80f0d9d3578a5b86e8d6b92fecf9cdbce7b1f5a1"
+REV = "23875f311aa9ce45a14c4616f986a43e614c99d6"
+STEP = 674200
+CHECKPOINT = "584d63a17f75fcaba5e5f2b51b5f13dbc63ac3ba6868cb4497ba578e1ff69ee8"
 ORDER = ["fight", "walk", "run", "patrol", "dive", "rise", "dance", "locomotion",
-         "traffic", "reception", "coordination", "work"]
+         "traffic", "reception", "coordination", "work", "flip"]
 
 
 def sha(raw):
@@ -43,7 +43,8 @@ def main():
         parser.error(f"Expected the frozen step {STEP} checkpoint")
     repo = args.repo.resolve()
     sys.path.insert(0, str(repo / "scripts"))
-    from b93_play_policy import Simulator, mj, torch, read_snapshot
+    from b93_play import Play
+    from b93_play_policy import mj, torch, read_snapshot
     if mj.__version__ != "3.3.3" or torch.__version__.split("+")[0] != "2.5.1":
         raise SystemExit("Use the MuJoCo and torch versions pinned in requirements-play.txt")
     helpers = importlib.util.spec_from_file_location("previews", Path(__file__).with_name("pack-motion-previews.py"))
@@ -52,7 +53,9 @@ def main():
     folder = args.run.resolve()
     if sha(read_snapshot(folder / "latest.pt")) != CHECKPOINT:
         parser.error(f"Run directory does not contain the frozen step {STEP} checkpoint")
-    sim = Simulator(folder)
+    player = Play(folder)
+    sim = player.sim
+    indices = {c["id"]: i for i, c in enumerate(player.clips)}
     cfg, step = sim.cfg, sim.actor.step
     if (step, sim.actor.hash) != (STEP, CHECKPOINT):
         raise ValueError("Play step or checkpoint hash mismatch")
@@ -67,16 +70,17 @@ def main():
     rows, thumbs, recordings = [], {}, {}
     for item in sorted(cfg["clips"],key=lambda x:(ORDER.index(x["group"]),x["id"]!="show-spin")):
         key = item["id"]
-        sim.reset(key)
+        player.select(indices[key])
         ref = sim.seq["ref"]
-        q = np.stack([sim.d.qpos.copy()] + [sim.tick() for _ in range(len(ref)-1)])
+        # Use the Play judge, including its 400 Hz contact checks for the final twist.
+        q = np.empty((len(ref), sim.m.nq))
+        q[0] = sim.d.qpos
+        for i in range(1, len(ref)):
+            player.tick()
+            q[i] = sim.d.qpos
         if q.shape != (item["frames"], 38) or not np.isfinite(q).all():
             raise ValueError(f"Invalid Play output for {key}")
-        high = np.abs(q[:,2]-ref[:,2]) > .25
-        tilt = np.abs(2*np.sum(q[:,4:6]**2-ref[:,4:6]**2,axis=1)) > .8
-        stop = np.flatnonzero(high | tilt)
-        hit = int(stop[0]) if len(stop) else None
-        reason = "" if hit is None else "高度、倾斜" if high[hit] and tilt[hit] else "高度" if high[hit] else "倾斜"
+        hit, reason = player.stop, player.reason
         # Float32 values are transposed by channel and byte for lossless gzip.
         f = q.astype("<f4")
         raw = gzip.compress(f.view("u1").T.copy().tobytes(),compresslevel=7,mtime=0)
@@ -87,13 +91,22 @@ def main():
                    checksum=sha(raw), npz=cfg["source"]["clips"][key], stop=hit, reason=reason,
                    jointRMSE=round(float(np.rad2deg(np.mean((q[:,7:]-ref[:,7:])**2)**.5)),4),
                    rootRMSE=round(float(np.mean(np.sum((q[:,:3]-ref[:,:3])**2,axis=1))**.5),5))
+        source = (repo / "data" / cfg["dataset"] / item["file"]).read_bytes()
+        if sha(source) != row["npz"]:
+            raise ValueError(f"Reference changed while packing {key}")
+        recordings[out.parent / "v5" / item["file"]] = source
+        if item.get("flight_frames") or item.get("flight_ranges"):
+            row["referenceFlights"] = item.get("flight_ranges") or [item["flight_frames"]]
+        if player.turn_report:
+            t = player.turn_report
+            row["turn"] = {k: t.get(k) for k in ("air_yaw_deg","takeoff_frame","contact_frame","passed","reasons")}
         rows.append(row)
-        angle = -65 if item["group"] in ["walk","run","locomotion","fight"] else -32
+        angle = -65 if item["group"] in ["walk","run","locomotion","fight","flip"] else -32
         clip = dict(fps=50,angle=angle,rootWxyz=q[:,3:7].tolist(),
                     frames=np.column_stack([np.rad2deg(q[:,7:]),q[:,:3]*1000-[30,0,1055]]))
         thumbs[key] = previews.teaser(clip,np.array([30,0,1055]),chain,offsets)
         print(key,len(q),hit,reason,row["jointRMSE"],row["rootRMSE"],flush=True)
-    if len(rows) != 64 or len(rows) != len(thumbs) or set(thumbs) != set(sim.seqs):
+    if len(rows) != len(thumbs) or set(thumbs) != set(sim.seqs) or set(ORDER) != {r["series"] for r in rows}:
         raise ValueError("Play output and source clip sets differ")
     def dump(o):
         return json.dumps(o,ensure_ascii=False,separators=(',',':'))
@@ -113,8 +126,8 @@ def main():
             if path.read_text(encoding="utf8") != script:
                 raise SystemExit(f"Metadata mismatch in {path}")
         return
-    out.mkdir(exist_ok=True)
     for path, raw in recordings.items():
+        path.parent.mkdir(exist_ok=True)
         path.write_bytes(raw)
     for path, script in scripts.items():
         path.write_text(script, encoding="utf8")

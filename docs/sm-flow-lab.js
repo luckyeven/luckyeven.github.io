@@ -1,9 +1,9 @@
-import {mountLayers} from './sm-layers.js?v=2';
-import {axes} from './b93-play-control.js';
+import {mountLayers} from './sm-layers.js?v=674200';
+import {axes} from './b93-play-control.js?v=674200';
 import {jointLabel} from './b93-names.js';
-import {mountRobot,knee} from './sm-flow-robot.js?v=3';
-import {cycle} from './sm-cycle.js';
-import {repo} from './sm-flow-steps.js?v=3';
+import {mountRobot,knee} from './sm-flow-robot.js?v=674200';
+import {cycle} from './sm-cycle.js?v=674200';
+import {repo} from './sm-flow-steps.js?v=674200';
 
 // Play provides the two acquisition steps. Network fitting uses independent
 // scalar examples. The last comparison changes only the knee output bias.
@@ -46,7 +46,7 @@ function channelInspector(host,signal,first){
  host.innerHTML=`<summary>31 维动作与关节目标角</summary>
    <select aria-label="动作向量分量">${axes.map(([name],i)=>`<option value="${i}">a[${i}]　${jointLabel(name)}</option>`).join('')}</select>
    <div aria-hidden="true" class="fl-strip">${axes.map(()=>'<i></i>').join('')}</div>
-   <p></p><small>L01 第 0 帧 · <a href="${repo}checkpoints/latest/latest.pt" target="_blank" rel="noopener">latest.pt</a> · 第 482,900 步。每个分量取自同一次 CPU Play 推理。${first?'模型按通道顺序标记关节，31 个分量由同一次前向计算产生。':'模型标记左膝。'}</small>
+   <p></p><small>L01 第 0 帧 · <a href="${repo}checkpoints/latest/latest.pt" target="_blank" rel="noopener">latest.pt</a> · 第 674,200 步。每个分量取自同一次 CPU Play 推理。${first?'模型按通道顺序标记关节，31 个分量由同一次前向计算产生。':'模型标记左膝。'}</small>
    <div class="fl-local">
     <button type="button" data-import>用本机 .pt 复算</button>
     <input type="file" accept=".pt" hidden>
@@ -64,12 +64,12 @@ function channelInspector(host,signal,first){
   file.value='';button.disabled=true;result=null;comparison.hidden=true;
   note.textContent='正在核对来源、文件摘要和动作分支张量…';
   try{
-   const {compareL01}=await import('./sm-compare-pt.js');
+   const {compareL01}=await import('./sm-compare-pt.js?v=674200');
    if(signal.aborted)return;
    const data=await compareL01(selected);
    if(signal.aborted)return;
    result=data;
-   const id=data.course?'与课程权重相同':data.recording?'与策略对比页默认权重相同':'与课程权重的文件摘要不同';
+   const id=data.course?'与课程权重相同':'与课程权重的文件摘要不同';
    note.textContent='第 '+data.step.toLocaleString('en-US')+' 步，'+id+'。31 维动作的最大绝对差为 '+data.maxDiff.toExponential(2)+'。动画保留课程数据。';
    select.onchange();
   }catch(error){

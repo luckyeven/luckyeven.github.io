@@ -2,7 +2,7 @@
 
     python scripts/pack-sm-world-pair.py ../supermimic [--check]
 
-Use revision d7666ed and the CPU Play dependencies. This is an offline,
+Use revision 23875f3 and the CPU Play dependencies. This is an offline,
 single-window exercise, not an optimizer resume. Only a private in-memory copy
 of the 37 final biases is stepped, with no effect on the checkpoint.
 """
@@ -24,9 +24,9 @@ from scripts.b93_play_policy import Simulator, network
 
 folder = options.project / "checkpoints/latest"
 checkpoint = folder / "latest.pt"
-digest = "d800d2f4654cb050169152f69f6b0f8544775708bc663ef80ab1378c3d878586"
+digest = "584d63a17f75fcaba5e5f2b51b5f13dbc63ac3ba6868cb4497ba578e1ff69ee8"
 if hashlib.sha256(checkpoint.read_bytes()).hexdigest() != digest:
-    raise ValueError("Expected the published 482900-step checkpoint")
+    raise ValueError("Expected the published 674200-step checkpoint")
 sim = Simulator(folder)
 pt = torch.load(checkpoint, map_location="cpu", weights_only=True)
 wm = pt["world_model"]
@@ -37,7 +37,7 @@ net = network(d, "mlp.")
 dt = sim.cfg["dt"]
 c = (sim.steps + 1) / (2 * sim.steps)
 assert dt == .02 and sim.steps == 8 and cfg["horizon"] == 8
-assert pt["step"] == 482900 and sim.actor.hash == digest
+assert pt["step"] == 674200 and sim.actor.hash == digest
 assert [layer.out_features for layer in net if isinstance(layer, torch.nn.Linear)] == [512, 512, 256, 37]
 np.testing.assert_allclose(d["action_scale"][0], sim.scale, atol=1e-7)
 np.testing.assert_allclose(d["action_offset"][0], sim.home, atol=1e-7)

@@ -96,7 +96,7 @@ async function check(browser,width,height){
   await click('.cp-files > summary');
   await at('.cp-files [data-copy]:enabled').waitFor();
  };
- const examples=[[0,3.65,'90'],[0,16,'0.400'],[.3,0,'0.8589'],[95,100,'2.58']];
+ const examples=[[0,3.65,'90'],[0,16,'0.400'],[.3,0,'0.8589'],[95,100,'2.47']];
  assert.equal(await at('.cp-tabs [data-work]').count(),examples.length);
  assert.equal(await notes.inputValue(),'初始 1/16');
  for(const [i,[initial,preset,value]] of examples.entries()){

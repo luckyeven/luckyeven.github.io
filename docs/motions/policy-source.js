@@ -1,5 +1,5 @@
 // Fetch reference motions only. Imported weights never leave the browser.
-import {release,clips} from './verified-index.js?v=492900';
+import {release,clips} from './verified-index.js?v=674200';
 
 const sources=[
   'https://raw.githubusercontent.com/luckyeven/supermimic/'+release.revision+'/',
@@ -67,11 +67,10 @@ async function original(path,sha,limit,signal,file){
     return data;
   }
   let mismatch=false;
-  // Keep the recovery motions available when raw.githubusercontent is slow.
+  // Prefer a same-origin copy, with two independent fallbacks.
   // Both the on-site mirror and the two upstreams must match the pinned NPZ.
   const urls=sources.map(base=>base+path);
-  if(/^rise-(front|left|right)\.npz$/.test(name))
-    urls.unshift(new URL('./v5/'+name+'?v='+sha.slice(0,12),import.meta.url).href);
+  urls.unshift(new URL('./v5/'+name+'?v='+sha.slice(0,12),import.meta.url).href);
   for(const url of urls){
     active(signal);
     try{

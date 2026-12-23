@@ -1,4 +1,4 @@
-import {mountWorldPair} from './sm-world-pair.js?v=2';
+import {mountWorldPair} from './sm-world-pair.js?v=674200';
 // All angles below are illustrative. The seven differences are the inputs
 // to a one-coordinate calculation, not outputs of the published checkpoint.
 const log = [.50,.52,.55,.58,.61,.63,.64,.65];

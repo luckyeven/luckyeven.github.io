@@ -204,7 +204,7 @@
   #smReader .sm-motion-picker table { font-size: 12px; }
   #smReader .sm-motion-picker th:first-child { width: 38%; }
 }
-@container (width < 308px) {
+@container (width < 414px) {
   #smReader .sm-motion-picker .mp-selects { grid-template-columns: 1fr; }
 }
 @container (width < 300px) {

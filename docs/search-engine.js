@@ -6,7 +6,8 @@ import {normalize,courseURL} from './engineering.js?v=atlas1';
 import {jointLabel,jointNames} from './b93-names.js?v=guide3';
 import {regionGuide} from './anatomy.js?v=atlas1';
 import {clips as studioClips} from './motions/catalog.js?v=b9302';
-import {seriesNames as series} from './motions/series.js';
+import {clips as trainingClips} from './motions/verified-index.js?v=674200';
+import {seriesNames as series} from './motions/series.js?v=674200';
 
 // Intentionally narrow synonyms. A single-letter search must not turn into
 // dozens of matches inside a long string of normalized TeX commands.
@@ -69,14 +70,12 @@ export function bodyRows(names){
 }
 const isCourse=href=>/^read\.html\?course=/.test(href);
 const studio='motions.html';
-// Keep the per-frame metrics and digests out of the home page bundle.
-const clips=[...studioClips,
-  {id:'walk',title:'前进行走',series:'walk',group:'locomotion'},
-  {id:'run',title:'向前跑步',series:'run',group:'run'},
-  {id:'shield',title:'举盾姿态',series:'patrol',group:'patrol'}];
+const studioIds=new Set(studioClips.map(c=>c.id));
+const clips=[...studioClips,...trainingClips.filter(c=>!studioIds.has(c.id))
+  .map(({id,title,series})=>({id,title,series,group:id==='walk'?'locomotion':series}))];
 const motionTags={boxing:'拳击',kick:'飞踢',flow:'拳击 组合拳',show:'特技演出',rise:'倒地起身 四点撑起 仿真动作',
   dance:'舞步 跳舞',locomotion:'全向步态 走路 移动',traffic:'交通指挥 交警手势',
-  reception:'迎宾 引路',coordination:'巡逻 安保',work:'操作演示'};
+  reception:'迎宾 引路',coordination:'巡逻 安保',work:'操作演示',flip:'翻腾 翻跟头 体操'};
 const clipTags={'show-spin':'助跑飞踢 助跑回旋踢','show-body':'腹勾拳','show-charge':'连续冲撞'};
 export function catalogIndex(entries,chapters={},names=jointNames){
   const map=new Map();

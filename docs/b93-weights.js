@@ -1,8 +1,8 @@
 // A narrow *data* reader for B93 local_session.py torch.save checkpoints.
 // No pickle execution, reflection, filesystem, dynamic imports, or remote calls.
 // Checkpoint format, training inputs and file identity are separate checks.
-import {axes,robotHash,solverIterations,lsIterations,fingerprint as publishedSource} from './b93-play-control.js?v=1';
-import {release,clips} from './motions/verified-index.js?v=492900';
+import {axes,robotHash,solverIterations,lsIterations,fingerprint as publishedSource} from './b93-play-control.js?v=674200';
+import {release,clips} from './motions/verified-index.js?v=674200';
 export const B93_PT_LIMIT=48*1024*1024;
 export const B93_TASK='SuperMimic-GenCoord-XuanDun';
 // SHA-256(json.dumps(config["source"], sort_keys=True).encode()), b93_all_v5.

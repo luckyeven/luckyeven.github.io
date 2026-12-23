@@ -1,9 +1,9 @@
 const raw=String.raw;
-const repo='https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/';
+const repo='https://github.com/luckyeven/supermimic/blob/23875f311aa9ce45a14c4616f986a43e614c99d6/';
 const pages={
  ppo:['PPO','examples/sm_pendulum.py','倒立摆 · 2 维观测、1 维动作。示例使用 32 个隐藏单元，在 CPU 上实现第 6 课的训练循环。',2],
  amp:['PPO + AMP','examples/ppo_amp_joint.py','单关节 · 一对帧共 4 列。本例的每个小批先执行 PPO 更新，再训练判别器。第 7 课介绍的原论文先训练判别器。两种顺序都保留采集时的奖励。',3],
- b93:['SuperMimic','sm-snippets.json','玄盾 B93 · 选择行号，查阅对应的运算和梯度路径。各段摘自训练仓库，行号与原文件一致。',4]
+ b93:['SuperMimic','sm-snippets.json?v=674200','玄盾 B93 · 选择行号，查阅对应的运算和梯度路径。各段摘自训练仓库，行号与原文件一致。',4]
 };
 const wm='wm_learner',pol='policy_learner',opt='learner_utils';
 // Inline source positions are checked against the teaching programs and pinned upstream revision.
@@ -23,9 +23,9 @@ export const tour={
  ['训练判别器',91,97,94,raw`L_D=\tfrac12(L_++L_-)+2\,\mathbb E\|\nabla_zD\|^2`,'示范和策略标签分别取 +1、−1。先对示范输入求一次导，再把梯度平方纳入判别器损失。这里的系数是单关节练习设置。','create_graph=True 保留这次求导的计算过程。反传能穿过梯度惩罚，d_optimizer 只更新 D。']
  ],
  b93:[
- ['展开七步',163,167,164,raw`\hat s_{k+1}=f_\psi(\hat s_k,a_k,c)`,'输入窗口包含 8 帧，代码从 0 开始编号。以第 0 帧的仿真状态为起点，依次输入前 7 帧的记录动作。每步预测为下一步提供状态。','动作已经存进经验池，Actor 不参与反传。七次调用共用同一套动力学权重。',wm],
- ['对齐真值',123,136,131,raw`L_{wm}=\frac{\sum_g n_g w_g\,\mathrm{MSE}_g}{\sum_g n_g}`,'用于对照的仿真状态取自第 1 至 7 帧，分别与 7 次预测配对。各组按通道数 n 和权重 w 合并。','第 136 行将状态损失交给动力学优化器。第 101–105 行已经重新启用动力学参数求导。',wm],
- ['合并误差',181,191,190,raw`L=\frac{\sum_g n_g w_g\,\overline{e_g^2}}{\sum_g n_g}`,'例如一组有 3 列，另一组有 31 列。先算各组的平均平方误差，再乘各自列数和权重。分母是总列数。','标量损失保留全部七次预测的计算图。分组加权改变各组的梯度贡献，各时刻的计算依赖保持不变。',wm],
+ ['展开七步',156,160,157,raw`\hat s_{k+1}=f_\psi(\hat s_k,a_k,c)`,'输入窗口包含 8 帧，代码从 0 开始编号。以第 0 帧的仿真状态为起点，依次输入前 7 帧的记录动作。每步预测为下一步提供状态。','动作已经存进经验池，Actor 不参与反传。七次调用共用同一套动力学权重。',wm],
+ ['对齐真值',116,129,124,raw`L_{wm}=\frac{\sum_g n_g w_g\,\mathrm{MSE}_g}{\sum_g n_g}`,'用于对照的仿真状态取自第 1 至 7 帧，分别与 7 次预测配对。各组按通道数 n 和权重 w 合并。','第 129 行将状态损失交给动力学优化器。第 94–98 行已经重新启用动力学参数求导。',wm],
+ ['合并误差',174,184,183,raw`L=\frac{\sum_g n_g w_g\,\overline{e_g^2}}{\sum_g n_g}`,'例如一组有 3 列，另一组有 31 列。先算各组的平均平方误差，再乘各自列数和权重。分母是总列数。','标量损失保留全部七次预测的计算图。分组加权改变各组的梯度贡献，各时刻的计算依赖保持不变。',wm],
  ['冻结动力学',83,88,87,raw`\frac{\partial f_\psi(s,a)}{\partial a}\ \text{仍然参与反传}`,'更新 Actor 时，eval 将模块切换到评估模式，requires_grad_(False) 关闭对该组参数的求导。','设预测值为 2a。系数 2 固定时，预测值对 a 的导数仍为 2。若在 no_grad 内执行整个预测，自动求导将无法沿此路径返回动作。',pol],
  ['想象与分流',105,115,110,raw`R=\sum_{t=0}^{15}\gamma^t S_t r_t+\gamma^{16}S_{16}V_{16}`,'每一步重新用 Actor 生成指令。开启生存掩码时，S 是前面各步继续概率的乘积。','Critic 的训练记录通过 detach 分离。策略回报 ret 直接累加原始 reward 的加权值，保留对 Actor 的梯度。',pol],
  ['末端价值',168,171,169,raw`B=\gamma^H\,p_{alive}\min(V(s_H),V_{max})`,'ActorCriticPolicyLearner 在 _bootstrap 中估计第 16 步以后的回报，按折扣与存活权重加权。','Critic 参数冻结。若估值未触及上限，价值仍能通过末状态影响 Actor。触及平坦区时，这条估值梯度会消失。',pol],
@@ -84,7 +84,7 @@ export function mount(root,{signal,go,option,setLesson}){
     q('.sc-code b').textContent=(isB?file+'.py':page[1].split('/')[1])+' · L'+a+'–'+b;
     const link=q('.sc-code a');
     link.href=isB?repo+'src/supermimic/learners/'+file+'.py#L'+a+'-L'+b:page[1];
-    link.textContent=isB?'玄盾源码 · d7666ed ↗':'打开完整教学脚本 ↗';
+    link.textContent=isB?'查看训练源码 ↗':'打开完整教学脚本 ↗';
     link.target='_blank';link.rel='noopener';
     if(window.katex)window.katex.render(tex,q('.sc-tex'),{throwOnError:false,displayMode:true});else q('.sc-tex').textContent=tex;
     q('.sc-lines').replaceChildren();
