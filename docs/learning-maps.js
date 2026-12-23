@@ -52,13 +52,17 @@ function trail(path,viewBox,marks){
 const preview=trail('M70 108 C138 108 134 65 210 65 S285 108 350 108 S430 65 490 65','0 0 560 170',[[141,87],[280,86],[420,86]]);
 function card(c){
  const {count,last}=progress(c);
- return `<article class="lm-card" data-topic="${c.tag}" style="${paint(c)}">
- <div class="lm-sky" aria-hidden="true">${preview}${c.units.map(u=>tile(c,u.stage,true)).join('')}</div>
+ const draft=!c.sm;
+ const action=draft?'预览课程':(count===c.lessons.length?'复习':last||count?'继续':'进入')+'学习地图';
+ const advice=draft?`<span class="lm-advice">建议只看${paperLink(c)}${c.note?'和'+noteLink(c):''}</span>`:'';
+ return `<article class="lm-card${draft?' lm-draft':''}" data-topic="${c.tag}" style="${paint(c)}">
+ <div class="lm-sky">${preview}${c.units.map(u=>tile(c,u.stage,true)).join('')}
+ ${draft?'<span class="lm-watermark">课程未完成</span>':''}</div>
  <div class="lm-copy">
  <div class="lm-line"><h2>${c.name}</h2><span>${icon('map')}${count?`自测 ${count} / ${c.lessons.length}`:total(c)}</span></div>
  <p>${c.subtitle}</p>
- <div class="lm-cta"><a class="lm-primary" href="${c.hash}" aria-label="进入 ${c.name} 学习地图">${count===c.lessons.length?'复习':last||count?'继续':'进入'}学习地图${icon('next')}</a>
- ${noteLink(c)||paperLink(c)}</div></div></article>`;
+ <div class="lm-cta">${advice}<a class="lm-primary" href="${c.hash}" aria-label="${draft?'预览':'进入'} ${c.name} 学习地图">${action}${icon('next')}</a>
+ ${draft?'':noteLink(c)||paperLink(c)}</div></div></article>`;
 }
 function bar(c){
  const at=learningMaps.indexOf(c),n=learningMaps.length;

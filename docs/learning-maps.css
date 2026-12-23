@@ -41,11 +41,25 @@
 #maps .lm-copy p{font-size:15px;margin:6px 0 20px}
 .lm-cta,.lm-papers{display:flex;align-items:center;gap:24px;margin-top:auto}
 #maps .lm-cta a{font-size:14px;font-weight:630;min-height:44px}
-#maps .lm-cta a+a{position:relative;color:var(--lm-sub);padding:0 5px}
-#maps .lm-cta a+a:hover{color:var(--lm-accent)}
+#maps .lm-cta>a+a{position:relative;color:var(--lm-sub);padding:0 5px}
+#maps .lm-cta>a+a:hover{color:var(--lm-accent)}
 #maps .lm-primary:after{content:"";position:absolute;inset:0;border-radius:26px}
 :is(#maps,#mapRoute,#lmLesson) .lm-primary{border-radius:14px;min-height:46px;padding:0 21px;background:var(--lm-accent);color:var(--lm-on);font-size:15px;font-weight:680;box-shadow:0 3px 6px #163e6a0b}
 :is(#maps,#mapRoute,#lmLesson) .lm-primary:hover{background:color-mix(in srgb,var(--lm-accent) 90%,#000)}
+.lm-draft .lm-sky{container-type:inline-size}
+.lm-watermark{position:absolute;left:4%;top:8%;transform:rotate(-6deg);padding:.24em .72em;border:1.5px solid currentColor;border-radius:.45em;color:#824009;background:#fff6dcf5;outline:1px solid #b36d284d;outline-offset:-4px;font-size:clamp(11px,2.5cqw,15px);line-height:1.5;font-weight:750;letter-spacing:.08em;white-space:nowrap;pointer-events:none}
+[data-theme=dark] .lm-watermark{background:#392d22f5;color:#ffd79b;outline-color:#ffd79b55}
+#maps .lm-draft .lm-cta{gap:6px;justify-content:space-between;flex-wrap:wrap}
+.lm-advice{display:inline-flex;align-items:center;color:var(--lm-sub);font-size:14px;white-space:nowrap}
+#maps .lm-advice a{position:relative;z-index:1;color:var(--lm-accent);padding:0 7px;gap:4px}
+#maps .lm-advice a:hover{text-decoration:underline;text-underline-offset:4px}
+#maps .lm-draft .lm-primary{padding:0;background:none;box-shadow:none;color:var(--lm-sub);gap:4px;white-space:nowrap}
+#maps .lm-draft .lm-primary:hover{color:var(--lm-accent)}
+@media(max-width:960px){
+ .lm-advice{font-size:13px}
+ #maps .lm-advice a{padding-inline:5px}
+ #maps .lm-advice svg{display:none}
+}
 @media(hover:hover){
  .lm-card:hover{box-shadow:0 12px 28px #345bae20;transform:translateY(-3px)}
 }
@@ -171,7 +185,7 @@ html:has(#lmLesson[open]){overflow:hidden}
  .lm-line span svg{width:15px}
  #maps .lm-copy p{font-size:13px;margin:5px 0 12px}
  #maps .lm-cta a{min-height:40px;font-size:13px;gap:6px}
- #maps .lm-cta a:first-child{padding:0 15px;border-radius:12px}
+ #maps .lm-cta>a:first-child{padding:0 15px;border-radius:12px}
  .lm-cta{gap:16px}
  :is(#mapRoute,#smMapsBar) .lm-bar{gap:6px;font-size:13px;margin:0 3px 9px}
  :is(#mapRoute,#smMapsBar) .lm-bar a{min-width:33px;height:35px;gap:4px}

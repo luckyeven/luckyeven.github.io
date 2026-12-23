@@ -19,6 +19,15 @@ async function main(){
  assert.equal(byId('home').hidden,true);
  assert.equal(maps.length,7);
  assert.match(all('.lm-card')[0].textContent,/自测 2 \/ 12/);
+ assert.equal(all('.lm-card .lm-watermark').length,6);
+ for(const [i,course] of maps.entries()){
+   const card=all('.lm-card')[i];
+   assert.equal(card.querySelector('.lm-watermark')?.textContent,course.sm?undefined:'课程未完成');
+   const advice=card.querySelector('.lm-advice');
+   if(course.sm){assert.equal(advice,null);continue}
+   assert.equal(advice.textContent,course.note?'建议只看原论文和论文笔记':'建议只看原论文');
+   assert.deepEqual([...advice.querySelectorAll('a')].map(a=>a.getAttribute('href')),[course.paper,course.note].filter(Boolean));
+ }
  for(const [i,n] of [7,2,3,2].entries()){
    filters[i].click();
    assert.equal(all('.lm-card:not([hidden])').length,n);
