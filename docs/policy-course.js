@@ -1,6 +1,6 @@
 import {table,listing,cards} from './gait.js?v=edit1';
 import {selfTest} from './response-labs.js?v=edit1';
-import {mountPolicy} from './policy-lab.js?v=6';
+import {mountPolicy} from './policy-lab.js?v=7';
 const tex=String.raw;
 
 export function renderPolicy({section,link,el,meta}){
@@ -16,8 +16,8 @@ export function renderPolicy({section,link,el,meta}){
   meta.append(link('播放一拍','#flow'),link('改速度命令','#inputs'),link('逐列查输入','#tensor'),link('看 29 个输出','#output'),link('故意拼错一次','#debug'));
   const flow=chapters('flow','一个策略周期的信号流');
   const canvas=el('div');flow.append(canvas);
-  p(flow,'点「播放一拍」，从左膝开始。橙点是当前跟踪的关节，虚线表示把关节摆到目标角时的几何姿态。图中每行色块从旧到新，深浅表示所选分量的绝对值。点一行可追踪它的输入列。右侧每层只画五个节点，蓝为正，橙为负，白为零。中间连线帮助定位，同号节点仍与整层相连。',
-    '「屈膝回放」会复位，把左膝弯到 1.18 rad 后从侧面连播 8 拍。「命令阶跃」则从静止命令开始，在 40 ms 把前进目标改为 0.8 m/s。绿色行中，新值从右侧进入，旧样本依次左移。按「下一步」可以拆开每个 5 ms 子步。选 3 帧会换成另一套输入宽度和教学权重，并从第 0 拍重来。',
+  p(flow,'点「播放一拍」，从左膝开始。橙点是当前跟踪的关节，虚线表示把关节摆到目标角时的几何姿态。图中每行色块从旧到新，深浅表示所选分量的绝对值。点一行可追踪它的输入列。策略图每层选取五个节点。正值用实线圈，负值用虚线圈，零值为空心圈。中间连线帮助定位，同号节点仍与整层相连。',
+    '「屈膝回放」会复位，把左膝弯到 1.18 rad 后从侧面连播 8 拍。「命令阶跃」则从静止命令开始，在 40 ms 把前进目标改为 0.8 m/s。速度命令一行中，新值从右侧进入，旧样本依次左移。按「下一步」可以拆开每个 5 ms 子步。选 3 帧会换成另一套输入宽度和教学权重，并从第 0 拍重来。',
     '本课采用 Isaac Lab 的观测项和 RSL-RL 的策略接口，搭一套 29 关节示例。模型权重、初始姿态、PD 参数和读数都为演示构造。图中固定基座，分别积分关节，不含地面、耦合、重力力矩和延迟。该模型只用于复算信号传递过程，无法预测真实步态。下文手算均从 8 帧复位状态开始。');
   cards(flow,link,[['拆开每一列','#tensor'],['跟着一条指令做乘法','#network'],['直接读复算代码','#replay']]);
 

@@ -89,10 +89,10 @@ function pictureView(id,el){
  }).join('');
  el.innerHTML=`<div class="wl-motion-head"><b></b><button type="button" data-wl-play>播放</button></div>
  ${id==='ppo'?`<svg role="img" viewBox="0 0 320 95" aria-label="灰虚线是采样时的分布，实线是当前策略，竖线是已采样的动作">
- <path d="M8 71H312" stroke="var(--rule)"/><path d="M260 24V71" stroke="var(--ember)" stroke-dasharray="4 2"/>
- <g transform="translate(160 71)"><path class="wl-curve" d="${curve}" stroke="var(--sm-blue)" stroke-width="3" fill="none"/>
+ <path d="M8 71H312" stroke="var(--rule)"/><path d="M260 24V71" stroke="var(--nn-pin)" stroke-dasharray="4 2"/>
+ <g transform="translate(160 71)"><path class="wl-curve" d="${curve}" stroke="var(--nn-front)" stroke-width="3" fill="none"/>
  <path d="${curve}" stroke="var(--muted)" stroke-width="1.7" stroke-dasharray="4 4" fill="none"/></g>
- <g font-size="12" fill="var(--muted)"><text x="8" y="16">虚线 · 旧策略</text><text x="8" y="34" fill="var(--sm-blue)">实线 · 当前</text><text x="260" y="16" fill="var(--ember)" text-anchor="middle">旧动作 0.4</text>
+ <g font-size="12" fill="var(--muted)"><text x="8" y="16">虚线 · 旧策略</text><text x="8" y="34" fill="var(--nn-front)">实线 · 当前</text><text x="260" y="16" fill="var(--nn-pin)" text-anchor="middle">旧动作 0.4</text>
  ${[0,.2,.4].map(a=>`<text x="${60+a*500}" y="89" text-anchor="middle">${a}</text>`).join('')}</g></svg>`:''}
  <div class="wl-meters"></div><div class="wl-intro">中线是初值，左减右增。每行刻度不同。</div><div class="wl-caption"></div>`;
  return (value,index)=>{
@@ -147,6 +147,7 @@ function mountUpdate(box,id,signal){
   if(!timer||i===names.length-1)stop();
   render(+input.value,i);
   const {rows,text}=spec.compute(+input.value);
+  box.dataset.wlStage=rows.some(r=>r.back===i)?'back':rows.some(r=>r.step===i)?'write':'front';
   get('output').textContent=fmt(+input.value);
   stages.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
   get('.wl-grid').innerHTML='<div role="row">'+['参数','初值','梯度','当前值'].map(n=>'<span role="columnheader">'+n+'</span>').join('')+'</div>'+

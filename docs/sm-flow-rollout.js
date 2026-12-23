@@ -1,6 +1,6 @@
 // Scalar examples for the imagined rollout. All displayed numbers use the
 // order in policy_learner.py: score, apply survival, then bootstrap.
-import {credit} from './sm-credit.js?v=2';
+import {credit} from './sm-credit.js?v=3';
 
 const H=16, gamma=.99;
 const f=(x,p=3)=>x.toFixed(p).replace('-','−');
@@ -151,7 +151,7 @@ export function mountRollout(el,step,{signal,state,report}){
    put('rule',old?'固定记录':'θ × 0.5');
    put('a',f(a));
    q('.sr-line').classList.toggle('sr-recorded',!!old);
-   put('note',old?'旧动作固定为 0.800。它与当前参数 θ 无计算依赖，对 θ 的梯度贡献为 0。':'动作 a = θx。输入固定时，∂a/∂θ = x = 0.5。橙色箭头表示动作梯度传回策略。');
+   put('note',old?'旧动作固定为 0.800。它与当前参数 θ 无计算依赖，对 θ 的梯度贡献为 0。':'动作 a = θx。输入固定时，∂a/∂θ = x = 0.5。向左的箭头表示动作梯度传回策略。');
    if(user)report(old?'更改当前策略参数，历史记录保持原值。':'策略参数每增加 0.01，当前算例中的动作增加 0.005。前向数值相同时，两种动作仍有不同的梯度路径。');
   });
   range('theta',update);
@@ -199,7 +199,7 @@ export function mountRollout(el,step,{signal,state,report}){
   choose('copy',(both,user)=>{
    q('.sr-branch-row').classList.toggle('sr-cut',!!both);
    put('status',both?'奖励路径截断':'奖励路径保留');
-   put('note',`16 拍加权奖励之和为 ${f(example.rewards)}。两种设置的前向结果相同。`+(both?'对照设置中，累计奖励无法向策略传回梯度。':'训练时仅对价值副本调用 detach()，橙色箭头表示梯度回传。'));
+   put('note',`16 拍加权奖励之和为 ${f(example.rewards)}。两种设置的前向结果相同。`+(both?'对照设置中，累计奖励无法向策略传回梯度。':'训练时仅对价值副本调用 detach()，向左的箭头表示梯度回传。'));
    if(user)report(both?'在加入末端估值前截断累计奖励将丢失该部分梯度。末端估值仍有独立的回传路径。':'价值拟合读取已截断的副本。策略损失仍可沿各拍奖励反向传播。');
   });
  }
@@ -257,7 +257,7 @@ export function mountRollout(el,step,{signal,state,report}){
    ${tracePanel(true)}
    ${slider('上游梯度 ∂L/∂u','upstream',-3,3,.1,s.upstream)}
    ${note()}
-   <p>u 是传入后续计算的状态。两种设置下，动力学参数 ψ 均固定。橙色路径只计入经由预测状态传回的梯度。</p>`);
+   <p>u 是传入后续计算的状态。两种设置下，动力学参数 ψ 均固定。下方路径只计入经由预测状态传回的梯度。</p>`);
   const run=traceControl(el,signal);
   const update=choose('detach',(cut,user)=>{
    const {next,psi,contribution}=statePath(s.upstream,cut);

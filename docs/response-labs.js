@@ -2,7 +2,7 @@ import {tau,db,response,margins,analyze,synthetic,frequencies,wrapPhase} from '.
 import {table} from './gait.js?v=edit1';
 import {bindB93} from './b93-lesson.js';
 const num=(v,d=2)=>Number(v.toFixed(d)).toString();
-const colors=['#245ec0','#078270','#b65d1c','#7556bf'];
+const colors=['var(--plot-primary,#245ec0)','var(--plot-secondary,#078270)','var(--plot-compare,#b65d1c)','#7556bf'];
 function el(tag,text,cls){
   const n=document.createElement(tag);
   if(text!==undefined)n.textContent=text;

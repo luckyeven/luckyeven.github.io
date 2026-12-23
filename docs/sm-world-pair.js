@@ -1,7 +1,7 @@
 // A second, isolated experiment. Both sequences use the actions from CPU
 // Play. The prediction is recurrent and never takes a later simulator state.
 import {worldTrace as trace} from './sm-world-trace.js';
-import {mountLayers} from './sm-layers.js?v=1';
+import {mountLayers} from './sm-layers.js?v=2';
 import {lessonModel,euler} from './b93-lesson.js';
 import {basePosition,forward,sub} from './b93-fk.js';
 import {axes} from './b93-play-control.js';
@@ -136,6 +136,7 @@ export function mountWorldPair(host,signal,report){
    '仅写入 37 个输出偏置。左膝速度增量的偏置由 '+fmt(trace.bias[0],6)+' 变为 '+fmt(trace.bias[1],6)+'。右侧仍显示原预测。',
    '同一窗口重算，平均损失从 '+fmt(trace.loss,7)+' 降至 '+fmt(trace.newLoss,7)+'。'
   ][stage];
+  button.dataset.wpAction=['back','update','forward','forward'][stage];
   button.textContent=['反向传播','更新输出偏置','用新偏置重算','查看原预测'][stage];
   find('wm').previousElementSibling.textContent=updated?'更新后预测':'世界模型';
  }

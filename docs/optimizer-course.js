@@ -1,5 +1,5 @@
 import {table, listing, cards} from './gait.js?v=edit1';
-import {adamLab, decayLab, muonLab} from './optimizer-labs.js?v=edit1';
+import {adamLab, decayLab, muonLab} from './optimizer-labs.js?v=edit2';
 
 const tex=String.raw;
 export function optimizerChapters({chapter,p,h,eq,exercise,link}){

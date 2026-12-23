@@ -1,7 +1,7 @@
-import {optimizerChapters, optimizerPolicy} from './optimizer-course.js?v=edit1';
+import {optimizerChapters, optimizerPolicy} from './optimizer-course.js?v=edit2';
 import {table, listing, cards} from './gait.js?v=edit1';
-import {selfTest} from './response-labs.js?v=edit1';
-import {matrixLab, projectionLab, neuronLab, descentLab, advantageLab, policyLab} from './math-labs.js?v=edit1';
+import {selfTest} from './response-labs.js?v=edit2';
+import {matrixLab, projectionLab, neuronLab, descentLab, advantageLab, policyLab} from './math-labs.js?v=edit2';
 
 const tex = String.raw;
 
@@ -45,7 +45,7 @@ export function renderMath({section, link, el, meta}) {
   eq(tex`Xw=\begin{bmatrix}2&-1\\1&1\\0&1\end{bmatrix}\!\begin{bmatrix}0.4\\-0.2\end{bmatrix}
     =\begin{bmatrix}1\\0.2\\-0.2\end{bmatrix}`);
   matrixLab(area);
-  p('播放时，绿色高亮标出参与乘法的两个因子。第一格的结果由两个乘积相加得到。将速度权重调为 0，第三帧的预测值便恒为 0。此时只调整位置权重无法复现示范中的反向动作。');
+  p('播放时，每次乘法的两个因子会同时高亮。第一格的结果由两个乘积相加得到。将速度权重调为 0，第三帧的预测值便恒为 0。此时只调整位置权重无法复现示范中的反向动作。');
   h('线性层的矩阵形式 XWᵀ+b');
   p('假设同一帧要预测髋和膝两个输出，每个关节各有一组权重。把两组权重按行堆成 W，每行负责一个输出。单帧列向量写成 Wx+b。把单帧公式两边转置，利用 (Wx)ᵀ=xᵀWᵀ，再把 B 帧堆起来，便得到批量公式。');
   eq(tex`X\in\mathbb R^{B\times d},\quad W\in\mathbb R^{h\times d}`,
@@ -65,7 +65,7 @@ export function renderMath({section, link, el, meta}) {
   eq(tex`\|x\|_2=\sqrt{x^\top x},\quad u^\top x=\|x\|_2\cos\alpha`,
     tex`\hat x=(u^\top x)u,\qquad e=x-\hat x`);
   projectionLab(area);
-  p('按「沿位置轴」，绿色投影为 [2,0]，橙色残差为 [0,−1]。转到 −27° 附近，几乎整个向量都被保留。再转 90°，投影几乎消失。同样的投影关系也适用于三帧标签组成的三维向量。');
+  p('按「沿位置轴」，投影向量为 [2,0]，残差向量为 [0,−1]。转到 −27° 附近，几乎整个向量都被保留。再转 90°，投影几乎消失。同样的投影关系也适用于三帧标签组成的三维向量。');
   h('最短距离与正交投影');
   p('在线上任取一点 tu，想让它与 x 的距离尽量小。展开距离平方，利用 uᵀu=1，再配方。');
   eq(tex`\|x-tu\|^2=\|x\|^2-2t\,u^\top x+t^2`,
@@ -308,7 +308,7 @@ print(adv + value)  # [0.94016 0.928   1.     ]`);
     tex`\ell=\min\{r\hat A,\ \operatorname{clip}(r,1-\epsilon,1+\epsilon)\hat A\}`);
   p('沿用 a=0.4、σ=0.5、旧均值 0，令新均值为 0.1。两个高斯的常数项抵消，log 比值为 (0.4²−0.3²)/(2×0.5²)=0.14，取指数是 1.1503。优势若为 +0.5，样本目标为 0.5751。');
   policyLab(area);
-  p('上图竖线始终固定在采来的动作 0.4，移动的是新策略的均值。下图横轴改成密度比，橙色虚线表示未裁剪的 rA，绿色实线给出实际目标。继续移动均值越过 0.4，固定动作处的密度会重新降低。');
+  p('上图竖线始终固定在采来的动作 0.4，移动的是新策略的均值。下图横轴改成密度比，虚线表示未裁剪的 rA，实线给出裁剪后的目标。继续移动均值越过 0.4，固定动作处的密度会重新降低。');
   table(area,[['按钮预设','两项取小值，ε=0.2','这个样本的影响'],['μ=0.4，A=+0.5','min(0.6886, 0.6000)','取 0.6，进入右侧平台'],['μ=−0.2，A=−0.5','min(−0.3352, −0.4000)','取 −0.4，进入左侧平台'],['μ=0.4，A=−0.5','min(−0.6886, −0.6000)','取 −0.6886，仍会惩罚这次提高密度']]);
   p('负优势时，较大的密度比乘上负数会得到更小的目标。取较小值就能保留做错方向时的惩罚。平台只消掉当前样本这一项的改进动力，其他样本仍会改变共享参数，所以更新后的概率比可以跑出区间。');
   h('从一个膝关节扩到 23 维动作');

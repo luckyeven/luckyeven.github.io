@@ -1,8 +1,8 @@
 import {sequence,phases,repo} from './sm-flow-steps.js?v=3';
-import {mountCredit} from './sm-credit.js?v=2';
-import {mountLab} from './sm-flow-lab.js?v=3';
-import {mountWorld} from './sm-flow-world.js?v=2';
-import {mountRollout} from './sm-flow-rollout.js?v=2';
+import {mountCredit} from './sm-credit.js?v=3';
+import {mountLab} from './sm-flow-lab.js?v=4';
+import {mountWorld} from './sm-flow-world.js?v=3';
+import {mountRollout} from './sm-flow-rollout.js?v=3';
 import {guide,predictions} from './sm-flow-guide.js';
 
 // A fixed layout lets readers follow the same actor across both environments.

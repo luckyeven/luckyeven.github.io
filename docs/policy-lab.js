@@ -52,13 +52,13 @@ function graph(){
   const layers=[],dots=[];
   for(let l=0;l<4;l++)for(let i=0;i<5;i++)for(let k=0;k<5;k++){
     const central=i===2&&k===2;
-    chart.append(svg('path',{d:'M'+X(i)+' '+Y(l)+'L'+X(k)+' '+Y(l+1),stroke:central?'#1a9f94':'#c5d3ed','stroke-width':central?2.4:.75,opacity:central?1:.62,class:central?'pt-wire':''}));
+    chart.append(svg('path',{d:'M'+X(i)+' '+Y(l)+'L'+X(k)+' '+Y(l+1),stroke:central?'var(--nn-front)':'var(--nn-border)','stroke-width':central?2.4:.75,opacity:central?1:.62,class:central?'pt-wire':''}));
   }
   for(let l=0;l<5;l++){
-    const caption=svg('text',{x:5,y:Y(l)+4,fill:'#203e6a','font-size':13,'font-weight':650});chart.append(caption);layers.push(caption);
+    const caption=svg('text',{x:5,y:Y(l)+4,fill:'var(--nn-ink)','font-size':13,'font-weight':650});chart.append(caption);layers.push(caption);
     const nodes=[];
     for(let i=0;i<5;i++){
-      const circle=svg('circle',{cx:X(i),cy:Y(l),r:i===2?8:5.3,stroke:i===2?'#16477f':'#bdcfe7','stroke-width':i===2?1.8:.8});
+      const circle=svg('circle',{cx:X(i),cy:Y(l),r:i===2?8:5.3,stroke:i===2?'var(--nn-front)':'var(--nn-neutral)','stroke-width':i===2?1.8:.8});
       const title=svg('title',{});circle.append(title);chart.append(circle);nodes.push({circle,title});
     }
     dots.push(nodes);
@@ -68,7 +68,8 @@ function graph(){
       layers[l].textContent=(l===0?'x ':l===4?'μ ':'h'+l+' ')+values.length;
       dots[l].forEach(({circle,title},i)=>{
         const k=((l?j:col)+i-2+values.length)%values.length,n=values[k];
-        circle.setAttribute('fill',n===0?'#fff':(n<0?'rgb(221,108,46)':'rgb(31,118,201)'));
+        circle.setAttribute('fill',n===0?'var(--nn-panel)':'var(--nn-front)');
+        circle.setAttribute('stroke-dasharray',n<0?'3 2':'none');
         circle.setAttribute('fill-opacity',n===0?1:.24+Math.min(.76,Math.abs(n)*1.3));
         title.textContent='['+k+'] = '+f(n,5);
       });
@@ -101,7 +102,7 @@ export function mountPolicy({flow,inputs,trace,neuron,output,debug}){
   const historyCaption=el('small');rowHead.append(el('strong','六项观测'),historyCaption);stripes.append(rowHead);
   const groups=fields.map(([key,name,n,color],k)=>{
     const item=button('',()=>{stop();column=offset(k,H,[2,0,0,j,j,j][k]);stage=k<3?0:1;sub=0;refresh();},'pt-field');
-    item.style.setProperty('--term',color);
+    item.style.setProperty('--term','var(--pt-field-'+k+','+color+')');
     const nameTag=el('b',name),num=el('strong'),index=el('small'),trail=box('pt-trail');
     item.append(nameTag,trail,index,num);stripes.append(item);return {item,trail,num,index};
   });
@@ -162,7 +163,7 @@ export function mountPolicy({flow,inputs,trace,neuron,output,debug}){
   function describe(i){
     const {k,j:c,lag}=locate(i,H),[,name,,color,channels,u]=fields[k];
     const unit=k===2?(c===2?'rad/s':'m/s'):u;
-    return {key:k,label:name+' · '+channels[c],color,unit,age:lag?'t−'+lag:'t',lag};
+    return {key:k,label:name+' · '+channels[c],color:'var(--pt-field-'+k+','+color+')',unit,age:lag?'t−'+lag:'t',lag};
   }
   function renderGrid(){
     const info=describe(column);
@@ -176,7 +177,7 @@ export function mountPolicy({flow,inputs,trace,neuron,output,debug}){
     if(grid.children.length!==r.x.length){
       grid.replaceChildren();legend.replaceChildren();
       fields.forEach(([,name,,color],a)=>{
-        const chip=el('span',name+' '+span(a,H)+'–'+(span(a+1,H)-1));chip.style.color=color;legend.append(chip);
+        const chip=el('span',name+' '+span(a,H)+'–'+(span(a+1,H)-1));chip.style.color='var(--pt-field-'+a+','+color+')';legend.append(chip);
       });
       r.x.forEach((_,i)=>{
         const cell=button('',()=>{stop();stage=2;sub=0;column=i;refresh();},'pt-cell');
@@ -208,7 +209,7 @@ export function mountPolicy({flow,inputs,trace,neuron,output,debug}){
     const bound=Math.max(1e-9,...sums.map(Math.abs));
     sums.forEach((n,k)=>{
       const bar=box('pt-track'),fill=el('i'),row=box('pt-sum');
-      Object.assign(fill.style,{width:Math.abs(n)/bound*50+'%',left:(n<0?50+n/bound*50:50)+'%',background:fields[k][3]});
+      Object.assign(fill.style,{width:Math.abs(n)/bound*50+'%',left:(n<0?50+n/bound*50:50)+'%',background:'var(--pt-field-'+k+','+fields[k][3]+')'});
       bar.append(fill);row.append(el('span',fields[k][1]),bar,el('b',f(n,6)));dot.append(row);
     });
     activation.textContent='六组乘积合计 '+f(sums.reduce((a,b)=>a+b,0),6)+'，偏置 '+f(bias(0,unit))+'。相加得到 z['+unit+'] = '+f(r.z[unit],6)+'，通过 ELU 后 h₁['+unit+'] = '+f(r.h1[unit],6)+'。'+(r.z[unit]>=0?'非负，原样通过。':'负数，计算 exp(z) − 1。');

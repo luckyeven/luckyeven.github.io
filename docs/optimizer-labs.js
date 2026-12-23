@@ -18,7 +18,7 @@ function svg(tag,attrs,text){
 const fmt=(x,d=4)=>Number(x.toFixed(d)).toString().replace('-','−');
 const signed=(x,d=5)=>(+x.toFixed(d)>0?'+':'')+fmt(x,d);
 const box=cls=>el('div',undefined,cls);
-const blue='#2361bf',teal='#087667',amber='#b84d14',ink='#415c7e';
+const signal='var(--nn-front)',update='var(--nn-write)',gradient='var(--nn-back)',ink='var(--nn-sub)';
 function field(parent,label,min,max,step,value,change,format=fmt){
   const wrap=el('label',undefined,'study-range'),name=el('span',label),out=el('output'),input=el('input');
   Object.assign(input,{type:'range',min,max,step});
@@ -83,7 +83,7 @@ function stepBars(data,index,seek){
     b.setAttribute('aria-label','第 '+(i+1)+' 步，梯度 '+g);
     b.setAttribute('aria-pressed',String(i===index));
     const bar=el('i');bar.style.height=(Math.abs(g)/peak*25)+'%';
-    bar.style.background=g>0?amber:blue;
+    bar.style.background=gradient;
     bar.style[g>0?'bottom':'top']='50%';
     b.append(bar,el('span',String(i+1)));row.append(b);
   });
@@ -127,7 +127,7 @@ export function adamLab(area){
       metrics([['一阶矩 m',fmt(a.m[0][0],6)],['二阶矩 v',fmt(a.v[0][0],6)],
         ['修正后 m̂',fmt(a.mHat[0][0],5)],['修正后 v̂',fmt(a.vHat[0][0],5)]]),
       el('div','本步权重变化 Δw　·　左减右增，同一步共用刻度','opt-sub'),
-      compareRows([['SGD',s.delta[0][0],ink],['动量 SGD',m.delta[0][0],blue],['Adam',delta,teal]]));
+      compareRows([['SGD',s.delta[0][0],ink],['动量 SGD',m.delta[0][0],signal],['Adam',delta,update]]));
     if(focused)history.children[i].focus({preventScroll:true});
     const why=!g?'当前梯度为零，检查一阶矩是否还保留了过去的方向。':
       delta*g>0?'这一步 Adam 与普通 SGD 反向。把 β₁ 降到 0，再看两者的符号。':
@@ -153,7 +153,7 @@ export function decayLab(area){
     const a=after('adam'),b=after('adamw');
     ui.view.replaceChildren(el('div','首次更新 · η = 0.1 · 初始动量为零','opt-sub'),
       metrics([['原权重',fmt(x)],['Adam + L₂',fmt(a,6)],['AdamW',fmt(b,6)]]),
-      compareRows([['Adam + L₂',a-x,amber],['AdamW',b-x,teal]]));
+      compareRows([['Adam + L₂',a-x,gradient],['AdamW',b-x,update]]));
     ui.status.textContent=skipped?'PyTorch 里这两种优化器都会跳过 grad 为 None 的参数。当前参数的步数和矩估计也不变。':
       wd===0?'衰减已关闭，两个优化器都不移动这个权重。':
       'Adam 将 '+fmt(wd*x,6)+' 计入梯度，AdamW 直接把原权重乘 '+fmt(1-lr*wd,5)+'。'+
@@ -184,8 +184,8 @@ function footprint(title,m,color){
     const c=Math.cos(t),d=Math.sin(t);
     return [cx+r*(m[0][0]*c+m[0][1]*d),cy-r*(m[1][0]*c+m[1][1]*d)];
   };
-  s.append(svg('path',{d:'M15 97H209M112 7V187',stroke:'#d5e2f0'}),
-    svg('circle',{cx,cy,r,fill:'none',stroke:'#849bb5','stroke-dasharray':'4 4'}));
+  s.append(svg('path',{d:'M15 97H209M112 7V187',stroke:'var(--nn-border)'}),
+    svg('circle',{cx,cy,r,fill:'none',stroke:'var(--nn-neutral)','stroke-dasharray':'4 4'}));
   const path=Array.from({length:161},(_,i)=>map(i*Math.PI/80).map(x=>x.toFixed(3)).join(',')).join(' ');
   s.append(svg('polygon',{points:path,fill:color,'fill-opacity':.12,stroke:color,'stroke-width':2.5,'stroke-linejoin':'round'}));
   const [x,y]=map(0);
@@ -211,7 +211,7 @@ export function muonLab(area){
     const u=trace(grads,{method:'muon'}).at(-1);
     const k=time.get(),x=nsPath(u.pre)[k],q=polar2(u.pre);
     const images=box('opt-pair'),cards=box('opt-cards');
-    images.append(footprint('Adam 方向',adam,blue),footprint('Muon · X'+['₀','₁','₂','₃','₄','₅'][k],x,teal));
+    images.append(footprint('Adam 方向',adam,signal),footprint('Muon · X'+['₀','₁','₂','₃','₄','₅'][k],x,update));
     cards.append(matrixCard('当前梯度 G',g),matrixCard('动量方向 P',u.pre),matrixCard('第 '+k+' 轮 X',x),matrixCard('理想极因子 Q',q));
     ui.view.replaceChildren(images,cards);
     const tip=history?'前一批 G = diag(−2, 3)，两种算法都已保留历史。看 P 与当前梯度 G 有何不同。':

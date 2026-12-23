@@ -1,6 +1,6 @@
-import {mountWeightLabs} from './sm-weight-labs.js?v=3';
-import {foundations} from './sm-foundations.js?v=3';
-import {amp} from './sm-amp.js?v=3';
+import {mountWeightLabs} from './sm-weight-labs.js?v=4';
+import {foundations} from './sm-foundations.js?v=4';
+import {amp} from './sm-amp.js?v=4';
 import {internals} from './sm-internals.js?v=3';
 export {lessonAt} from './sm-route.js?v=2';
 // Web replay measurements and the local training exercise use the same reference motion.
@@ -42,7 +42,7 @@ for folder in dict.fromkeys(p.resolve() for p in runs):
         bad = np.flatnonzero((abs(d[:, 2]) > .25) | (abs(tilt) > .8))
         first = format(bad[0] * s.cfg['dt'], '.2f') if bad.size else '-'
         print(key, format(cm, '.2f'), format(deg, '.2f'), first)`;
-const slider=(label,min,max,value,step,kind)=>`<aside data-sm-calc="${kind}"><label style="display:block"><b>${label}</b><input style="display:block;width:100%;margin:10px 0;min-height:28px;accent-color:#2864ea" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label><output aria-live="polite"></output></aside>`;
+const slider=(label,min,max,value,step,kind)=>`<aside data-sm-calc="${kind}"><label style="display:block"><b>${label}</b><input style="display:block;width:100%;margin:10px 0;min-height:28px;accent-color:var(--nn-front)" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label><output aria-live="polite"></output></aside>`;
 
 const gmr='https://github.com/YanjieZe/GMR';
 const upstream=gmr+'/blob/25f56db79ac411258b377b6d4ccba0c8ff3372ac/';

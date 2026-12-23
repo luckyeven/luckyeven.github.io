@@ -250,21 +250,21 @@ export function mountAmp(host,signal){
  <style>
  .amp-demo {color:var(--copy);font-variant-numeric:tabular-nums}
  .amp-demo .viz-head{color:var(--ink)}
- .amp-demo .amp-plot{width:100%;max-width:500px;display:block;margin:4px auto 0;overflow:visible}
+ .amp-demo .amp-plot{width:100%;max-width:500px;display:block;margin:4px auto 0;overflow:visible;background:var(--nn-surface);border-radius:14px}
  .amp-demo .amp-plot text{font-size:12px;fill:currentColor}
  .amp-demo .amp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:9px 4px;background:var(--plate);text-align:center;border-radius:12px;font-size:13px}
  .amp-demo .amp-stats b{display:block;color:var(--ink);font-size:17px;line-height:1.45}
- .amp-demo .amp-stats b[data-fit]{color:var(--sm-blue)}
- .amp-demo .amp-stats b[data-style]{color:var(--positive)}
+ .amp-demo .amp-stats b[data-fit]{color:var(--nn-front)}
+ .amp-demo .amp-stats b[data-style]{color:var(--nn-write)}
  .amp-demo .amp-controls{margin:11px 0 8px;display:grid;gap:14px;grid-template-columns:1fr 1fr}
  .amp-demo .amp-controls label{display:block;min-width:0}
- .amp-demo .amp-controls b{float:right;color:var(--sm-blue)}
+ .amp-demo .amp-controls b{float:right;color:var(--nn-front)}
  .amp-demo .amp-buttons{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin:2px 0 10px}
  #smReader .amp-demo .amp-buttons button{min-height:40px;min-width:58px;padding:7px 10px;font-size:14px;border:1px solid var(--rule);border-radius:11px;font-weight:600}
- #smReader .amp-demo .amp-buttons [data-run]{background:#2059d8;color:#fff;border-color:transparent;min-width:80px}
+ #smReader .amp-demo .amp-buttons [data-run]{background:var(--nn-front);color:var(--nn-front-on);border-color:transparent;min-width:80px}
  .amp-demo .amp-buttons span{font-size:13px;color:var(--muted)}
  .amp-demo .amp-caption{font-size:13px;text-align:center}
- .amp-demo .amp-caption b{color:var(--ember)}
+ .amp-demo .amp-caption b{color:var(--nn-pin)}
  .amp-demo .amp-live{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  @media(max-width:540px){
  .amp-demo .amp-controls{grid-template-columns:1fr;gap:0;margin-bottom:3px}
@@ -278,7 +278,7 @@ export function mountAmp(host,signal){
  </style>
  <div class="viz-head"><h2>判别器损失与风格奖励的变化</h2></div>
  <div class="viz-content">
- <p>从示范和策略轨迹中各取 100 对相邻帧。某类落脚动作在示范中出现 30 次，在策略轨迹中出现 10 次。按一次“单步”，比较蓝点对应的拟合损失和绿点对应的风格奖励的变化。</p>
+ <p>从示范和策略轨迹中各取 100 对相邻帧。某类落脚动作在示范中出现 30 次，在策略轨迹中出现 10 次。按一次“单步”，比较上图的拟合损失和下图的风格奖励如何变化。</p>
  <svg class="amp-plot" viewBox="0 0 352 184" role="img" aria-label="两幅曲线共用横轴 d。上图为这类片段的拟合损失，下图为对应的风格奖励。实线标出当前分数，虚线标出损失最小的位置。">
  <g fill="none" stroke="currentColor" stroke-opacity=".17">
  <path d="M42 12V71H338M42 96V155H338M42 12H338M42 96H338"/>
@@ -288,20 +288,20 @@ export function mountAmp(host,signal){
  <text x="34" y="16" data-cap></text><text x="34" y="75">0</text>
  <text x="34" y="100">1</text><text x="34" y="159">0</text>
  </g>
- <text x="5" y="46" style="fill:var(--sm-blue)">损失</text>
- <text x="5" y="130" style="fill:var(--positive)">风格</text>
+ <text x="5" y="46" style="fill:var(--nn-front)">损失</text>
+ <text x="5" y="130" style="fill:var(--nn-write)">风格</text>
  <g text-anchor="middle">
  <text x="79" y="175">−1</text><text x="153" y="175">0</text><text x="227" y="175">1</text><text x="301" y="175">2</text><text x="337" y="175">d</text>
  </g>
  <g fill="none" stroke-width="2.2" stroke-linecap="round">
- <path data-loss-curve stroke="var(--sm-blue)"/>
- <path data-style-curve stroke="var(--positive)"/>
+ <path data-loss-curve stroke="var(--nn-front)"/>
+ <path data-style-curve stroke="var(--nn-write)"/>
  </g>
- <path d="M0 6V156" data-best-line stroke="var(--ember)" stroke-dasharray="4 3" stroke-width="1.6"/>
+ <path d="M0 6V156" data-best-line stroke="var(--nn-pin)" stroke-dasharray="4 3" stroke-width="1.6"/>
  <path d="M0 6V156" class="amp-mark" data-score-line stroke="currentColor" opacity=".67"/>
  <g stroke="var(--surface)" stroke-width="1.8">
- <circle class="amp-mark" data-loss-dot r="5" fill="var(--sm-blue)"/>
- <circle class="amp-mark" data-style-dot r="5" fill="var(--positive)"/>
+ <circle class="amp-mark" data-loss-dot r="5" fill="var(--nn-front)"/>
+ <circle class="amp-mark" data-style-dot r="5" fill="var(--nn-write)"/>
  </g>
  </svg>
  <p class="amp-caption">实线 d = <strong data-sd></strong>　<b>虚线 d* = <span data-best></span></b></p>

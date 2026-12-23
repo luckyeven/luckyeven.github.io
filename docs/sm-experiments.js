@@ -1,8 +1,8 @@
-import {signalFrame} from './sm-signal.js?v=2';
+import {signalFrame} from './sm-signal.js?v=3';
 // Small deterministic exercises. There is no downloaded model or inferred training data.
 const fixed=(x,n=3)=>x.toFixed(n).replace(/^-0\.0+$/,'0.'+'0'.repeat(n));
 const range=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
-const blue='var(--sm-blue)',green='var(--positive)',amber='var(--ember)';
+const front='var(--nn-front)',gradient='var(--nn-back)',pin='var(--nn-pin)',reference='var(--nn-sub)';
 const plot=(label,body,h=168)=>`<svg role="img" aria-label="${label}" viewBox="0 0 340 ${h}" fill="none" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
 const line=(a,b,c,d,col='currentColor',opacity=.2,dash=false)=>`<path d="M${a} ${b}L${c} ${d}" stroke="${col}" opacity="${opacity}" ${dash?'stroke-dasharray="3 4"':''}/>`;
 const label=(x,y,txt,col='currentColor',anchor='middle',size=12)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${col}" font-size="${size}" font-weight="550">${txt}</text>`;
@@ -31,11 +31,11 @@ const gae={
   const {r,v,d,a}=advantages(g,l),t=2-f;
   const grid=range(3,i=>{
    const x=2+i*116;
-   return `<g opacity="${i<t ? .55 : 1}"><rect x="${x}" y="3" width="104" height="109" rx="12" fill="var(--plate)" stroke="${i===t?blue:'none'}"/>
+   return `<g opacity="${i<t ? .55 : 1}"><rect x="${x}" y="3" width="104" height="109" rx="12" fill="var(--plate)" stroke="${i===t?front:'none'}"/>
    ${label(x+52,23,['起步','摆腿','落地'][i])}${label(x+52,45,'r = '+fixed(r[i],1))}
-   ${label(x+52,64,'V = '+fixed(v[i],1))}${label(x+52,85,'δ = '+fixed(d[i]),d[i]<0?amber:green)}
-   ${label(x+52,103,i<t?'A 待算':'A = '+fixed(a[i],4),blue)}</g>`+
-   (i<2?line(x+52,119,x+52,130,blue,.65)+line(x+52,130,x+168,130,blue,i<t ? .23 : 1)+label(x+110,135,'←',blue,'middle',22):'');
+   ${label(x+52,64,'V = '+fixed(v[i],1))}${label(x+52,85,'δ = '+fixed(d[i]),'var(--nn-ink)')}
+   ${label(x+52,103,i<t?'A 待算':'A = '+fixed(a[i],4),front)}</g>`+
+   (i<2?line(x+52,119,x+52,130,front,.65)+line(x+52,130,x+168,130,front,i<t ? .23 : 1)+label(x+110,135,'←',front,'middle',22):'');
   }).join('');
   return [plot('从第三拍向前递推优势，当前第 '+(t+1)+' 拍',grid,144),
    [['当前 t',t],['乘数 γλ',fixed(g*l,4)],['优势 A'+t,fixed(a[t],5)]],
@@ -43,7 +43,7 @@ const gae={
  }
 };
 const gaussian={
- title:'同一动作在新旧策略下的概率密度',hint:'单轴高斯策略 · 虚线是旧策略，实线是新策略。固定样本 a = 0.30，比较两条曲线在橙线处的高度。',
+ title:'同一动作在新旧策略下的概率密度',hint:'单轴高斯策略 · 虚线是旧策略，实线是新策略。固定样本 a = 0.30，比较两条曲线与竖线交点的高度。',
  controls:slider('mu','均值 μ',-.05,.45,.01,.2)+slider('sd','标准差 σ',.04,.25,.01,.1),
  frames:()=>51,initial:25,interval:60,
  advance(p,f){p.mu=+(-.05+f*.01).toFixed(2)},
@@ -52,66 +52,66 @@ const gaussian={
   const xs=range(201,i=>i*.005-.3),p=now(.3),ratio=p/old(.3);
   const body=[0,5,10].map(t=>line(30,y(t),330,y(t))+label(19,y(t)+4,t)).join('')+
    [-.2,0,.2,.4,.6].map(v=>label(x(v),158,fixed(v,1))).join('')+
-   curve(xs,x,y,old,green,true)+curve(xs,x,y,now,blue)+line(x(.3),14,x(.3),140,amber,1)+dot(x(.3),y(old(.3)),green)+dot(x(.3),y(p),blue)+
-   label(34,15,'概率密度',blue,'start')+label(327,15,'a = 0.30',amber,'end');
+   curve(xs,x,y,old,reference,true)+curve(xs,x,y,now,front)+line(x(.3),14,x(.3),140,pin,1)+dot(x(.3),y(old(.3)),reference)+dot(x(.3),y(p),front)+
+   label(34,15,'概率密度',front,'start')+label(327,15,'a = 0.30',pin,'end');
   return [plot('高斯概率密度随均值和标准差改变',body),[['旧密度',fixed(old(.3))],['新密度',p<.001?'<0.001':fixed(p)],['密度比 ρ',ratio<.001?'<0.001':fixed(ratio)]],
    'log π新(a) = '+fixed(Math.log(p))+'。'+(Math.abs(ratio-1)<.00001?'两条曲线在样本处等高。将均值设为 0.30，再减小 σ。':ratio>1?'新策略在样本处的概率密度较高。密度可大于 1，曲线在给定区间下的面积表示该区间的概率。':'新策略在样本处的概率密度较低。保持均值不变，减小 σ，观察密度比的变化。')];
  }
 };
 const clipping={
- title:'优势符号与 PPO 目标的裁剪区间',hint:'虚线为 ρA，蓝线为取较小值后的代理目标。橙线指向当前样本，浅色区域是裁剪区间。',
+ title:'优势符号与 PPO 目标的裁剪区间',hint:'虚线为 ρA，实线为取较小值后的代理目标。竖直实线指向当前样本，浅色区域是裁剪区间。',
  controls:toggles(['正优势 +0.4','负优势 −0.4'])+slider('rho','概率密度比 ρ',.4,1.6,.01,1.30)+slider('eps','裁剪宽度 ε',.05,.4,.01,.2),
  frames:()=>61,initial:45,interval:65,advance(p,f){p.rho=+(.4+f*.02).toFixed(2)},
  draw({rho,eps},f,choice){
   const a=choice?-.4:.4,x=v=>34+(v-.4)*240,y=v=>(choice?12:140)-v*188;
   const xs=range(121,i=>.4+i*.01),score=r=>surrogate(r,a,eps),flat=choice?rho<1-eps:rho>1+eps;
-  const body=`<rect x="${x(1-eps)}" y="10" width="${2*eps*240}" height="132" rx="6" fill="${green}" opacity=".12"/>`+
+  const body=`<rect x="${x(1-eps)}" y="10" width="${2*eps*240}" height="132" rx="6" fill="${front}" opacity=".09"/>`+
     [0,.2,.4,.6].map(k=>{const v=choice?-k:k;return line(34,y(v),322,y(v))+label(29,y(v)+4,fixed(v,1),'currentColor','end')}).join('')+
     [.4,1-eps,1+eps,1.6].map(v=>label(x(v),160,fixed(v,2))).join('')+
-    line(x(1),11,x(1),140,'currentColor',.45,true)+curve(xs,x,y,r=>r*a,green,true)+curve(xs,x,y,score,blue)+
-    line(x(rho),10,x(rho),140,amber,1)+dot(x(rho),y(score(rho)),blue);
+    line(x(1),11,x(1),140,'currentColor',.45,true)+curve(xs,x,y,r=>r*a,reference,true)+curve(xs,x,y,score,front)+
+    line(x(rho),10,x(rho),140,pin,1)+dot(x(rho),y(score(rho)),front);
   return [plot('PPO 裁剪目标随密度比变化',body),[['原目标',fixed(rho*a)],['取较小值',fixed(score(rho))],['对 ρ 的斜率',Math.abs(rho-(choice?1-eps:1+eps))<1e-8?'折点':flat?'0':fixed(a,1)]],
     flat?'代理目标进入平坦区间。该样本对密度比的导数为零。':(choice?'优势为负时，左侧为平坦区间。此处增大密度比将降低代理目标。':'优势为正时，右侧为平坦区间。此处减小密度比将降低代理目标。')];
  }
 };
 
 const rollout={
- title:'世界模型拟合与策略优化的计算路径',hint:'切换训练路径。相邻圆点间隔一拍，蓝色表示前向计算，橙色表示梯度的传播方向。',
+ title:'世界模型拟合与策略优化的计算路径',hint:'切换训练路径。相邻圆点间隔一拍，前向计算从左向右展开，反向传播从末拍向起点传回梯度。',
  controls:toggles(['训练世界模型','训练策略']),frames:c=>c?33:15,initial:0,interval:355,
  draw(p,f,c){
   const n=c?16:7,back=f>n,t=back?2*n-f:f,dx=308/n,at=i=>16+dx*i;
-  const steps=range(n+1,i=>`<circle cx="${at(i)}" cy="89" r="${i===t?7:4}" fill="${i===t&&back?amber:i<=Math.min(f,n)?blue:'var(--rule)'}"/>`+
+  const steps=range(n+1,i=>`<circle cx="${at(i)}" cy="89" r="${i===t?7:4}" fill="${i===t&&back?gradient:i<=Math.min(f,n)?front:'var(--rule)'}"/>`+
    (i===0||i===n||(!c||i%4===0)?label(at(i),114,c?'t'+i:95+i):'')).join('');
-  const body=label(8,17,c?'初态来自经验池 · 其后重新决策':'8 行同回合日志 · 记录动作固定',blue,'start')+
+  const body=label(8,17,c?'初态来自经验池 · 其后重新决策':'8 行同回合日志 · 记录动作固定',front,'start')+
    label(8,42,c?'Actor → 动作 → 动力学 → 奖励':'日志动作 → 动力学 → 与下一行比较','currentColor','start',14)+
-   line(16,89,324,89)+line(16,89,at(Math.min(f,n)),89,blue,1)+steps+
-   (back?line(324,64,at(t),64,amber,1)+label(at(t),69,'←',amber,'middle',20):label(at(t),70,'↓',blue,'middle',17))+
-   label(8,145,back?(c?'← 对动作求导，更新 Actor':'← 对模型参数求导，更新动力学'):(c?'由预测状态闭环展开':'递推预测状态，逐步对照仿真记录'),back?amber:green,'start',13);
+   line(16,89,324,89)+line(16,89,at(Math.min(f,n)),89,front,1)+steps+
+   (back?line(324,64,at(t),64,gradient,1)+label(at(t),69,'←',gradient,'middle',20):label(at(t),70,'↓',front,'middle',17))+
+   label(8,145,back?(c?'← 对动作求导，更新 Actor':'← 对模型参数求导，更新动力学'):(c?'由预测状态闭环展开':'递推预测状态，逐步对照仿真记录'),back?gradient:front,'start',13);
   let explain;
   if(!f)explain=c?'经验池仅提供初始状态。16 拍的动作均由当前策略依据各拍观测重新计算。':'初始状态取自第 95 行，第 96 至 102 行分别提供 7 次预测的监督目标。';
   else if(back)explain=c?'世界模型参数冻结。回报梯度经模型对输入的导数传回当前动作，累积至各拍共享的 Actor 参数。':'先汇总各步预测误差，再对动力学参数求导。日志中的动作保持固定，策略不参与本次更新。';
   else if(c)explain=t===16?'Critic 根据末端预测状态估计窗口之后的价值。随后从策略损失开始反向传播。':'Actor 读取第 '+(t-1)+' 步的状态，模型预测第 '+t+' 步。奖励也参与反传。';
   else explain='输入第 '+(94+t)+' 帧的日志动作和'+(t===1?'真实初态':'上一步的预测状态')+'，用第 '+(95+t)+' 帧记录检验预测。';
-  return [plot('训练路径时间轴，'+explain,body,158),[['前向步数',Math.min(n,f)+' / '+n],['覆盖时间',Math.min(n,f)*20+' ms'],['当前位置',back?'反传 · '+t:'前向 · '+t]],explain];
+  return [plot('训练路径时间轴，'+explain,body,158),[['前向步数',Math.min(n,f)+' / '+n],['覆盖时间',Math.min(n,f)*20+' ms'],['当前位置',back?'反传 · '+t:'前向 · '+t]],explain,{back}];
  }
 };
 
 const bptt={
- title:'中间状态的梯度截断',hint:'两步标量模型 · 蓝色为状态，橙色为梯度。对比完整反传与截断 x₁ 两种设置，核对共享参数 k 的两项梯度贡献。',
+ title:'中间状态的梯度截断',hint:'两步标量模型 · 上排为状态，下排为各步的梯度贡献。对比完整反传与截断 x₁ 两种设置，核对共享参数 k 的两项梯度贡献。',
  controls:toggles(['完整反传','截断 x₁'])+slider('k','反馈增益 k',0,1.8,.01,.4),frames:()=>5,initial:4,interval:1150,
  draw({k},f,cut){
   const {b,x2,loss,grad}=feedback(k,cut),part=-.5*b*x2;
   const body=[1,b,x2].map((x,i)=>{
     const u=55+115*i;
-    return `<rect x="${u-47}" y="9" width="94" height="55" rx="10" fill="var(--plate)" stroke="${f===i?blue:'none'}"/>`+
-     label(u,30,['起点 x₀','一步 x₁','两步 x₂'][i])+label(u,51,f>=i?fixed(x,4):'…',blue)+
-     (i?label(u-57.5,41,'→',blue,'middle',17):'');
+    return `<rect x="${u-47}" y="9" width="94" height="55" rx="10" fill="var(--plate)" stroke="${f===i?front:'none'}"/>`+
+     label(u,30,['起点 x₀','一步 x₁','两步 x₂'][i])+label(u,51,f>=i?fixed(x,4):'…',front)+
+     (i?label(u-57.5,41,'→',front,'middle',17):'');
   }).join('')+label(169,88,'共享参数 k = '+fixed(k,2),'currentColor','middle',13)+
-  [0,1].map(i=>{const x=112+i*116,visible=f>=4-i;
-   return line(x,99,x,116,visible?amber:'currentColor',visible?1:.15)+label(x,134,visible?(cut&&!i?'断开':fixed(part,5)):'…',amber)+label(x,153,i?'第二次使用':'第一次使用');
+  [0,1].map(i=>{const x=112+i*116,visible=f>=4-i,tint=cut&&!i?'var(--nn-error)':gradient;
+   return line(x,99,x,116,visible?tint:'currentColor',visible?1:.15)+label(x,134,visible?(cut&&!i?'断开':fixed(part,5)):'…',visible?tint:reference)+label(x,153,i?'第二次使用':'第一次使用');
   }).join('');
   return [plot('共享反馈系数的两次梯度贡献',body,164),[['末端损失',f>=2?fixed(loss,5):'…'],['梯度合计',f>=4?fixed(grad,5):'…'],['更新后的 k',f>=4?fixed(k-.1*grad,5):'…']],
-   ['从 x₀ = 1 开始。每步都乘以 b = 1 − 0.5k。','前向计算只用当前 k。截断梯度不会改变 x₁ 的数值。','损失等于 x₂² / 2。两次调用分别贡献一项梯度。','第二次决策贡献 −0.5 × x₁ × x₂。',cut?'截断后 x₁ 视为常量，第一次决策对 k 的梯度贡献为零。前向数值不变，本例总梯度减半。':'两个贡献相加。用学习率 0.1 做一次梯度下降，再与下文的有限差分核对。'][f]];
+   ['从 x₀ = 1 开始。每步都乘以 b = 1 − 0.5k。','前向计算只用当前 k。截断梯度不会改变 x₁ 的数值。','损失等于 x₂² / 2。两次调用分别贡献一项梯度。','第二次决策贡献 −0.5 × x₁ × x₂。',cut?'截断后 x₁ 视为常量，第一次决策对 k 的梯度贡献为零。前向数值不变，本例总梯度减半。':'两个贡献相加。用学习率 0.1 做一次梯度下降，再与下文的有限差分核对。'][f],{back:f>2}];
  }
 };
 // One row represents one sample, each dot a group of features. Shapes follow
@@ -264,7 +264,6 @@ function attachNetwork(host,go){
   reverse=back;
   directions.forEach((b,k)=>b.setAttribute('aria-pressed',+back===k));
   [...layerpick.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
-  q('.sx').dataset.reverse=back;
   q('.sx-path span').textContent=(frame+1)+' / '+walks[c].length;
   q('[data-seek]').setAttribute('aria-valuetext',networks[c].name+'，'+nameOf(i,widths.length-1)+'，'+title);
   q('.sx-readout b').textContent=nameOf(i,widths.length-1)+' · '+title;
@@ -298,6 +297,7 @@ export function mountExperiment(host,id,signal){
   play.textContent=timer?'暂停':frame===d.frames(choice)-1?'重播':'播放';
   seek.max=d.frames(choice)-1;seek.value=frame;
   const [svg,measures,text,read]=d.draw(params,frame,choice);
+  if(read)get('.sx').dataset.reverse=read.back;
   get('.sx-plot').innerHTML=svg;get('.sx-facts').innerHTML=facts(measures);get('.sx-explain').textContent=text;
   explain?.(choice,frame,read);
  }

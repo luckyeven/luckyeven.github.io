@@ -1,5 +1,5 @@
 import {bindB93} from './b93-lesson.js';
-import {base, btn, el, num, plot, sample, svg} from './response-labs.js?v=edit1';
+import {base, btn, el, num, plot, sample, svg} from './response-labs.js?v=edit2';
 
 const X = [[2, -1], [1, 1], [0, 1]];
 const target = [1, .2, -.2];
@@ -9,7 +9,7 @@ const pair = values => '[' + values.map(fmt).join(', ') + ']';
 
 function lessonLab(section, title) {
   const lab = base(section, title);
-  lab.box.classList.add('math-lab');
+  lab.box.classList.add('math-lab','nn-example');
   return lab;
 }
 
@@ -107,13 +107,13 @@ function axes(panel, label, xLabel, yLabel, origin, radius) {
   const extent=1.06*radius;
   for(const offset of [-1,-.5,0,.5,1]) {
     const x=cx+radius*offset,y=cy+radius*offset;
-    line([[x,cy-extent],[x,cy+extent]],'#dae5f3',1);
-    line([[cx-extent,y],[cx+extent,y]],'#dae5f3',1);
+    line([[x,cy-extent],[x,cy+extent]],'var(--nn-border)',1);
+    line([[cx-extent,y],[cx+extent,y]],'var(--nn-border)',1);
     canvas.append(svg('text',{x:xy([x,y])[0],y:286,'text-anchor':'middle'},num(x,2)),
       svg('text',{x:37,y:xy([x,y])[1]+4,'text-anchor':'end'},num(y,2)));
   }
-  line([[cx-extent,0],[cx+extent,0]],'#a8bbce',1.2);
-  line([[0,cy-extent],[0,cy+extent]],'#a8bbce',1.2);
+  line([[cx-extent,0],[cx+extent,0]],'var(--nn-neutral)',1.2);
+  line([[0,cy-extent],[0,cy+extent]],'var(--nn-neutral)',1.2);
   canvas.append(svg('text',{x:304,y:xy([0,0])[1]+4},xLabel),svg('text',{x:xy([0,0])[0]+7,y:14},yLabel));
   return {line,point};
 }
@@ -130,13 +130,13 @@ export function projectionLab(section) {
     const error=Math.hypot(x[0]-project[0],x[1]-project[1]);
     lab.paint([['轴的方向',deg+'°'],['有符号投影',fmt(length)],['残差长度',fmt(error)]],
       [['原观测 x',0],['投影',1],['丢掉的分量',2]],
-      '投影坐标为 '+pair(project)+'。长度平方相加，'+fmt(length*length)+' + '+fmt(error*error)+' ≈ 5。绿色虚线表示可保留的方向，橙色虚线与它垂直。');
+      '投影坐标为 '+pair(project)+'。长度平方相加，'+fmt(length*length)+' + '+fmt(error*error)+' ≈ 5。穿过原点的虚线是投影轴。从观测点到投影轴的垂线段表示残差。');
     const {line,point}=axes(lab.panel,'向量及其在旋转直线上的投影','位置','速度',[0,0],2.5);
-    line([u.map(v=>-v*2.5),u.map(v=>v*2.5)],'#078270',1.4,true);
-    line([[0,0],x],'#245ec0',3);
-    line([project,x],'#b65d1c',2.3,true);
-    line([[0,0],project],'#078270',3);
-    point(x,'#245ec0');point(project,'#078270');
+    line([u.map(v=>-v*2.5),u.map(v=>v*2.5)],'var(--plot-secondary)',1.4,true);
+    line([[0,0],x],'var(--plot-primary)',3);
+    line([project,x],'var(--plot-compare)',2.3,true);
+    line([[0,0],project],'var(--plot-secondary)',3);
+    point(x,'var(--plot-primary)');point(project,'var(--plot-secondary)');
   }
   lab.watch(draw);
 }
@@ -152,13 +152,14 @@ export function neuronLab(section) {
     const stages=[
       ['输入 x','[2, −1]','先固定第二个权重和偏置为 0，标签 y=1。'],
       ['加权和 z',fmt(z),'第一项是 2 乘第一个权重，第二项和偏置都是零。'],
-      ['激活 a',fmt(a),'把加权和送进 tanh。蓝点越靠近两端，橙色切线越平。'],
+      ['激活 a',fmt(a),'把加权和送进 tanh。激活值越接近 ±1，切线越平。'],
       ['损失 L',fmt((a-1)**2/2),'用输出减标签，平方后除以 2。前向计算到这里结束。'],
       ['∂L/∂a',fmt(a-1),'现在反向走。损失对输出的导数等于预测减标签。'],
       ['∂L/∂z',fmt(delta),'乘 tanh 当前的斜率 '+fmt(1-a*a)+'，得到传给加权和的梯度。'],
       ['∂L/∂w₁',fmt(2*delta),'分别乘输入 2 和 −1，两个权重的梯度为 '+pair([2*delta,-delta])+'。偏置梯度为 '+fmt(delta)+'。']
     ];
     const n=step.get();
+    lab.box.dataset.phase=n<4?'forward':'back';
     lab.paint([['方向',n<4?'前向':'反向'],[stages[n][0],stages[n][1]],['局部斜率',fmt(1-a*a)]],
       [['tanh(z)',0],['切线',2]],stages[n][2]);
     const chain=el('div',undefined,'mml-chain');
@@ -184,6 +185,7 @@ function regression(w) {
 
 export function descentLab(section) {
   const lab=lessonLab(section,'不同学习率下的下降轨迹');
+  lab.box.dataset.phase='update';
   const step=timeline(lab,'迭代次数',12,670,draw);
   const rate=lab.range('学习率 η',.05,1.2,.05,.3,draw);
   for (const eta of [.3,1,1.2]) lab.actions.append(btn('η = '+eta,()=>{rate.set(eta);step.seek(0);}));
@@ -200,7 +202,7 @@ export function descentLab(section) {
       ['损失',loss<.0001?loss.toExponential(2):num(loss,6)]],
       [['迭代轨迹',0],['最小二乘解',1],['当前位置',2]],
       '此处梯度 '+pair(gradient)+'。'+(eta>1.1?'画面已缩小。跨过最低点之后，陡峭方向的误差逐步放大。':
-        eta>.55?'蓝线越过中心后折返。':'每步都沿负梯度方向移动，越靠近中心，步子越小。'));
+        eta>.55?'迭代轨迹越过中心后折返。':'每步都沿负梯度方向移动，越靠近中心，步子越小。'));
     const {line,point}=axes(lab.panel,'两个参数的损失等高线与梯度下降轨迹','w₁','w₂',center,radius);
     // XᵀX has orthogonal principal directions at −π/8 and 3π/8.
     const angle=-Math.PI/8, ratio=Math.sqrt((4-Math.SQRT2)/(4+Math.SQRT2));
@@ -209,12 +211,12 @@ export function descentLab(section) {
         const a=radius*fraction*ratio*Math.cos(t),b=radius*fraction*Math.sin(t);
         return [center[0]+a*Math.cos(angle)-b*Math.sin(angle),center[1]+a*Math.sin(angle)+b*Math.cos(angle)];
       });
-      line(oval,'#91add2',1.2);
+      line(oval,'var(--nn-neutral)',1.2);
     }
-    line(path,'#245ec0',2);
-    for(const v of path) point(v,'#245ec0',3);
-    point(center,'#078270',6);
-    point(current,'#b65d1c',4.5);
+    line(path,'var(--plot-primary)',2);
+    for(const v of path) point(v,'var(--plot-primary)',3);
+    point(center,'var(--plot-secondary)',6);
+    point(current,'var(--plot-compare)',4.5);
   }
   lab.watch(draw);
 }

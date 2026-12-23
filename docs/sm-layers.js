@@ -1,6 +1,6 @@
 // The Actor is read from a verified CPU trace. The other large networks use
 // deterministic teaching cases and expose the same inspection interface.
-import {layerView} from './sm-layer-view.js?v=1';
+import {layerView} from './sm-layer-view.js?v=2';
 import {layersFor} from './sm-layers-data.js?v=1';
 import {exampleLayers} from './sm-layer-examples.js?v=1';
 
@@ -173,12 +173,13 @@ export function mountLayers(root,signal,options={}){
   find('.ml-over span').textContent=back?(tiny?'损失梯度':traits[model][1]+' 的局部梯度'):encoder()?'参考运动 → 目标编码':real?'32 维编码 + 103 维观测':tiny?'等价扩展 · '+(4*width+1)+' 参数':'前向计算 · '+traits[model][1];
   labels.style.setProperty('--n',rows.length);
   labels.innerHTML=rows.map((r,j)=>key('col',j,'<b>'+r.dim+'</b>'+title(j))).join('');
-  canvas.setAttribute('aria-label',names[model]+'，层宽 '+rows.map(l=>l.dim).join('、')+'。分组亮度表示层内相对大小。');
-  find('.ml-hint').textContent=compact?'点选层名查看数值。点选光点或连线可查看代表神经元及权重。':
-   '点选光点或连线查看代表值。拖动可旋转，放大后点层名定位。亮度按层内各组的平均绝对值缩放，连线经抽样。'+
+  canvas.setAttribute('aria-label',names[model]+'，层宽 '+rows.map(l=>l.dim).join('、')+'。光点的大小与深浅表示各组在层内的相对幅值。');
+  const legend=encoder()?'':'菱形标记'+traits[model][1]+'，圆环标记所选分量。';
+  find('.ml-hint').textContent=legend+(compact?'点选层名查看数值。点选光点或连线可查看代表神经元及权重。':
+   '点选光点或连线查看代表值。拖动可旋转，放大后点层名定位。光点大小按层内各组的平均绝对值缩放，连线经抽样。'+
    (real?'左膝偏移只改变身体观测，目标编码保持不变。灵敏度表示动作对中间量的局部导数。':tiny?
    (width===2?'两个隐藏单元共用同一对输入。切换层宽，比较输出值。':'每个隐藏单元复制为 '+width/2+' 个，原输出权重由各副本均分，网络输出保持不变。每个副本的输入权重梯度为原梯度的 1/'+width/2+'。将各副本的梯度相加，得到原输入权重的梯度。训练仍更新原来的 9 个参数。'):
-   '教学网络使用固定的随机种子。灵敏度以选定输出为求导起点。'+(['world','value'].includes(model)?'GELU 采用 tanh 近似。':''));
+   '教学网络使用固定的随机种子。灵敏度以选定输出为求导起点。'+(['world','value'].includes(model)?'GELU 采用 tanh 近似。':'')));
   selection={j:back?0:rows.length-1};
   view.set(rows,back?'back':'forward',selection);
   read();animationButton();
@@ -235,7 +236,7 @@ export function mountLayers(root,signal,options={}){
    if(phase!=null)back=phase===2?1:0;
    load();refresh();
    if(phase===3){
-    root.dataset.mlPhase='update';view.set(rows,'update',selection);
+    root.dataset.mlPhase='update';find('.ml-over span').textContent='更新后 · 等价扩展';view.set(rows,'update',selection);
     view.play(null,280);
    }else if(animate&&!smallMotion())run();
   },

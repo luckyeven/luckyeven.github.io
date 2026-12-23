@@ -1,4 +1,4 @@
-import {mountLayers} from './sm-layers.js?v=1';
+import {mountLayers} from './sm-layers.js?v=2';
 // Two scalar observations, two hidden neurons, one unconstrained scalar output.
 const start=[.6,-.4,.1,-.7,.5,-.1,.8,-.6,.05];
 const names=['w₁₁','w₁₂','b₁','w₂₁','w₂₂','b₂','v₁','v₂','c'];
@@ -45,7 +45,7 @@ function drawPath(p,x,r,idx,phase,nl){
   const cut=on&&idx<6&&p[unit+6]===0&&k>=6;
   const pulse=on&&!cut&&!(back&&k<6&&p[unit+6]===0);
   const xm=x1+(x2-x1)*u,ym=y1+(y2-y1)*u;
-  const color=on?(back?'var(--positive)':'var(--sm-blue)'):'var(--muted)';
+  const color=cut?'var(--nn-error)':on?'var(--nn-tone)':'var(--nn-sub)';
   const sx=back&&on?x2:x1,sy=back&&on?y2:y1;
   const ex=back&&on?chosen?xm:x1:x2,ey=back&&on?chosen?ym:y1:y2;
   const length=Math.hypot(ex-sx,ey-sy);
@@ -60,24 +60,24 @@ function drawPath(p,x,r,idx,phase,nl){
    <path d="${line}" stroke="currentColor" stroke-width="${on?3:1.6}" stroke-dasharray="${cut?'4 5':'none'}" opacity="${on?1:.32}"/>
    <path d="M0 0 -9 -4.5v9Z" transform="translate(${ex-dx*headGap} ${ey-dy*headGap})rotate(${deg})" fill="currentColor" opacity="${cut?0:on?1:back?0:.55}"/>
    ${pulse?`<path class="nn-flow" d="${line}" pathLength="100" style="--delay:${delay*.85}s"/>`:''}
-   <rect x="${xm-23}" y="${ym-14}" width="46" height="28" rx="9" fill="var(--book-bg)" stroke="${chosen?'var(--ember)':'none'}" stroke-width="2"/>
-   <text x="${xm}" y="${ym+6}" fill="${chosen?'var(--ember)':'currentColor'}" font-size="${caption.length>4?14:18}" ${caption.length>5?'textLength="42" lengthAdjust="spacingAndGlyphs"':''}>${caption}</text>
+   <rect x="${xm-23}" y="${ym-14}" width="46" height="28" rx="9" fill="var(--book-bg)" stroke="${chosen?'var(--nn-tone)':'none'}" stroke-width="2"/>
+   <text x="${xm}" y="${ym+6}" fill="${chosen?'var(--nn-tone)':'currentColor'}" font-size="${caption.length>4?14:18}" ${caption.length>5?'textLength="42" lengthAdjust="spacingAndGlyphs"':''}>${caption}</text>
   </g>`;
  };
  const node=(cx,cy,label,val,bias,isOn,timing)=>{
   const selected=bias===idx;
   const biasLabel=bias==null?'':names[bias]+' '+number(p[bias]);
-  const color=isOn?(back?'var(--positive)':'var(--sm-blue)'):'var(--muted)';
+  const color=isOn?'var(--nn-tone)':'var(--nn-sub)';
   const value=number(val),len=Math.min(1,Math.abs(val))*33;
   const offset=val<0?-len:0;
   return `<g transform="translate(${cx} ${cy})" ${bias!=null?'data-wire="'+bias+'"':''}>
-   <rect x="-44" y="-36" width="88" height="72" rx="15" fill="${isOn?'var(--plate)':'var(--book-bg)'}" stroke="${selected?'var(--ember)':isOn?color:'var(--rule)'}" stroke-width="${isOn?2:1.5}"/>
+   <rect x="-44" y="-36" width="88" height="72" rx="15" fill="${isOn?'var(--nn-active)':'var(--nn-panel)'}" stroke="${selected?'var(--nn-tone)':isOn?color:'var(--rule)'}" stroke-width="${isOn?2:1.5}"/>
    <text y="-14" fill="var(--ink)">${label}</text>
    <text y="10" fill="${color}" font-size="${value.length>6?15:19}" ${value.length>8?'textLength="78" lengthAdjust="spacingAndGlyphs"':''}>${value}</text>
    <path d="M-33 22H33" stroke="var(--muted)" opacity=".2" stroke-width="6" stroke-linecap="round"/>
    <path d="M0 16V28" stroke="var(--muted)" stroke-width="1.4"/>
    <rect x="${offset}" y="19" width="${len}" height="6" rx="2" fill="${color}" ${isOn?'class="nn-level" style="--delay:'+timing+'s"':''}/>
-   ${bias==null?'':`<text y="56" font-size="16" ${biasLabel.length>8?'textLength="84" lengthAdjust="spacingAndGlyphs"':''} fill="${selected?'var(--ember)':'var(--muted)'}">${biasLabel}</text>`}
+   ${bias==null?'':`<text y="56" font-size="16" ${biasLabel.length>8?'textLength="84" lengthAdjust="spacingAndGlyphs"':''} fill="${selected?'var(--nn-tone)':'var(--muted)'}">${biasLabel}</text>`}
   </g>`;
  };
  const wires=[[0,91,70,180,70,.50],[1,91,200,180,70,.28],[3,91,70,180,200,.28],
@@ -245,7 +245,7 @@ export function mount(root,{signal,go}){
   q('.nn-mobile output').textContent=number(p[idx],4);
   fields.forEach((el,i)=>{el.value=i<2?x[i]:y;el.previousElementSibling.textContent=f(+el.value)});
   q('.nn-edit h2').textContent=phase===2?'九个参数的梯度':phase===3?'更新后的参数':'单参数调节';
-  q('.nn-edit .st-note').textContent=phase===2?'橙框显示损失的偏导数，滑杆调节参数值。':phase===3?'九个参数依据同一轮梯度同时更新。选择参数值查看计算过程。':'选择连线并调节滑杆。色条以零为中心，左负右正。绝对值达到 1 时色条填满。';
+  q('.nn-edit .st-note').textContent=phase===2?'方框中的数值为损失对各参数的偏导数。滑杆调节选中的参数值。':phase===3?'九个参数依据同一轮梯度同时更新。选择参数值查看计算过程。':'选择连线并调节滑杆。色条以零为中心，左负右正。绝对值达到 1 时色条填满。';
   const nextStep=phase===3?'这次更新':'更新预览';
   q('.nn-check').innerHTML=`<b>${name} 的梯度${phase===3?'（更新前）':''}</b><div>${line}</div><div>${nextStep} · ${f(before[idx])} − (${number(u.step[idx],6)}) ≈ <strong>${number(u.p[idx],6)}</strong></div>${adam?'<div>m = '+number(u.m[idx],6)+'　v = '+number(u.v[idx],8)+'</div>':''}`;
  }

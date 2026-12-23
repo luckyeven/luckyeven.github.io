@@ -38,7 +38,7 @@ function steps(s){
  return [
   ['固定目标下的关节位置反馈','go','',
    '目标 g = '+f(g)+'　当前 o = '+f(o),
-   '仅改变当前位置 o 时，目标编码 z 保持不变。解码器根据 o 调整动作 a，下一拍预测位置随之变化。橙色弧线表示预测位置与目标之间的偏差。',
+   '仅改变当前位置 o 时，目标编码 z 保持不变。解码器根据 o 调整动作 a，下一拍预测位置随之变化。表盘上的弧线表示预测位置与目标之间的偏差。',
    '本例用标量描述关节位置，g 表示下一拍目标位置，o 表示当前位置。图中归一化数值 1 对应向右转动 65°，仅用于示意。选择“下一步”查看各项计算。'],
   ['单输入的三路仿射变换','gh','gh',
    'x₀ = 0.3 × g + 0.1 ≈ '+f(x[0]),
@@ -74,7 +74,7 @@ function steps(s){
    '有符号的误差 q′ − g ≈ '+f(error)+'。这里仅考虑一步位置偏差，真实训练还会累计多步奖励并估计后续价值。'],
   ['损失对动作的梯度','lqa','ql aq',
    '∂L/∂a = (q′ − g) × 0.5 ≈ '+f(da),
-   (da<0?'负号说明稍微增大动作可以减小损失。':da>0?'正号说明稍微减小动作可以减小损失。':'预测位置与目标重合。')+'橙色数字表示局部导数，权重尚未更新。',
+   (da<0?'负号说明稍微增大动作可以减小损失。':da>0?'正号说明稍微减小动作可以减小损失。':'预测位置与目标重合。')+'高亮数字表示局部导数，权重尚未更新。',
    '先求损失对位置的斜率 ∂L/∂q′ = q′ − g，再乘 ∂q′/∂a = 0.5。目标和初始观测在这里当作给定条件。'],
   ['解码器的参数梯度与输入梯度','ajz','ja zj',
    '∂L/∂z = '+f(da)+' × 0.8 ≈ '+f(dz),
@@ -156,20 +156,20 @@ function dial(){
    <g stroke="var(--muted)" fill="none" opacity=".5" stroke-width="1.35">${ticks}<path d="${arc(-1,1,96)}"/></g>
    <g fill="var(--muted)" font-size="13" text-anchor="middle"><text x="12" y="63">−1</text><text x="110" y="136">0</text><text x="208" y="63">+1</text></g>
    <path d="M80 5H140L130 23H90Z" fill="var(--rule)" stroke="var(--muted)" stroke-width="1.3"/>
-   <path class="al-gap" stroke="var(--ember)" stroke-width="5" fill="none"/>
+   <path class="al-gap" stroke="var(--nn-error)" stroke-width="5" fill="none"/>
    <g data-needle="o" stroke="var(--muted)">
     <path d="M110 24V118" stroke-width="3" stroke-dasharray="4 3"/>
     <rect x="106" y="114" width="8" height="8" rx="1" fill="currentColor" stroke="none"/>
    </g>
-   <g data-needle="g" stroke="var(--positive)">
+   <g data-needle="g" stroke="var(--nn-pin)">
     <path d="M110 24V123" stroke-width="2" stroke-dasharray="5 3"/>
     <circle cx="110" cy="122" r="7" stroke-width="3" fill="var(--surface)"/>
-    <circle cx="110" cy="122" r="2" fill="var(--positive)"/>
+    <circle cx="110" cy="122" r="2" fill="var(--nn-pin)"/>
    </g>
-   <g data-needle="q" stroke="var(--sm-blue)">
+   <g data-needle="q" stroke="var(--nn-front)">
     <path d="M100 24L104 102Q110 112 116 102L120 24Z" fill="var(--surface)" stroke-width="2.5"/>
     <path d="M110 35V90" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="110" cy="101" r="4" stroke="none" fill="var(--sm-blue)"/>
+    <circle cx="110" cy="101" r="4" stroke="none" fill="var(--nn-front)"/>
    </g>
    <circle cx="110" cy="24" r="12" fill="var(--plate)" stroke="var(--ink)" stroke-width="2"/>
    <circle cx="110" cy="24" r="5" fill="var(--ink)"/>
@@ -232,7 +232,7 @@ function weightsTable(s,t){
 export function mountActorLab(host){
  host.classList.add('al-lab');
  host.innerHTML=`<div class="viz-head"><h2>单关节模型的前向计算与反向传播</h2></div>
- <div class="al-intro">蓝杆表示下一拍的预测位置，绿圈表示目标。拖动“当前”滑块观察位置反馈，选择“更新权重”可在同一样本上连续更新 30 次。参数与数值均为教学示例。</div>
+ <div class="al-intro">实心杆标出下一拍的预测位置，空心圆标出目标。拖动“当前”滑块观察位置反馈，选择“更新权重”可在同一样本上连续更新 30 次。参数与数值均为教学示例。</div>
  <div class="units" role="group" aria-label="跳到计算阶段">${groups.map(([name,start])=>'<button type="button" data-al-tab="'+start+'">'+name+'</button>').join('')}</div>
  <div class="al-inputs">${[['目标 g','g',.6],['当前 o','o',-.5]].map(([label,name,v])=>`<label>${label}<b data-al-read="${name}"></b><input type="range" data-al="${name}" aria-label="${label}" min="-1" max="1" step=".05" value="${v}"></label>`).join('')}</div>
  <div class="al-stage">
@@ -285,7 +285,7 @@ export function mountActorLab(host){
   q('.al-explain').setAttribute('aria-live',trainTimer?'off':'polite');
   q('.al-explain strong').textContent=final?(t===0?'回到更新前':t===1?title:'同一个输入，第 '+t+' 次更新后'):title;
   q('.al-formula').textContent=final?'损失 '+f(s.loss,5)+' → '+f(shown.loss,5):calc;
-  q('.al-why').textContent=final?'固定当前位置和目标。动作从 '+f(s.a,4)+' 变为 '+f(shown.a,4)+'，预测误差的绝对值为 '+f(Math.abs(shown.error),4)+'。每次更新后均从同一起点重新预测。橙色弧线越短，误差越小。':note;
+  q('.al-why').textContent=final?'固定当前位置和目标。动作从 '+f(s.a,4)+' 变为 '+f(shown.a,4)+'，预测误差的绝对值为 '+f(Math.abs(shown.error),4)+'。每次更新后均从同一起点重新预测。表盘上的弧线越短，误差越小。':note;
   q('.al-weights').innerHTML=t>0?weightsTable(history[t-1],t):'';
   q('.al-more div').textContent=final?'每一步使用更新后的参数重新计算动作、损失和四个梯度。'+math:math;
   play.textContent=timer?'暂停':final?'重播':'播放';

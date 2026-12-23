@@ -1,4 +1,4 @@
-import {mountLayers} from './sm-layers.js?v=1';
+import {mountLayers} from './sm-layers.js?v=2';
 import {axes} from './b93-play-control.js';
 import {jointLabel} from './b93-names.js';
 import {mountRobot,knee} from './sm-flow-robot.js?v=3';
@@ -237,6 +237,7 @@ function updateActor({el,find,report,count,signal}){
    '仅第一项超过 0.1。裁剪完成后，两个偏置仍为 0.1000、0.3200。',
    '首步 Adam 的偏置校正使更新量为 −0.0002 g / (|g| + 10⁻⁸)。'
   ][stage];
+  btn.dataset.clipAction=stage<2?'clip':'write';
   btn.textContent=['范数裁剪','分量裁剪','写入策略参数','已完成参数更新'][stage];
   if(stage===3){
    count(1);btn.disabled=true;
@@ -289,7 +290,7 @@ function batches({el,find,report}){
 
 function lossCurve({el,find,report}){
  el.innerHTML=heading('单样本的平方损失','固定目标 y = 2.80')+
-  `<svg viewBox="0 0 350 164" role="img" aria-label="蓝线为平方损失，橙线为当前估值处的切线"></svg>
+  `<svg viewBox="0 0 350 164" role="img" aria-label="抛物线为平方损失，直线为当前估值处的切线"></svg>
   <label class="fl-slider">估值 V <input type="range" step=".05" min="2.1" max="3.5" value="2.30"><output>2.30</output></label>
   <div class="fl-pair">${row('平方损失','0.25','data-loss')}${row('局部导数','−1','data-grad')}</div>
   <div class="fl-control">${control('descend','沿负梯度移动')}</div>`;
@@ -299,14 +300,14 @@ function lossCurve({el,find,report}){
   const v=+slider.value,{loss,grad}=squared(v);
   const x=X(v),y=Y(loss),dx=33,dy=dx*grad*155/187;
   find('svg').innerHTML=`<path d="M25 10V135H340" fill="none" stroke="var(--muted)" opacity=".65"/>
-   <path d="M${X(2)} ${Y(.64)}Q185 ${Y(-.64)} ${X(3.6)} ${Y(.64)}" fill="none" stroke="var(--sm-blue)" stroke-width="2.4"/>
+   <path d="M${X(2)} ${Y(.64)}Q185 ${Y(-.64)} ${X(3.6)} ${Y(.64)}" fill="none" stroke="var(--nn-front)" stroke-width="2.4"/>
    <path d="M${x} 135V${y}" stroke="var(--muted)" stroke-dasharray="3 3"/>
-   <path d="M${x-dx} ${y+dy}L${x+dx} ${y-dy}" stroke="var(--ember)" stroke-width="2"/>
-   <circle cx="185" cy="135" r="4" fill="var(--positive)"/>
-   <circle cx="${x}" cy="${y}" r="4.7" fill="var(--ember)" stroke="var(--book-bg)" stroke-width="1.6"/>
+   <path d="M${x-dx} ${y+dy}L${x+dx} ${y-dy}" stroke="var(--nn-back)" stroke-width="2"/>
+   <circle cx="185" cy="135" r="4" fill="var(--nn-sub)"/>
+   <circle cx="${x}" cy="${y}" r="4.7" fill="var(--nn-back)" stroke="var(--book-bg)" stroke-width="1.6"/>
    <g fill="var(--muted)" font-size="12"><text x="7" y="19">L</text><text x="335" y="151">V</text>
-    <text x="185" y="154" text-anchor="middle" fill="var(--positive)">目标 2.80</text>
-    <text x="${x}" y="${y-17}" fill="var(--ember)" font-weight="650" text-anchor="middle">${fmt(v)}</text></g>`;
+    <text x="185" y="154" text-anchor="middle" fill="var(--nn-sub)">目标 2.80</text>
+    <text x="${x}" y="${y-17}" fill="var(--nn-back)" font-weight="650" text-anchor="middle">${fmt(v)}</text></g>`;
   btn.disabled=Math.abs(grad)<1e-9;
   btn.textContent=btn.disabled?'已达到最小值':'沿负梯度移动';
   find('output').textContent=fmt(v);find('[data-grad]').textContent=fmt(grad);

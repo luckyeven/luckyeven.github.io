@@ -1,7 +1,12 @@
-/* A dark instrument panel within the studio's day and night reading themes. */
-.ml{min-width:0;container:layers / inline-size;font-size:14px;line-height:1.55;--beam:#54defd;--beaml:#51a7ff;font-variant-numeric:tabular-nums;color:var(--copy)}
-.ml[data-ml-phase=back]{--beam:#ffbe70;--beaml:#f99a4a}
-.ml[data-ml-phase=update]{--beam:#68f3bf;--beaml:#42dc94}
+/* Shared phase tokens also drive the canvas when the reading theme changes. */
+.ml{min-width:0;container:layers / inline-size;font-size:14px;line-height:1.55;
+ --beam:var(--nn-front);--beam-on:var(--nn-front-on);
+ --copy:var(--nn-sub);--muted:var(--nn-sub);--ink:var(--nn-ink);
+ --rule:var(--nn-border);--plate:var(--nn-deck);--wash:var(--nn-deck);
+ --book-bg:var(--nn-panel);--sm-blue:var(--nn-front);
+ font-variant-numeric:tabular-nums;color:var(--copy)}
+.ml[data-ml-phase=back]{--beam:var(--nn-back);--beam-on:var(--nn-back-on)}
+.ml[data-ml-phase=update]{--beam:var(--nn-write);--beam-on:var(--nn-write-on)}
 .ml .ml-frame{background:var(--book-bg);border:1px solid var(--rule);border-radius:20px;overflow:hidden;box-shadow:var(--float)}
 .ml button{padding:6px 11px;font-size:13px;line-height:1.4;min-height:36px}
 .ml .ml-heading,.ml .ml-toolbar,.ml .ml-over,.ml .ml-reading,.ml-mini-head,.ml-tabs,.ml-width{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
@@ -10,24 +15,38 @@
 .ml-source{font-size:12px;color:var(--muted)}
 .ml-tabs,.ml-width{gap:2px;padding:3px;border-radius:12px;background:var(--plate)}
 .ml :is(.ml-tabs,.ml-width) button{border:0;background:none;color:var(--muted);border-radius:9px;white-space:nowrap;flex:auto}
-.ml :is(.ml-tabs,.ml-width) button[aria-pressed=true]{color:var(--sm-blue);background:var(--book-bg);box-shadow:0 1px 6px #04255318}
-.ml .ml-screen{background:radial-gradient(ellipse at 40% 46%,#0c2347,#07152c 80%);color:#d4eafd;overflow:hidden;isolation:isolate}
-.ml .ml-over,.ml-mini-head{padding:9px 14px 0;color:#b9d1ee;gap:2px;font-size:12px}
-.ml .ml-over span:before,.ml-mini-head b:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--beam);box-shadow:0 0 8px var(--beam);vertical-align:1px;margin-right:7px}
+.ml :is(.ml-tabs,.ml-width) button[aria-pressed=true]{color:var(--nn-ink);background:var(--nn-selected);box-shadow:0 1px 6px #04255318}
+.ml .ml-tabs button[data-ml-mode]::before{content:"";display:inline-block;vertical-align:1px;width:8px;height:8px;background:var(--nn-front);margin-right:6px;border-radius:50%}
+.ml .ml-tabs button[data-ml-mode="1"]::before{background:var(--nn-back);transform:rotate(45deg);border-radius:2px}
+.ml .ml-screen{background:var(--nn-surface);border-block:1px solid var(--nn-border);color:var(--nn-ink);overflow:hidden;isolation:isolate}
+.ml .ml-over,.ml-mini-head{padding:9px 14px 0;color:var(--nn-sub);gap:2px;font-size:12px}
+.ml .ml-over span:before,.ml-mini-head b:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--beam);vertical-align:1px;margin-right:7px}
 .ml .ml-over div{display:flex;gap:3px;align-items:center}
-.ml .ml-over button{border:1px solid #8bb4e334;color:#cbe2ff;background:#9ec7ff0a;border-radius:8px;padding:1px 7px;min-width:34px;min-height:31px;font-size:15px}
+.ml .ml-over button{border:1px solid var(--nn-border);color:var(--nn-ink);background:var(--nn-panel);border-radius:8px;padding:1px 7px;min-width:34px;min-height:31px;font-size:15px}
 .ml .ml-over button:nth-child(2){font-size:12px}
-.ml .ml-over button:hover,.ml .ml-labels button:hover{background:#b0dcff16;color:#fff;border-color:#9ccffc55}
+.ml .ml-over button:hover,.ml .ml-labels button:hover{background:color-mix(in srgb,var(--beam) 9%,transparent);color:var(--beam);border-color:var(--beam)}
 .ml .ml-draw canvas{width:100%;display:block;height:clamp(209px,40cqw,280px);cursor:grab;touch-action:pan-y}
 .ml .ml-draw canvas:active{cursor:grabbing}
 .ml .ml-labels{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-bottom:5px}
-.ml .ml-labels button,.ml .ml-labels span{min-width:0;text-align:center;cursor:pointer;padding:4px 0;background:none;border:0;color:#adcaed;min-height:44px;font-size:12px;font-weight:500}
-.ml .ml-labels b{display:block;font:600 15px/1.4 ui-monospace,monospace;color:#e9f6ff}
+.ml .ml-labels button,.ml .ml-labels span{min-width:0;text-align:center;cursor:pointer;padding:4px 0;background:none;border:0;color:var(--nn-sub);min-height:44px;font-size:12px;font-weight:500}
+.ml .ml-labels b{display:block;font:600 15px/1.4 ui-monospace,monospace;color:var(--nn-ink)}
 .ml .ml-labels button[aria-pressed=true],.ml .ml-labels button[aria-pressed=true] b{color:var(--beam)}
-.ml .ml-reading{border-top:1px solid #aecdf11e;background:#061228;padding:10px 15px;color:#bcd7f5;font-size:13px;gap:3px 10px}
-.ml .ml-reading b{font-weight:550;color:#eaf6ff}
+.ml .ml-reading{border-top:1px solid var(--nn-border);background:var(--nn-panel);padding:10px 15px;color:var(--nn-sub);font-size:13px;gap:3px 10px}
+.ml .ml-reading b{font-weight:550;color:var(--nn-ink)}
 .ml .ml-toolbar{padding:12px 15px;gap:7px}
-.ml .ml-toolbar .primary{min-width:89px;min-height:41px}
+.ml .ml-toolbar button.primary{min-width:89px;min-height:41px;background:var(--beam);color:var(--beam-on);border-color:transparent}
+.ml .ml-toolbar button.primary:hover{background:color-mix(in srgb,var(--beam) 90%,var(--nn-ink));color:var(--beam-on)}
+.ml .ml-labels button[aria-pressed=true]::after{content:"";display:block;width:20px;height:2px;background:currentColor;border-radius:2px;margin:2px auto -4px}
+.ml[data-ml-phase=back] :is(.ml-over span,.ml-mini-head b)::before{border-radius:2px;transform:rotate(45deg)}
+.ml[data-ml-phase=update] :is(.ml-over span,.ml-mini-head b)::before{border-radius:2px}
+.ml .ml-over span::after{content:" →"}
+.ml[data-ml-phase=back] .ml-over span::after{content:" ←"}
+.ml[data-ml-phase=update] .ml-over span::after{content:""}
+.ml .ml-input input{accent-color:var(--beam)}
+.ml .ml-inspector select{background:var(--nn-panel);color:var(--nn-ink)}
+[data-theme=dark] .ml .ml-frame{border-radius:15px}
+[data-theme=dark] .ml .ml-reading{background:var(--nn-bg)}
+[data-theme=dark] .ml :is(.ml-tabs,.ml-width) button{border-radius:7px}
 .ml .ml-input{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center;margin:0 16px 10px;padding:9px 13px;background:var(--wash);border-radius:13px}
 .ml .ml-input label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 2px;min-width:0;font-size:13px;cursor:pointer}
 .ml .ml-input input{grid-column:1/-1;height:29px;width:100%}
@@ -52,7 +71,7 @@
 .ml-compact .ml-heading,.ml-compact .ml-toolbar{padding:8px 11px}
 .ml-compact .ml-heading h3{font-size:15px}
 .ml-compact .ml-hint{margin-bottom:9px}
-.ml-mini .ml-screen{border-radius:14px}
+.ml-mini .ml-screen{border:1px solid var(--nn-border);border-radius:14px}
 .ml-mini .ml-mini-head b{color:var(--beam);font-weight:550}
 .ml-mini .ml-draw canvas{height:clamp(96px,21cqw,116px);cursor:default}
 .ml-mini .ml-labels span{cursor:default;min-height:0;font-size:11px}
@@ -66,7 +85,7 @@
  .ml .ml-heading :is(.ml-tabs,.ml-width){width:100%}
  .ml .ml-toolbar{padding:9px}
  .ml .ml-toolbar .ml-tabs{flex:1;flex-wrap:nowrap}
- .ml .ml-toolbar .primary{min-width:68px;padding:5px 6px}
+ .ml .ml-toolbar button.primary{min-width:68px;padding:5px 6px}
  .ml .ml-tabs button{padding-inline:7px}
  .ml .ml-over{padding:7px 9px 0}
  .ml .ml-reading{padding:9px 11px;font-size:12px}
@@ -79,6 +98,7 @@
 }
 @container layers (width < 340px){
  .ml .ml-tabs button,.ml .ml-width button{padding-inline:4px;font-size:12px}
+ .ml .ml-tabs button[data-ml-mode]::before{width:6px;height:6px;margin-right:4px}
  .ml .ml-labels button{font-size:11px;letter-spacing:-.4px}
  .ml .ml-over button{min-width:31px;padding:1px 5px}
  .ml .ml-reading,.ml .ml-input label,.ml .ml-input output{font-size:11px}

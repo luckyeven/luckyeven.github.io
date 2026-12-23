@@ -1,6 +1,13 @@
-.it-b93{container-type:inline-size;--accent:var(--sm-blue);line-height:1.65;color:var(--copy);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.it-b93[data-phase="1"],.it-b93[data-phase="4"]{--accent:var(--positive)}
-.it-b93[data-phase="3"]{--accent:var(--ember)}
+.it-b93{container-type:inline-size;--accent:var(--nn-front);--it-on:var(--nn-front-on);line-height:1.65;color:var(--copy);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.it-b93 .it-deck{
+ --ink:var(--nn-ink);--copy:var(--nn-ink);--muted:var(--nn-sub);
+ --rule:var(--nn-border);--plate:var(--nn-plane);--book-bg:var(--nn-panel);--sm-blue:var(--nn-front);
+ color:var(--nn-ink)
+}
+.it-b93[data-op=back]{--accent:var(--nn-back);--it-on:var(--nn-back-on)}
+.it-b93[data-op=write]{--accent:var(--nn-write);--it-on:var(--nn-write-on)}
+.it-b93 .it-ctrl [data-play]{color:var(--it-on);background:var(--accent)}
+.it-b93 .it-ctrl [data-play]:hover:not(:disabled){color:var(--it-on);background:color-mix(in srgb,var(--accent) 92%,var(--nn-ink))}
 .it-b93 .it-setup,.it-b93 .it-end,.it-b93 .it-ctrl,.it-b93 .it-setup label{display:flex;gap:12px;align-items:center}
 .it-b93 .it-setup,.it-b93 .it-end{justify-content:space-between}
 .it-b93 .it-setup{margin:0 0 14px;flex-wrap:wrap;font-size:.96rem}
@@ -20,7 +27,7 @@
 .it-b93 .it-ctrl button[data-play]{min-width:112px}
 .it-b93 .it-stick{background:var(--book-bg);position:sticky;top:0;z-index:2}
 .it-b93 .it-main{grid-template-columns:minmax(248px,32%) minmax(0,1fr);gap:clamp(16px,3cqw,38px);align-items:stretch}
-.it-b93 figure{background:linear-gradient(150deg,var(--plate),color-mix(in srgb,var(--plate) 45%,var(--book-bg)));border:1px solid var(--rule);border-radius:17px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;color:var(--copy)}
+.it-b93 figure{background:var(--nn-surface);border:1px solid var(--rule);border-radius:17px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;color:var(--copy)}
 .it-b93 .it-body{width:100%;height:clamp(245px,32cqw,320px)}
 .it-b93 figcaption{width:100%;max-width:360px;padding:8px 12px 12px;font-size:.8rem;color:var(--muted)}
 .it-b93 .it-reading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px}
@@ -30,7 +37,7 @@
 .it-b93 .it-trace text{fill:currentColor;font-size:11px}
 .it-b93:not([data-phase="4"]) [data-window]{display:none}
 .it-b93 .it-browse:not([hidden]){display:grid;margin-top:5px;text-align:center}
-.it-b93 .it-browse input{width:100%;height:32px;margin:0;accent-color:var(--positive)}
+.it-b93 .it-browse input{width:100%;height:32px;margin:0;accent-color:var(--nn-front)}
 .it-b93 .it-desc{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-content:start;min-width:0}
 .it-b93 h3{font-size:clamp(1.08rem,2.4cqw,1.37rem);line-height:1.5;color:var(--ink)}
 .it-b93 .it-flow{grid-template-columns:auto 1fr auto 1fr auto;gap:10px;color:var(--accent);font-size:.91rem}
@@ -44,16 +51,18 @@
 .it-b93 .it-score{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;color:var(--muted);font-size:.84rem}
 .it-b93 .it-score>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;min-width:0}
 .it-b93 .it-flow b{color:var(--accent)}
-.it-b93 .it-mode{width:100%;display:flex;align-items:center;gap:8px;color:var(--sm-blue);font-weight:610;margin-top:1px}
+.it-b93 .it-mode{width:100%;display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:610;margin-top:1px}
 .it-b93 .it-mode svg{width:34px;flex:none}
-.it-b93 .it-frozen .it-mode{color:var(--ember)}
+.it-b93 .it-frozen .it-mode{color:var(--nn-sub)}
 .it-b93 .it-quiet .it-mode{color:var(--muted);font-weight:450}
 .it-b93 .it-quiet svg{opacity:.45}
-.it-b93 .it-change .it-mode{color:var(--positive)}
-.it-b93 .it-change{color:var(--accent);font-weight:700}
+.it-b93 .it-change .it-mode{color:var(--nn-write)}
+.it-b93 .it-change,.it-b93 .it-change b{color:var(--nn-write);font-weight:700}
+/* A single readout can cover both backward() and optimizer.step(). */
+.it-b93[data-op=write] .it-flow :is(b:nth-of-type(-n+2),i:first-of-type){--accent:var(--nn-back)}
 .it-b93 .it-tick{display:flex;width:100%;gap:2px}
 .it-b93 .it-tick i{flex:1;background:var(--rule);border-radius:3px;height:5px}
-.it-b93 .it-tick .it-lit{background:var(--positive)}
+.it-b93 .it-tick .it-lit{background:var(--nn-write)}
 .it-b93 [data-notes]{line-height:1.75;min-height:5.25em;font-size:.95rem}
 .it-b93 .it-python{padding:13px 16px;font-size:.83rem;color:var(--copy);border:1px solid var(--rule);border-radius:14px;background:var(--book-bg)}
 .it-b93 .it-python code{font:650 .87rem/1.6 ui-monospace,monospace;color:var(--accent);padding:0;background:none;white-space:pre-wrap}

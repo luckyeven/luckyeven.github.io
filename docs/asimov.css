@@ -139,21 +139,22 @@ html:has(body[data-pane=sim2real]){scroll-padding-top:90px}
 .asi-gate-values>div{grid-template-columns:minmax(0,1fr);gap:1px;font-size:.88rem}
 .asi-gate-values span{font-size:.82rem}
 .asi-assume{margin-top:14px;padding-top:10px;border-top:1px solid var(--edge)}
-.asi-demo{container-type:inline-size}
+.asi-demo{container-type:inline-size;--blue:var(--nn-front);--edge:var(--nn-border);--soft:var(--nn-panel);--muted:var(--nn-sub);color:var(--nn-ink)}
 .asi-demo .asi-phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .asi-demo .asi-phases button{padding-inline:0}
-.asi-flow{display:grid;grid-template-columns:1fr 8% 1fr 8% 1fr;grid-template-rows:auto 32px auto 32px auto;align-items:center;text-align:center;font-size:clamp(.78rem,3.7cqw,1rem)}
+.asi-flow{background:var(--nn-surface);padding:.45rem;border-radius:14px;display:grid;grid-template-columns:1fr 8% 1fr 8% 1fr;grid-template-rows:auto 32px auto 32px auto;align-items:center;text-align:center;font-size:clamp(.78rem,3.7cqw,1rem)}
 .asi-flow div{background:var(--soft);border:1.5px solid var(--edge);border-radius:11px;padding-block:6px;display:grid;align-items:center}
 .asi-flow b{font-size:clamp(.75rem,3.6cqw,1rem)}
 .asi-flow span{line-height:1.55}
 .asi-flow .ap-on{color:var(--blue);border-color:currentColor}
-.asi-flow .ap-on:is([data-ap-node="3"],[data-ap-node="6"],[data-ap-node="7"]){color:var(--asi-green)}
-.asi-flow .ap-off,.asi-flow.ap-write .ap-on,.asi-flow .ap-block{color:var(--asi-warm)}
+.asi-flow.ap-write .ap-on{color:var(--nn-write)}
+.asi-flow .ap-off,.asi-flow .ap-block{color:var(--nn-error)}
 .asi-flow .ap-off{border-style:dashed}
 .asi-flow i{display:grid;place-items:center;position:relative;align-self:stretch;font:normal 1.14rem/1 system-ui;color:var(--muted)}
 .asi-flow i.ap-on,.asi-flow i.ap-block{font-weight:800}
 .asi-demo .asi-run{justify-content:center}
-.asi-run [data-ap-play]{background:var(--key);color:white;border-color:var(--key)}
+.asi-demo .asi-run [data-ap-play]{background:var(--nn-front);color:var(--nn-front-on);border-color:var(--nn-front)}
+.asi-demo .asi-phases [data-ap-step="4"][aria-pressed=true]{background:var(--nn-write);color:var(--nn-write-on);border-color:var(--nn-write)}
 .asi-run button:disabled{opacity:.45}
 .asi-reason{border-left:3px solid var(--blue);padding:6px 10px;background:var(--soft);border-radius:0 9px 9px 0}
 .asi-reason p{margin:6px 0}

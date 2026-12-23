@@ -78,7 +78,7 @@ export const experiments=[
     '预计抽取 '+f(10*params[0])+' 次低于 0.2 m/s 的命令。'+(total===0?'当前没有慢走样本。先检查置零阈值和采样占比。':'约有 '+f(10*params[0]-total)+' 次被改成站立。再按实际执行的控制帧统计训练量。')];
   },
   formula:'每个低速档期望次数 = 1,000 × p / 4\n每个其余档期望次数 = 1,000 × (1 − p) / 16',
-  explain:'把 0 到 1 m/s 分成 20 档，每档宽 0.05 m/s。先按概率 p 选择前四档或按 1 − p 选其余档，再在组内均匀抽取。低于阈值的命令全部改为 0。蓝柱叠在橙柱上，柱高是期望次数，可以有小数。站立不计入行走柱。',
+  explain:'把 0 到 1 m/s 分成 20 档，每档宽 0.05 m/s。先按概率 p 选择前四档或按 1 − p 选其余档，再在组内均匀抽取。低于阈值的命令全部改为 0。窄柱表示保留的行走指令，宽柱表示原始采样。柱高为期望次数，可以有小数。站立不计入行走柱。',
   evidence:'记录指令生成后、置零后、送入策略前的三份直方图。命令保持时间不同时，另按控制帧计数。若低速已经覆盖，单独测从站立起步和从快走减速。',
   quiz:['置零阈值为 0.2 m/s。将低速采样占比从 20% 增至 40%，判断保留的慢走指令数量。','仍没有慢走命令','慢走机会加倍',0,'低速区间内的全部指令均低于阈值，因此均被置零。']
  },
@@ -91,7 +91,7 @@ export const experiments=[
   fault:[35,0,.5],contrast:[35,0,.1],
   series:([v,yaw])=>values(101,i=>({x:i/100,a:+(v<.1&&i/100<yaw),b:+(v<.1)})),
   read:({a,b},[v,yaw])=>[!b?'线速度已达到行走阈值':a?'两种判定都要求站立':'新规则解除站立罚分',
-    '两种规则都以 |v| < 0.1 m/s 为前提。'+(b?'转速达到 '+f(yaw)+' rad/s 时，蓝线停止扣分。':'当前 |v| = '+f(v)+' m/s，两种规则都不扣站立分。')],
+    '两种规则都以 |v| < 0.1 m/s 为前提。'+(b?'转速达到 '+f(yaw)+' rad/s 时，同时检查转速的新规则停止扣分。':'当前 |v| = '+f(v)+' m/s，两种规则都不扣站立分。')],
   formula:'原规则 I = [|v| < 0.1]\n新规则 I = [|v| < 0.1] × [|ω| < ω₀]',
   explain:'方括号里的条件满足时取 1，否则取 0。假设实际转动时关节偏离站姿的代价为 1，图中显示罚分大小。解除站立罚分后，策略仍需依靠角速度跟踪奖励学习转向。',
   evidence:'记录转向指令、实际偏航角速度和站立项掩码。原地转向时若站立项已关闭，检查指令坐标系、转向奖励和左右脚接触。线速度与角速度量纲不同，阈值应分别设置。',
@@ -282,7 +282,7 @@ export function mount(root,{signal,option,setLesson}={}){
      <div class="fl-caption">${ex.measure}</div>
      <div class="fl-stats">${ex.legend.map((name,j)=>'<div><span>'+name+'</span><strong></strong></div>').join('')}</div>
      <svg class="fl-plot" role="img" aria-label="${ex.measure}随${ex.axis}的变化。可拖动下面的滑杆逐点读取。"></svg>
-     ${ex.kind==='gaussian'?'<div class="fl-pdf"><span class="fl-caption">动作分布 · 橙色为旧策略，蓝色为新策略</span><svg role="img" aria-label="两条高斯曲线在旧动作 0.2 处的高度比等于上面的样本概率比。"></svg></div>':''}
+     ${ex.kind==='gaussian'?'<div class="fl-pdf"><span class="fl-caption">动作分布 · 虚线为旧策略，实线为新策略</span><svg role="img" aria-label="两条高斯曲线在旧动作 0.2 处的高度比等于上面的样本概率比。"></svg></div>':''}
      <div class="fl-head"><label for="fl-x">${ex.axis}</label><output for="fl-x" aria-live="off"></output></div>
      <div class="fl-play">
        <button class="primary">播放</button>

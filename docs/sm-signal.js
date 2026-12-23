@@ -91,11 +91,11 @@ function curve(l,tanh,back,seed){
  const path=Array.from({length:81},(_,i)=>[X(i/20-2),Y(fn(i/20-2))].join(',')).join(' ');
  const r=Math.min(.6,2-Math.abs(x));
  const before=back?(tanh?seed:l.dh[0]):x,after=back?before*slope:y;
- return `<path d="M8 89H182M95 10V144" stroke="${muted}" opacity=".55"/><polyline fill="none" points="${path}" stroke="var(--sm-blue)" stroke-width="2.6"/>
+ return `<path d="M8 89H182M95 10V144" stroke="${muted}" opacity=".55"/><polyline fill="none" points="${path}" stroke="var(--nn-front)" stroke-width="2.6"/>
  <path d="M${X(x)} 89V${Y(y)}H95" fill="none" stroke="${muted}" stroke-dasharray="3 3"/>
- <path d="M${X(x-r)} ${Y(y-r*slope)}L${X(x+r)} ${Y(y+r*slope)}" stroke="var(--ember)" stroke-width="2.6"/>
- <circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="var(--ember)" stroke="var(--surface)" stroke-width="1.5"/>`+
- txt(95,157,'橙线斜率 '+fmt(slope),'var(--ember)',12)+box(193,15,132,132)+
+ <path d="M${X(x-r)} ${Y(y-r*slope)}L${X(x+r)} ${Y(y+r*slope)}" stroke="var(--nn-back)" stroke-width="2.6"/>
+ <circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="var(--nn-back)" stroke="var(--surface)" stroke-width="1.5"/>`+
+ txt(95,157,'切线斜率 '+fmt(slope),'var(--nn-back)',12)+box(193,15,132,132)+
  txt(259,40,back?'传入梯度':'输入',muted,12)+txt(259,61,fmt(before),trace,15,700)+
  txt(259,85,back?'↓ × '+fmt(slope):tanh?'↓ tanh':'↓ × '+fmt(cdf(x)),muted,13)+
  txt(259,108,back?'传回梯度':'输出',muted,12)+txt(259,132,fmt(after),trace,15,700);
@@ -112,7 +112,7 @@ export function signalFrame(c,read,drive){
   const tanh=op==='tanh';
   s=curve(l,tanh,back,seed);
   title=back?tanh?'tanh 的局部导数与上游梯度':'GELU 局部斜率与梯度缩放':tanh?'tanh 将编码分量限制在 −1 与 1 之间':'GELU 的输入与输出';
-  body=back?'蓝色曲线上的点对应当前输入。反向传播将上游梯度乘以该点的切线斜率。':tanh?'拖动滑块，比较中心区域与两端饱和区域的斜率。':'第一个分量的输出为 u × Φ(u)。拖动滑块，观察输入 u 与乘数 Φ(u) 的对应关系。';
+  body=back?'曲线上的圆点对应当前输入。反向传播将上游梯度乘以该点的切线斜率。':tanh?'拖动滑块，比较中心区域与两端饱和区域的斜率。':'第一个分量的输出为 u × Φ(u)。拖动滑块，观察输入 u 与乘数 Φ(u) 的对应关系。';
  }else if(op==='seed'){
   title='单个输出的梯度起点';
   body='设损失对所选输出的导数为 +1。反传时，上一层的各项梯度由对应权重决定。';

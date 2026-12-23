@@ -1,0 +1,20 @@
+/* Shared by the course, experiment diagrams and Canvas layer renderer.
+   Keep the neural signals separate from simulator state and error markers. */
+:root{
+ --nn-front:#185de0;--nn-back:#ba491d;--nn-write:#08785c;
+ --nn-front-on:#fff;--nn-back-on:#fff;--nn-write-on:#fff;
+ --nn-neutral:#5876a3;--nn-pin:#bd4b11;--nn-error:#bd2943;
+ --nn-bg:#f0f6ff;--nn-plane:#e5efff;--nn-panel:#ffffff;
+ --nn-ink:#192d4d;--nn-sub:#496483;--nn-border:#cfdef2;
+ --nn-surface:radial-gradient(90% 92% at 50% 35%,#fcfeff 0%,#eaf2ff 90%);
+ --nn-light:#ffffff;--nn-deck:#f0f4fa;--nn-selected:#fff;
+}
+:root[data-theme=dark]{
+ --nn-front:#7aebc4;--nn-back:#ffbd78;--nn-write:#b5a9ff;
+ --nn-front-on:#102028;--nn-back-on:#102028;--nn-write-on:#102028;
+ --nn-neutral:#95a5ae;--nn-pin:#f2efdf;--nn-error:#ff8190;
+ --nn-bg:#16191c;--nn-plane:#23292e;--nn-panel:#202326;
+ --nn-ink:#f1f4f5;--nn-sub:#b7c1c6;--nn-border:#41474c;
+ --nn-surface:linear-gradient(135deg,#181c1e,#111416 87%);
+ --nn-light:#edfff8;--nn-deck:#141719;--nn-selected:#313637;
+}

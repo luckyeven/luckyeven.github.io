@@ -35,7 +35,7 @@ export function mountCredit(host,signal){
  const end=2*H+1;
  if(signal?.aborted)return;
  host.innerHTML=`<h2>跨时间的梯度累积 · 16 拍标量算例</h2>
- <p class="st-note">简化算例中，每拍都用同一个参数 k 纠正身体偏差 x。蓝柱从左往右显示偏差，橙柱从右往左显示各拍对 k 的梯度贡献。</p>
+ <p class="st-note">简化算例中，每拍都用同一个参数 k 纠正身体偏差 x。上排柱形从左向右显示偏差，下排从右向左显示各拍对 k 的梯度贡献。</p>
  <div class="cr-layout">
   <div class="cr-track">
    <div class="cr-settings">
@@ -91,7 +91,7 @@ export function mountCredit(host,signal){
    bar.setAttribute('aria-label',bar.title);
   });
   const h=1e-5,diff=(credit(k+h,tail.checked).loss-credit(k-h,tail.checked).loss)/(2*h);
-  put('check',`当前总损失 L ≈ ${fmt(model.loss,6)}。加总 16 拍的贡献，dL/dk ≈ ${fmt(model.grad,6)}。让 k 分别增减 0.00001，把两次损失之差除以 0.00002，得到 ${fmt(diff,6)}。图中蓝柱按初始偏差画，橙柱按本次最大的梯度绝对值画。`);
+  put('check',`当前总损失 L ≈ ${fmt(model.loss,6)}。加总 16 拍的贡献，dL/dk ≈ ${fmt(model.grad,6)}。让 k 分别增减 0.00001，把两次损失之差除以 0.00002，得到 ${fmt(diff,6)}。上排柱高以初始偏差为基准，下排柱高以本次最大的梯度绝对值为基准。`);
   put('result',`仅将第一拍动作增大 0.01，偏差增加 0.005。此后每拍的偏差增量乘以 1 − 0.5k = ${fmt(1-.5*k)}。到第 16 拍，偏差比原来多约 ${fmt(.01*model.sensitivity,7)}。`);
  }
  function draw(n){

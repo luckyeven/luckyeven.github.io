@@ -1,5 +1,5 @@
 import {installDepth} from './sm-depth.js?v=4';
-import {mountVisual} from './sm-visual.js?v=26';
+import {mountVisual} from './sm-visual.js?v=27';
 let math;
 function formulas(){
  if(window.katex)return Promise.resolve();

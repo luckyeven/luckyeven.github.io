@@ -1,4 +1,4 @@
-import {mountWorldPair} from './sm-world-pair.js?v=1';
+import {mountWorldPair} from './sm-world-pair.js?v=2';
 // All angles below are illustrative. The seven differences are the inputs
 // to a one-coordinate calculation, not outputs of the published checkpoint.
 const log = [.50,.52,.55,.58,.61,.63,.64,.65];
@@ -201,7 +201,7 @@ function gradients({el,find,report}){
  el.innerHTML=bar('单关节算例 · 共享偏置 b','b = 0')+`
  <p>设每步角度增量为固定项加 b。第 i 次预测的角度共包含 i 个 b，对 b 求导得 i。</p>
  <div class="swm-terms">${times.map(i=>`<button type="button" disabled style="--i:${7-i};--len:${Math.abs(first.terms[i-1])*40}%"><small>第 ${i} 次</small><i style="--len:${Math.abs(first.residual[i-1])*4000}%"></i><b>${fmt(first.residual[i-1])}</b></button>`).join('')}</div>
- <div class="swm-detail" data-term>蓝柱表示角度误差 e = 预测 − 仿真，单位为 rad。平均损失为 Σ(e / 0.1)² / 7。</div>
+ <div class="swm-detail" data-term>反传前，柱高表示角度误差的绝对值。角度误差 e = 预测 − 仿真，单位为 rad。平均损失为 Σ(e / 0.1)² / 7。</div>
  `+actions(output('平均损失',fmt(first.loss,4)),output('梯度之和','<span data-total>—</span>'),btn('back','反向传播',true));
  const terms=[...el.querySelectorAll('.swm-terms button')];
  function inspect(i){
@@ -220,7 +220,7 @@ function gradients({el,find,report}){
   find('[data-total]').textContent=fmt(first.grad,3);
   find('back').disabled=true;
   find('back').textContent='已反传';
-  report('橙柱表示梯度贡献，合计约 '+fmt(first.grad,3)+'。选择柱形可查阅单项计算。反向传播仅计算梯度，偏置 b 仍为 0。');
+  report('反传后，各柱表示单拍梯度贡献的大小，带符号的贡献之和约为 '+fmt(first.grad,3)+'。选择柱形可查阅单项计算。反向传播仅计算梯度，偏置 b 仍为 0。');
  };
 }
 

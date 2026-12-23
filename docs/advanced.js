@@ -109,6 +109,7 @@ function posePanel(root,{modes,frame,prepare,...view}){
 
 function lab(area,spec){
   const root=el('div',undefined,'ad-lab'),nav=el('div',undefined,'ad-bar');
+  if(spec.model===training||spec.model===imagine)root.classList.add('ad-network');
   const controls=el('div',undefined,'ad-group'),metrics=el('div',undefined,'ad-results');
   const message=el('div',undefined,'ad-explain');
   let rows,i=0,raf=null,last,p={};
@@ -383,7 +384,7 @@ const learn={
     label(250,189,'对数刻度 · 点超出显示范围时停在边界');
   },
   data:r=>[['KL 旧→新',F(r.kl)],['微分熵',F(r.entropy)],['比值越界',r.out+' / 6'],['裁剪分支',r.blocked+' / 6'],
-    '绿色带内是允许区间。橙点所在样本的裁剪代理目标在该处对概率比的梯度为零。价值 MSE 为 '+F(r.loss)+'，策略目标为 '+F(r.surrogate)+'。']
+    '底色标出概率比区间。标为「裁剪」的样本在该处对概率比的梯度为零。价值 MSE 为 '+F(r.loss)+'，策略目标为 '+F(r.surrogate)+'。']
 };
 const roll={
   model:imagine,title:'预测轨迹上的梯度回传',x:'展开步 k',start:1,reverse:true,
@@ -573,7 +574,7 @@ const courses={
   },
   'world-model'({chapter,p,eq,grid,experiment,refs,quiz}){
     experiment('模型偏差对 20 步反向传播的影响',roll,
-      '初始误差 x₀ = 1。比较「模型吻合」和「长时偏差」两种情况。橙线表示从末帧回传的伴随量。两条轨迹使用相同的反馈系数，各自根据预测状态计算动作。');
+      '初始误差 x₀ = 1。比较「模型吻合」和「长时偏差」两种情况。向左的箭头表示从末帧回传的伴随量。两条轨迹使用相同的反馈系数，各自根据预测状态计算动作。');
     chapter('theory','Dreamer 在潜空间中预测轨迹');
     p('有观测时，循环状态空间模型 RSSM 让确定性记忆 h 汇总过去的状态和动作。先验 p 预测随机状态 z，后验 q 还会吸收当前观测 o。到了想象阶段，没有下一张真实图像，使用先验向前展开。');
     eq(tex`h_t=f(h_{t-1},z_{t-1},a_{t-1}),\qquad

@@ -1,29 +1,27 @@
 /* Inline chapter 8, one scalar actor and a differentiable one-step response. */
-#smReader .prose .al-lab{--al-accent:var(--sm-blue);font-size:clamp(14px,.91em,17px);line-height:1.65}
-#smReader .al-lab[data-al-phase="2"]{--al-accent:var(--ember)}
-#smReader .al-lab[data-al-phase="3"]{--al-accent:var(--positive)}
+#smReader .prose .al-lab{font-size:clamp(14px,.91em,17px);line-height:1.65}
 #smReader .al-lab .viz-head{margin-bottom:6px}
 #smReader .al-intro{color:var(--muted);font-size:.96em}
 #smReader .al-lab .units,#smReader .al-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #smReader .al-lab .units button,#smReader .al-controls button{display:flex;min-height:40px;font-size:14px;padding:6px 1px;white-space:nowrap;border-radius:10px;border:1px solid var(--rule)}
-#smReader .al-lab .units button[aria-pressed=true]{background:var(--plate);color:var(--al-accent);border-color:var(--al-accent)}
-#smReader .al-controls button[data-al-play]{background:#1d57d4;border-color:#1d57d4;color:#fff;font-weight:620}
-#smReader .al-lab button:enabled:hover{border-color:var(--sm-blue)}
+#smReader .al-lab .units button[aria-pressed=true]{background:var(--nn-selected);color:var(--nn-stage);border-color:var(--nn-stage)}
+#smReader .al-controls button[data-al-play]{background:var(--nn-stage);border-color:var(--nn-stage);color:var(--nn-stage-on);font-weight:620}
+#smReader .al-lab .units button:enabled:hover{border-color:var(--nn-stage);color:var(--nn-stage)}
 #smReader .al-inputs{display:grid;grid-template-columns:1fr 1fr;gap:25px;padding-inline:4px}
 #smReader .al-inputs label{display:grid;grid-template-columns:auto 1fr;align-items:center;min-width:0;font-size:14px}
 #smReader .al-inputs label b{justify-self:end;color:var(--sm-blue)}
 #smReader .al-lab input[type=range]{grid-column:1/-1;cursor:pointer;width:100%;height:32px;margin:0;min-width:0;accent-color:var(--sm-blue)}
-#smReader .al-chart{border-radius:14px;margin:4px 0 12px;background:var(--plate);padding:10px}
+#smReader .al-chart{border-radius:14px;margin:4px 0 12px;background:transparent;padding:10px}
 #smReader .al-chart svg{display:block;width:100%;max-width:430px;height:auto;margin:auto}
 #smReader .al-node rect{fill:var(--surface);stroke:var(--rule)}
 #smReader .al-node text{font-size:14px;fill:var(--muted);text-anchor:middle}
 #smReader .al-node text.al-num{font-size:16px;font-weight:650;fill:var(--ink)}
 #smReader .al-node text.al-num[font-size="13"]{font-size:13px;letter-spacing:-.3px}
-#smReader .al-node.on rect{stroke:var(--al-accent);stroke-width:1.65;animation:al-focus .65s ease-out}
+#smReader .al-node.on rect{stroke:var(--nn-stage);stroke-width:1.65;animation:al-focus .65s ease-out}
 @keyframes al-focus{from{stroke-width:3.5;fill:var(--plate)}}
-#smReader .al-node.on text{fill:var(--al-accent)}
+#smReader .al-node.on text{fill:var(--nn-stage)}
 #smReader .al-edge{color:var(--muted);opacity:.65}
-#smReader .al-edge.on{color:var(--al-accent);opacity:1}
+#smReader .al-edge.on{color:var(--nn-stage);opacity:1}
 #smReader .al-edge path:first-child{stroke:currentColor;stroke-width:1.5}
 #smReader .al-edge.on path:first-child{stroke-width:2.5;stroke-dasharray:6 3;animation:al-flow .85s linear 1}
 #smReader .al-running .al-edge.on path:first-child{animation-iteration-count:infinite}
@@ -33,16 +31,17 @@
  #smReader .al-node.on rect,#smReader .al-edge.on path:first-child{animation:none;stroke-dasharray:none}
 }
 #smReader .al-track{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;font-size:13px;color:var(--muted);margin:4px 2px 8px}
-#smReader .al-track input[type=range]{grid-column:1;height:30px}
-#smReader .al-explain strong{display:block;font-size:1.07em;color:var(--al-accent)}
-#smReader .al-formula{border-inline-start:3px solid var(--al-accent);padding:5px 10px;background:var(--plate);color:var(--ink);border-radius:3px 9px 9px 3px;margin:7px 0;font-weight:570}
+#smReader .al-track input[type=range]{grid-column:1;height:30px;accent-color:var(--nn-stage)}
+#smReader .al-explain strong{display:block;font-size:1.07em;color:var(--nn-stage)}
+#smReader .al-formula{border-inline-start:3px solid var(--nn-stage);padding:5px 10px;background:var(--plate);color:var(--ink);border-radius:3px 9px 9px 3px;margin:7px 0;font-weight:570}
 #smReader .al-lab details.al-more{background:none;border-top:1px solid var(--rule);border-radius:0;padding:8px 0 0;margin-top:10px}
 #smReader .al-more summary{padding-block:4px;color:var(--sm-blue)}
 #smReader .al-more div{padding:4px 0}
 #smReader .al-weights table{display:table;width:100%;margin-top:10px}
 #smReader .al-weights :is(th,td){min-width:0;text-align:right;padding:6px 3px}
 #smReader .al-weights th:first-child{text-align:left}
-#smReader .al-weights td:last-child{color:var(--positive);font-weight:660}
+#smReader .al-weights td:nth-child(3){color:var(--nn-back)}
+#smReader .al-weights td:last-child{color:var(--nn-write);font-weight:660}
 @media(max-width:560px){
  #smReader .al-lab .units,#smReader .al-controls{gap:4px}
  #smReader .al-lab .units button,#smReader .al-controls button{font-size:13px}
@@ -56,7 +55,7 @@
 /* Keep the prediction and the math side by side on a wide article.
    Below 610px the same dial moves above the computation. */
 #smReader .prose .al-lab{container:al / inline-size}
-#smReader .al-lab .al-stage{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);align-items:center;background:var(--plate);border-radius:14px;padding:10px;gap:12px}
+#smReader .al-lab .al-stage{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);align-items:center;background:var(--nn-surface);border-radius:14px;padding:10px;gap:12px;box-shadow:inset 0 0 0 1px var(--nn-border)}
 #smReader .al-chart{padding:0;margin:0}
 #smReader .al-joint{min-width:0;align-self:stretch;background:var(--surface);border-radius:11px;padding:8px;display:grid;align-content:center}
 #smReader .al-joint svg{width:100%;display:block;height:auto;margin:auto;max-width:240px}
@@ -66,19 +65,19 @@
 #smReader .al-positions span{display:grid}
 #smReader .al-positions b{font-size:13px;color:var(--muted)}
 #smReader .al-positions b[data-pos=q]{color:var(--sm-blue)}
-#smReader .al-positions b[data-pos=g]{color:var(--positive)}
-#smReader .al-positions b[data-pos=gap]{color:var(--ember)}
+#smReader .al-positions b[data-pos=g]{color:var(--nn-pin)}
+#smReader .al-positions b[data-pos=gap]{color:var(--nn-error)}
 #smReader .al-strip{display:grid;align-items:center;min-height:48px}
-#smReader .al-trace{font-size:14px;text-align:center;color:var(--al-accent);line-height:1.45;font-weight:600}
+#smReader .al-trace{font-size:14px;text-align:center;color:var(--nn-stage);line-height:1.45;font-weight:600}
 #smReader .al-vector{display:grid;grid-template-columns:max-content repeat(3,minmax(0,1fr));align-items:center;gap:12px;text-align:center;font-size:13px;color:var(--muted)}
-#smReader .al-vector>span,#smReader .al-vector>div:first-of-type{color:var(--al-accent);font-weight:630}
+#smReader .al-vector>span,#smReader .al-vector>div:first-of-type{color:var(--nn-stage);font-weight:630}
 #smReader .al-vector i{display:block;height:7px;position:relative;background:color-mix(in srgb,var(--muted) 12%,transparent);border-radius:3px}
 #smReader .al-vector i:before{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted)}
 #smReader .al-vector b{position:absolute;height:100%;border-radius:2px;background:currentColor}
 #smReader .al-repeat:not([hidden]){display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:15px;margin-bottom:9px;border-block:1px solid var(--rule);padding-block:8px}
 #smReader .al-repeat label{font-size:13px;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:12px}
-#smReader .al-repeat input[type=range]{grid-column:2;accent-color:var(--positive)}
-#smReader .al-repeat button{border:1px solid var(--positive);border-radius:10px;padding:9px 12px;min-height:42px;color:var(--positive);font-size:14px;font-weight:620}
+#smReader .al-repeat input[type=range]{grid-column:2;accent-color:var(--nn-write)}
+#smReader .al-repeat button{border:1px solid var(--nn-write);border-radius:10px;padding:9px 12px;min-height:42px;color:var(--nn-write);font-size:14px;font-weight:620}
 #smReader .al-weights caption{text-align:left;font-size:13px;color:var(--muted);padding:4px 0}
 #smReader .al-weights td{font-variant-numeric:tabular-nums;white-space:nowrap}
 #smReader .al-training .al-edge.on path:first-child,#smReader .al-training .al-node.on rect{animation:none;stroke-dasharray:none}

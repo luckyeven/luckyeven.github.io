@@ -11,8 +11,8 @@
 .wp-model:before{content:'';position:absolute;inset:auto 25% 3% 25%;height:9%;background:radial-gradient(ellipse,#153b703d,transparent 70%);z-index:-1}
 .wp-model canvas{display:block;pointer-events:none}
 .wp-model span{position:absolute;top:44%;inset-inline:0;font-size:12px}
-.wp-model i{position:absolute;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;color:#0a82f8;border:2px solid currentColor;box-shadow:0 0 0 1px #fffe,inset 0 0 0 1px #fffe,0 0 0 5px #368fff24}
-.wp-model[data-wp=wm] i{color:color-mix(in srgb,#238af9,#f04426 var(--wp-hot,0%));box-shadow:0 0 0 1px #fffe,inset 0 0 0 1px #fffe,0 0 0 5px color-mix(in srgb,currentColor 23%,transparent)}
+.wp-model i{position:absolute;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;color:var(--nn-front);border:2px solid currentColor;box-shadow:0 0 0 1px var(--nn-front-on),inset 0 0 0 1px var(--nn-front-on),0 0 0 5px color-mix(in srgb,currentColor 23%,transparent)}
+.wp-model[data-wp=wm] i{color:color-mix(in srgb,var(--nn-front),var(--nn-error) var(--wp-hot,0%))}
 .wp-pair .wp-inspect select{max-width:44%;width:145px;min-width:0;padding:6px 3px;min-height:36px;font-size:13px}
 .wp-pair .wp-inspect strong{text-align:center;flex:1;font-size:13px}
 .wp-pair :is(.wp-inspect,.wp-timing,.wp-buttons) button{font-size:13px;padding:6px 11px;min-height:36px}
@@ -21,7 +21,11 @@
 .wp-pair .wp-training{padding:10px 12px;border-radius:12px;background:var(--book-bg)}
 .wp-pair .wp-training p,.wp-pair details p{margin:0;color:var(--copy);font-size:13px;line-height:1.7}
 .wp-pair .wp-buttons{margin-top:8px}
-.wp-pair .wp-buttons .primary{flex:1}
+.wp-buttons{--wp-next:var(--nn-front);--wp-on:var(--nn-front-on)}
+.wp-buttons [data-wp-action=back]{--wp-next:var(--nn-back);--wp-on:var(--nn-back-on)}
+.wp-buttons [data-wp-action=update]{--wp-next:var(--nn-write);--wp-on:var(--nn-write-on)}
+.wp-pair .wp-buttons .primary{flex:1;background:var(--wp-next);color:var(--wp-on)}
+.wp-pair .wp-buttons .primary:hover:not(:disabled){background:color-mix(in srgb,var(--wp-next) 92%,var(--nn-ink));color:var(--wp-on)}
 .wp-pair details p{margin-top:7px}
 @container(max-width:350px){
  .wp-pair :is(.wp-inspect,.wp-timing,.wp-buttons) button{font-size:12px;padding:5px 8px}

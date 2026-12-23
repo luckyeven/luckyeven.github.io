@@ -1,6 +1,6 @@
-import {mountExperiment} from './sm-experiments.js?v=4';
-import {mountActorLab} from './sm-actor-lab.js?v=3';
-import {mountAmp} from './sm-amp.js?v=3';
+import {mountExperiment} from './sm-experiments.js?v=5';
+import {mountActorLab} from './sm-actor-lab.js?v=4';
+import {mountAmp} from './sm-amp.js?v=4';
 import {mountTraining} from './sm-evaluation.js?v=4';
 // The small diagrams work locally, including inside the reading pack.
 import {study} from './sm-lab-data.js?v=492900';
@@ -99,6 +99,7 @@ function score(host){
  set(Math.max(0,clips.findIndex(c=>c.id==='L01')));
 }
 export function mountVisual(el,i,signal){
+ if(typeof i==='string'||(i>=2&&i<=5))el.classList.add('sm-network-demo');
  if(i==='amp')return mountAmp(el,signal);
  if(typeof i==='string')return mountExperiment(el,i,signal);
  if(i===3&&signal)return mountExperiment(el,'network',signal);

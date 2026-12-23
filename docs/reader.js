@@ -13,7 +13,7 @@ const storeKey=courseKey(type,key);
 const special=type==='course'&&engineering.find(x=>x.id===key);
 let savePosition=()=>{};
 function styles(name){
- const css=el('link');css.rel='stylesheet';css.href=name+'.css?v='+(name.startsWith('pd-')?'step2':name==='toolkit'?'teach1':'b93');
+ const css=el('link');css.rel='stylesheet';css.href=name+'.css?v='+(name.startsWith('pd-')?'step2':name==='toolkit'?'teach1':name==='advanced'?'nn1':'b93');
  const ready=new Promise(resolve=>{css.onload=css.onerror=resolve;});
  document.head.append(css);return ready;
 }
@@ -45,7 +45,7 @@ async function renderEngineering(){
    const [m]=await Promise.all([import('./mechanics.js?v=deriv1'),styles('mechanics')]);
    await m.renderMechanics(key,ctx);
  }else{
-   const [m]=await Promise.all([import('./advanced.js?v=teach1'),styles('advanced')]);
+   const [m]=await Promise.all([import('./advanced.js?v=teach2'),styles('advanced')]);
    await m.renderAdvanced(key,ctx);
  }
  const nav=section('engine-next','更多实验'),bar=el('div',undefined,'related-cards');
@@ -307,16 +307,16 @@ if((type==='course'&&key==='parallel-ankle')||(type==='paper'&&key==='closing-th
   const [{renderAnkle},records]=await Promise.all([import('./ankle-course.js?v=edit1'),json('ankle-replay.json?v=ank1').catch(()=>null),ready]);
   renderAnkle({section,link,el,meta:$('readingMeta'),records,paper:type==='paper'});
 } else if(type==='course'&&key==='policy-io'){
-  const style=el('link');style.rel='stylesheet';style.href='policy.css?v=obs1';
+  const style=el('link');style.rel='stylesheet';style.href='policy.css?v=obs2';
   const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
   document.head.append(style);
-  const [{renderPolicy}]=await Promise.all([import('./policy-course.js?v=rl2'),ready]);
+  const [{renderPolicy}]=await Promise.all([import('./policy-course.js?v=rl3'),ready]);
   renderPolicy({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&key==='book-math'){
-  const style=el('link');style.rel='stylesheet';style.href='optimizer.css?v=opt1';
+  const style=el('link');style.rel='stylesheet';style.href='optimizer.css?v=opt2';
   const ready=new Promise(resolve=>{style.onload=style.onerror=resolve;});
   document.head.append(style);
-  const [{renderMath}]=await Promise.all([import('./math-course.js?v=edit1'),ready]);
+  const [{renderMath}]=await Promise.all([import('./math-course.js?v=edit2'),ready]);
   renderMath({section,link,el,meta:$('readingMeta')});
 } else if(type==='course'&&['first-order','bode'].includes(key)){
   const {renderResponse}=await import('./response-course.js?v=teach1');
@@ -383,7 +383,7 @@ if(!isAmpCourse&&(lesson.equations?.length||reading)&&(reading||studyReader||isU
    m.renderWmLab(simulation);
    m.renderWmResults(lesson.hardware,{section,el,paragraph,link});
  }else if(isUkf){
-   const [m]=await Promise.all([import('./advanced.js?v=teach1'),styles('advanced')]);
+   const [m]=await Promise.all([import('./advanced.js?v=teach2'),styles('advanced')]);
    m.ukfLab(simulation);
    simulation.append(link('状态估计与支撑脚校正','read.html?course=estimation#lab'));
  }else if(keepOriginal){

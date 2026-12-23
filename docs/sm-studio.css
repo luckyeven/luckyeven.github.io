@@ -62,15 +62,23 @@ main>footer{justify-content:space-between;margin:32px 0 42px;border-top:1px soli
 }
 @media(max-width:365px){#st-nav a{font-size:12px;gap:3px}.st-title h1{font-size:19px}.st-head b span{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-.nn-area{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+/* Keep the trace, current parameter and phase controls on the same scale. */
+.nn-area{--nn-tone:var(--nn-front);--nn-on:var(--nn-front-on);--nn-output:var(--nn-front);--ink:var(--nn-ink);--muted:var(--nn-sub);--rule:var(--nn-border);--book-bg:var(--nn-panel);--plate:var(--nn-plane);--sm-blue:var(--nn-front);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.nn-area[data-phase="2"]{--nn-tone:var(--nn-back);--nn-on:var(--nn-back-on)}
+.nn-area[data-phase="3"]{--nn-tone:var(--nn-write);--nn-on:var(--nn-write-on);--nn-output:var(--nn-write)}
 .nn-left .st-actions{justify-content:space-between}
-.nn-canvas{margin:10px auto 6px;max-width:490px;user-select:none}
+.nn-area .nn-seg button[aria-pressed=true]{color:var(--nn-tone);border-color:color-mix(in srgb,var(--nn-tone) 45%,transparent)}
+.nn-area :is([data-auto],[data-nphase]){transition:none}
+.nn-area button.primary[data-auto]{background:var(--nn-tone);color:var(--nn-on)}
+.nn-area button.primary[data-again]{background:var(--nn-write);color:var(--nn-write-on)}
+.nn-area :is([data-auto],[data-again]):hover{filter:brightness(.94)}
+.nn-canvas{margin:10px auto 6px;max-width:490px;user-select:none;border:1px solid var(--nn-border);background:var(--nn-surface);padding:clamp(5px,1vw,11px);border-radius:15px;--nn-active:color-mix(in srgb,var(--nn-tone) 6%,var(--nn-panel))}
 .nn-canvas svg{display:block;width:100%;overflow:visible}
 .nn-canvas [data-wire]{cursor:pointer}
-.nn-edge[data-blocked=true] text{fill:var(--ember)}
-.nn-edge:hover rect{stroke:var(--ember);stroke-width:2}
-.nn-flow{fill:none;pointer-events:none;stroke:var(--sm-blue);stroke-width:6;stroke-linecap:round;opacity:0;stroke-dasharray:8 110;animation:nn-signal .82s linear var(--delay) both}
-.nn-area[data-phase="2"] .nn-flow{stroke:var(--positive)}
+.nn-edge[data-blocked=true] text{fill:var(--nn-error)}
+.nn-edge:hover rect{stroke:var(--nn-tone);stroke-width:2}
+.nn-flow{fill:none;pointer-events:none;stroke:var(--nn-tone);stroke-width:6;stroke-linecap:round;opacity:0;stroke-dasharray:8 110;animation:nn-signal .82s linear var(--delay) both}
+:root[data-theme=dark] .nn-flow{filter:drop-shadow(0 0 2px var(--nn-tone))}
 .nn-level{transform-origin:0 0;animation:nn-grow .3s ease-out var(--delay) both}
 .nn-dragging :is(.nn-level,.nn-flow){animation:none}
 .nn-paused :is(.nn-level,.nn-flow){animation-play-state:paused}
@@ -79,8 +87,8 @@ main>footer{justify-content:space-between;margin:32px 0 42px;border-top:1px soli
 .nn-meter{font-size:13px;margin:2px 0 17px;padding:0 5px}
 .nn-meter-label{display:flex;gap:4px 12px;justify-content:space-between;flex-wrap:wrap;color:var(--muted)}
 .nn-meter-label span{display:inline-flex;gap:4px;align-items:center}
-.nn-meter-label span:first-child b,.nn-meter-label span:first-child{color:var(--sm-blue)}
-.nn-meter-label span:nth-child(2) b,.nn-meter-label span:nth-child(2){color:var(--positive)}
+.nn-meter-label span:first-child b,.nn-meter-label span:first-child{color:var(--nn-output)}
+.nn-meter-label span:nth-child(2) b,.nn-meter-label span:nth-child(2){color:var(--nn-pin)}
 .nn-meter-label span:before{content:"";width:.7em;height:.7em;border-radius:50%;background:currentColor}
 .nn-meter-label span:nth-child(2):before{width:3px;height:1em;border-radius:0}
 .nn-area[data-phase="3"] .nn-meter-label span:last-child:before{background:none;border:1.5px solid currentColor}
@@ -88,30 +96,32 @@ main>footer{justify-content:space-between;margin:32px 0 42px;border-top:1px soli
 .nn-scale{position:relative;margin:12px 0 0;height:6px;border-radius:9px;background:var(--plate)}
 .nn-scale:before,.nn-scale i{position:absolute;top:50%;transform:translate(-50%,-50%)}
 .nn-scale:before{content:"";width:1px;height:12px;left:50%;background:var(--muted)}
-.nn-scale .nn-gap{left:var(--left);transform:translateY(-50%);height:6px;width:var(--gap);background:color-mix(in srgb,var(--sm-blue) 42%,var(--plate))}
-.nn-scale .nn-target{left:var(--target);width:3px;height:20px;background:var(--positive);border-radius:3px}
+.nn-scale .nn-gap{left:var(--left);transform:translateY(-50%);height:6px;width:var(--gap);background:color-mix(in srgb,var(--nn-output) 42%,var(--plate))}
+.nn-scale .nn-target{left:var(--target);width:3px;height:20px;background:var(--nn-pin);border-radius:3px}
 .nn-scale .nn-now,.nn-scale .nn-before{width:14px;height:14px;border-radius:50%}
-.nn-scale .nn-now{background:var(--sm-blue);outline:2px solid var(--book-bg)}
+.nn-scale .nn-now{background:var(--nn-output);outline:2px solid var(--book-bg)}
 .nn-scale .nn-before{left:var(--before);border:2px solid var(--muted);display:none}
 .nn-area[data-phase="3"] .nn-before{display:block}
 .nn-tokens{display:flex;align-items:center;gap:6px;font-size:15px}
 .nn-tokens span{display:grid;flex:1 1 0;min-width:0;border:1px solid var(--rule);padding:5px 0;border-radius:11px;text-align:center;overflow-wrap:anywhere}
 .nn-tokens small,.nn-tokens i{color:var(--muted);font-style:normal}
-.nn-tokens .nn-on{border-color:var(--ember)}
-.nn-tokens .nn-on b{color:var(--ember)}
+.nn-tokens .nn-on{border-color:var(--nn-tone)}
+.nn-tokens .nn-on b{color:var(--nn-tone)}
 .nn-desc,.nn-check{border-radius:13px;background:var(--plate);padding:12px 14px;font-size:15px;overflow-wrap:anywhere}
 .nn-desc{margin-top:10px;min-height:4.9em}
 .nn-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}
 .nn-controls label,.nn-label{font-size:14px;font-weight:570;display:block}
-.nn-area output{color:var(--sm-blue);float:right}
+.nn-area output{color:var(--nn-front);float:right}
+.nn-area .nn-label output,.nn-area .nn-mobile output{color:var(--nn-tone)}
+.nn-area :is(.nn-label,.nn-mobile) input{accent-color:var(--nn-tone)}
 .nn-area input{display:block;width:100%;height:34px}
 .nn-weights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-block:14px}
 .nn-weights button{display:grid;text-align:left;padding:6px 10px;font-size:15px;gap:2px;overflow-wrap:anywhere}
 .nn-weights span{color:var(--muted);font-size:13px}
-.nn-weights button[aria-pressed=true]{border-color:var(--ember);background:color-mix(in srgb,var(--ember) 7%,transparent)}
-.nn-weights button[aria-pressed=true] b{color:var(--ember)}
+.nn-weights button[aria-pressed=true]{border-color:var(--nn-tone);background:color-mix(in srgb,var(--nn-tone) 7%,transparent)}
+.nn-weights button[aria-pressed=true] b{color:var(--nn-tone)}
 .nn-edit .st-actions{margin:12px 0;gap:6px}.nn-edit .st-actions>*{flex:1;padding-inline:6px}
-.nn-edit [data-zero]{width:100%;margin-top:10px;color:var(--positive)}
+.nn-edit [data-zero]{width:100%;margin-top:10px;color:var(--nn-back)}
 .nn-check{font-size:14px}
 .nn-guide{margin-top:16px;line-height:1.85}
 .nn-guide p{margin-block:10px}
@@ -189,7 +199,7 @@ main>footer{justify-content:space-between;margin:32px 0 42px;border-top:1px soli
 .cp-notes{display:block;margin:18px 0 0;border-top:1px solid var(--rule);padding-top:16px;color:var(--ink);font-weight:600}
 .cp-notes textarea{display:block;margin:7px 0;border:1px solid var(--rule);padding:10px;background:var(--wash);border-radius:10px;width:100%;resize:vertical;font-weight:400;color:var(--copy);font-size:16px}
 .cp-status.st-note{font-size:13px}
-.cp-viz{padding:16px 18px;border-radius:15px;background:var(--wash);margin:16px 0 12px;font-size:14px}
+.cp-viz{--sm-blue:var(--nn-front);--ember:var(--nn-back);--muted:var(--nn-sub);--ink:var(--nn-ink);--rule:var(--nn-border);--book-bg:var(--nn-panel);color:var(--ink);padding:16px 18px;border-radius:15px;background:var(--nn-surface);margin:16px 0 12px;font-size:14px}
 .cp-viz svg{display:block;margin:0 auto;width:100%;max-width:510px}
 .cp-viz-1{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:8px}
 .cp-viz-1 b{color:inherit}

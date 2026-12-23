@@ -13,7 +13,7 @@
 .fl-heading h2{margin-top:4px}
 .fl-heading p{font-size:13px;line-height:1.5;color:var(--muted)}
 .fl-stage,.fl-notes{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(305px,1fr);gap:14px}
-.fl-chart{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
+.fl-chart{--sm-blue:var(--nn-front);--ember:var(--nn-back);--muted:var(--nn-sub);--ink:var(--nn-ink);--rule:var(--nn-border);--book-bg:var(--nn-panel);align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
 .fl-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px}
 .fl-stats>div{color:var(--sm-blue);border-radius:13px;background:color-mix(in srgb,currentColor 6%,transparent);padding:9px 15px}
 .fl-stats>div+div{color:var(--ember)}
@@ -21,7 +21,7 @@
 .fl-stats span:before{content:"";width:20px;flex:0 0 auto;border-top:3px solid currentColor}
 .fl-stats>div+div span:before{border-top-style:dashed}
 .fl-stats strong{display:block;font-size:clamp(20px,2.2vw,27px);line-height:1.4;font-weight:660;color:inherit;letter-spacing:-.03em}
-.fl-plot{width:100%;display:block;overflow:visible;cursor:crosshair;touch-action:pan-y;user-select:none;margin-block:5px}
+.fl-plot{border-radius:12px;background:var(--nn-surface);width:100%;display:block;overflow:visible;cursor:crosshair;touch-action:pan-y;user-select:none;margin-block:5px}
 .fl-plot text{font:12px system-ui,sans-serif;fill:var(--muted)}
 .fl-plot .fl-b{color:var(--ember);fill:color-mix(in srgb,currentColor 55%,transparent)}
 .fl-plot .fl-a{color:var(--sm-blue);fill:currentColor}
@@ -32,7 +32,7 @@
 .fl-head output{color:var(--sm-blue);font-weight:680}
 .fl-play{display:flex;align-items:center;gap:7px;margin-top:5px}
 .fl-play button:not(.primary){font-size:17px;padding:0 5px;min-width:39px}
-.fl-play .primary{min-width:64px}
+.fl-chart .fl-play .primary{min-width:64px;background:var(--nn-front);color:var(--nn-front-on)}
 .fl-play input{flex:1;width:100%;height:40px}
 .fl-panel .seg{width:100%;margin-bottom:12px}
 .fl-panel p,.fl-notes p{font-size:15px;line-height:1.72}
@@ -76,7 +76,7 @@
  .fl-panel .seg button{font-size:13px}
 }
 .fl-pdf{border-top:1px solid var(--rule);padding:4px 0;line-height:1.45}
-.fl-pdf svg{display:block;width:100%;height:86px}
+.fl-pdf svg{border-radius:12px;background:var(--nn-surface);display:block;width:100%;height:86px}
 .fl-pdf text{fill:var(--muted);font:12px system-ui,sans-serif}
 .fl-pdf .fl-current{stroke:var(--sm-blue);stroke-width:2.5;fill:none}
 .fl-pdf .fl-old{stroke:var(--ember);stroke-width:2.5;fill:none;stroke-dasharray:5 4}

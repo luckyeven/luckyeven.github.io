@@ -1,4 +1,4 @@
-import {mountLayers} from './sm-layers.js?v=1';
+import {mountLayers} from './sm-layers.js?v=2';
 // Three computation graphs. Paths name their endpoints in data-flow order.
 // Treat derivatives separately: records used as targets must not acquire edges.
 const repo='https://github.com/luckyeven/supermimic/blob/d7666ed23ac5bc009d5adeabf51d26eeb0d77ef0/src/supermimic/';

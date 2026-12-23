@@ -49,3 +49,11 @@ html[data-theme=dark] .ad-lab{
  .ad-results>div{padding:.4rem .1rem}
 }
 @media(max-width:700px){.ad-lab{padding:.65rem}.ad-panels{grid-template-columns:minmax(0,1fr)}}
+/* PPO and differentiable rollout. Other engineering plots retain their own scales. */
+html .ad-lab.ad-network,html[data-theme=dark] .ad-lab.ad-network{
+ --ad-b:var(--nn-front);--ad-g:var(--nn-write);--ad-o:var(--nn-back);
+ --ad-i:var(--nn-ink);--ad-line:var(--nn-border);--ad-panel:var(--nn-panel);--ad-bg:var(--nn-bg);
+ --ad-soft:color-mix(in srgb,var(--nn-front) 11%,var(--nn-panel));
+ background:var(--nn-surface)
+}
+.ad-network .ad-bar .ad-go{background:var(--nn-front);border-color:var(--nn-front);color:var(--nn-front-on)}

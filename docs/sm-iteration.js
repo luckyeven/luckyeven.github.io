@@ -121,10 +121,10 @@ const x=frame=>28+(frame-80)*7;
 const y=angle=>8+(47-angle)*3;
 const path=rows.map((row,i)=>(i?'L':'M')+x(i+80)+' '+y(row[knee]).toFixed(2)).join(' ');
 const trace=`<svg class="it-trace" viewBox="0 0 258 66" aria-hidden="true">
- <rect data-window x="${x(95)}" y="3" width="${x(110)-x(95)}" height="46" rx="4" fill="var(--positive)" opacity=".13"/>
+ <rect data-window x="${x(95)}" y="3" width="${x(110)-x(95)}" height="46" rx="4" fill="var(--nn-front)" opacity=".13"/>
  ${[47,35].map(v=>`<path d="M28 ${y(v)}H245" stroke="var(--rule)"/><text x="22" y="${y(v)+4}" text-anchor="end">${v}°</text>`).join('')}
  ${[80,95,111].map(f=>`<text x="${x(f)}" y="62" text-anchor="middle">${f}</text>`).join('')}
- <path d="${path}" fill="none" stroke="var(--sm-blue)" stroke-width="2"/>
+ <path d="${path}" fill="none" stroke="var(--nn-front)" stroke-width="2"/>
  <circle r="4.5" data-pin fill="var(--accent)" stroke="var(--book-bg)" stroke-width="1.5"/></svg>`;
 // Modes describe the current operation, not whether old gradients remain in .grad.
 export function modes({stage,ln,step}){
@@ -202,6 +202,7 @@ export function mount(root,{signal,go,option}){
   const {stage,title,flow,tensor,frame,src,file,ln,step,count}=state;
   tabs.forEach((tab,j)=>tab.setAttribute('aria-pressed',stage===j));
   el.dataset.phase=stage;
+  el.dataset.op=step>=0?'write':stage===3&&ln===49?'back':'forward';
   q('[data-title]').textContent=title;
   q('.it-flow').innerHTML=flow.map(x=>`<b>${x}</b>`).join('<i></i>');
   q('[data-notes]').textContent=state.desc;

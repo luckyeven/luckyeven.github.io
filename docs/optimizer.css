@@ -1,42 +1,42 @@
 /* Optimizer labs share the course's controls and adopt its text size. */
 .opt-lab{font-variant-numeric:tabular-nums;scroll-margin-top:110px}
 .opt-lab .response-actions button:disabled{opacity:.5;cursor:default}
-.opt-lab :focus-visible{outline:3px solid #4481d6;outline-offset:2px}
+.opt-lab :focus-visible{outline:3px solid var(--nn-front);outline-offset:2px}
 .opt-lab .study-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));margin-bottom:.45rem}
 .opt-lab .study-controls:empty,.opt-steps:empty{display:none}
-.opt-view{background:#fff;border:1px solid #d5e2f4;border-radius:15px;margin:.9rem 0;padding:1rem;min-width:0}
-.opt-sub{color:#45617d;font-size:.88em}
-.opt-caption{border-top:1px solid #d1dfef;color:#254467;margin-top:.75rem;padding-top:.8rem;line-height:1.75}
+.opt-view{background:var(--nn-panel);border:1px solid var(--nn-border);border-radius:15px;margin:.9rem 0;padding:1rem;min-width:0}
+.opt-sub{color:var(--nn-sub);font-size:.88em}
+.opt-caption{border-top:1px solid var(--nn-border);color:var(--nn-ink);margin-top:.75rem;padding-top:.8rem;line-height:1.75}
 .opt-steps .study-range{flex:1 1 11rem;min-width:0;margin-left:.4rem}
-.opt-steps button:first-child{background:#2458a8;color:#fff;border-color:#2458a8;min-width:4.5em}
-.opt-steps button:first-child:hover{background:#1b4788}
+.opt-steps button:first-child{background:var(--nn-write);color:var(--nn-write-on);border-color:var(--nn-write);min-width:4.5em}
+.opt-steps button:first-child:hover{background:var(--nn-write)}
 .opt-steps .study-range input{margin:0}
 .opt-gradients{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:.55rem 0 1.2rem;position:relative}
-.opt-gradients button{position:relative;border:1px solid transparent;border-radius:8px;height:106px;display:flex;justify-content:center;align-items:flex-start;color:#1a3b64;background:#f1f6fc;cursor:pointer;font:inherit;font-size:.86em;line-height:1.3;padding:.4rem 0 0}
-.opt-gradients button:hover{background:#e4f1fb}
-.opt-gradients button[aria-pressed=true]{background:#e4f1ff;border:1px solid #245fa7;box-shadow:inset 0 0 0 1px #245fa7;font-weight:700}
-.opt-gradients button::before{content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:#b9cde5}
+.opt-gradients button{position:relative;border:1px solid transparent;border-radius:8px;height:106px;display:flex;justify-content:center;align-items:flex-start;color:var(--nn-ink);background:var(--nn-plane);cursor:pointer;font:inherit;font-size:.86em;line-height:1.3;padding:.4rem 0 0}
+.opt-gradients button:hover{background:var(--nn-plane)}
+.opt-gradients button[aria-pressed=true]{background:var(--nn-plane);border:1px solid var(--nn-back);box-shadow:inset 0 0 0 1px var(--nn-back);font-weight:700}
+.opt-gradients button::before{content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:var(--nn-border)}
 .opt-gradients button i{display:block;position:absolute;width:min(54%,1.5rem);border-radius:3px;max-height:30%}
-.opt-gradients button span{position:absolute;bottom:.15rem;font-size:.86em;color:#516a85}
+.opt-gradients button span{position:absolute;bottom:.15rem;font-size:.86em;color:var(--nn-sub)}
 .opt-metrics,.opt-cards,.opt-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:.65rem;margin:.75rem 0}
-.opt-metrics div{background:#edf5fe;border-radius:10px;padding:.6rem .75rem}
-.opt-metrics dt,.opt-card>span{color:#435e7b;font-size:.85em}
-.opt-metrics dd{font-weight:650;line-height:1.45;margin:0;color:#143e72}
+.opt-metrics div{background:var(--nn-plane);border-radius:10px;padding:.6rem .75rem}
+.opt-metrics dt,.opt-card>span{color:var(--nn-sub);font-size:.85em}
+.opt-metrics dd{font-weight:650;line-height:1.45;margin:0;color:var(--nn-ink)}
 .opt-bars{margin:.7rem 0 .2rem}
 .opt-bar{display:grid;grid-template-columns:6rem 1fr 5.6rem;gap:.55rem;align-items:center;font-size:.92em;line-height:2}
 .opt-bar strong{text-align:right}
-.opt-track{position:relative;background:#f0f4fa;height:.75rem;border-radius:6px}
-.opt-track::before{position:absolute;content:"";left:50%;height:1.35rem;top:-.3rem;width:1px;background:#aabed3}
+.opt-track{position:relative;background:var(--nn-plane);height:.75rem;border-radius:6px}
+.opt-track::before{position:absolute;content:"";left:50%;height:1.35rem;top:-.3rem;width:1px;background:var(--nn-neutral)}
 .opt-track i{position:absolute;height:100%;border-radius:5px}
 .opt-pair{grid-template-columns:1fr 1fr;margin:0}
-.opt-footprint{display:grid;justify-items:center;min-width:0;color:#214674;background:linear-gradient(180deg,#f2f7ff,#f8faff);border-radius:10px;padding:.65rem 0}
-.opt-footprint:last-child{color:#076259;background:linear-gradient(180deg,#eefaf7,#f8fcfa)}
+.opt-footprint{display:grid;justify-items:center;min-width:0;color:var(--nn-front);background:var(--nn-surface);border-radius:10px;padding:.65rem 0}
+.opt-footprint:last-child{color:var(--nn-write);background:color-mix(in srgb,var(--nn-write) 7%,var(--nn-panel))}
 .opt-footprint svg{display:block;width:100%;max-width:250px}
 .opt-footprint span{font-size:.9em}
 .opt-cards{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:0}
 .opt-card{text-align:center}
-.opt-matrix{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:.25rem;padding:.15rem .28rem;border-inline:1px solid #89a0bc;border-radius:.42rem}
-.opt-matrix b{font-weight:600;font-size:.87em;background:#edf5fe;border-radius:5px;line-height:2}
+.opt-matrix{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:.25rem;padding:.15rem .28rem;border-inline:1px solid var(--nn-border);border-radius:.42rem}
+.opt-matrix b{font-weight:600;font-size:.87em;background:var(--nn-plane);border-radius:5px;line-height:2}
 @media(max-width:760px){
   .opt-lab{scroll-margin-top:155px}
   .opt-cards,.opt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -55,3 +55,31 @@
   .opt-view{padding:.45rem}
   .opt-footprint span{font-size:.68rem}
 }
+
+/* Keep the two signal colours attached to their curves and legend swatches. */
+.reading-article :is(.nn-example,.opt-lab){
+ --plot-primary:var(--nn-front);--plot-secondary:var(--nn-write);--plot-compare:var(--nn-back);
+ --phase:var(--nn-front);--phase-on:var(--nn-front-on)
+}
+.reading-article .nn-example[data-phase=back]{--phase:var(--nn-back);--phase-on:var(--nn-back-on)}
+html:root .reading-article :is(.nn-example,.opt-lab).response-lab{
+ color-scheme:inherit;color:var(--nn-ink);background:var(--nn-surface);border-color:var(--nn-border);
+ --ink:var(--nn-ink);--muted:var(--nn-sub);--blue:var(--nn-front);--line:var(--nn-border)
+}
+html .reading-article .response-lab:is(.nn-example,.opt-lab) .response-actions{background:transparent;color:var(--nn-ink);color-scheme:inherit}
+.reading-article :is(.nn-example,.opt-lab) :is(.response-legend,.study-range span,.response-stats dt){color:var(--nn-sub)}
+.reading-article :is(.nn-example,.opt-lab) :is(.study-range output,.response-note,.response-stats dd,h3){color:var(--nn-ink)}
+.reading-article :is(.nn-example,.opt-lab) .response-actions :is(button,select){background:var(--nn-panel);border-color:var(--nn-border);color:var(--nn-ink)}
+.reading-article :is(.nn-example,.opt-lab) .response-actions button:is(:hover,[aria-pressed=true]){color:var(--phase);border-color:var(--phase);background:var(--nn-plane)}
+.reading-article .nn-example .response-actions button:first-child,
+.reading-article .opt-lab .opt-steps button:first-child{background:var(--phase);border-color:var(--phase);color:var(--phase-on)}
+.reading-article :is(.opt-lab,.nn-example[data-phase=update]){--phase:var(--nn-write);--phase-on:var(--nn-write-on)}
+.reading-article :is(.nn-example,.opt-lab) input{accent-color:var(--phase)}
+.nn-example .response-plot{background:var(--nn-panel);border-color:var(--nn-border)}
+.nn-example .response-plot svg{fill:var(--nn-sub)}
+.nn-example .response-plot line{stroke:var(--nn-border)}
+.nn-example .response-plot line[stroke-dasharray="3 3"]{stroke:var(--nn-neutral)}
+.nn-example .response-plot circle{stroke:var(--nn-panel)}
+.nn-example .mml-matrices{color:var(--nn-sub)}
+.nn-example .response-stats div,.nn-example :is(.mml-grid span,.mml-gae span,.mml-chain div){background:var(--nn-plane);color:var(--nn-ink)}
+.nn-example :is(.mml-grid,.mml-gae,.mml-chain) .is-current{background:color-mix(in srgb,var(--phase) 9%,var(--nn-panel));box-shadow:inset 0 0 0 1.5px var(--phase);color:var(--phase)}

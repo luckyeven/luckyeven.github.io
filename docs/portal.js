@@ -200,7 +200,7 @@ function showSimGuide(target){
   if(!simReady){
     const styles=['asimov','asimov-ankle','asimov-time'].map(name=>new Promise(resolve=>{
       const css=document.createElement('link');
-      css.rel='stylesheet';css.href=name+'.css'+(name==='asimov'?'?v=2':'');
+      css.rel='stylesheet';css.href=name+'.css'+(name==='asimov'?'?v=3':'');
       css.onload=css.onerror=resolve;document.head.append(css);
     }));
     simReady=Promise.all([import('./asimov.js?v=2'),...styles]).then(([lesson])=>{
